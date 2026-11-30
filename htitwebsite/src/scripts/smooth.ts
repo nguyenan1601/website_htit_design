@@ -20,10 +20,23 @@ export function initSmooth() {
   return lenis;
 }
 
-/** Inner-page hero: photo drifts slower than the page. */
+/** Parallax: inner-page hero drifts slower; [data-parallax='media'] glides inside framed figures. */
 export function initHeroParallax() {
   if (reducedMotion) return;
   document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+    if (el.dataset.parallax === 'media') {
+      gsap.fromTo(
+        el,
+        { yPercent: -5, scale: 1.12 },
+        {
+          yPercent: 5,
+          scale: 1.12,
+          ease: 'none',
+          scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+        },
+      );
+      return;
+    }
     gsap.to(el, {
       yPercent: 12,
       ease: 'none',

@@ -604,8 +604,36 @@ p {
   background: var(--fog);
 }
 .section--night {
-  background: var(--night);
+  position: relative;
+  background:
+    radial-gradient(960px 440px at 88% 0%, rgba(64, 106, 179, 0.24), transparent 64%),
+    linear-gradient(180deg, #04173a 0%, #071e49 100%);
   color: #fff;
+  border-block: 1px solid var(--line-dark);
+}
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue-strong);
+  margin: 0 0 0.9rem;
+}
+.section-kicker::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: var(--sand-deep);
+  flex: none;
+}
+.section--night .section-kicker {
+  color: var(--sand);
+}
+.section--night .section-kicker::before {
+  background: var(--sand);
 }
 .section-head {
   display: grid;
@@ -691,6 +719,7 @@ p {
   overflow: hidden;
   background: var(--fog);
   border-radius: var(--radius);
+  border: 1px solid rgba(12, 26, 48, 0.08);
 }
 .news-card__img img {
   width: 100%;
@@ -703,13 +732,22 @@ p {
 }
 .news-card__meta {
   display: flex;
-  gap: 0.75rem;
-  font-size: 0.85rem;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.82rem;
   color: var(--steel);
 }
 .news-card__meta .kind {
   color: var(--blue-strong);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+}
+.news-card__meta .kind::after {
+  content: '·';
+  margin-left: 0.65rem;
+  color: var(--line);
 }
 .news-card h2,
 .news-card h3 {
@@ -1034,9 +1072,19 @@ p {
 
 /* ---------------------------------------------------------------- footer */
 .site-footer {
-  background: var(--night);
+  position: relative;
+  background:
+    radial-gradient(840px 360px at 15% 0%, rgba(64, 106, 179, 0.16), transparent 65%),
+    linear-gradient(180deg, #04173a 0%, #03112c 100%);
   color: rgba(255, 255, 255, 0.78);
   font-size: 0.95rem;
+}
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sand) 0%, rgba(231, 207, 127, 0.25) 36%, transparent 100%);
 }
 .footer-top {
   display: grid;
