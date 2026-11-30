@@ -1175,11 +1175,12 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     display: grid;
     gap: 2rem;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
   .news-lead {
     display: flex;
     flex-direction: column;
+    height: 100%;
     text-decoration: none;
     color: inherit;
     background: var(--paper);
@@ -1194,7 +1195,9 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     box-shadow: 0 24px 52px -30px rgba(4, 23, 58, 0.28);
   }
   .news-lead__img {
-    aspect-ratio: 4 / 3;
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 320px;
     overflow: hidden;
     background: var(--fog);
   }
@@ -1206,6 +1209,31 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   }
   .news-lead:hover .news-lead__img img {
     transform: scale(1.03);
+  }
+  .news-lead__img::after,
+  .news__list :global(.news-card__img)::after {
+    content: '↗';
+    position: absolute;
+    right: 0.8rem;
+    bottom: 0.8rem;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: var(--sand);
+    color: var(--night);
+    font: 700 1.05rem/1 var(--font-body);
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .news-lead:hover .news-lead__img::after,
+  .news-lead:focus-visible .news-lead__img::after,
+  .news__list :global(.news-card:hover) :global(.news-card__img)::after,
+  .news__list :global(.news-card:focus-visible) :global(.news-card__img)::after {
+    opacity: 1;
+    transform: none;
   }
   .news-lead__body {
     padding: 1.5rem 1.6rem 1.7rem;
@@ -1225,15 +1253,30 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   .news__list {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1fr;
     gap: 1.25rem;
   }
   .news__list :global(.news-card) {
+    height: 100%;
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 6px;
     padding: 0.9rem;
     gap: 0.75rem;
     transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease), border-color 0.35s var(--ease);
+  }
+  .news__list :global(.news-card__img) {
+    position: relative;
+    flex: none;
+  }
+  .news__list :global(.news-card h3) {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .news__list :global(.news-card p) {
+    -webkit-line-clamp: 2;
   }
   .news__list :global(.news-card:hover) {
     transform: translateY(-3px);
@@ -1248,6 +1291,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   @media (max-width: 560px) {
     .news__list {
       grid-template-columns: 1fr;
+      grid-auto-rows: auto;
       gap: 0.75rem;
     }
     .news__list :global(.news-card) {
