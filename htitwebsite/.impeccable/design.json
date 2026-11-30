@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T12:00:00.000Z",
+  "title": "Design System: HTIT",
+  "extensions": {
+    "colorMeta": {
+      "night-harbour": { "role": "primary", "displayName": "Night Harbour Navy", "canonical": "#04173a", "tonalRamp": ["#020a19", "#04132f", "#04173a", "#0a2452", "#12356f", "#2a4f8a", "#6b86ad", "#c3cfdf"] },
+      "night-rise": { "role": "primary", "displayName": "Night Rise", "canonical": "#071e49", "tonalRamp": ["#030c1d", "#051433", "#071e49", "#0b2a63", "#123a80", "#2c5697", "#6f8dbb", "#c8d3e6"] },
+      "night-2": { "role": "primary", "displayName": "Night 2", "canonical": "#0b2856", "tonalRamp": ["#04122a", "#071a3b", "#0b2856", "#0f336c", "#164283", "#2f5b9b", "#6d8dbc", "#c5d0e3"] },
+      "night-3": { "role": "primary", "displayName": "Night 3", "canonical": "#143567", "tonalRamp": ["#071a33", "#0b2344", "#0f2c58", "#143567", "#1a417a", "#35619a", "#7492bf", "#cad4e6"] },
+      "signal-blue": { "role": "tertiary", "displayName": "Signal Blue", "canonical": "#406ab3", "tonalRamp": ["#14233c", "#1c3560", "#274a86", "#3360a3", "#406ab3", "#5f8aca", "#93b2e0", "#cddcf3"] },
+      "signal-blue-deep": { "role": "tertiary", "displayName": "Signal Blue Deep", "canonical": "#2d559b", "tonalRamp": ["#0f1b31", "#172a4d", "#203c70", "#274c8a", "#2d559b", "#4f78b8", "#88a5d5", "#cbd8ec"] },
+      "sand-light": { "role": "secondary", "displayName": "Sand Light", "canonical": "#e7cf7f", "tonalRamp": ["#2e2713", "#4f4420", "#7a6731", "#a68b41", "#c9a94a", "#e7cf7f", "#f1e2ab", "#fbf6e6"] },
+      "sand-glow": { "role": "secondary", "displayName": "Sand Glow", "canonical": "#f1dd9c", "tonalRamp": ["#332a14", "#574822", "#856d34", "#b09244", "#d0b258", "#f1dd9c", "#f6e8bd", "#fdfaef"] },
+      "sand-deep": { "role": "secondary", "displayName": "Sand Deep", "canonical": "#c9a94a", "tonalRamp": ["#281f0b", "#463616", "#6b5322", "#94732e", "#b3923d", "#c9a94a", "#e0c98b", "#f6efd9"] },
+      "fog-grey": { "role": "neutral", "displayName": "Fog Grey", "canonical": "#eef2f7", "tonalRamp": ["#2c3138", "#454c57", "#646d7b", "#8b95a3", "#b3bcc7", "#d2d9e1", "#eef2f7", "#ffffff"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#2e2e2e", "#4a4a4a", "#6b6b6b", "#909090", "#b5b5b5", "#d4d4d4", "#ededed", "#ffffff"] },
+      "ink-navy": { "role": "neutral", "displayName": "Ink Navy", "canonical": "#0c1a30", "tonalRamp": ["#050b15", "#081221", "#0c1a30", "#16294a", "#223b66", "#456089", "#7f92ad", "#c6cfdd"] },
+      "steel-grey": { "role": "neutral", "displayName": "Steel Grey", "canonical": "#52627a", "tonalRamp": ["#1a1f27", "#28303c", "#3b4656", "#4a586c", "#52627a", "#74839a", "#a4b0c1", "#d5dbe4"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#d6dde8", "tonalRamp": ["#2b3037", "#434a54", "#5f6873", "#84909e", "#aab5c2", "#c7d0db", "#d6dde8", "#f4f6f9"] },
+      "hairline-night": { "role": "neutral", "displayName": "Hairline Night", "canonical": "rgba(231, 207, 127, 0.28)", "tonalRamp": ["#051c33", "#1f2a30", "#4a4530", "#7a6c3e", "#a99252", "#cbbb78", "#e5dcab", "#f8f4e2"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero lines, monumental figures (750 m, 47 ha, 2025)." },
+      "headline": { "displayName": "Headline", "purpose": "Section h2s and the featured news title." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs, leads, card excerpts." },
+      "label": { "displayName": "Label", "purpose": "Kickers, card kinds, dates, equipment notes." }
+    },
+    "shadows": [
+      { "name": "chrome-raised", "value": "0 6px 14px -4px rgba(4, 23, 58, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)", "purpose": "Chamfered header controls at rest." },
+      { "name": "chrome-hover", "value": "0 10px 20px -5px rgba(4, 23, 58, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.72)", "purpose": "Chamfered header controls on hover/focus." },
+      { "name": "card-lift-news", "value": "0 20px 44px -28px rgba(4, 23, 58, 0.24)", "purpose": "News list cards on hover." },
+      { "name": "card-lift-featured", "value": "0 24px 52px -30px rgba(4, 23, 58, 0.28)", "purpose": "Featured news lead on hover." },
+      { "name": "tile-lift", "value": "0 22px 40px -28px rgba(0, 0, 0, 0.95)", "purpose": "Dark service tiles on hover." }
+    ],
+    "motion": [
+      { "name": "ease-brand", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default easing for state transitions and reveals." },
+      { "name": "state-fast", "value": "200ms", "purpose": "Colour and border changes on buttons and links." },
+      { "name": "state-medium", "value": "300ms", "purpose": "Card lift, spotlight and border shifts." },
+      { "name": "image-zoom", "value": "700ms", "purpose": "Card and featured image scale on hover." },
+      { "name": "scroll-cinematic", "value": "scroll-driven", "purpose": "GSAP timelines per section and the five-station 3D camera; disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "560px" },
+      { "name": "md", "value": "600px" },
+      { "name": "md-lg", "value": "640px" },
+      { "name": "lg", "value": "760px" },
+      { "name": "lg-xl", "value": "860px" },
+      { "name": "xl", "value": "900px" },
+      { "name": "2xl", "value": "960px" },
+      { "name": "3xl", "value": "1000px" },
+      { "name": "nav", "value": "1060px" },
+      { "name": "wide", "value": "1180px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Sand Button",
+      "kind": "button",
+      "refersTo": "button-sand",
+      "description": "Primary CTA on dark imagery and night surfaces.",
+      "html": "<a class=\"ds-btn-sand\" href=\"#\">Tổng quan về Cảng HTIT <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M2 8h11M9 4l4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></a>",
+      "css": ".ds-btn-sand { display: inline-flex; align-items: center; gap: 0.6em; min-height: 48px; padding: 0.7em 1.3em; background: var(--sand, #e7cf7f); color: var(--night, #04173a); border: 1px solid var(--sand, #e7cf7f); border-radius: var(--radius, 4px); font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 0.97rem; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background 0.2s var(--ease, cubic-bezier(0.22,1,0.36,1)), border-color 0.2s; } .ds-btn-sand:hover { background: #f1dd9c; border-color: #f1dd9c; } .ds-btn-sand:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action beside a sand CTA.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">Thư viện</a>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 0.6em; min-height: 48px; padding: 0.7em 1.3em; background: transparent; color: #fff; border: 1px solid currentColor; border-radius: var(--radius, 4px); font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 0.97rem; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background 0.2s var(--ease, cubic-bezier(0.22,1,0.36,1)), border-color 0.2s; } .ds-btn-ghost:hover { background: rgba(255,255,255,0.08); } .ds-btn-ghost:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Link Arrow",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Inline navigation to a collection page.",
+      "html": "<a class=\"ds-link-arrow\" href=\"#\">Xem tất cả bài viết <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M2 8h11M9 4l4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></a>",
+      "css": ".ds-link-arrow { display: inline-flex; align-items: center; gap: 0.5em; color: var(--blue, #406ab3); border-bottom: 1px solid transparent; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-weight: 600; text-decoration: none; transition: border-color 0.2s; } .ds-link-arrow:hover { border-bottom-color: currentColor; } .ds-link-arrow svg { transition: transform 0.25s var(--ease, cubic-bezier(0.22,1,0.36,1)); } .ds-link-arrow:hover svg { transform: translateX(3px); } .ds-link-arrow:focus-visible { outline: 2px solid #406ab3; outline-offset: 3px; }"
+    },
+    {
+      "name": "Tech Chip",
+      "kind": "chip",
+      "refersTo": "chip-tech",
+      "description": "Technology and system tag with a sand status dot.",
+      "html": "<span class=\"ds-chip\">CATOS</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.46rem 0.8rem; background: var(--night, #04173a); color: #fff; border: 1px solid rgba(4,23,58,0.14); border-radius: var(--radius, 4px); font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.03em; } .ds-chip::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: var(--sand, #e7cf7f); flex: none; }"
+    },
+    {
+      "name": "News Card",
+      "kind": "card",
+      "refersTo": "card-news",
+      "description": "Editorial card on fog surfaces; lifts on hover.",
+      "html": "<a class=\"ds-news-card\" href=\"#\"><span class=\"ds-news-img\"></span><span class=\"ds-news-meta\"><b>Thư mời quan tâm</b><time>11/11/2026</time></span><h3>Thư mời bảy tổ quan tâm – gói cung cấp dịch vụ bảo hiểm cho hoạt động của HTIT năm 2027</h3><p>Thông tin chung và mục đích Công ty TNHH Cảng Quốc tế TIL Cảng Hải Phòng (HTIT) trân trọng mời Quý Công ty…</p></a>",
+      "css": ".ds-news-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem; background: #fff; border: 1px solid var(--line, #d6dde8); border-radius: 6px; color: var(--ink, #0c1a30); text-decoration: none; transition: box-shadow 0.35s var(--ease, cubic-bezier(0.22,1,0.36,1)), transform 0.35s, border-color 0.35s; } .ds-news-card:hover { transform: translateY(-3px); border-color: rgba(64,106,179,0.35); box-shadow: 0 20px 44px -28px rgba(4,23,58,0.24); } .ds-news-card:focus-visible { outline: 2px solid #406ab3; outline-offset: 2px; } .ds-news-img { display: block; aspect-ratio: 16 / 10; border-radius: var(--radius, 4px); background: linear-gradient(135deg, #c9d4e2, #eef2f7); } .ds-news-meta { display: flex; align-items: center; gap: 0.65rem; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 0.82rem; color: var(--steel, #52627a); } .ds-news-meta b { color: var(--blue-strong, #2d559b); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; } .ds-news-meta b::after { content: '·'; margin-left: 0.65rem; color: var(--line, #d6dde8); } .ds-news-card h3 { margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1.08rem; font-weight: 600; line-height: 1.4; } .ds-news-card:hover h3 { color: var(--blue-strong, #2d559b); } .ds-news-card p { margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 0.95rem; color: var(--steel, #52627a); line-height: 1.6; }"
+    },
+    {
+      "name": "Service Tile",
+      "kind": "card",
+      "refersTo": "card-service",
+      "description": "Dark bordered tile with a cursor spotlight, sheen sweep and sibling dimming.",
+      "html": "<a class=\"ds-tile\" href=\"#\"><span class=\"ds-tile-sheen\"></span><span class=\"ds-tile-icon\">⚙</span><span class=\"ds-tile-label\">Năng suất xếp dỡ</span><span class=\"ds-tile-num\">03</span></a>",
+      "css": ".ds-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; min-height: 184px; padding: 1.5rem 1.5rem 1.4rem; background: rgba(255,255,255,0.015); border: 1px solid rgba(231,207,127,0.28); border-radius: 0; color: #fff; overflow: hidden; text-decoration: none; transition: border-color 0.3s, transform 0.35s var(--ease, cubic-bezier(0.22,1,0.36,1)), box-shadow 0.35s, background 0.3s; } .ds-tile::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--sand, #e7cf7f); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease, cubic-bezier(0.22,1,0.36,1)); } .ds-tile:hover { border-color: rgba(231,207,127,0.45); transform: translateY(-4px); box-shadow: 0 22px 40px -28px rgba(0,0,0,0.95); background: radial-gradient(220px circle at 50% 20%, rgba(91,141,239,0.28), transparent 65%), linear-gradient(180deg, rgba(64,106,179,0.2), rgba(11,40,86,0.72)); } .ds-tile:hover::before { transform: scaleX(1); } .ds-tile-sheen { position: absolute; top: -30%; bottom: -30%; left: 0; width: 55%; background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.09) 50%, transparent 80%); transform: translateX(-120%) skewX(-12deg); pointer-events: none; } .ds-tile:hover .ds-tile-sheen { transform: translateX(260%) skewX(-12deg); transition: transform 0.9s var(--ease, cubic-bezier(0.22,1,0.36,1)); } .ds-tile-icon { color: var(--sand, #e7cf7f); font-size: 1.6rem; line-height: 1; } .ds-tile-label { font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-size: 1.65rem; font-weight: 700; line-height: 1.05; } .ds-tile-num { position: absolute; right: 1.4rem; bottom: 1.25rem; color: rgba(231,207,127,0.32); font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; } .ds-tile:hover .ds-tile-num { color: var(--sand, #e7cf7f); }"
+    },
+    {
+      "name": "Field Input",
+      "kind": "input",
+      "refersTo": null,
+      "description": "Form field on contact and lookup surfaces.",
+      "html": "<label class=\"ds-field\"><span>Email</span><input type=\"email\" placeholder=\"htit@htit.com.vn\" /></label>",
+      "css": ".ds-field { display: grid; gap: 0.4rem; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-field span { font-size: 0.9rem; font-weight: 600; color: var(--ink, #0c1a30); } .ds-field input { width: 100%; min-height: 50px; padding: 0.75rem 0.9rem; font: inherit; font-size: 1rem; color: var(--ink, #0c1a30); background: #fff; border: 1px solid #b9c4d4; border-radius: 4px; transition: border-color 0.2s, box-shadow 0.2s; } .ds-field input:focus { outline: none; border-color: #406ab3; box-shadow: 0 0 0 3px rgba(64,106,179,0.25); }"
+    },
+    {
+      "name": "Chamfered Header Control",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Language switch and ePort: skewed raised face with an inset highlight.",
+      "html": "<a class=\"ds-chamfer\" href=\"#\"><span class=\"ds-chamfer-face\"></span><span class=\"ds-chamfer-dot\">🇻🇳</span><span class=\"ds-chamfer-label\">EN</span></a>",
+      "css": ".ds-chamfer { position: relative; z-index: 0; display: inline-flex; align-items: center; gap: 0.42rem; height: 40px; padding: 0 0.85rem 0 0.72rem; color: var(--night, #04173a); text-decoration: none; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; transition: transform 0.25s var(--ease, cubic-bezier(0.22,1,0.36,1)); } .ds-chamfer-face { position: absolute; inset: 0; z-index: -1; border-radius: 6px; transform: skewX(-18deg); background: linear-gradient(145deg, #f2df9c 0%, #e1c46b 58%, #cda947 100%); border: 1px solid rgba(255,248,220,0.55); box-shadow: 0 6px 14px -4px rgba(4,23,58,0.45), inset 0 1px 0 rgba(255,255,255,0.55); transition: filter 0.25s, box-shadow 0.25s; } .ds-chamfer:hover { transform: translateY(-1.5px); } .ds-chamfer:hover .ds-chamfer-face { filter: brightness(1.06); box-shadow: 0 10px 20px -5px rgba(4,23,58,0.55), inset 0 1px 0 rgba(255,255,255,0.72); } .ds-chamfer:active { transform: translateY(0) scale(0.98); } .ds-chamfer:focus-visible { outline: 2px solid #fff; outline-offset: 3px; } .ds-chamfer-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.92), 0 2px 4px rgba(4,23,58,0.28); overflow: hidden; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Harbour Blueprint",
+    "overview": "HTIT reads as a working terminal drawn at night: a deep navy ground, hairline rules the way an engineering sheet is ruled, and one warm sand light that stands in for the floodlights over the quay. The 3D vessel hero is the world, not decoration on top of it — every static section has to feel like it belongs to the same operation.\n\nThe voice is cinematic and industrial at once. Cinematic comes from scale and contrast: display headlines set tight and large, full-bleed imagery, a camera that moves with the scroll. Industrial comes from measurement: kickers numbered like drawing callouts (02 · ePort & Dịch vụ), figures set in tabular numbers, equipment listed with quantities and 1px rules. Nothing is soft, rounded or playful; the interface behaves like equipment on deck.\n\nDensity is disciplined: night surfaces are reserved for the hero and the capability blocks, light sections step between paper and fog, content sits inside a 1240px ruled container, and whitespace is generous enough that the numbers carry the page.",
+    "keyCharacteristics": [
+      "Navy-first, with fog and paper as the only light surfaces",
+      "One warm accent (sand) used as light, never as fill for large areas",
+      "Display type condensed and heavy; body type neutral and quiet",
+      "1px hairlines and tonal steps do the separating, not borders or shadows at rest",
+      "Motion is scroll-driven and cinematic, with a lite path and a reduced-motion path"
+    ],
+    "rules": [
+      { "name": "The One Light Rule", "body": "Sand is the only warm hue in the system. A second warm colour (orange, amber, gold-brown) reads as a different port and is banned; warmth enters through sand or not at all.", "section": "colors" },
+      { "name": "The Ruled Surface Rule", "body": "Separation on light surfaces is a 1px --line rule or a step from fog to paper — never a thick border, never a shadow at rest.", "section": "colors" },
+      { "name": "The Condensed Headline Rule", "body": "Headlines and figures use Big Shoulders at 800 with line-height ≤ 1.0. Body copy never uses the display face. The one small display size allowed is the 1rem index numeral on service tiles (01–08); everything else in the display face is 1.65rem or larger.", "section": "typography" },
+      { "name": "The Kicker Rule", "body": "Editorial sections are numbered in source order (01 · Tổng quan … 05 · Tin tức & Sự kiện) and open with that kicker in signal blue, preceded by a 24px rule in sand deep. The hero, the key-figures strip and the shipping-lines strip are unnumbered and carry no kicker.", "section": "typography" },
+      { "name": "The Reserved Night Rule", "body": "Night is reserved for the hero, the key-figures strip and the two capability sections (services, location). Every other content section sits on paper or fog. Consecutive night blocks are joined by a 1px sand-tinted rule rather than a gap; light sections step between paper and fog where a block begins.", "section": "layout" },
+      { "name": "The Flat At Rest Rule", "body": "Content surfaces have no shadow until hover or focus. If a card looks raised while idle, it is wrong.", "section": "elevation" },
+      { "name": "The Light Source Rule", "body": "Every shadow is warm-neutral navy, thrown downward; no coloured glows except the sand drop-shadow on a hovered icon.", "section": "elevation" },
+      { "name": "The No Pill Rule", "body": "Buttons, chips and cards never take a full-radius pill or a radius above 8px; the service tiles stay perfectly square. The chamfer is the only allowed flourish.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do keep the ground navy-first and let fog/paper appear only as deliberate light sections.",
+      "Do use Big Shoulders 800 with line-height ≤ 1.0 for every headline and figure.",
+      "Do open editorial sections with a numbered kicker and a 24px sand-deep rule.",
+      "Do separate with 1px hairlines (--line, --line-dark) or tonal steps.",
+      "Do give every card a hover state, kept subtle: a 3-4px lift, a border shift or an image scale under 4%.",
+      "Do keep sand to accent duty: rules, numbers, icon strokes, single CTAs.",
+      "Do number editorial sections in source order and keep the hero, key figures and shipping-lines strips unnumbered."
+    ],
+    "donts": [
+      "Don't introduce a second warm hue; sand is the only one.",
+      "Don't round corners above 8px or build pill buttons and pill cards; service tiles stay square.",
+      "Don't use pure black (#000) for text or ground; the darkest value is Night Harbour Navy.",
+      "Don't put shadows on content surfaces at rest.",
+      "Don't set body copy in the display face.",
+      "Don't add decorative gradients outside the established ones: the night radial bloom, the sand chamfer face and the preloader's blue/gold radial."
+    ]
+  }
+}
