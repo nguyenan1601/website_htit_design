@@ -1176,8 +1176,9 @@ export class PortScene {
 
     // 0 white, 1 dark steel, 2 glass, 3 funnel, 4 lifeboat, 5 lashing grey, 6 hatch, 7 red light, 8 green light, 9 gold band, 10 white light
     const P = new Parts();
-    P.box(0, 1.22, 0.5, 3.7, -10.35, deckY + 4.1, 0); // bridge tier
-    P.box(2, 1.26, 0.2, 3.74, -10.35, deckY + 4.08, 0); // bridge window band wrapping the bridge tier
+    P.box(0, 1.22, 0.5, 3.7, -10.35, deckY + 4.1, 0); // bridge tier (roof at deckY + 4.35)
+    // glass band centered in the tier, clamped inside its 0.5 height so it ends 0.15 below the roof
+    P.box(2, 1.26, 0.2, 3.74, -10.35, deckY + 4.1, 0);
     // bridge wings just inside the hull beam, with dodgers, struts and nav lights
     const wingZ = (beam - 0.2) / 2;
     P.box(0, 1.0, 0.07, beam - 0.2, -10.15, deckY + 3.92, 0); // bridge wings
@@ -1208,11 +1209,12 @@ export class PortScene {
       P.beam(0, v3(-9.72, y0, zA), v3(-9.72, y0 + 0.62, -zA * 0.2), 0.04, 0.08);
       P.box(0, 0.16, 0.04, 0.5, -9.72, y0 + 0.62, -zA * 0.2);
     }
-    // two lifeboat/davit sets on the quay-facing side
-    for (const lx of [-11.6, -12.7]) {
-      P.box(4, 0.9, 0.3, 0.32, lx, deckY + 1.1, 2.25); // free-fall/davit lifeboat
-      P.box(1, 0.06, 0.6, 0.06, lx - 0.4, deckY + 1.3, 2.05);
-      P.box(1, 0.06, 0.6, 0.06, lx + 0.4, deckY + 1.3, 2.05);
+    // two lifeboat/davit sets on the camera-visible water side, inside the cleared span
+    // between cargo bays -12.3 and -8.4: boats span [-11.25,-10.35] and [-10.34,-9.44]
+    for (const lx of [-10.8, -9.89]) {
+      P.box(4, 0.9, 0.3, 0.32, lx, deckY + 1.1, -2.25); // free-fall/davit lifeboat
+      P.box(1, 0.06, 0.6, 0.06, lx - 0.4, deckY + 1.3, -2.14); // davit posts rise out of the boat into the deckhouse wall
+      P.box(1, 0.06, 0.6, 0.06, lx + 0.4, deckY + 1.3, -2.14);
     }
     // funnel aft of the bridge: pale body, one gold band, dark cap, twin exhausts, side louvers
     P.box(3, 1.15, 2.4, 1.55, -14.5, deckY + 1.29, 0);
