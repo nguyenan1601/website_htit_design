@@ -38,6 +38,7 @@
   --header-h: 72px;
   --radius: 4px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-page: cubic-bezier(0.76, 0, 0.24, 1);
   color-scheme: light;
 }
 
@@ -590,6 +591,9 @@ p {
   }
 }
 @media (max-width: 1060px) {
+  .header-actions {
+    margin-left: auto;
+  }
   .menu-toggle {
     display: inline-flex;
     margin-left: 0.3rem;
@@ -1520,8 +1524,9 @@ dialog.viewer .viewer__close:hover {
    core, supernova flash, then the joint-venture logo rises. Pure CSS
    timeline (1.95s spiral, ~2.9s total) — JS only closes the overlay. */
 /* ---------------------------------------------------------------- page transition veil
-   A night curtain that slides down over the old page and keeps sliding
-   down off the new one, so a route change reads as one continuous move. */
+   Fallback for browsers without cross-document view transitions: a night
+   curtain slides down over the old page and keeps sliding down off the new
+   one, so a route change reads as one continuous move. */
 .page-veil {
   position: fixed;
   inset: 0;
@@ -1529,7 +1534,7 @@ dialog.viewer .viewer__close:hover {
   background: var(--night);
   transform: translateY(101%);
   pointer-events: none;
-  transition: transform 0.46s var(--ease);
+  transition: transform 0.62s var(--ease-page);
   will-change: transform;
 }
 html.is-loading .page-veil {
@@ -1537,7 +1542,7 @@ html.is-loading .page-veil {
 }
 html.is-leaving .page-veil {
   transform: translateY(0);
-  animation: veil-down 0.46s var(--ease) both;
+  animation: veil-down 0.62s var(--ease-page) both;
   pointer-events: auto;
 }
 /* The curtain starts just above the viewport, so it always travels down. */
@@ -1560,6 +1565,45 @@ html.veil-instant .page-veil {
   html.is-leaving .page-veil {
     transform: translateY(101%);
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- native route transition
+   Cross-document view transitions slide the real old page down and away,
+   revealing the new one underneath. No fake delay: the browser holds the
+   snapshots while the next document loads. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root),
+  ::view-transition-image-pair(root) {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    z-index: 2;
+    animation: vt-page-down 0.62s var(--ease-page) both;
+  }
+  ::view-transition-new(root) {
+    z-index: 1;
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-image-pair(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+@keyframes vt-page-down {
+  to {
+    transform: translateY(100%);
   }
 }
 

@@ -34,10 +34,17 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
 ---
 
 <!doctype html>
-<html lang={lang} class="is-loading">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Curtain is the fallback only: browsers with cross-document view
+      // transitions animate the real pages, so they never get covered.
+      if (!('onpagereveal' in window) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('is-loading');
+      }
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
@@ -200,12 +207,16 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
       initReveals();
     </script>
     <script is:inline>
-      // Route change: a night curtain slides down over the old page, then
-      // keeps sliding down off the new one. The preloader stays home-only.
       (() => {
+        // Native cross-document view transitions animate the outgoing and
+        // incoming page snapshots; no curtain or click interception is needed.
+        if ('onpagereveal' in window) return;
+
+        // Fallback: a night curtain slides down over the old page, then keeps
+        // sliding down off the new one. The preloader stays home-only.
         const root = document.documentElement;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const FADE = 460;
+        const FADE = 620;
         const KEY = 'htit-veil-nav';
 
         // Only continue the fade when the previous page started it; a direct
@@ -221,8 +232,12 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
           root.classList.remove('is-loading');
           requestAnimationFrame(() => root.classList.remove('veil-instant'));
         } else {
-          // Double rAF: paint the opaque veil once, then transition it out.
-          requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-loading')));
+          // Uncover only after webfonts settle (max 500ms) so the reveal never
+          // shows a font swap; double rAF guarantees a painted cover first.
+          const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+          Promise.race([fonts, new Promise((r) => setTimeout(r, 500))]).then(() => {
+            requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-loading')));
+          });
         }
 
         addEventListener('pageshow', (e) => {
