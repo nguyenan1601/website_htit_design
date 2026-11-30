@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { contact, t, type Lang } from '../i18n/ui';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<div class="fab" data-open="false">
+  <div class="fab__panel" id="fab-panel">
+    <a href={contact.zalo} target="_blank" rel="noopener"><Icon name="chat" /><span>{s.callZalo}<small>0823 612 958</small></span></a>
+    <a href={`tel:${contact.hotlineOps.tel}`}><Icon name="headset" /><span>{s.hotlineOps}<small>{contact.hotlineOps.display}</small></span></a>
+    <a href={`tel:${contact.hotlineCommercial.tel}`}><Icon name="phone" /><span>{s.hotlineCommercial}<small>{contact.hotlineCommercial.display}</small></span></a>
+    <a href={contact.facebook} target="_blank" rel="noopener"><Icon name="facebook" /><span>Facebook<small>HTIT Port</small></span></a>
+    <a href={`mailto:${contact.email}`}><Icon name="mail" /><span>Email<small>{contact.email}</small></span></a>
+  </div>
+  <button class="fab__toggle" type="button" aria-expanded="false" aria-controls="fab-panel">
+    <Icon name="headset" /><span class="sr-only">{s.floatingContact}</span>
+  </button>
+</div>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('.fab')!;
+  const btn = fab.querySelector<HTMLButtonElement>('.fab__toggle')!;
+  const set = (v: boolean) => {
+    fab.dataset.open = String(v);
+    btn.setAttribute('aria-expanded', String(v));
+  };
+  btn.addEventListener('click', () => set(fab.dataset.open !== 'true'));
+  document.addEventListener('click', (e) => !fab.contains(e.target as Node) && set(false));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && fab.dataset.open === 'true' && (set(false), btn.focus()));
+
+  // step aside while the reader scrolls down, come back on the way up or at the end of the page
+  let lastY = scrollY;
+  let ticking = false;
+  addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = scrollY;
+        const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 120;
+        if (Math.abs(y - lastY) > 6) {
+          fab.dataset.hidden = String(y > lastY && y > 240 && !atEnd);
+          lastY = y;
+        }
+        ticking = false;
+      });
+    },
+    { passive: true },
+  );
+</script>

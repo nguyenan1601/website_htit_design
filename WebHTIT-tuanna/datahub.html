@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataHub &amp; Telemetry — HTIT PORT | Tra cứu Container, Hải quan &amp; EDI</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Floating Glass Navbar -->
+  <header class="site-header">
+    <nav class="navbar-pill" aria-label="Main Navigation">
+      <a href="index.html" class="brand-logo">
+        <span class="htit">HTIT</span>
+        <span class="port">PORT</span>
+        <span class="brand-badge">BERTH 3 &amp; 4</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="datahub.html" class="active">DataHub</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="schedules.html">Schedules</a></li>
+        <li><a href="operations.html">Operations</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-switch">VI / EN</button>
+        <a href="eport-login.html" class="btn-eport-login">e-Port Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Subpage Hero Banner -->
+  <section class="subpage-hero">
+    <div class="subpage-hero-inner">
+      <div>
+        <div class="section-kicker">TOS Navis N4 • Customs VASSCM • EDI DataHub</div>
+        <h1 class="section-title" style="font-size: clamp(2.4rem, 4.5vw, 3.8rem);">PORT DATAHUB &amp; CONTAINER TELEMETRY</h1>
+        <p class="section-desc" style="max-width: 680px; margin-top: 10px;">
+          Trung tâm dữ liệu thời gian thực đồng bộ trực tiếp giữa hệ thống điều hành cảng Navis N4, Hải quan điện tử VASSCM và cổng thông tin hãng tàu MSC / TIL.
+        </p>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <span class="status-badge active"><span class="pulse-dot"></span> EDI STREAM: 1,420 MSG/MIN</span>
+        <span class="status-badge expected">API LATENCY: 14ms</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Container / B/L Multi-Lookup & Timeline -->
+  <section class="section-block" style="padding-top: 48px;">
+    <div class="grid-2">
+      <!-- Left: Multi-Criteria Search Panel -->
+      <div class="tech-card">
+        <div class="section-kicker">Real-Time Container &amp; e-Customs Inspector</div>
+        <h2 style="font-family:var(--font-display); font-size:1.85rem; text-transform:uppercase; margin-bottom:14px;">TRA CỨU HÀNH TRÌNH CONTAINER &amp; THÔNG QUAN</h2>
+        <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:20px;">
+          Nhập số Container, số Vận đơn (B/L) hoặc mã phiếu e-EIR để kiểm tra vị trí đảo chuyển trên bãi, tình trạng niêm phong chì và trạng thái thông quan tự động.
+        </p>
+
+        <div class="search-tabs" role="tablist">
+          <button type="button" class="search-tab-btn active" data-tab="container">Container Tracking</button>
+          <button type="button" class="search-tab-btn" data-tab="vessel">Vessel Schedule</button>
+          <button type="button" class="search-tab-btn" data-tab="invoice">E-Invoice</button>
+        </div>
+
+        <div class="search-input-group">
+          <input
+            type="text"
+            id="heroSearchInput"
+            value="MSCU8492015"
+            placeholder="Enter Container / Bill of Lading..."
+          />
+          <button type="button" id="heroSearchBtn" class="btn-gold-search">Inspect</button>
+        </div>
+
+        <div class="quick-samples" id="heroSampleChips"></div>
+
+        <div id="heroResultDrawer" class="hero-result-drawer open" style="margin-top:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(148,163,184,0.16); padding-bottom:10px;">
+            <div>
+              <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">TOS LIVE TELEMETRY // CONTAINER</span>
+              <div style="font-family:var(--font-mono); font-size:1.1rem; font-weight:700; color:var(--cyan);">MSCU8492015 <span style="font-size:0.78rem; color:var(--text-secondary); font-weight:400;">(45G1 • 40' High Cube)</span></div>
+            </div>
+            <span class="status-badge in-yard"><span class="pulse-dot"></span> IN YARD (STACKED)</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; font-size:0.82rem;">
+            <div><span style="color:var(--text-secondary);">Vessel / Voy:</span> <strong style="color:#fff;">MSC AURORA / V.642E</strong></div>
+            <div><span style="color:var(--text-secondary);">B/L Number:</span> <strong style="color:#fff; font-family:var(--font-mono);">MEDUHP908122</strong></div>
+            <div><span style="color:var(--text-secondary);">Yard Position:</span> <strong style="color:var(--gold-bright); font-family:var(--font-mono);">Block A04 • Bay 18 • Row 04 • Tier 03</strong></div>
+            <div><span style="color:var(--text-secondary);">e-Customs:</span> <strong style="color:#34d399;">RELEASED (Thông quan điện tử)</strong></div>
+            <div><span style="color:var(--text-secondary);">Gross Weight / VGM:</span> <strong style="color:#fff; font-family:var(--font-mono);">28,450 KG</strong></div>
+            <div><span style="color:var(--text-secondary);">Seal No:</span> <strong style="color:#fff; font-family:var(--font-mono);">MSC994182</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Step-by-Step Container Milestone Lifecycle -->
+      <div class="tech-card gold-accent">
+        <div class="section-kicker">End-to-End Event Log // MSCU8492015</div>
+        <h2 style="font-family:var(--font-display); font-size:1.85rem; text-transform:uppercase; margin-bottom:18px;">NHẬT KÝ SỰ KIỆN ĐIỆN TỬ (TOS AUDIT LOG)</h2>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; gap:14px; align-items:flex-start; padding-bottom:14px; border-bottom:1px solid rgba(148,163,184,0.12);">
+            <span class="status-badge active" style="min-width:95px; justify-content:center;">COMPLETED</span>
+            <div>
+              <div style="font-weight:600; color:#fff;">1. Smart Gate-In OCR &amp; Weighbridge Verified</div>
+              <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">20/11/2026 14:22:08 • Lane 02 • Tractor: 15H-048.92 • VGM: 28,450 KG</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; align-items:flex-start; padding-bottom:14px; border-bottom:1px solid rgba(148,163,184,0.12);">
+            <span class="status-badge active" style="min-width:95px; justify-content:center;">COMPLETED</span>
+            <div>
+              <div style="font-weight:600; color:#fff;">2. e-RTG Yard Stacking Confirmation</div>
+              <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">20/11/2026 14:31:45 • Crane RTG-09 • Position: A04-18-04-03</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; align-items:flex-start; padding-bottom:14px; border-bottom:1px solid rgba(148,163,184,0.12);">
+            <span class="status-badge active" style="min-width:95px; justify-content:center;">CLEARED</span>
+            <div>
+              <div style="font-weight:600; color:#fff;">3. VASSCM Automated Customs Release</div>
+              <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">21/11/2026 09:10:12 • Chi cục Hải quan Cửa khẩu Cảng Hải Phòng KV3</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; align-items:flex-start;">
+            <span class="status-badge expected" style="min-width:95px; justify-content:center;">SCHEDULED</span>
+            <div>
+              <div style="font-weight:600; color:var(--cyan);">4. STS Crane Loading onto MSC AURORA (V.642E)</div>
+              <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">Est. 21/11/2026 21:30 • Berth 03 • Crane STS-03 • Stowage Bay 42</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Container Registry Table -->
+    <div class="table-panel" style="margin-top: 36px;">
+      <div class="table-toolbar">
+        <div>
+          <span style="font-family:var(--font-display); font-size:1.35rem; font-weight:700; text-transform:uppercase; color:#fff;">REAL-TIME CONTAINER TELEMETRY FEED</span>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--cyan);">
+          EDI CODECO / COARRI ACTIVE STREAM
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Container No</th>
+              <th>ISO / Type</th>
+              <th>Operator</th>
+              <th>Vessel / Voyage</th>
+              <th>Yard Location</th>
+              <th>Gross Weight</th>
+              <th>Customs VASSCM</th>
+              <th>TOS State</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-code">MSCU8492015</td>
+              <td>45G1 (40'HC)</td>
+              <td>MSC</td>
+              <td>MSC AURORA / 642E</td>
+              <td style="font-family:var(--font-mono); color:var(--gold-bright);">A04-18-04-03</td>
+              <td style="font-family:var(--font-mono);">28,450 KG</td>
+              <td><span style="color:#34d399; font-family:var(--font-mono); font-size:0.78rem;">✓ RELEASED</span></td>
+              <td><span class="status-badge in-yard">IN YARD</span></td>
+            </tr>
+            <tr>
+              <td class="mono-code">MSCU5190844</td>
+              <td>22G1 (20'DC)</td>
+              <td>MSC</td>
+              <td>MSC AURORA / 642E</td>
+              <td style="font-family:var(--font-mono); color:var(--gold-bright);">B02-09-02-04</td>
+              <td style="font-family:var(--font-mono);">19,200 KG</td>
+              <td><span style="color:#34d399; font-family:var(--font-mono); font-size:0.78rem;">✓ RELEASED</span></td>
+              <td><span class="status-badge active">DISCHARGED</span></td>
+            </tr>
+            <tr>
+              <td class="mono-code">MEDU7731902</td>
+              <td>45R1 (40'RF)</td>
+              <td>MSC</td>
+              <td>MSC CELESTINO / 418W</td>
+              <td style="font-family:var(--font-mono); color:var(--cyan);">R01-04-01-02 (-18.5°C)</td>
+              <td style="font-family:var(--font-mono);">29,800 KG</td>
+              <td><span style="color:#34d399; font-family:var(--font-mono); font-size:0.78rem;">✓ CLEARED</span></td>
+              <td><span class="status-badge active">REEFER ON</span></td>
+            </tr>
+            <tr>
+              <td class="mono-code">MAEU9024118</td>
+              <td>45G1 (40'HC)</td>
+              <td>MAERSK</td>
+              <td>MAERSK HANOI / 309S</td>
+              <td style="font-family:var(--font-mono); color:var(--text-secondary);">Smart Gate Lane 03</td>
+              <td style="font-family:var(--font-mono);">26,110 KG</td>
+              <td><span style="color:#34d399; font-family:var(--font-mono); font-size:0.78rem;">✓ RELEASED</span></td>
+              <td><span class="status-badge warning">GATE-OUT EIR</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-bottom" style="margin-top:0; padding-top:0; border-top:none;">
+      <div>&copy; 2026 Hai Phong Port TIL International Terminal Co., Ltd (HTIT) — Berth 3 &amp; 4 Lạch Huyện.</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">&larr; Back to Gateway Overview</a></div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

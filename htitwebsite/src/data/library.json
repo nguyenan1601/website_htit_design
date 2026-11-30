@@ -1,0 +1,103 @@
+{
+ "videos": {
+  "vi": [
+   {
+    "title": "Tiêu đề thư viện",
+    "youtube": "PLESJUW_giI",
+    "embed": "https://www.youtube.com/embed/PLESJUW_giI",
+    "thumb": "/wp-content/uploads/2025/10/550912122_122140216292814523_2794524355384678300_n.webp"
+   },
+   {
+    "title": "HTIT Chào Đón Chuyến Tàu Thương Mại Đầu Tiên MSC Makalu III",
+    "youtube": null,
+    "embed": "https://www.youtube.com/embed/VbsEcB5K8iirutYA",
+    "thumb": "/wp-content/uploads/2025/10/Screenshot_38.webp"
+   }
+  ],
+  "en": [
+   {
+    "title": "HTIT Welcomes the First MSC Makalu III Commercial Vessel",
+    "youtube": "jmXNEvqPvL8",
+    "embed": "https://www.youtube.com/embed/jmXNEvqPvL8",
+    "thumb": "/wp-content/uploads/2025/10/Screenshot_38.webp"
+   }
+  ]
+ },
+ "images": {
+  "vi": [
+   {
+    "src": "/wp-content/uploads/2025/10/6dfdd045ea9d61c3388c8-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/6dfdd045ea9d61c3388c8.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/46f7204b1a9391cdc8822-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/46f7204b1a9391cdc8822.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/39559ce8a6302d6e74214-1024x658.webp",
+    "full": "/wp-content/uploads/2025/10/39559ce8a6302d6e74214.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/a8c1047d3ea5b5fbecb43-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/a8c1047d3ea5b5fbecb43.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/c7a1d31ce9c4629a3bd56-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/c7a1d31ce9c4629a3bd56.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/ce7f02c5381db343ea0c5-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/ce7f02c5381db343ea0c5.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/d11e39a2037a8824d16b1-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/d11e39a2037a8824d16b1.webp"
+   }
+  ],
+  "en": [
+   {
+    "src": "/wp-content/uploads/2025/10/6dfdd045ea9d61c3388c8-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/6dfdd045ea9d61c3388c8.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/46f7204b1a9391cdc8822-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/46f7204b1a9391cdc8822.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/39559ce8a6302d6e74214-1024x658.webp",
+    "full": "/wp-content/uploads/2025/10/39559ce8a6302d6e74214.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/c7a1d31ce9c4629a3bd56-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/c7a1d31ce9c4629a3bd56.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/a8c1047d3ea5b5fbecb43-1024x768.webp",
+    "full": "/wp-content/uploads/2025/10/a8c1047d3ea5b5fbecb43.webp"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/552763150_122140723208814523_5925354172127868010_n-1024x576.jpg",
+    "full": "/wp-content/uploads/2025/10/552763150_122140723208814523_5925354172127868010_n.jpg"
+   },
+   {
+    "src": "/wp-content/uploads/2025/10/552823557_122140723166814523_2375329313691078153_n-1024x576.jpg",
+    "full": "/wp-content/uploads/2025/10/552823557_122140723166814523_2375329313691078153_n.jpg"
+   }
+  ]
+ },
+ "slides": [
+  {
+   "title": "HTIT Introduction 2025",
+   "file": "/wp-content/themes/news/images/HTIT_Introduction_2025.pptx",
+   "thumb": "/wp-content/themes/news/images/htitport.jpg"
+  }
+ ]
+}

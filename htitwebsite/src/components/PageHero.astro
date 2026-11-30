@@ -1,0 +1,28 @@
+---
+import Img from './Img.astro';
+import { routes, t, type Lang } from '../i18n/ui';
+interface Props {
+  lang: Lang;
+  title: string;
+  lead?: string;
+  image?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { lang, title, lead, image = '/images/banner-slider2.jpg', crumbs = [] } = Astro.props;
+const s = t(lang);
+---
+
+<section class="page-hero">
+  <div class="page-hero__img" data-parallax>
+    <Img src={image} alt="" loading="eager" fetchpriority="high" sizes="100vw" />
+  </div>
+  <div class="wrap">
+    <ol class="crumbs" aria-label={lang === 'vi' ? 'Đường dẫn' : 'Breadcrumb'}>
+      <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+      {crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
+    </ol>
+    <h1>{title}</h1>
+    {lead && <p>{lead}</p>}
+    <slot />
+  </div>
+</section>

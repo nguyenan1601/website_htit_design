@@ -1,0 +1,268 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { contact, routes, t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const vi = lang === 'vi';
+const title = vi ? 'Liên hệ' : 'Contact';
+// Contact Form 7 form #259 on the existing WordPress back end (same fields as the old form).
+const endpoint = import.meta.env.PUBLIC_CF7_ENDPOINT ?? 'https://htit.com.vn/wp-json/contact-form-7/v1/contact-forms/259/feedback';
+const L = vi
+  ? {
+      heading: 'Kết nối với chúng tôi ngay hôm nay',
+      formTitle: 'Để lại lời nhắn cho chúng tôi',
+      formLead: 'Nếu bạn có bất kỳ câu hỏi hoặc cần thêm thông tin, vui lòng điền vào form bên dưới và gửi cho chúng tôi.',
+      subject: 'Tiêu đề',
+      name: 'Họ và tên',
+      email: 'Email',
+      message: 'Tin nhắn của bạn',
+      send: 'Gửi tin nhắn',
+      sending: 'Đang gửi…',
+      ok: 'Đã gửi tin nhắn. HTIT sẽ phản hồi qua email của bạn.',
+      fail: 'Chưa gửi được tin nhắn. Vui lòng thử lại, hoặc gửi email trực tiếp tới htit@htit.com.vn.',
+      required: 'Vui lòng nhập trường này.',
+      badEmail: 'Email chưa đúng định dạng, ví dụ: ten@congty.com',
+      map: 'Bản đồ vị trí Cảng HTIT',
+    }
+  : {
+      heading: 'Get in touch with us today',
+      formTitle: 'Leave us a message',
+      formLead: 'If you have any questions or need more information, fill in the form below and send it to us.',
+      subject: 'Subject',
+      name: 'Full name',
+      email: 'Email',
+      message: 'Your message',
+      send: 'Send message',
+      sending: 'Sending…',
+      ok: 'Message sent. HTIT will reply to your email.',
+      fail: 'The message was not sent. Please try again, or email htit@htit.com.vn directly.',
+      required: 'Please fill in this field.',
+      badEmail: 'Enter an email like name@company.com',
+      map: 'Map of HTIT’s location',
+    };
+---
+
+<Base lang={lang} title={title} altHref={routes.contact[vi ? 'en' : 'vi']} description={s.address}>
+  <PageHero lang={lang} title={title} lead={L.heading} image="/images/buocdaytau.jpg" crumbs={[{ label: title }]} />
+
+  <section class="section">
+    <div class="wrap contact">
+      <div class="contact__info">
+        <ul class="info">
+          <li>
+            <Icon name="pin" />
+            <div><span>{s.addressLabel}</span><a href={contact.mapLink} target="_blank" rel="noopener">{s.address}</a></div>
+          </li>
+          <li>
+            <Icon name="headset" />
+            <div><span>{s.hotlineOps}</span><a class="big" href={`tel:${contact.hotlineOps.tel}`}>{contact.hotlineOps.display}</a></div>
+          </li>
+          <li>
+            <Icon name="phone" />
+            <div><span>{s.hotlineCommercial}</span><a class="big" href={`tel:${contact.hotlineCommercial.tel}`}>{contact.hotlineCommercial.display}</a></div>
+          </li>
+          <li>
+            <Icon name="clock" />
+            <div><span>{s.hours}</span><strong>{s.hoursValue}</strong></div>
+          </li>
+          <li>
+            <Icon name="mail" />
+            <div><span>{s.email}</span><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
+          </li>
+          <li>
+            <Icon name="chat" />
+            <div><span>Zalo</span><a href={contact.zalo} target="_blank" rel="noopener">0823 612 958</a></div>
+          </li>
+        </ul>
+      </div>
+
+      <form class="contact__form on-light" action={endpoint} method="post" novalidate data-endpoint={endpoint} data-msg={JSON.stringify(L)}>
+        <h2>{L.formTitle}</h2>
+        <p class="lead">{L.formLead}</p>
+        <input type="hidden" name="_wpcf7" value="259" />
+        <input type="hidden" name="_wpcf7_version" value="6.1.2" />
+        <input type="hidden" name="_wpcf7_locale" value={vi ? 'vi' : 'en_US'} />
+        <input type="hidden" name="_wpcf7_unit_tag" value="wpcf7-f259-o1" />
+        <input type="hidden" name="_wpcf7_container_post" value="0" />
+        <div class="field">
+          <label for="f-title">{L.subject}</label>
+          <input id="f-title" name="your-title" type="text" maxlength="400" required autocomplete="off" aria-describedby="e-title" />
+          <span class="err" id="e-title"></span>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="f-name">{L.name}</label>
+            <input id="f-name" name="your-name" type="text" maxlength="400" required autocomplete="name" aria-describedby="e-name" />
+            <span class="err" id="e-name"></span>
+          </div>
+          <div class="field">
+            <label for="f-email">{L.email}</label>
+            <input id="f-email" name="email-name" type="email" maxlength="400" required autocomplete="email" aria-describedby="e-email" />
+            <span class="err" id="e-email"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-msg">{L.message}</label>
+          <textarea id="f-msg" name="your-message" maxlength="2000" required aria-describedby="e-msg"></textarea>
+          <span class="err" id="e-msg"></span>
+        </div>
+        <div class="form-status" role="status" aria-live="polite" hidden></div>
+        <button class="btn" type="submit">{L.send}<Icon name="arrow" /></button>
+      </form>
+    </div>
+  </section>
+
+  <section class="map" aria-label={L.map}>
+    <iframe src={contact.mapEmbed} title={L.map} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 3rem 5rem;
+    align-items: start;
+  }
+  .info {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .info li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 1rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .info li:first-child {
+    border-top: 2px solid var(--ink);
+  }
+  .info :global(svg) {
+    width: 24px;
+    height: 24px;
+    color: var(--blue);
+    margin-top: 0.2rem;
+  }
+  .info span {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--steel);
+    margin-bottom: 0.15rem;
+  }
+  .info a {
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .info a:hover {
+    color: var(--blue-strong);
+    text-decoration: underline;
+  }
+  .info a.big {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .contact__form {
+    display: grid;
+    gap: 1.1rem;
+    padding: clamp(1.25rem, 1rem + 2vw, 2.5rem);
+    background: var(--fog);
+    border-radius: var(--radius);
+  }
+  .contact__form h2 {
+    font-size: var(--step-4);
+  }
+  .contact__form .lead {
+    color: var(--steel);
+    margin: 0 0 0.5rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .contact__form .btn {
+    justify-self: start;
+  }
+  .contact__form .btn[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .map iframe {
+    width: 100%;
+    height: 460px;
+    border: 0;
+    display: block;
+    filter: saturate(0.85);
+  }
+  @media (max-width: 900px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.contact__form')!;
+  const msg = JSON.parse(form.dataset.msg!);
+  const status = form.querySelector<HTMLElement>('.form-status')!;
+  const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=hidden]), textarea')];
+
+  const check = (f: HTMLInputElement | HTMLTextAreaElement) => {
+    const err = document.getElementById(f.getAttribute('aria-describedby')!)!;
+    let m = '';
+    if (!f.value.trim()) m = msg.required;
+    else if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim())) m = msg.badEmail;
+    err.textContent = m;
+    f.setAttribute('aria-invalid', m ? 'true' : 'false');
+    return !m;
+  };
+  fields.forEach((f) => f.addEventListener('blur', () => f.value && check(f)));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const bad = fields.filter((f) => !check(f));
+    if (bad.length) {
+      bad[0].focus();
+      return;
+    }
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.firstChild!.textContent = msg.sending;
+    status.hidden = true;
+    try {
+      const res = await fetch(form.dataset.endpoint!, { method: 'POST', body: new FormData(form) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.status === 'mail_sent') {
+        status.dataset.state = 'ok';
+        status.textContent = msg.ok;
+        form.reset();
+      } else {
+        status.dataset.state = 'error';
+        status.textContent = data.message || msg.fail;
+      }
+    } catch {
+      status.dataset.state = 'error';
+      status.textContent = msg.fail;
+    }
+    status.hidden = false;
+    btn.disabled = false;
+    btn.firstChild!.textContent = label;
+  });
+</script>

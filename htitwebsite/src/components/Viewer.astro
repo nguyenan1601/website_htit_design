@@ -1,0 +1,121 @@
+---
+/**
+ * One shared <dialog> for YouTube videos ([data-video="<youtube id>"]) and image
+ * galleries ([data-lightbox="<group>"] href=full image). Keyboard: Esc closes, ←/→ browse.
+ */
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/ui';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<dialog class="viewer" aria-label={lang === 'vi' ? 'Trình xem' : 'Viewer'} data-close-label={lang === 'vi' ? 'Đóng' : 'Close'}>
+  <button class="viewer__close" type="button" data-close><Icon name="close" />{lang === 'vi' ? 'Đóng' : 'Close'}</button>
+  <div class="viewer__body"></div>
+  <div class="viewer__nav" hidden>
+    <button type="button" data-prev aria-label={lang === 'vi' ? 'Ảnh trước' : 'Previous image'}>‹</button>
+    <span class="viewer__count" aria-live="polite"></span>
+    <button type="button" data-next aria-label={lang === 'vi' ? 'Ảnh sau' : 'Next image'}>›</button>
+  </div>
+</dialog>
+
+<style>
+  .viewer__nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .viewer__nav[hidden] {
+    display: none;
+  }
+  .viewer__nav button {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    color: #fff;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .viewer__nav button:hover {
+    border-color: var(--sand);
+    color: var(--sand);
+  }
+  .viewer__count {
+    min-width: 4em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.viewer')!;
+  const body = dlg.querySelector<HTMLElement>('.viewer__body')!;
+  const nav = dlg.querySelector<HTMLElement>('.viewer__nav')!;
+  const count = dlg.querySelector<HTMLElement>('.viewer__count')!;
+  let gallery: HTMLAnchorElement[] = [];
+  let index = 0;
+  let opener: HTMLElement | null = null;
+
+  const showImage = () => {
+    const a = gallery[index];
+    body.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = a.href;
+    img.alt = a.querySelector('img')?.alt || '';
+    body.appendChild(img);
+    count.textContent = `${index + 1} / ${gallery.length}`;
+  };
+  const open = () => {
+    dlg.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  };
+  dlg.addEventListener('close', () => {
+    body.innerHTML = '';
+    document.documentElement.style.overflow = '';
+    opener?.focus();
+  });
+  dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+  dlg.querySelector('[data-prev]')!.addEventListener('click', () => {
+    index = (index - 1 + gallery.length) % gallery.length;
+    showImage();
+  });
+  dlg.querySelector('[data-next]')!.addEventListener('click', () => {
+    index = (index + 1) % gallery.length;
+    showImage();
+  });
+  dlg.addEventListener('keydown', (e) => {
+    if (nav.hidden) return;
+    if (e.key === 'ArrowLeft') (dlg.querySelector('[data-prev]') as HTMLButtonElement).click();
+    if (e.key === 'ArrowRight') (dlg.querySelector('[data-next]') as HTMLButtonElement).click();
+  });
+
+  document.addEventListener('click', (e) => {
+    const v = (e.target as HTMLElement).closest<HTMLElement>('[data-video]');
+    if (v) {
+      e.preventDefault();
+      opener = v;
+      nav.hidden = true;
+      body.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.video}?autoplay=1&rel=0" title="${v.dataset.title || 'Video'}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      open();
+      return;
+    }
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (a) {
+      e.preventDefault();
+      opener = a;
+      gallery = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`)];
+      index = gallery.indexOf(a);
+      nav.hidden = gallery.length < 2;
+      showImage();
+      open();
+    }
+  });
+</script>

@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base lang="vi" title="Không tìm thấy trang" altHref="/en/">
+  <section class="nf">
+    <div class="wrap">
+      <p class="figure-num">404</p>
+      <h1>Không tìm thấy trang này</h1>
+      <p lang="en">This page could not be found.</p>
+      <p>Trang có thể đã được chuyển sang địa chỉ mới khi website được làm lại.</p>
+      <div class="acts">
+        <a class="btn btn--sand" href="/">Về trang chủ<Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href="/tin-tuc-su-kien/">Tin tức</a>
+        <a class="btn btn--ghost" href="/en/" lang="en">English home</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    background: var(--night);
+    color: #fff;
+    min-height: 80vh;
+    display: grid;
+    align-items: center;
+    padding: calc(var(--header-h) + 3rem) 0 4rem;
+  }
+  .nf .figure-num {
+    color: var(--sand);
+    margin: 0 0 1rem;
+  }
+  .nf h1 {
+    font-size: var(--step-5);
+    margin-bottom: 1rem;
+  }
+  .nf p {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+</style>

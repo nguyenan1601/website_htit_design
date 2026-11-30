@@ -1,0 +1,268 @@
+---
+import Img from '../components/Img.astro';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { contact, routes, t, type Lang } from '../i18n/ui';
+import { servicePage } from '../i18n/content';
+import { groups, services, serviceUrl, type Service } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+  service: Service;
+}
+const { lang, service } = Astro.props;
+const s = t(lang);
+const sp = servicePage[lang];
+const other: Lang = lang === 'vi' ? 'en' : 'vi';
+const idx = services.indexOf(service);
+const next = services[(idx + 1) % services.length];
+---
+
+<Base
+  lang={lang}
+  title={service.title[lang]}
+  description={service.body[lang][0]}
+  image={service.image}
+  altHref={serviceUrl(service, other)}
+>
+  <PageHero
+    lang={lang}
+    title={service.title[lang]}
+    image={service.image}
+    crumbs={[{ label: sp.title, href: routes.services[lang] }, { label: s.groups[service.group as keyof typeof s.groups] }]}
+  />
+
+  <section class="section">
+    <div class="wrap detail">
+      <article class="detail__main">
+        <figure class="detail__img">
+          <Img src={service.image} alt={service.title[lang]} loading="eager" sizes="(max-width: 900px) 100vw, 66vw" />
+        </figure>
+        <h2>{sp.description}</h2>
+        <div class="detail__text">
+          {service.body[lang].map((p) => <p>{p}</p>)}
+        </div>
+        <a class="next" href={serviceUrl(next, lang)}>
+          <span>{sp.next}</span>
+          <strong>{next.title[lang]}</strong>
+          <Icon name="arrow" />
+        </a>
+      </article>
+
+      <aside class="detail__side">
+        <nav aria-label={sp.list}>
+          <h2>{sp.list}</h2>
+          {
+            groups.map((g) => (
+              <div class="side-group">
+                <h3>{s.groups[g]}</h3>
+                <ul>
+                  {services
+                    .filter((x) => x.group === g)
+                    .map((x) => (
+                      <li>
+                        <a href={serviceUrl(x, lang)} aria-current={x === service ? 'page' : undefined}>
+                          {x.title[lang]}
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))
+          }
+        </nav>
+        <div class="side-help">
+          <h2>{sp.supportCenter}</h2>
+          <p><span>{s.hotlineOps}</span><a href={`tel:${contact.hotlineOps.tel}`}>{contact.hotlineOps.display}</a></p>
+          <p><span>{s.hotlineCommercial}</span><a href={`tel:${contact.hotlineCommercial.tel}`}>{contact.hotlineCommercial.display}</a></p>
+          <p><span>{sp.contact}</span><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap cta__inner">
+      <div>
+        <h2>{sp.ctaTitle}</h2>
+        <p>{sp.ctaText}</p>
+      </div>
+      <a class="btn btn--sand" href={routes.contact[lang]}>{sp.ctaButton}<Icon name="arrow" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 3rem 4rem;
+    align-items: start;
+  }
+  .detail__img {
+    margin: 0 0 2.5rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+  }
+  .detail__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .detail__main h2 {
+    font-size: var(--step-4);
+    margin-bottom: 1.25rem;
+  }
+  .detail__text {
+    max-width: 68ch;
+  }
+  .detail__text p {
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: #2a3a52;
+  }
+  .next {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 1rem;
+    align-items: center;
+    margin-top: 3rem;
+    padding: 1.4rem 0;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+  }
+  .next span {
+    font-size: 0.88rem;
+    color: var(--steel);
+  }
+  .next strong {
+    grid-row: 2;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .next :global(svg) {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    width: 28px;
+    height: 28px;
+    color: var(--blue);
+    transition: transform 0.25s var(--ease);
+  }
+  .next:hover :global(svg) {
+    transform: translateX(4px);
+  }
+  .next:hover strong {
+    color: var(--blue-strong);
+  }
+
+  .detail__side {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .detail__side h2 {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin-bottom: 0.75rem;
+  }
+  .detail__side nav,
+  .side-help {
+    padding: 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .side-group + .side-group {
+    margin-top: 1rem;
+  }
+  .side-group h3 {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--steel);
+    margin-bottom: 0.3rem;
+  }
+  .side-group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .side-group a {
+    display: block;
+    padding: 0.35rem 0 0.35rem 0.75rem;
+    border-left: 2px solid var(--line);
+    text-decoration: none;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .side-group a:hover {
+    color: var(--blue-strong);
+    border-left-color: var(--blue);
+  }
+  .side-group a[aria-current='page'] {
+    border-left-color: var(--sand-deep);
+    font-weight: 700;
+    color: var(--night);
+  }
+  .side-help {
+    background: var(--night);
+    color: #fff;
+    border-color: var(--night);
+  }
+  .side-help p {
+    display: grid;
+    margin: 0 0 0.9rem;
+  }
+  .side-help span {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .side-help a {
+    color: var(--sand);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 1.05rem;
+  }
+  .side-help a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 960px) {
+    .detail {
+      grid-template-columns: 1fr;
+    }
+    .detail__side {
+      position: static;
+    }
+  }
+
+  .cta {
+    background: var(--night);
+    color: #fff;
+    border-top: 1px solid var(--line-dark);
+  }
+  .cta__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 3.5rem;
+  }
+  .cta h2 {
+    font-size: var(--step-5);
+    color: var(--sand);
+  }
+  .cta p {
+    margin: 0.5rem 0 0;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.82);
+  }
+</style>

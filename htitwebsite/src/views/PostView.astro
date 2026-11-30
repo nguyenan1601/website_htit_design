@@ -1,0 +1,177 @@
+---
+import Img from '../components/Img.astro';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { routes, t, type Lang } from '../i18n/ui';
+import { formatDate, postKind, postsFor, stripHtml, type Post } from '../lib/data';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const lang = post.lang as Lang;
+const s = t(lang);
+const related = postsFor(lang)
+  .filter((p) => p.id !== post.id)
+  .slice(0, 3);
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+const desc = post.excerpt || stripHtml(post.content).slice(0, 180);
+// the image is only repeated as a hero if the post body does not already open with it
+const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w+$/, '')) : true;
+---
+
+<Base lang={lang} title={post.title} description={desc} image={post.image ?? undefined} altHref={routes.news[lang === 'vi' ? 'en' : 'vi']} type="article">
+  <header class="post-head">
+    <div class="wrap">
+      <ol class="crumbs">
+        <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+        <li><a href={routes.news[lang]}>{s.nav.news}</a></li>
+      </ol>
+      <p class="post-meta">
+        <span class="kind">{postKind(post, lang)}</span>
+        <time datetime={post.date}>{formatDate(post.date, lang)}</time>
+      </p>
+      <h1>{post.title}</h1>
+    </div>
+  </header>
+
+  <article class="section post">
+    <div class="wrap post__grid">
+      <div class="post__body">
+        {
+          post.image && !bodyHasImage && (
+            <figure class="post__cover">
+              <Img src={post.image} alt="" loading="eager" fetchpriority="high" sizes="(max-width: 960px) 100vw, 960px" />
+            </figure>
+          )
+        }
+        <div class="prose" set:html={post.content} />
+      </div>
+      <aside class="post__aside">
+        <a class="link-arrow back" href={routes.news[lang]}><Icon name="arrow" class="flip" />{s.backToNews}</a>
+        <p class="share-title">{s.share}</p>
+        <ul class="share">
+          <li>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+          </li>
+          <li>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+          </li>
+          <li>
+            <a href={`mailto:?subject=${encodeURIComponent(post.title)}&body=${encodeURIComponent(url)}`} aria-label="Email"><Icon name="mail" /></a>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section section--fog">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>{s.relatedNews}</h2>
+          </div>
+          <div class="news-grid">
+            {related.map((p) => (
+              <NewsCard post={p} lang={lang} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .post-head {
+    background: var(--night);
+    color: #fff;
+    padding: calc(var(--header-h) + 3rem) 0 3rem;
+  }
+  .post-head h1 {
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem);
+    line-height: 1.04;
+    max-width: 24ch;
+  }
+  .post-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 1rem;
+  }
+  .post-meta .kind {
+    color: var(--sand);
+    font-weight: 600;
+  }
+  .post__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 3rem;
+    align-items: start;
+  }
+  .post__cover {
+    margin: 0 0 2rem;
+    max-width: 72ch;
+  }
+  .post__cover img {
+    border-radius: var(--radius);
+    width: 100%;
+  }
+  .post__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: 0.75rem;
+  }
+  .back :global(.flip) {
+    transform: rotate(180deg);
+  }
+  .share-title {
+    margin: 1.25rem 0 0;
+    font-size: 0.88rem;
+    color: var(--steel);
+  }
+  .share {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .share a {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--ink);
+  }
+  .share a:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .share :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  @media (max-width: 900px) {
+    .post__grid {
+      grid-template-columns: 1fr;
+    }
+    .post__aside {
+      position: static;
+      order: -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .share-title {
+      display: none;
+    }
+  }
+</style>

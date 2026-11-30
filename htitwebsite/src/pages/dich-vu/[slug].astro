@@ -1,0 +1,11 @@
+---
+import V from '../../views/ServiceDetail.astro';
+import { services } from '../../lib/data';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug.vi }, props: { service } }));
+}
+const { service } = Astro.props;
+---
+
+<V lang="vi" service={service} />

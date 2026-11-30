@@ -1,0 +1,278 @@
+---
+import Img from '../components/Img.astro';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Viewer from '../components/Viewer.astro';
+import { contact, routes, t, type Lang } from '../i18n/ui';
+import { library, videosFor } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const vi = lang === 'vi';
+const videos = videosFor(lang);
+const images = library.images[lang];
+const slides = library.slides;
+const title = vi ? 'Thư viện' : 'Library';
+const tabs = [
+  { id: 'video', label: 'Video', icon: 'play' },
+  { id: vi ? 'hinh-anh' : 'images', label: vi ? 'Hình ảnh' : 'Images', icon: 'image' },
+  { id: 'slide', label: 'Slide', icon: 'slides' },
+];
+---
+
+<Base lang={lang} title={title} altHref={routes.library[vi ? 'en' : 'vi']}>
+  <PageHero
+    lang={lang}
+    title={title}
+    lead={vi ? 'Video, hình ảnh và tài liệu giới thiệu về Cảng HTIT.' : 'Videos, photos and presentations about HTIT.'}
+    image="/images/laidattau.jpg"
+    crumbs={[{ label: title }]}
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="chip-row" role="tablist" aria-label={title} data-tabs>
+        {
+          tabs.map((tb, i) => (
+            <button class="chip" role="tab" id={`tab-${tb.id}`} aria-controls={`panel-${tb.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={tb.id}>
+              {tb.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div role="tabpanel" id="panel-video" aria-labelledby="tab-video" data-panel="video">
+        <ul class="videos">
+          {
+            videos.map((v) => (
+              <li>
+                <button class="video" type="button" data-video={v.youtube} data-title={v.title}>
+                  <span class="video__thumb">
+                    {v.thumb && <Img src={v.thumb} alt="" sizes="(max-width: 760px) 100vw, 33vw" />}
+                    <span class="video__play"><Icon name="play" /></span>
+                  </span>
+                  <span class="video__title">{v.title}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="more">
+          <a class="link-arrow" href={contact.youtube} target="_blank" rel="noopener">
+            {vi ? 'Xem thêm trên kênh YouTube HTIT' : 'More on the HTIT YouTube channel'}<Icon name="arrow-up-right" />
+          </a>
+        </p>
+      </div>
+
+      <div role="tabpanel" id={`panel-${tabs[1].id}`} aria-labelledby={`tab-${tabs[1].id}`} data-panel={tabs[1].id} hidden>
+        <ul class="gallery">
+          {
+            images.map((im, i) => (
+              <li>
+                <a href={im.full} data-lightbox="library">
+                  <Img src={im.src} alt={`${vi ? 'Hình ảnh Cảng HTIT' : 'HTIT photo'} ${i + 1}`} sizes="(max-width: 760px) 50vw, 25vw" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div role="tabpanel" id="panel-slide" aria-labelledby="tab-slide" data-panel="slide" hidden>
+        <ul class="slides">
+          {
+            slides.map((sl) => (
+              <li class="slide">
+                <Img src={sl.thumb} alt="" sizes="(max-width: 760px) 100vw, 40vw" />
+                <div class="slide__body">
+                  <h2>{sl.title}</h2>
+                  <p>{vi ? "Tệp PowerPoint, 18 MB" : "PowerPoint file, 18 MB"}</p>
+                  <div class="slide__actions">
+                    <a
+                      class="btn"
+                      href={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(new URL(sl.file, Astro.site).toString())}`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <Icon name="eye" />
+                      {s.view}
+                    </a>
+                    <a class="btn btn--ghost on-light" href={sl.file} download>
+                      <Icon name="download" />
+                      {s.download}
+                    </a>
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+  <Viewer lang={lang} />
+</Base>
+
+<style>
+  .videos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 2rem;
+  }
+  .video {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .video__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--night);
+  }
+  .video__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease), opacity 0.3s;
+  }
+  .video:hover .video__thumb img {
+    transform: scale(1.04);
+    opacity: 0.85;
+  }
+  .video__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--sand);
+    color: var(--night);
+    transition: transform 0.3s var(--ease);
+  }
+  .video__play :global(svg) {
+    width: 30px;
+    height: 30px;
+    fill: currentColor;
+    margin-left: 4px;
+  }
+  .video:hover .video__play {
+    transform: scale(1.08);
+  }
+  .video__title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+  .more {
+    margin-top: 2.5rem;
+  }
+  .gallery {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 3 280px;
+    column-gap: 1rem;
+  }
+  .gallery li {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+  .gallery a {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  .gallery img {
+    width: 100%;
+    transition: transform 0.7s var(--ease);
+  }
+  .gallery a:hover img {
+    transform: scale(1.03);
+  }
+  .slides {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .slide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .slide img {
+    border-radius: 2px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .slide h2 {
+    font-size: var(--step-4);
+    margin-bottom: 0.5rem;
+  }
+  .slide p {
+    color: var(--steel);
+  }
+  .slide__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .slide .btn--ghost {
+    color: var(--blue-strong);
+  }
+  @media (max-width: 760px) {
+    .slide {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const tablist = document.querySelector<HTMLElement>('[data-tabs]')!;
+  const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const select = (id: string, focus = false) => {
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
+  };
+  tablist.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[role=tab]');
+    if (!t) return;
+    select(t.dataset.tab!);
+    history.replaceState(null, '', '#' + t.dataset.tab);
+  });
+  tablist.addEventListener('keydown', (e) => {
+    const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length].dataset.tab!, true);
+    if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length].dataset.tab!, true);
+  });
+  const hash = location.hash.slice(1);
+  if (tabs.some((t) => t.dataset.tab === hash)) select(hash);
+</script>

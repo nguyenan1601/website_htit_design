@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services &amp; Tariff — HTIT PORT | Dịch vụ Khai thác Cảng &amp; Biểu cước</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Floating Glass Navbar -->
+  <header class="site-header">
+    <nav class="navbar-pill" aria-label="Main Navigation">
+      <a href="index.html" class="brand-logo">
+        <span class="htit">HTIT</span>
+        <span class="port">PORT</span>
+        <span class="brand-badge">BERTH 3 &amp; 4</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="datahub.html">DataHub</a></li>
+        <li><a href="services.html" class="active">Services</a></li>
+        <li><a href="schedules.html">Schedules</a></li>
+        <li><a href="operations.html">Operations</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-switch">VI / EN</button>
+        <a href="eport-login.html" class="btn-eport-login">e-Port Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Subpage Hero Banner -->
+  <section class="subpage-hero">
+    <div class="subpage-hero-inner">
+      <div>
+        <div class="section-kicker">Deep-Water Maritime Solutions</div>
+        <h1 class="section-title" style="font-size: clamp(2.4rem, 4.5vw, 3.8rem);">TERMINAL SERVICES &amp; PUBLIC TARIFF</h1>
+        <p class="section-desc" style="max-width: 680px; margin-top: 10px;">
+          Dịch vụ khai thác cầu bến nước sâu tiêu chuẩn quốc tế của TIL / MSC &amp; Cảng Hải Phòng, đi kèm công cụ ước tính cước phí nâng hạ, lưu bãi minh bạch.
+        </p>
+      </div>
+      <div>
+        <a href="#tariffCalculator" class="btn-eport-login">Công cụ tính cước tự động &darr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Service Pillars -->
+  <section class="section-block" style="padding-top: 48px;">
+    <div class="grid-3">
+      <div class="tech-card">
+        <span class="status-badge expected" style="margin-bottom:14px;">SERVICE 01 // STEWARDSHIP</span>
+        <h3 style="font-family:var(--font-display); font-size:1.7rem; color:#fff; text-transform:uppercase; margin-bottom:10px;">Khai thác Tàu mẹ Siêu trọng tải</h3>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:18px;">
+          Xếp dỡ container cho tàu mẹ tuyến xa (Trans-Pacific &amp; Asia-Europe) trọng tải đến 165.000 DWT với 8 cẩu bờ STS Mitsui E&amp;S tầm với 24 hàng container, năng suất trên 33.5 moves/giờ/cẩu.
+        </p>
+        <div class="stat-meta">
+          <span>Max Draft: -16.0m</span>
+          <span style="color:var(--cyan); font-family:var(--font-mono);">Twin-Lift / Tandem</span>
+        </div>
+      </div>
+
+      <div class="tech-card gold-accent">
+        <span class="status-badge warning" style="margin-bottom:14px;">SERVICE 02 // REEFER &amp; OOG</span>
+        <h3 style="font-family:var(--font-display); font-size:1.7rem; color:#fff; text-transform:uppercase; margin-bottom:10px;">Bãi Container Lạnh &amp; Hàng Dự Án</h3>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:18px;">
+          Hệ thống 960 ổ cắm điện lạnh Reefer giám sát nhiệt độ tự động IoT 24/7, dịch vụ PTI, cùng năng lực xếp dỡ hàng siêu trường siêu trọng (Out-of-Gauge / Breakbulk).
+        </p>
+        <div class="stat-meta">
+          <span>960 Reefer Plugs</span>
+          <span style="color:var(--gold-bright); font-family:var(--font-mono);">IoT Thermal Monitor</span>
+        </div>
+      </div>
+
+      <div class="tech-card">
+        <span class="status-badge active" style="margin-bottom:14px;">SERVICE 03 // INTERMODAL</span>
+        <h3 style="font-family:var(--font-display); font-size:1.7rem; color:#fff; text-transform:uppercase; margin-bottom:10px;">Bến Sà Lan &amp; Kết Nối Hậu Phương</h3>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:18px;">
+          Cầu bến sà lan chuyên biệt dài 150m với 2 cẩu bờ phục vụ trung chuyển đường thủy nội địa đi Hà Nội, Bắc Ninh, Hải Dương, Quảng Ninh nhanh chóng, giảm tải đường bộ.
+        </p>
+        <div class="stat-meta">
+          <span>150m Barge Quay</span>
+          <span style="color:#34d399; font-family:var(--font-mono);">3,000 DWT Barges</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Tariff & Storage Fee Estimator -->
+    <div id="tariffCalculator" class="grid-2" style="margin-top: 44px;">
+      <div class="tech-card gold-accent">
+        <div class="section-kicker">Interactive Fee Estimator</div>
+        <h2 style="font-family:var(--font-display); font-size:1.95rem; text-transform:uppercase; margin-bottom:14px;">CÔNG CỤ ƯỚC TÍNH CƯỚC NÂNG HẠ &amp; LƯU BÃI</h2>
+        <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:20px;">
+          Tính nhanh chi phí tác nghiệp nâng/hạ tại bãi (Lift-on/Lift-off), phí lưu bãi sau thời gian miễn phí và phụ phí điện lạnh theo biểu cước niêm yết của HTIT.
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div>
+            <label style="display:block; font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px;">LOẠI CONTAINER (ISO SIZE)</label>
+            <select id="calcSize" style="width:100%; background:#050c18; color:#fff; border:1px solid var(--border-subtle); padding:10px 12px; border-radius:6px; font-family:var(--font-sans);">
+              <option value="20">20' Dry Standard (20DC)</option>
+              <option value="40" selected>40' High Cube (40HC)</option>
+              <option value="40RF">40' Reefer Lạnh (40RF)</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block; font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px;">PHƯƠNG ÁN TÁC NGHIỆP</label>
+            <select id="calcType" style="width:100%; background:#050c18; color:#fff; border:1px solid var(--border-subtle); padding:10px 12px; border-radius:6px; font-family:var(--font-sans);">
+              <option value="import">Giao Hàng Nhập (Bãi &rarr; Xe)</option>
+              <option value="export">Hạ Hàng Xuất (Xe &rarr; Bãi)</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block; font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px;">SỐ LƯỢNG CONTAINER</label>
+            <input type="number" id="calcQty" value="2" min="1" max="500" style="width:100%; background:#050c18; color:#fff; border:1px solid var(--border-subtle); padding:10px 12px; border-radius:6px; font-family:var(--font-mono);" />
+          </div>
+
+          <div>
+            <label style="display:block; font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px;">SỐ NGÀY LƯU BÃI</label>
+            <input type="number" id="calcDays" value="5" min="1" max="90" style="width:100%; background:#050c18; color:#fff; border:1px solid var(--border-subtle); padding:10px 12px; border-radius:6px; font-family:var(--font-mono);" />
+          </div>
+        </div>
+
+        <button type="button" onclick="calculateHTITTariff()" class="btn-gold-search" style="width:100%; margin-top:18px; padding:12px;">Tính Cước Phí Dự Kiến (VNĐ)</button>
+
+        <div id="tariffResultBox" style="margin-top:18px; background:rgba(4,10,20,0.9); border:1px solid rgba(0,210,255,0.35); border-radius:8px; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary);">TỔNG CƯỚC DỰ KIẾN (ĐÃ GỒM VAT 8%)</span>
+            <span id="tariffTotalDisplay" style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--gold-bright);">4,665,600 VNĐ</span>
+          </div>
+          <div id="tariffBreakdown" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); margin-top:6px;">
+            Cước nâng/hạ: 3,800,000 VNĐ • Phí lưu bãi (vượt miễn phí): 520,000 VNĐ • VAT (8%): 345,600 VNĐ
+          </div>
+        </div>
+      </div>
+
+      <!-- Public Tariff Reference Table -->
+      <div class="table-panel">
+        <div class="table-toolbar">
+          <span style="font-family:var(--font-display); font-size:1.3rem; font-weight:700; color:#fff;">BIỂU CƯỚC DỊCH VỤ TIÊU CHUẨN (THAM KHẢO)</span>
+          <span class="status-badge expected">TT 12/2024/TT-BGTVT</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Hạng mục Dịch vụ</th>
+                <th>Cont 20'</th>
+                <th>Cont 40'</th>
+                <th>Cont 45'</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Hạ container hàng xuất (Xe &rarr; Bãi)</td>
+                <td class="mono-code">1,150,000 đ</td>
+                <td class="mono-code">1,900,000 đ</td>
+                <td class="mono-code">2,250,000 đ</td>
+              </tr>
+              <tr>
+                <td>Giao container hàng nhập (Bãi &rarr; Xe)</td>
+                <td class="mono-code">1,150,000 đ</td>
+                <td class="mono-code">1,900,000 đ</td>
+                <td class="mono-code">2,250,000 đ</td>
+              </tr>
+              <tr>
+                <td>Đảo chuyển kiểm hóa Hải quan tại bãi</td>
+                <td class="mono-code">780,000 đ</td>
+                <td class="mono-code">1,320,000 đ</td>
+                <td class="mono-code">1,600,000 đ</td>
+              </tr>
+              <tr>
+                <td>Lưu bãi container khô (sau ngày miễn phí)</td>
+                <td class="mono-code">65,000 đ/ngày</td>
+                <td class="mono-code">130,000 đ/ngày</td>
+                <td class="mono-code">160,000 đ/ngày</td>
+              </tr>
+              <tr>
+                <td>Cắm điện &amp; Giám sát Container Lạnh</td>
+                <td class="mono-code">720,000 đ/ngày</td>
+                <td class="mono-code">1,050,000 đ/ngày</td>
+                <td class="mono-code">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-bottom" style="margin-top:0; padding-top:0; border-top:none;">
+      <div>&copy; 2026 Hai Phong Port TIL International Terminal Co., Ltd (HTIT) — Berth 3 &amp; 4 Lạch Huyện.</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">&larr; Back to Gateway Overview</a></div>
+    </div>
+  </footer>
+
+  <script>
+    function calculateHTITTariff() {
+      const size = document.getElementById("calcSize").value;
+      const qty = Math.max(1, parseInt(document.getElementById("calcQty").value || "1", 10));
+      const days = Math.max(1, parseInt(document.getElementById("calcDays").value || "1", 10));
+
+      let liftRate = size === "20" ? 1150000 : 1900000;
+      let storageRate = size === "20" ? 65000 : 130000;
+      let reeferRate = size === "40RF" ? 1050000 : 0;
+
+      const freeDays = 3;
+      const chargeableDays = Math.max(0, days - freeDays);
+
+      const liftCost = liftRate * qty;
+      const storageCost = chargeableDays * storageRate * qty + (reeferRate * days * qty);
+      const subTotal = liftCost + storageCost;
+      const vat = Math.round(subTotal * 0.08);
+      const grandTotal = subTotal + vat;
+
+      document.getElementById("tariffTotalDisplay").textContent = grandTotal.toLocaleString("en-US") + " VNĐ";
+      document.getElementById("tariffBreakdown").textContent =
+        `Cước nâng/hạ: ${liftCost.toLocaleString("en-US")} VNĐ • Lưu bãi & Điện lạnh: ${storageCost.toLocaleString("en-US")} VNĐ • VAT (8%): ${vat.toLocaleString("en-US")} VNĐ`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+---
+import Img from '../components/Img.astro';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { routes, t, type Lang } from '../i18n/ui';
+import { servicePage } from '../i18n/content';
+import { groups, services, serviceUrl } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const sp = servicePage[lang];
+const zone = {
+  vi: { maritime: 'Trên luồng và vùng nước', wharf: 'Tại cầu bến', yard: 'Trong bãi', gate: 'Tại cổng cảng' },
+  en: { maritime: 'In the fairway', wharf: 'At the quay', yard: 'In the yard', gate: 'At the gate' },
+}[lang];
+---
+
+<Base lang={lang} title={sp.title} altHref={routes.services[lang === 'vi' ? 'en' : 'vi']} description={sp.lead}>
+  <PageHero lang={lang} title={sp.title} lead={sp.lead} image="/images/docontainer.jpg" crumbs={[{ label: sp.title }]} />
+
+  <div class="zones">
+    {
+      groups.map((g, gi) => (
+        <section class="zone section" id={g} aria-labelledby={`z-${g}`}>
+          <div class="wrap zone__grid">
+            <header class="zone__head">
+              <p class="zone__step">
+                <span>{gi + 1}</span>
+                {zone[g]}
+              </p>
+              <h2 id={`z-${g}`}>{s.groups[g]}</h2>
+            </header>
+            <ul class="zone__list">
+              {services
+                .filter((x) => x.group === g)
+                .map((x) => (
+                  <li>
+                    <a class="svc" href={serviceUrl(x, lang)}>
+                      <div class="svc__img">
+                        <Img src={x.image} alt="" sizes="(max-width: 760px) 100vw, 33vw" />
+                      </div>
+                      <div class="svc__body">
+                        <h3>{x.title[lang]}</h3>
+                        <p>{x.body[lang][0]}</p>
+                        <span class="link-arrow">
+                          {s.readMore}
+                          <Icon name="arrow" />
+                        </span>
+                      </div>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .zone:nth-child(even) {
+    background: var(--fog);
+  }
+  .zone__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 2fr);
+    gap: 2rem 4rem;
+  }
+  .zone__head {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    align-self: start;
+  }
+  .zone__step {
+    font-size: 0.92rem;
+    color: var(--steel);
+    margin-bottom: 0.75rem;
+  }
+  .zone__step {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .zone__step span {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: var(--blue);
+  }
+  .zone__head h2 {
+    font-size: var(--step-5);
+  }
+  .zone__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .svc {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1.5rem;
+    padding: 1rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.25s var(--ease);
+  }
+  .svc:hover {
+    border-color: var(--blue);
+  }
+  .svc__img {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .svc__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease);
+  }
+  .svc:hover .svc__img img {
+    transform: scale(1.05);
+  }
+  .svc h3 {
+    font-size: var(--step-3);
+    margin: 0.25rem 0 0.75rem;
+  }
+  .svc p {
+    color: var(--steel);
+    font-size: 0.97rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  @media (max-width: 900px) {
+    .zone__grid {
+      grid-template-columns: 1fr;
+    }
+    .zone__head {
+      position: static;
+    }
+  }
+  @media (max-width: 600px) {
+    .svc {
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 0.9rem;
+      padding: 0.75rem;
+      align-items: center;
+    }
+    .svc__img {
+      aspect-ratio: 1;
+    }
+    .svc h3 {
+      font-size: 1.3rem;
+      margin: 0 0 0.3rem;
+    }
+    .svc p {
+      font-size: 0.88rem;
+      -webkit-line-clamp: 2;
+    }
+    .svc .link-arrow {
+      display: none;
+    }
+  }
+</style>

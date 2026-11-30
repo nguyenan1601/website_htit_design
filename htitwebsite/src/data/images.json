@@ -1,0 +1,777 @@
+{
+"/images/about/img-about-company-bottom.jpg": {
+"w": 1268,
+"h": 1920,
+"v": [
+640
+]
+},
+"/images/about/img-about-company-histoty.png": {
+"w": 1920,
+"h": 1171,
+"v": [
+640,
+1280
+]
+},
+"/images/about/img_about-featured.png": {
+"w": 1366,
+"h": 767,
+"v": [
+640
+]
+},
+"/images/about/img_about1.png": {
+"w": 370,
+"h": 248,
+"v": []
+},
+"/images/about/img_about2.png": {
+"w": 713,
+"h": 478,
+"v": [
+640
+]
+},
+"/images/about/img_about3.png": {
+"w": 500,
+"h": 336,
+"v": []
+},
+"/images/about/img_about4.png": {
+"w": 500,
+"h": 335,
+"v": []
+},
+"/images/about/img_logictic1.jpg": {
+"w": 163,
+"h": 590,
+"v": []
+},
+"/images/about/img_logictic2.jpg": {
+"w": 1000,
+"h": 521,
+"v": []
+},
+"/images/about/img_logictic3.jpg": {
+"w": 658,
+"h": 590,
+"v": []
+},
+"/images/banner-slider1.jpg": {
+"w": 1919,
+"h": 1024,
+"v": [
+640,
+1280
+]
+},
+"/images/banner-slider2.jpg": {
+"w": 1919,
+"h": 1016,
+"v": [
+640,
+1280
+]
+},
+"/images/buocdaytau.jpg": {
+"w": 1920,
+"h": 1080,
+"v": [
+640,
+1280
+]
+},
+"/images/daochuyencontainer.jpg": {
+"w": 1920,
+"h": 1280,
+"v": [
+640,
+1280
+]
+},
+"/images/dich-vu-cam-dien-container-lanh.jpg": {
+"w": 2048,
+"h": 1365,
+"v": [
+640,
+1280
+]
+},
+"/images/dich-vu-cong.jpg": {
+"w": 1920,
+"h": 1080,
+"v": [
+640,
+1280
+]
+},
+"/images/dich-vu-luu-bai.jpg": {
+"w": 1920,
+"h": 1280,
+"v": [
+640,
+1280
+]
+},
+"/images/docontainer.jpg": {
+"w": 1920,
+"h": 1280,
+"v": [
+640,
+1280
+]
+},
+"/images/favicon.png": {
+"w": 64,
+"h": 64,
+"v": []
+},
+"/images/home/kh-1.png": {
+"w": 81,
+"h": 72,
+"v": []
+},
+"/images/home/kh-2.png": {
+"w": 125,
+"h": 80,
+"v": []
+},
+"/images/home/kh-3.png": {
+"w": 81,
+"h": 77,
+"v": []
+},
+"/images/home/kh-4.png": {
+"w": 169,
+"h": 52,
+"v": []
+},
+"/images/home/kh-5.png": {
+"w": 143,
+"h": 62,
+"v": []
+},
+"/images/home/kh-6.png": {
+"w": 168,
+"h": 39,
+"v": []
+},
+"/images/laidattau.jpg": {
+"w": 1920,
+"h": 1234,
+"v": [
+640,
+1280
+]
+},
+"/images/logo-footer.png": {
+"w": 406,
+"h": 64,
+"v": []
+},
+"/images/logo_header_invert.png": {
+"w": 140,
+"h": 68,
+"v": []
+},
+"/images/neodau.jpg": {
+"w": 1920,
+"h": 1440,
+"v": [
+640,
+1280
+]
+},
+"/images/service/img-contact.png": {
+"w": 276,
+"h": 259,
+"v": []
+},
+"/wp-content/themes/news/images/htitport.jpg": {
+"w": 1920,
+"h": 1080,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/39559ce8a6302d6e74214-1024x658.webp": {
+"w": 1024,
+"h": 658,
+"v": []
+},
+"/wp-content/uploads/2025/10/39559ce8a6302d6e74214.webp": {
+"w": 2560,
+"h": 1645,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2025/10/46f7204b1a9391cdc8822-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": []
+},
+"/wp-content/uploads/2025/10/46f7204b1a9391cdc8822.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2025/10/532992478_9929032233867262_2077247792772450082_n-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": []
+},
+"/wp-content/uploads/2025/10/532992478_9929032233867262_2077247792772450082_n.webp": {
+"w": 2040,
+"h": 1530,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/541727123_122137340030814523_189370218380522682_n-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": []
+},
+"/wp-content/uploads/2025/10/541727123_122137340030814523_189370218380522682_n.webp": {
+"w": 1280,
+"h": 960,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/548233650_122140216298814523_5889183174759899126_n-1024x683.webp": {
+"w": 1024,
+"h": 683,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/549818480_122140590854814523_8852854168865888102_n-1.webp": {
+"w": 2048,
+"h": 1536,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/550251097_122140216220814523_9069547328641880360_n-1024x683.webp": {
+"w": 1024,
+"h": 683,
+"v": []
+},
+"/wp-content/uploads/2025/10/550860848_122140723346814523_6286591662085110045_n-1024x683.jpg": {
+"w": 1024,
+"h": 683,
+"v": []
+},
+"/wp-content/uploads/2025/10/550880757_122140216166814523_943751000853551111_n-1024x683.webp": {
+"w": 1024,
+"h": 683,
+"v": []
+},
+"/wp-content/uploads/2025/10/550912122_122140216292814523_2794524355384678300_n-1024x683.webp": {
+"w": 1024,
+"h": 683,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/550912122_122140216292814523_2794524355384678300_n.webp": {
+"w": 2048,
+"h": 1366,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/550986606_122140723352814523_8568111782682680251_n-1024x683.jpg": {
+"w": 1024,
+"h": 683,
+"v": []
+},
+"/wp-content/uploads/2025/10/552463625_122140723466814523_584086230382235792_n-1-1024x576.jpg": {
+"w": 1024,
+"h": 576,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/552463625_122140723466814523_584086230382235792_n-1024x576.jpg": {
+"w": 1024,
+"h": 576,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/552463625_122140723466814523_584086230382235792_n-2-1024x576.webp": {
+"w": 1024,
+"h": 576,
+"v": []
+},
+"/wp-content/uploads/2025/10/552463625_122140723466814523_584086230382235792_n.jpg": {
+"w": 2048,
+"h": 1152,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/552763150_122140723208814523_5925354172127868010_n-1024x576.jpg": {
+"w": 1024,
+"h": 576,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/552763150_122140723208814523_5925354172127868010_n.jpg": {
+"w": 2048,
+"h": 1152,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/552823557_122140723166814523_2375329313691078153_n-1024x576.jpg": {
+"w": 1024,
+"h": 576,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/552823557_122140723166814523_2375329313691078153_n.jpg": {
+"w": 2048,
+"h": 1152,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/6dfdd045ea9d61c3388c8-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/6dfdd045ea9d61c3388c8.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": []
+},
+"/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2025/10/Screenshot_38.webp": {
+"w": 1246,
+"h": 641,
+"v": []
+},
+"/wp-content/uploads/2025/10/a8c1047d3ea5b5fbecb43-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/a8c1047d3ea5b5fbecb43.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2025/10/bg-logictic-1024x576.webp": {
+"w": 1024,
+"h": 576,
+"v": []
+},
+"/wp-content/uploads/2025/10/bg-logictic.webp": {
+"w": 1920,
+"h": 1080,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2025/10/c7a1d31ce9c4629a3bd56-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2025/10/c7a1d31ce9c4629a3bd56.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2025/10/ce7f02c5381db343ea0c5-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": []
+},
+"/wp-content/uploads/2025/10/ce7f02c5381db343ea0c5.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2025/10/d11e39a2037a8824d16b1-1024x768.webp": {
+"w": 1024,
+"h": 768,
+"v": []
+},
+"/wp-content/uploads/2025/10/d11e39a2037a8824d16b1.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/02/EOI-dich-vu-hang-hoa-chung-cho-2026_pages-to-jpg-0001-6-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/02/z7520635572102_2206e08020f52e06f239caf516525008-1-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": []
+},
+"/wp-content/uploads/2026/02/z7520640942890_a4307aa5df2c07b5dbf98a06dfbca902-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/02/z7520641041419_ac6ced355cbfcbf5deab883e7903ea38-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/04/EOI-mua-sam-chung-Dvu-nau-an-2026-final_page-0005-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/04/EOI-mua-sam-chung-Dvu-nau-an-2026_page-0001-2-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/04/EOI-mua-sam-chung-Dvu-nau-an-2026_page-0001-3-jpg.webp": {
+"w": 1755,
+"h": 1241,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2026/04/EOI-mua-sam-chung-Dvu-nau-an-2026_page-0002-2-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/04/EOI-mua-sam-chung-Dvu-nau-an-2026_page-0003-2-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/04/EOI-mua-sam-chung-Dvu-nau-an-2026_page-0004-2-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/05/b22e9b10-88f4-4f80-84e3-1ba0d1a49aec-0-1-scaled-jpg.webp": {
+"w": 2560,
+"h": 1811,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/05/b22e9b10-88f4-4f80-84e3-1ba0d1a49aec-0-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/05/b22e9b10-88f4-4f80-84e3-1ba0d1a49aec-1-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/05/b22e9b10-88f4-4f80-84e3-1ba0d1a49aec-2-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": []
+},
+"/wp-content/uploads/2026/05/e535ac2a-c5ba-46fd-9e66-315cbd3df3b2-0-2-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/05/e535ac2a-c5ba-46fd-9e66-315cbd3df3b2-0-2-scaled-jpg.webp": {
+"w": 2560,
+"h": 1811,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/05/e535ac2a-c5ba-46fd-9e66-315cbd3df3b2-1-2-1024x724.jpg": {
+"w": 1024,
+"h": 724,
+"v": []
+},
+"/wp-content/uploads/2026/06/1-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/10-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/2-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/3-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/4-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/5-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/6-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/7-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/8-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/9-jpg.webp": {
+"w": 2160,
+"h": 1440,
+"v": [
+640,
+1280,
+1920
+]
+},
+"/wp-content/uploads/2026/06/image-1-1024x683.png": {
+"w": 1024,
+"h": 683,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/06/image-1-png.webp": {
+"w": 1060,
+"h": 707,
+"v": []
+},
+"/wp-content/uploads/2026/06/image-1024x721.png": {
+"w": 1024,
+"h": 721,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/06/image-2-1024x701.png": {
+"w": 1024,
+"h": 701,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/06/image-3-1024x663.png": {
+"w": 1024,
+"h": 663,
+"v": [
+640
+]
+},
+"/wp-content/uploads/2026/06/image-4-png.webp": {
+"w": 1024,
+"h": 721,
+"v": []
+},
+"/wp-content/uploads/2026/06/image-5-png.webp": {
+"w": 1024,
+"h": 683,
+"v": []
+},
+"/wp-content/uploads/2026/06/image-6-png.webp": {
+"w": 768,
+"h": 497,
+"v": []
+},
+"/wp-content/uploads/2026/06/image-7-png.webp": {
+"w": 1024,
+"h": 701,
+"v": []
+},
+"/wp-content/uploads/2026/07/THONG-BAO-VE-QUY-TRINH-TIEP-NHAN-HO-SO-DIEU-CHINH-HOA-DON-VA-HOAN-TIEN_page-0001-1-scaled-jpg.webp": {
+"w": 1810,
+"h": 2560,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2026/07/THONG-BAO-VE-QUY-TRINH-TIEP-NHAN-HO-SO-DIEU-CHINH-HOA-DON-VA-HOAN-TIEN_page-0002-1-scaled-jpg.webp": {
+"w": 1810,
+"h": 2560,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2026/07/THONG-BAO-VE-QUY-TRINH-TIEP-NHAN-HO-SO-DIEU-CHINH-HOA-DON-VA-HOAN-TIEN_page-0003-1-scaled-jpg.webp": {
+"w": 1810,
+"h": 2560,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2026/07/THONG-BAO-VE-QUY-TRINH-TIEP-NHAN-HO-SO-DIEU-CHINH-HOA-DON-VA-HOAN-TIEN_page-0004-1-scaled-jpg.webp": {
+"w": 1810,
+"h": 2560,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2026/07/THONG-BAO-VE-QUY-TRINH-TIEP-NHAN-HO-SO-DIEU-CHINH-HOA-DON-VA-HOAN-TIEN_page-0005-1-scaled-jpg.webp": {
+"w": 1810,
+"h": 2560,
+"v": [
+640,
+1280
+]
+},
+"/wp-content/uploads/2026/10/DJI_20260610152119_0127_D-scaled-jpg.webp": {
+"w": 2560,
+"h": 1920,
+"v": [
+640,
+1280,
+1920
+]
+}
+}

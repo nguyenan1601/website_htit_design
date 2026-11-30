@@ -1,0 +1,32 @@
+---
+/**
+ * <img> with responsive WebP variants from scripts/make-variants.py (src/data/images.json).
+ * Falls back to a plain <img> for images the manifest does not know.
+ */
+import manifest from '../data/images.json';
+import type { HTMLAttributes } from 'astro/types';
+
+type Entry = { w: number; h: number; v: number[] };
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset'> {
+  src: string;
+  alt: string;
+  /** layout hint for the browser, e.g. "(max-width: 760px) 100vw, 50vw" */
+  sizes?: string;
+}
+const { src, alt, sizes = '100vw', loading = 'lazy', ...rest } = Astro.props;
+const entry = (manifest as Record<string, Entry>)[decodeURI(src)] ?? (manifest as Record<string, Entry>)[src];
+const variant = (w: number) => src.replace(/\.(jpe?g|png|webp)$/i, `.w${w}.webp`);
+const srcset = entry?.v.length ? [...entry.v.map((w) => `${variant(w)} ${w}w`), `${src} ${entry.w}w`].join(', ') : undefined;
+---
+
+<img
+  src={src}
+  srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  alt={alt}
+  width={entry?.w}
+  height={entry?.h}
+  loading={loading}
+  decoding="async"
+  {...rest}
+/>

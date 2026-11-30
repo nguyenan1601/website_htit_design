@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Port Login — HTIT PORT | Cổng Dịch Vụ Cảng Điện Tử HTIT</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Floating Glass Navbar -->
+  <header class="site-header">
+    <nav class="navbar-pill" aria-label="Main Navigation">
+      <a href="index.html" class="brand-logo">
+        <span class="htit">HTIT</span>
+        <span class="port">PORT</span>
+        <span class="brand-badge">BERTH 3 &amp; 4</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="datahub.html">DataHub</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="schedules.html">Schedules</a></li>
+        <li><a href="operations.html">Operations</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-switch">VI / EN</button>
+        <a href="eport-login.html" class="btn-eport-login">e-Port Portal</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Full-Screen e-Port Portal Experience -->
+  <section class="hero-viewport" style="min-height: 100vh; padding-top: 130px; align-items: flex-start;">
+    <div class="hero-bg-media"></div>
+    <div class="hero-bg-gradient" style="background: linear-gradient(135deg, rgba(4,9,17,0.95) 0%, rgba(5,14,28,0.88) 55%, rgba(4,9,17,0.94) 100%);"></div>
+
+    <div class="hero-container" style="padding-left:0;">
+      <div class="grid-2" style="align-items: start;">
+        <!-- Left: e-Port Login & Role Selector -->
+        <div class="tech-card gold-accent" style="padding: 34px;">
+          <div class="section-kicker">HTIT Smart Digital Gate &amp; Billing Portal</div>
+          <h1 style="font-family:var(--font-display); font-size:2.4rem; font-weight:800; color:#fff; text-transform:uppercase; margin-bottom:8px;">
+            ĐĂNG NHẬP HỆ THỐNG HTIT e-PORT
+          </h1>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:22px;">
+            Khởi tạo lệnh giao nhận điện tử (e-DO / e-Booking), đăng ký hạ bãi, thanh toán trực tuyến VietQR 24/7 và cấp mã QR e-EIR qua cổng Smart Gate.
+          </p>
+
+          <!-- Role Switcher Tabs -->
+          <div class="search-tabs" style="margin-bottom:20px;">
+            <button type="button" class="search-tab-btn active" onclick="selectRole(this, 'Chủ hàng / Forwarder (Cargo Owner)')">Chủ hàng / Forwarder</button>
+            <button type="button" class="search-tab-btn" onclick="selectRole(this, 'Hãng tàu / Đại lý (Shipping Line EDI)')">Hãng tàu (MSC / Line)</button>
+            <button type="button" class="search-tab-btn" onclick="selectRole(this, 'Nhà xe vận tải (Smart Gate Fleet)')">Nhà xe Vận tải</button>
+          </div>
+
+          <form onsubmit="handleEportDemoLogin(event)">
+            <div style="margin-bottom:16px;">
+              <label style="display:block; font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px;">
+                TÀI KHOẢN / MÃ SỐ THUẾ DOANH NGHIỆP (<span id="roleLabel" style="color:var(--cyan);">Chủ hàng / Forwarder</span>)
+              </label>
+              <input
+                type="text"
+                id="eportUser"
+                value="0202198845"
+                required
+                style="width:100%; background:rgba(4,10,20,0.9); border:1px solid rgba(148,163,184,0.28); color:#fff; padding:12px 14px; border-radius:8px; font-family:var(--font-mono); font-size:0.95rem;"
+              />
+            </div>
+
+            <div style="margin-bottom:18px;">
+              <label style="display:block; font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px;">
+                MẬT KHẨU / CHỮ KÝ SỐ TOKEN
+              </label>
+              <input
+                type="password"
+                id="eportPass"
+                value="••••••••••••"
+                required
+                style="width:100%; background:rgba(4,10,20,0.9); border:1px solid rgba(148,163,184,0.28); color:#fff; padding:12px 14px; border-radius:8px; font-family:var(--font-mono); font-size:0.95rem;"
+              />
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; color:var(--text-secondary); margin-bottom:20px;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" checked /> Xác thực chữ ký số USB Token / VNPT SmartCA
+              </label>
+              <a href="#demoSession" style="color:var(--cyan); text-decoration:none;">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn-gold-search" style="width:100%; padding:13px; font-size:1rem;">
+              Đăng nhập e-Port &amp; Mở Bảng Điều Khiển &rarr;
+            </button>
+          </form>
+
+          <div id="loginFeedbackBox" style="display:none; margin-top:16px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); border-radius:8px; padding:12px 16px; font-family:var(--font-mono); font-size:0.8rem; color:#34d399;">
+            ✓ Đã xác thực phiên làm việc e-Port cho MST: 0202198845 — CÔNG TY TNHH LOGISTICS QUỐC TẾ ĐÔNG DƯƠNG.
+          </div>
+        </div>
+
+        <!-- Right: Live e-Port Customer Workspace Preview -->
+        <div id="demoSession" class="tech-card" style="padding: 34px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+            <div>
+              <div class="section-kicker">Active Customer Session Preview</div>
+              <h2 style="font-family:var(--font-display); font-size:1.85rem; color:#fff; text-transform:uppercase;">LỆNH GIAO NHẬN ĐIỆN TỬ (e-EIR &amp; e-DO)</h2>
+            </div>
+            <span class="status-badge active"><span class="pulse-dot"></span> VIETQR 24/7 READY</span>
+          </div>
+
+          <div style="background:rgba(4,10,20,0.82); border:1px solid rgba(0,210,255,0.28); border-radius:10px; padding:18px; margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(148,163,184,0.14); padding-bottom:10px; margin-bottom:12px;">
+              <div>
+                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">PHIẾU GIAO NHẬN ĐIỆN TỬ // SMART GATE PASS</span>
+                <div style="font-family:var(--font-mono); font-size:1.1rem; font-weight:700; color:var(--gold-bright);">EIR-LH34-99402</div>
+              </div>
+              <span class="status-badge active">GATE-IN APPROVED</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.84rem;">
+              <div><span style="color:var(--text-secondary);">Container:</span> <strong class="mono-code">MSCU8492015 (40'HC)</strong></div>
+              <div><span style="color:var(--text-secondary);">Tàu / Chuyến:</span> <strong style="color:#fff;">MSC AURORA / 642E</strong></div>
+              <div><span style="color:var(--text-secondary);">Đầu kéo / Rơ-moóc:</span> <strong style="color:#fff; font-family:var(--font-mono);">15H-048.92 / 15R-112.04</strong></div>
+              <div><span style="color:var(--text-secondary);">Hải quan VASSCM:</span> <strong style="color:#34d399;">Đủ điều kiện qua khu vực giám sát</strong></div>
+              <div><span style="color:var(--text-secondary);">Hóa đơn điện tử:</span> <strong style="color:var(--gold-bright); font-family:var(--font-mono);">HTIT-INV-202688 (Đã thu)</strong></div>
+              <div><span style="color:var(--text-secondary);">Vị trí dự kiến:</span> <strong style="color:var(--cyan); font-family:var(--font-mono);">Block A04 • Bay 18</strong></div>
+            </div>
+          </div>
+
+          <!-- Quick Action Tiles inside e-Port -->
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:12px;">
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:8px; padding:14px;">
+              <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--cyan); margin-bottom:4px;">01 // E-DELIVERY ORDER</div>
+              <div style="font-weight:600; color:#fff; font-size:0.92rem;">Nhận lệnh giao hàng e-DO từ MSC &amp; Hãng tàu</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:8px; padding:14px;">
+              <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--gold-bright); margin-bottom:4px;">02 // E-BOOKING EXPORT</div>
+              <div style="font-weight:600; color:#fff; font-size:0.92rem;">Khai báo hạ bãi container hàng xuất &amp; VGM</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:8px; padding:14px;">
+              <div style="font-family:var(--font-mono); font-size:0.74rem; color:#34d399; margin-bottom:4px;">03 // VIETQR NAPAS 247</div>
+              <div style="font-weight:600; color:#fff; font-size:0.92rem;">Gạch nợ tự động &amp; phát hành Hóa đơn điện tử tức thì</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:8px; padding:14px;">
+              <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--cyan); margin-bottom:4px;">04 // DRIVER MOBILE APP</div>
+              <div style="font-weight:600; color:#fff; font-size:0.92rem;">Gửi mã QR e-EIR trực tiếp tới ứng dụng tài xế</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function selectRole(btn, roleText) {
+      btn.parentElement.querySelectorAll(".search-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("roleLabel").textContent = roleText;
+    }
+
+    function handleEportDemoLogin(e) {
+      e.preventDefault();
+      const box = document.getElementById("loginFeedbackBox");
+      box.style.display = "block";
+    }
+  </script>
+</body>
+</html>

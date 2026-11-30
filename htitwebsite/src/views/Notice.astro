@@ -1,0 +1,116 @@
+---
+/** Careers and financial-report pages: both are empty on the old site, so they share one layout. */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { contact, routes, t, type Lang } from '../i18n/ui';
+import { posts } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+  kind: 'careers' | 'reports';
+}
+const { lang, kind } = Astro.props;
+const s = t(lang);
+const vi = lang === 'vi';
+const isCareers = kind === 'careers';
+const title = isCareers ? s.nav.careers : s.nav.reports;
+const disclosures = isCareers ? [] : posts.filter((p) => p.categories.includes('cong-bo-thong-tin') && (vi ? p.lang === 'vi' : p.categories.includes('tin-tuc-en')));
+const reportGroups = vi
+  ? ['Báo cáo tài chính', 'Báo cáo thường niên', 'Đại hội cổ đông']
+  : ['Financial statements', 'Annual reports', 'Shareholder meetings'];
+---
+
+<Base lang={lang} title={title} altHref={routes[kind][vi ? 'en' : 'vi']}>
+  <PageHero lang={lang} title={title} image={isCareers ? '/images/neodau.jpg' : '/images/dich-vu-cam-dien-container-lanh.jpg'} crumbs={[{ label: title }]} />
+  <section class="section">
+    <div class="wrap">
+      {
+        isCareers ? (
+          <div class="empty">
+            <Icon name="user" />
+            <h2>{vi ? 'Chưa có tin tuyển dụng.' : 'No open positions right now.'}</h2>
+            <p>
+              {vi
+                ? 'Các vị trí mới sẽ được đăng tại đây. Bạn có thể gửi hồ sơ hoặc câu hỏi tới'
+                : 'New positions will be posted here. You can send your CV or questions to'}{' '}
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+            </p>
+          </div>
+        ) : (
+          <>
+            <ul class="groups">
+              {reportGroups.map((g) => (
+                <li>
+                  <h2>{g}</h2>
+                  <p>{vi ? 'Thông tin đang được cập nhật!' : 'Information is being updated.'}</p>
+                </li>
+              ))}
+            </ul>
+            {disclosures.length > 0 && (
+              <div class="disc">
+                <h2>{vi ? 'Công bố thông tin' : 'Disclosures'}</h2>
+                <div class="news-grid">
+                  {disclosures.map((p) => (
+                    <NewsCard post={p} lang={lang} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .empty {
+    max-width: 40rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .empty :global(svg) {
+    width: 44px;
+    height: 44px;
+    color: var(--blue);
+  }
+  .empty h2 {
+    font-size: var(--step-4);
+  }
+  .empty p {
+    color: var(--steel);
+  }
+  .empty a {
+    color: var(--blue-strong);
+  }
+  .groups {
+    list-style: none;
+    margin: 0 0 4rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .groups li {
+    border-top: 2px solid var(--ink);
+    padding-top: 1.25rem;
+  }
+  .groups h2 {
+    font-size: var(--step-3);
+    margin-bottom: 0.75rem;
+  }
+  .groups p {
+    color: var(--steel);
+  }
+  .disc h2 {
+    font-size: var(--step-4);
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 760px) {
+    .groups {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

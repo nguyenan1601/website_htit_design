@@ -1,0 +1,70 @@
+---
+import Icon from './Icon.astro';
+import { contact, routes, t, type Lang } from '../i18n/ui';
+import { groups } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const groupLink = {
+  maritime: lang === 'vi' ? '/dich-vu/lai-dat-tau/' : '/en/services/towage/',
+  wharf: lang === 'vi' ? '/dich-vu/xep-do-container/' : '/en/services/container-handling/',
+  yard: lang === 'vi' ? '/dich-vu/nang-ha-container/' : '/en/services/lift-on-lift-off/',
+  gate: lang === 'vi' ? '/dich-vu/can/' : '/en/services/weighing/',
+};
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <img src="/images/logo-footer.png" alt={s.siteName} width="406" height="64" loading="lazy" />
+      <p><strong style="color:#fff">{s.siteName}</strong> – {s.footerAbout}</p>
+      <div class="socials">
+        <a href={contact.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+        <a href={contact.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+        <a href={contact.youtube} target="_blank" rel="noopener" aria-label="YouTube"><Icon name="youtube" /></a>
+      </div>
+    </div>
+
+    <div class="footer-col--wide">
+      <h2>{s.contactNow}</h2>
+      <div class="footer-hotline">
+        <span>{s.hotlineOps}</span>
+        <a href={`tel:${contact.hotlineOps.tel}`}>{contact.hotlineOps.display}</a>
+      </div>
+      <div class="footer-hotline">
+        <span>{s.hotlineCommercial}</span>
+        <a href={`tel:${contact.hotlineCommercial.tel}`}>{contact.hotlineCommercial.display}</a>
+      </div>
+      <p style="margin:0 0 .4rem"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+      <p style="margin:0"><span class="sr-only">{s.addressLabel}: </span>{s.address}</p>
+    </div>
+
+    <div class="footer-col">
+      <h2>{s.nav.services}</h2>
+      <ul>
+        {groups.map((g) => <li><a href={groupLink[g]}>{s.groups[g]}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2>HTIT</h2>
+      <ul>
+        <li><a href={routes.about[lang]}>{s.nav.about}</a></li>
+        <li><a href={routes.news[lang]}>{s.nav.news}</a></li>
+        <li><a href={routes.library[lang]}>{s.nav.library}</a></li>
+        <li><a href={routes.guides[lang]}>{s.nav.guides}</a></li>
+        <li><a href={routes.tariffs[lang]}>{s.support.tariff}</a></li>
+        <li><a href={routes.careers[lang]}>{s.nav.careers}</a></li>
+        <li><a href={routes.reports[lang]}>{s.nav.reports}</a></li>
+        <li><a href={routes.contact[lang]}>{s.nav.contact}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>{s.copyright}</span>
+    <span>{s.hours}: 24/7</span>
+  </div>
+</footer>

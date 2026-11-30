@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingContact from '../components/FloatingContact.astro';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  image?: string;
+  /** URL of this page in the other language */
+  altHref: string;
+  transparentHeader?: boolean;
+  type?: 'website' | 'article';
+}
+const { lang, title, description, image = '/images/banner-slider1.jpg', altHref, transparentHeader = false, type = 'website' } =
+  Astro.props;
+const s = t(lang);
+const fullTitle = title ? `${title} | ${s.siteName}` : `${s.siteName} – ${s.tagline}`;
+const desc =
+  description ??
+  (lang === 'vi'
+    ? 'Công ty TNHH Cảng Quốc tế TIL Cảng Hải Phòng (HTIT) được thành lập trên cơ sở liên doanh giữa Công ty Cổ phần Cảng Hải Phòng – doanh nghiệp khai thác cảng biển lớn nhất miền Bắc Việt Nam, và Terminal Investment Limited SA (TIL) – công ty con của hãng tàu MSC, tập đoàn vận tải container lớn nhất thế giới.'
+    : 'Haiphong Port TIL International Terminal (HTIT) is a joint venture between Port of Hai Phong JSC – the largest port operator in Northern Vietnam – and Terminal Investment Limited SA (TIL), a subsidiary of MSC.');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const altUrl = new URL(altHref, Astro.site);
+const ogImage = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="alternate" hreflang={lang === 'vi' ? 'en' : 'vi'} href={altUrl} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#04173a" />
+    <meta name="google-site-verification" content="c50MMW4foXcFKqiazAvkZHIS0LC80JlSCOY_idLChu8" />
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="apple-touch-icon" href="/images/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800;900&display=swap"
+    />
+    <noscript><style>.preloader{display:none!important}</style></noscript>
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="preloader" data-preloader role="status" aria-live="polite" aria-label={lang === 'vi' ? 'Đang tải trang' : 'Loading page'}>
+      <div class="preloader__inner">
+        <img class="preloader__logo" src="/images/logo_header_invert.png" alt="HTIT" width="168" height="82" loading="eager" fetchpriority="high" />
+        <div class="preloader__bar" aria-hidden="true"><span></span></div>
+        <p class="preloader__note">{lang === 'vi' ? 'Cảng Quốc tế TIL · Lạch Huyện' : 'Haiphong Port TIL · Lach Huyen'}</p>
+      </div>
+    </div>
+    <script is:inline>
+      (() => {
+        const el = document.querySelector('[data-preloader]');
+        if (!el) return;
+        const t0 = performance.now();
+        let closed = false;
+        const close = () => {
+          if (closed) return;
+          closed = true;
+          const wait = Math.max(0, 220 - (performance.now() - t0));
+          setTimeout(() => {
+            el.classList.add('is-done');
+            el.setAttribute('aria-hidden', 'true');
+            el.addEventListener('transitionend', () => el.remove(), { once: true });
+            setTimeout(() => el.remove(), 700);
+          }, wait);
+        };
+        // ponytail: hard cap (3 s on 3D hero, 1.2 s on static pages) guarantees preloader never stalls; wire real byte progress if GLB assets are added later.
+        const start = () => {
+          if (document.querySelector('[data-hero]')) {
+            if (window.__htitReady) close();
+            else window.addEventListener('htit:ready', close, { once: true });
+            setTimeout(close, 3000);
+          } else {
+            if (document.readyState === 'complete') close();
+            else window.addEventListener('load', close, { once: true });
+            setTimeout(close, 1200);
+          }
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+        else start();
+      })();
+    </script>
+    <a class="skip" href="#main">{s.skip}</a>
+    <Header lang={lang} altHref={altHref} transparent={transparentHeader} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <FloatingContact lang={lang} />
+    <script>
+      import { initSmooth, initHeroParallax, initReveals } from '../scripts/smooth';
+      initSmooth();
+      initHeroParallax();
+      initReveals();
+    </script>
+  </body>
+</html>

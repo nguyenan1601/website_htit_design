@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin Operations — HTIT PORT | Giám sát Khai thác Bến 3 &amp; 4</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Floating Glass Navbar -->
+  <header class="site-header">
+    <nav class="navbar-pill" aria-label="Main Navigation">
+      <a href="index.html" class="brand-logo">
+        <span class="htit">HTIT</span>
+        <span class="port">PORT</span>
+        <span class="brand-badge">BERTH 3 &amp; 4</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="datahub.html">DataHub</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="schedules.html">Schedules</a></li>
+        <li><a href="operations.html" class="active">Operations</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-switch">VI / EN</button>
+        <a href="eport-login.html" class="btn-eport-login">e-Port Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Subpage Hero Banner -->
+  <section class="subpage-hero">
+    <div class="subpage-hero-inner">
+      <div>
+        <div class="section-kicker">Digital Twin Command Center // Lạch Huyện Berth 3 &amp; 4</div>
+        <h1 class="section-title" style="font-size: clamp(2.4rem, 4.5vw, 3.8rem);">TERMINAL OPERATIONS &amp; TELEMETRY</h1>
+        <p class="section-desc" style="max-width: 680px; margin-top: 10px;">
+          Giám sát trực quan 24/7 toàn bộ trạng thái 8 cẩu bờ STS Mitsui E&amp;S, 24 cẩu bãi điện e-RTG, mật độ lấp đầy từng Block container và lưu lượng cổng Smart Gate OCR.
+        </p>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <span class="status-badge active"><span class="pulse-dot"></span> GROSS CRANE RATE: 33.8 MPH</span>
+        <span class="status-badge expected">YARD DENSITY: 64.2%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Operational KPIs -->
+  <section class="section-block" style="padding-top: 44px;">
+    <div class="grid-4" style="margin-bottom: 36px;">
+      <div class="tech-card">
+        <div class="stat-label">STS Quay Cranes Active</div>
+        <div class="stat-value">08<span class="unit">/ 08</span></div>
+        <div class="stat-meta">
+          <span>Avg Productivity</span>
+          <strong style="color:var(--cyan); font-family:var(--font-mono);">33.8 Moves/Hr</strong>
+        </div>
+      </div>
+
+      <div class="tech-card">
+        <div class="stat-label">e-RTG Yard Cranes</div>
+        <div class="stat-value">22<span class="unit">/ 24</span></div>
+        <div class="stat-meta">
+          <span>Zero-Emission Electric</span>
+          <strong style="color:#34d399; font-family:var(--font-mono);">100% Grid Powered</strong>
+        </div>
+      </div>
+
+      <div class="tech-card gold-accent">
+        <div class="stat-label">Reefer Plugs Occupied</div>
+        <div class="stat-value">618<span class="unit">/ 960</span></div>
+        <div class="stat-meta">
+          <span>IoT Thermal Alerts</span>
+          <strong style="color:var(--gold-bright); font-family:var(--font-mono);">0 Alarms (Optimal)</strong>
+        </div>
+      </div>
+
+      <div class="tech-card">
+        <div class="stat-label">Smart Gate Turnaround</div>
+        <div class="stat-value">18.4<span class="unit">MIN</span></div>
+        <div class="stat-meta">
+          <span>OCR Gate Throughput</span>
+          <strong style="color:var(--cyan); font-family:var(--font-mono);">142 Trucks / Hr</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Digital Twin Blueprint Map -->
+    <div class="terminal-twin-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px;">
+        <div>
+          <div class="section-kicker">Interactive Terminal Schematic</div>
+          <h2 style="font-family:var(--font-display); font-size:2rem; color:#fff; text-transform:uppercase;">HTIT DIGITAL TWIN — QUAY, CRANES &amp; YARD BLOCKS</h2>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--cyan);">
+          CLICK ANY STS CRANE OR YARD BLOCK TO INSPECT TELEMETRY
+        </div>
+      </div>
+
+      <!-- 8 STS Cranes Strip along Berth 3 & Berth 4 -->
+      <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin-bottom:8px;">
+        QUAY WALL STS GANTRY CRANES (STS-01 TO STS-08 • OUTREACH 24 ROWS • LIFT HEIGHT 46M)
+      </div>
+      <div class="crane-strip">
+        <div class="sts-crane-node" onclick="inspectNode('STS-01', 'Working on MSC AURORA • Bay 14 • 35.2 Moves/Hr • Twin-Lift Active')">
+          <div style="color:var(--cyan); font-weight:700;">STS-01</div>
+          <div style="color:#34d399; font-size:0.65rem;">35.2 MPH</div>
+        </div>
+        <div class="sts-crane-node" onclick="inspectNode('STS-02', 'Working on MSC AURORA • Bay 26 • 33.8 Moves/Hr • Discharge')">
+          <div style="color:var(--cyan); font-weight:700;">STS-02</div>
+          <div style="color:#34d399; font-size:0.65rem;">33.8 MPH</div>
+        </div>
+        <div class="sts-crane-node" onclick="inspectNode('STS-03', 'Working on MSC AURORA • Bay 42 • 34.5 Moves/Hr • Loading')">
+          <div style="color:var(--cyan); font-weight:700;">STS-03</div>
+          <div style="color:#34d399; font-size:0.65rem;">34.5 MPH</div>
+        </div>
+        <div class="sts-crane-node" onclick="inspectNode('STS-04', 'Working on MSC AURORA • Bay 58 • 32.9 Moves/Hr • Loading')">
+          <div style="color:var(--cyan); font-weight:700;">STS-04</div>
+          <div style="color:#34d399; font-size:0.65rem;">32.9 MPH</div>
+        </div>
+        <div class="sts-crane-node" onclick="inspectNode('STS-05', 'Working on MSC CELESTINO • Bay 10 • 34.1 Moves/Hr • Discharge')">
+          <div style="color:var(--cyan); font-weight:700;">STS-05</div>
+          <div style="color:#34d399; font-size:0.65rem;">34.1 MPH</div>
+        </div>
+        <div class="sts-crane-node" onclick="inspectNode('STS-06', 'Working on MSC CELESTINO • Bay 28 • 33.0 Moves/Hr • Loading')">
+          <div style="color:var(--cyan); font-weight:700;">STS-06</div>
+          <div style="color:#34d399; font-size:0.65rem;">33.0 MPH</div>
+        </div>
+        <div class="sts-crane-node" onclick="inspectNode('STS-07', 'Working on MSC CELESTINO • Bay 46 • 34.9 Moves/Hr • Twin-Lift')">
+          <div style="color:var(--cyan); font-weight:700;">STS-07</div>
+          <div style="color:#34d399; font-size:0.65rem;">34.9 MPH</div>
+        </div>
+        <div class="sts-crane-node standby" onclick="inspectNode('STS-08', 'Finishing Bay 62 on MSC CELESTINO • Boom Latch Ready')">
+          <div style="font-weight:700;">STS-08</div>
+          <div style="font-size:0.65rem;">31.8 MPH</div>
+        </div>
+      </div>
+
+      <!-- Container Yard Blocks (A01-A06 Export, B01-B06 Import & Reefer R01-R02) -->
+      <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); margin:22px 0 8px;">
+        AUTOMATED e-RTG CONTAINER YARD BLOCKS (EXPORT / IMPORT / REEFER)
+      </div>
+      <div class="yard-blocks-grid">
+        <div class="yard-block-cell" onclick="inspectNode('BLOCK A01 (EXPORT)', 'Occupancy: 68% (812 TEU) • Assigned to MSC AURORA • 2 e-RTG Active')" style="cursor:pointer;">
+          <div style="display:flex; justify-content:space-between;"><strong style="color:#fff;">BLK A01</strong><span style="color:var(--cyan);">68%</span></div>
+          <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:4px;">Export • 812 TEU</div>
+          <div class="progress-track"><div class="progress-fill" style="width:68%;"></div></div>
+        </div>
+
+        <div class="yard-block-cell" onclick="inspectNode('BLOCK A02 (EXPORT)', 'Occupancy: 74% (888 TEU) • Assigned to MSC AURORA • 2 e-RTG Active')" style="cursor:pointer;">
+          <div style="display:flex; justify-content:space-between;"><strong style="color:#fff;">BLK A02</strong><span style="color:var(--cyan);">74%</span></div>
+          <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:4px;">Export • 888 TEU</div>
+          <div class="progress-track"><div class="progress-fill" style="width:74%;"></div></div>
+        </div>
+
+        <div class="yard-block-cell" onclick="inspectNode('BLOCK A03 (EXPORT)', 'Occupancy: 61% (732 TEU) • Assigned to MSC CELESTINO • 2 e-RTG Active')" style="cursor:pointer;">
+          <div style="display:flex; justify-content:space-between;"><strong style="color:#fff;">BLK A03</strong><span style="color:var(--cyan);">61%</span></div>
+          <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:4px;">Export • 732 TEU</div>
+          <div class="progress-track"><div class="progress-fill" style="width:61%;"></div></div>
+        </div>
+
+        <div class="yard-block-cell" onclick="inspectNode('BLOCK A04 (EXPORT)', 'Occupancy: 82% (984 TEU) • High-Cube Stack • 2 e-RTG Active')" style="cursor:pointer;">
+          <div style="display:flex; justify-content:space-between;"><strong style="color:#fff;">BLK A04</strong><span style="color:var(--gold-bright);">82%</span></div>
+          <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:4px;">Export • 984 TEU</div>
+          <div class="progress-track"><div class="progress-fill gold" style="width:82%;"></div></div>
+        </div>
+
+        <div class="yard-block-cell" onclick="inspectNode('BLOCK B01 (IMPORT)', 'Occupancy: 59% (708 TEU) • VASSCM Customs Cleared • 2 e-RTG Active')" style="cursor:pointer;">
+          <div style="display:flex; justify-content:space-between;"><strong style="color:#fff;">BLK B01</strong><span style="color:var(--cyan);">59%</span></div>
+          <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:4px;">Import • 708 TEU</div>
+          <div class="progress-track"><div class="progress-fill" style="width:59%;"></div></div>
+        </div>
+
+        <div class="yard-block-cell" onclick="inspectNode('BLOCK R01 (REEFER)', 'Occupancy: 64% (618 / 960 Plugs) • Avg Temp -18.5°C • 0 Alarms')" style="cursor:pointer;">
+          <div style="display:flex; justify-content:space-between;"><strong style="color:var(--cyan);">BLK R01</strong><span style="color:#34d399;">64%</span></div>
+          <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:4px;">Reefer • 618 Plugs</div>
+          <div class="progress-track"><div class="progress-fill" style="width:64%;"></div></div>
+        </div>
+      </div>
+
+      <!-- Selected Telemetry Node Inspector Bar -->
+      <div id="nodeInspectorBar" style="margin-top:20px; background:rgba(0,210,255,0.08); border:1px solid rgba(0,210,255,0.35); border-radius:8px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:0.8rem;">
+        <div>
+          <span style="color:var(--cyan); font-weight:700;" id="nodeName">STS-01 // TELEMETRY ACTIVE</span> &mdash;
+          <span id="nodeDesc" style="color:#fff;">Working on MSC AURORA • Bay 14 • 35.2 Moves/Hr • Regenerative Power Active</span>
+        </div>
+        <span class="status-badge active">ONLINE</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-bottom" style="margin-top:0; padding-top:0; border-top:none;">
+      <div>&copy; 2026 Hai Phong Port TIL International Terminal Co., Ltd (HTIT) — Berth 3 &amp; 4 Lạch Huyện.</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">&larr; Back to Gateway Overview</a></div>
+    </div>
+  </footer>
+
+  <script>
+    function inspectNode(title, detail) {
+      document.getElementById("nodeName").textContent = title + " // TELEMETRY ACTIVE";
+      document.getElementById("nodeDesc").textContent = detail;
+    }
+  </script>
+</body>
+</html>

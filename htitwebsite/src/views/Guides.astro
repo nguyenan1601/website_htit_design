@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Viewer from '../components/Viewer.astro';
+import { routes, t, type Lang } from '../i18n/ui';
+import { guides, youtubeId } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const vi = lang === 'vi';
+const title = vi ? 'Tài liệu hướng dẫn' : 'User guides';
+const counts = { pdf: guides.filter((g) => g.kind === 'pdf').length, video: guides.filter((g) => g.kind === 'video').length };
+---
+
+<Base lang={lang} title={title} altHref={routes.guides[vi ? 'en' : 'vi']}>
+  <PageHero
+    lang={lang}
+    title={title}
+    lead={vi
+      ? 'Hướng dẫn sử dụng ePort, đăng ký lệnh nâng/hạ, đóng rút, App tài xế và chương trình đào tạo HSSE.'
+      : 'How to use ePort, register lift-on/lift-off and stuffing orders, the driver app, and HSSE training.'}
+    image="/images/dich-vu-cong.jpg"
+    crumbs={[{ label: title }]}
+  />
+  <section class="section">
+    <div class="wrap">
+      <div class="chip-row" role="group" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'} data-filter>
+        <button class="chip" type="button" aria-pressed="true" data-kind="">{vi ? 'Tất cả' : 'All'} ({guides.length})</button>
+        <button class="chip" type="button" aria-pressed="false" data-kind="pdf">{vi ? 'Tài liệu PDF' : 'PDF guides'} ({counts.pdf})</button>
+        <button class="chip" type="button" aria-pressed="false" data-kind="video">Video ({counts.video})</button>
+      </div>
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th scope="col">{vi ? 'Tài liệu' : 'Document'}</th>
+            <th scope="col">{vi ? 'Loại' : 'Type'}</th>
+            <th scope="col">{vi ? 'Ngày' : 'Date'}</th>
+            <th scope="col"><span class="sr-only">{vi ? 'Thao tác' : 'Action'}</span></th>
+          </tr>
+        </thead>
+        <tbody data-list>
+          {
+            guides.map((g) => {
+              const yt = g.kind === 'video' ? youtubeId(g.url) : null;
+              return (
+                <tr data-kind={g.kind}>
+                  <td class="doc-title">
+                    <span class="doc-ico">
+                      <Icon name={g.kind === 'video' ? 'play' : 'pdf'} />
+                    </span>
+                    {g.title}
+                  </td>
+                  <td data-label={vi ? 'Loại' : 'Type'}>{g.kind === 'video' ? 'Video' : 'PDF'}</td>
+                  <td class="num" data-label={vi ? 'Ngày' : 'Date'}>
+                    {g.date}
+                  </td>
+                  <td class="act">
+                    {yt ? (
+                      <a class="link-arrow" href={g.url} data-video={yt} data-title={g.title}>
+                        {s.watchVideo}
+                        <Icon name="play" />
+                      </a>
+                    ) : (
+                      <a class="link-arrow" href={g.url} target="_blank" rel="noopener">
+                        {s.viewPdf}
+                        <Icon name="arrow-up-right" />
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <Viewer lang={lang} />
+</Base>
+
+<style>
+  .doc-title {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+  }
+  .doc-ico {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius);
+    background: var(--fog);
+    color: var(--blue);
+  }
+  .doc-ico :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .act {
+    text-align: right;
+    white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    .act {
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter]')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  bar.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+    if (!b) return;
+    bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    rows.forEach((r) => (r.hidden = !!b.dataset.kind && r.dataset.kind !== b.dataset.kind));
+  });
+</script>

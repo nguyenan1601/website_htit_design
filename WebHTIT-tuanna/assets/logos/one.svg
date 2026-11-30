@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 50" width="160" height="50" fill="none">
+  <g transform="translate(10, 6)">
+    <!-- Distinctive ONE Magenta Badge -->
+    <rect x="0" y="2" width="46" height="34" rx="5" fill="#e00078" />
+    <text x="6" y="27" font-family="'Montserrat', Arial, sans-serif" font-size="19" font-weight="900" fill="#ffffff" letter-spacing="0.5">ONE</text>
+    <!-- Ocean Network Express Text -->
+    <text x="54" y="18" font-family="'Montserrat', Arial, sans-serif" font-size="10" font-weight="800" fill="#ffffff" letter-spacing="0.8">OCEAN NETWORK</text>
+    <text x="54" y="31" font-family="'Montserrat', Arial, sans-serif" font-size="10" font-weight="800" fill="#e00078" letter-spacing="1">EXPRESS</text>
+  </g>
+</svg>

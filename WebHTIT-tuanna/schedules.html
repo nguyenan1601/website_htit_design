@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vessel Schedules — HTIT PORT | Lịch Tàu &amp; Kế Hoạch Cầu Bến</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Floating Glass Navbar -->
+  <header class="site-header">
+    <nav class="navbar-pill" aria-label="Main Navigation">
+      <a href="index.html" class="brand-logo">
+        <span class="htit">HTIT</span>
+        <span class="port">PORT</span>
+        <span class="brand-badge">BERTH 3 &amp; 4</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="datahub.html">DataHub</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="schedules.html" class="active">Schedules</a></li>
+        <li><a href="operations.html">Operations</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-switch">VI / EN</button>
+        <a href="eport-login.html" class="btn-eport-login">e-Port Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Subpage Hero Banner -->
+  <section class="subpage-hero">
+    <div class="subpage-hero-inner">
+      <div>
+        <div class="section-kicker">Berth 03 &amp; Berth 04 (750m Quay) • Lạch Huyện Deep-Water</div>
+        <h1 class="section-title" style="font-size: clamp(2.4rem, 4.5vw, 3.8rem);">VESSEL SCHEDULES &amp; BERTHING WINDOW</h1>
+        <p class="section-desc" style="max-width: 680px; margin-top: 10px;">
+          Lịch tàu cập rời Bến số 3 và số 4 Lạch Huyện trong 14 ngày tới, bao gồm thời điểm mở bãi tiếp nhận container hạ bãi và thời điểm Closing Time (Cut-off).
+        </p>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <span class="status-badge berthing"><span class="pulse-dot"></span> 02 VESSELS WORKING</span>
+        <span class="status-badge expected">04 VESSELS EXPECTED</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Berth Allocation Timeline (750m Quay Monitor) -->
+  <section class="section-block" style="padding-top: 48px;">
+    <div class="terminal-twin-box" style="margin-bottom: 36px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:18px;">
+        <div>
+          <div class="section-kicker">Live Quay Wall Occupancy (0m — 750m)</div>
+          <h3 style="font-family:var(--font-display); font-size:1.75rem; color:#fff; text-transform:uppercase;">SƠ ĐỒ CẦU BẾN TRỰC TUYẾN — BẾN 3 &amp; BẾN 4</h3>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary);">
+          BOLLARD 01 &mdash;&mdash;&mdash;&mdash; [750 METERS TOTAL QUAY] &mdash;&mdash;&mdash;&mdash; BOLLARD 48
+        </div>
+      </div>
+
+      <div class="berth-blueprint">
+        <div class="berth-zone">
+          <div class="berth-zone-header">
+            <div>
+              <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--cyan);">BERTH 03 (0m — 375m)</span>
+              <div style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; color:#fff;">MSC AURORA (V.642W/642E)</div>
+            </div>
+            <span class="status-badge berthing"><span class="pulse-dot"></span> 4 STS WORKING</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; font-family:var(--font-mono); font-size:0.76rem; margin-bottom:12px;">
+            <div><span style="color:var(--text-secondary);">LOA / Beam:</span><br /><strong style="color:#fff;">366m / 51m</strong></div>
+            <div><span style="color:var(--text-secondary);">Arrival Draft:</span><br /><strong style="color:var(--cyan);">-15.4m</strong></div>
+            <div><span style="color:var(--text-secondary);">ETD Departure:</span><br /><strong style="color:var(--gold-bright);">22/11 06:00</strong></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:74%;"></div></div>
+        </div>
+
+        <div class="berth-zone">
+          <div class="berth-zone-header">
+            <div>
+              <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--gold-bright);">BERTH 04 (375m — 750m)</span>
+              <div style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; color:#fff;">MSC CELESTINO (V.418E/418W)</div>
+            </div>
+            <span class="status-badge berthing"><span class="pulse-dot"></span> 4 STS WORKING</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; font-family:var(--font-mono); font-size:0.76rem; margin-bottom:12px;">
+            <div><span style="color:var(--text-secondary);">LOA / Beam:</span><br /><strong style="color:#fff;">334m / 48m</strong></div>
+            <div><span style="color:var(--text-secondary);">Arrival Draft:</span><br /><strong style="color:var(--cyan);">-14.8m</strong></div>
+            <div><span style="color:var(--text-secondary);">ETD Departure:</span><br /><strong style="color:var(--gold-bright);">21/11 23:00</strong></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill gold" style="width:89%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive Vessel Schedule Table -->
+    <div class="table-panel">
+      <div class="table-toolbar">
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" data-berth-filter="all">All Vessels (06)</button>
+          <button type="button" class="filter-pill" data-berth-filter="Berth 03">Berth 03</button>
+          <button type="button" class="filter-pill" data-berth-filter="Berth 04">Berth 04</button>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary);">
+          CLOSING TIME = CY CUT-OFF &amp; VGM DEADLINE
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Vessel Name / Call Sign</th>
+              <th>Line / Service</th>
+              <th>In / Out Voy</th>
+              <th>Berth</th>
+              <th>CY Open Time</th>
+              <th>Closing Time (Cut-off)</th>
+              <th>ETA</th>
+              <th>ETD</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-berth-row="Berth 03">
+              <td>
+                <div style="font-weight:700; color:#fff;">MSC AURORA</div>
+                <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">IMO: 9928415 • D5XL2</div>
+              </td>
+              <td>MSC • PEARL (USWC)</td>
+              <td class="mono-code">642W / 642E</td>
+              <td style="font-family:var(--font-mono); color:var(--gold-bright);">Berth 03</td>
+              <td style="font-family:var(--font-mono);">16/11 08:00</td>
+              <td style="font-family:var(--font-mono); color:#f43f5e;">20/11 18:00 (Closed)</td>
+              <td style="font-family:var(--font-mono);">21/11 04:00</td>
+              <td style="font-family:var(--font-mono);">22/11 06:00</td>
+              <td><span class="status-badge berthing"><span class="pulse-dot"></span> WORKING (74%)</span></td>
+            </tr>
+
+            <tr data-berth-row="Berth 04">
+              <td>
+                <div style="font-weight:700; color:#fff;">MSC CELESTINO</div>
+                <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">IMO: 9897120 • 3FQM9</div>
+              </td>
+              <td>MSC • DRAGON (EU)</td>
+              <td class="mono-code">418E / 418W</td>
+              <td style="font-family:var(--font-mono); color:var(--gold-bright);">Berth 04</td>
+              <td style="font-family:var(--font-mono);">17/11 00:00</td>
+              <td style="font-family:var(--font-mono); color:#f43f5e;">20/11 22:00 (Closed)</td>
+              <td style="font-family:var(--font-mono);">21/11 07:30</td>
+              <td style="font-family:var(--font-mono);">21/11 23:00</td>
+              <td><span class="status-badge berthing"><span class="pulse-dot"></span> WORKING (89%)</span></td>
+            </tr>
+
+            <tr data-berth-row="Berth 03">
+              <td>
+                <div style="font-weight:700; color:#fff;">MSC VANDYA</div>
+                <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">IMO: 9945011 • A8VP4</div>
+              </td>
+              <td>MSC • SENTOSA</td>
+              <td class="mono-code">512N / 512S</td>
+              <td style="font-family:var(--font-mono); color:var(--cyan);">Berth 03</td>
+              <td style="font-family:var(--font-mono);">18/11 06:00</td>
+              <td style="font-family:var(--font-mono); color:var(--gold-bright);">21/11 20:00 (Open)</td>
+              <td style="font-family:var(--font-mono);">22/11 11:00</td>
+              <td style="font-family:var(--font-mono);">23/11 09:00</td>
+              <td><span class="status-badge expected">EXPECTED</span></td>
+            </tr>
+
+            <tr data-berth-row="Berth 04">
+              <td>
+                <div style="font-weight:700; color:#fff;">CMA CGM TIGRIS</div>
+                <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">IMO: 9780421 • FLMN2</div>
+              </td>
+              <td>CMA • FAL3</td>
+              <td class="mono-code">109W / 110E</td>
+              <td style="font-family:var(--font-mono); color:var(--cyan);">Berth 04</td>
+              <td style="font-family:var(--font-mono);">19/11 08:00</td>
+              <td style="font-family:var(--font-mono); color:#34d399;">22/11 15:00 (Open)</td>
+              <td style="font-family:var(--font-mono);">23/11 05:30</td>
+              <td style="font-family:var(--font-mono);">24/11 08:00</td>
+              <td><span class="status-badge expected">EXPECTED</span></td>
+            </tr>
+
+            <tr data-berth-row="Berth 03">
+              <td>
+                <div style="font-weight:700; color:#fff;">MSC SIXIN</div>
+                <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">IMO: 9839272 • 3EZN8</div>
+              </td>
+              <td>MSC • SWAN (Med/EU)</td>
+              <td class="mono-code">702W / 702E</td>
+              <td style="font-family:var(--font-mono); color:var(--cyan);">Berth 03</td>
+              <td style="font-family:var(--font-mono);">20/11 12:00</td>
+              <td style="font-family:var(--font-mono); color:#34d399;">24/11 18:00 (Open)</td>
+              <td style="font-family:var(--font-mono);">25/11 06:00</td>
+              <td style="font-family:var(--font-mono);">26/11 14:00</td>
+              <td><span class="status-badge expected">EXPECTED</span></td>
+            </tr>
+
+            <tr data-berth-row="Berth 04">
+              <td>
+                <div style="font-weight:700; color:#fff;">MAERSK HANOI</div>
+                <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);">IMO: 9784295 • 9V5812</div>
+              </td>
+              <td>MAERSK • IA8</td>
+              <td class="mono-code">309N / 309S</td>
+              <td style="font-family:var(--font-mono); color:var(--text-secondary);">Berth 04</td>
+              <td style="font-family:var(--font-mono);">15/11 08:00</td>
+              <td style="font-family:var(--font-mono);">19/11 12:00</td>
+              <td style="font-family:var(--font-mono);">19/11 22:00</td>
+              <td style="font-family:var(--font-mono);">20/11 19:30</td>
+              <td><span class="status-badge departed">DEPARTED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-bottom" style="margin-top:0; padding-top:0; border-top:none;">
+      <div>&copy; 2026 Hai Phong Port TIL International Terminal Co., Ltd (HTIT) — Berth 3 &amp; 4 Lạch Huyện.</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">&larr; Back to Gateway Overview</a></div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

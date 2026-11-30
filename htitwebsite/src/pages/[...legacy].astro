@@ -1,0 +1,94 @@
+---
+/**
+ * Legacy URLs from the old htit.com.vn (static .html pages + WordPress pages/taxonomies)
+ * rendered as tiny redirect pages so bookmarks and search results keep working.
+ * Directory-style paths build to /<path>/index.html; *.html paths build to the exact file name
+ * thanks to the `.html` in the param (Astro keeps it as a file when the route ends with an extension).
+ */
+import services from '../data/services.json';
+import tariffs from '../data/tariffs.json';
+
+export function getStaticPaths() {
+  const map: Record<string, string> = {
+    // old static homepage variants (no Japanese site any more)
+    'index-vi.html': '/',
+    'index-ja.html': '/',
+    'en.html': '/en/',
+    'gioi-thieu.html': '/gioi-thieu/',
+    'about.html': '/en/about/',
+    'marine-services.html': '/en/services/towage/',
+    // WordPress pages
+    'trang-mau': '/',
+    contact: '/en/contact/',
+    news: '/en/news/',
+    library: '/en/library/',
+    instruct: '/en/instruct/',
+    'look-up-the-fare-table': '/en/tariffs/',
+    media: '/en/library/#images',
+    'hinh-anh': '/thu-vien/#hinh-anh',
+    slide: '/thu-vien/#slide',
+    'slide-en': '/en/library/#slide',
+    // categories
+    'category/tin-tuc': '/tin-tuc-su-kien/',
+    'category/tin-tuc-en': '/en/news/',
+    'category/chua-phan-loai': '/tin-tuc-su-kien/',
+    'category/logistic': '/tin-tuc-su-kien/',
+    'category/cong-bo-thong-tin': '/bao-cao-tai-chinh/',
+    'category/huong-dan': '/tai-lieu-huong-dan/',
+    'category/thu-vien': '/thu-vien/',
+    'category/thu-vien-en': '/en/library/',
+    'category/bieu-cuoc-dich-vu': '/tra-cuu-bieu-cuoc/',
+    // old library items
+    'test1/htit-chao-don-chuyen-tau-thuong-mai-dau-tien-msc-makalu-iii': '/thu-vien/',
+    'test1/htit-welcomes-the-first-msc-makalu-iii-commercial-vessel': '/en/library/',
+    'test1/tieu-de-thu-vien': '/thu-vien/',
+  };
+  for (const s of services) {
+    map[s.legacy.vi] = `/dich-vu/${s.slug.vi}/`;
+    map[s.legacy.en] = `/en/services/${s.slug.en}/`;
+  }
+  for (const t of tariffs) map[`bieu-cuoc/${t.slug}`] = t.lang === 'en' ? '/en/tariffs/' : '/tra-cuu-bieu-cuoc/';
+  // guide detail pages only held a PDF/video link, which the listing now opens directly
+  for (const slug of [
+    'hdsd-eport-danh-cho-hang-tau',
+    'huong-dan-dang-ky-lenh-nang-container-hang-lay-nguyen',
+    'huong-dan-dang-ky-lenh-ha-container-hang',
+    'huong-dan-dang-ky-lenh-ha-container-rong',
+    'huong-dan-dang-ky-lenh-nang-container-rong',
+    'video-gioi-thieu-cong-tu-dong',
+    'video-huong-dan-dang-ky-lenh-ha-container-rong',
+    'video-huong-dan-dang-ky-lenh-nang-container-rong-2',
+    'video-huong-dan-dang-ky-lenh-ha-container-hang',
+    'video-huong-dan-dang-ky-lenh-nang-container-hang',
+    'huong-dan-dang-ky-lenh-dich-vu-dac-biet',
+    'huong-dan-dang-ky-lenh-dong-rut',
+    'huong-dan-dang-ky-lenh-dong-rut-mot-phan',
+    'huong-dan-cai-dat-app-tai-xe-ios',
+    'huong-dan-cai-dat-app-tai-xe-android',
+    'huong-dan-nhan-lenh-tren-app-tai-xe',
+    'huong-dan-quan-ly-dieu-van-dieu-xe-chi-dinh-uy-quyen-phan-xe',
+    'video-huong-dan-dang-ky-lenh-dich-vu-dac-biet',
+    'huong-dan-tach-bill',
+    'chuong-trinh-dao-tao-hsse-htit',
+  ])
+    map[`huong-dan/${slug}`] = '/tai-lieu-huong-dan/';
+
+  return Object.entries(map).map(([legacy, to]) => ({ params: { legacy }, props: { to } }));
+}
+
+const { to } = Astro.props;
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>HTIT</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to.split('#')[0], Astro.site)} />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+  </head>
+  <body>
+    <a href={to}>{new URL(to, Astro.site).href}</a>
+  </body>
+</html>

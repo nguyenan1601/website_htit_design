@@ -1,0 +1,80 @@
+import Lenis from 'lenis';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let lenis: Lenis | null = null;
+
+export const getLenis = () => lenis;
+
+/** Smooth scrolling (Lenis) driven by GSAP's ticker so ScrollTrigger stays in sync. */
+export function initSmooth() {
+  if (reducedMotion || lenis) return lenis;
+  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -88 } });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis!.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  return lenis;
+}
+
+/** Inner-page hero: photo drifts slower than the page. */
+export function initHeroParallax() {
+  if (reducedMotion) return;
+  document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+    gsap.to(el, {
+      yPercent: 12,
+      ease: 'none',
+      scrollTrigger: { trigger: el.parentElement, start: 'top top', end: 'bottom top', scrub: true },
+    });
+  });
+}
+
+/** Scroll-reveal for content blocks below the hero. */
+export function initReveals() {
+  if (reducedMotion) return;
+  const isGroup = (el: Element) => el.matches('ul, ol, dl, .news__list, .news-grid, .ops__specs, .news__layout');
+  const targets: HTMLElement[] = [];
+  const collect = (parent: Element) => {
+    for (const child of parent.children) {
+      if (child.matches('script, style')) continue;
+      if (isGroup(child)) collect(child);
+      else targets.push(child as HTMLElement);
+    }
+  };
+
+  document.querySelectorAll('main section:not([data-hero]):not(.page-hero):not([data-milestones])').forEach((sec) => {
+    collect(sec.querySelector(':scope > .wrap') ?? sec);
+  });
+  document.querySelectorAll<HTMLElement>('.site-footer .footer-top > *').forEach((el) => targets.push(el));
+  if (!targets.length) return;
+
+  targets.forEach((el) => (el.dataset.reveal = ''));
+  // ponytail: uniform fade-rise + batch stagger via IntersectionObserver; switch to per-section GSAP timelines if choreographed scrub sequences are requested.
+  const io = new IntersectionObserver(
+    (entries) => {
+      let batch = 0;
+      for (const e of entries) {
+        const { top, height } = e.boundingClientRect;
+        if (!e.isIntersecting && !(height > 0 && top < 0)) continue;
+        const el = e.target as HTMLElement;
+        if (e.isIntersecting) el.style.setProperty('--reveal-delay', `${Math.min(batch++, 6) * 55}ms`);
+        el.dataset.reveal = 'in';
+        const done = (ev: TransitionEvent) => {
+          if (ev.target !== el) return;
+          delete el.dataset.reveal;
+          el.style.removeProperty('--reveal-delay');
+          el.removeEventListener('transitionend', done);
+        };
+        el.addEventListener('transitionend', done);
+        io.unobserve(el);
+      }
+    },
+    { rootMargin: '0px 0px -32px 0px' },
+  );
+  targets.forEach((el) => io.observe(el));
+}
+
+export { gsap, ScrollTrigger };

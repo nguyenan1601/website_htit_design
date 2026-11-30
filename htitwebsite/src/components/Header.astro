@@ -1,0 +1,168 @@
+---
+import Icon from './Icon.astro';
+import { EPORT, EPORT_CONTAINER, EPORT_INVOICE, EPORT_VESSEL, routes, t, type Lang } from '../i18n/ui';
+import { groups, services, serviceUrl } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+  altHref: string;
+  /** Pages with a full-bleed dark hero start with a transparent header. */
+  transparent?: boolean;
+}
+const { lang, altHref, transparent = false } = Astro.props;
+const s = t(lang);
+const path = Astro.url.pathname.replace(/index\.html$/, '');
+const is = (p: string) => (p === '/' || p === '/en/' ? path === p : path.startsWith(p));
+const cur = (p: string) => (is(p) ? 'page' : undefined);
+---
+
+<header class="site-header" data-solid={transparent ? 'false' : 'true'} data-transparent={transparent ? 'true' : 'false'}>
+  <div class="wrap">
+    <a class="brand" href={routes.home[lang]} aria-label={`${s.siteName} – ${s.nav.home}`}>
+      <img src="/images/logo_header_invert.png" alt="HTIT" width="140" height="68" />
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label={lang === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
+      <ul>
+        <li><a href={routes.about[lang]} aria-current={cur(routes.about[lang])}>{s.nav.about}</a></li>
+        <li class:list={['has-menu', { 'is-current': is(routes.services[lang]) }]} data-menu>
+          <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="menu-services">
+            {s.nav.services}<Icon name="chevron" />
+          </button>
+          <div class="menu menu--services" id="menu-services">
+            {
+              groups.map((g) => (
+                <div>
+                  <h3>{s.groups[g]}</h3>
+                  <ul>
+                    {services
+                      .filter((x) => x.group === g)
+                      .map((x) => (
+                        <li>
+                          <a href={serviceUrl(x, lang)} aria-current={cur(serviceUrl(x, lang))}>
+                            {x.title[lang]}
+                          </a>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))
+            }
+            <div class="menu-all"><a href={routes.services[lang]}>{lang === 'vi' ? 'Tổng quan dịch vụ' : 'All services'}</a></div>
+          </div>
+        </li>
+        <li><a href={routes.library[lang]} aria-current={cur(routes.library[lang])}>{s.nav.library}</a></li>
+        <li><a href={routes.guides[lang]} aria-current={cur(routes.guides[lang])}>{s.nav.guides}</a></li>
+        <li><a href={routes.news[lang]} aria-current={cur(routes.news[lang])}>{s.nav.news}</a></li>
+        <li class:list={['has-menu', { 'is-current': is(routes.tariffs[lang]) }]} data-menu>
+          <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="menu-support">
+            {s.nav.support}<Icon name="chevron" />
+          </button>
+          <div class="menu" id="menu-support">
+            <ul>
+              <li><a href={EPORT_VESSEL} target="_blank" rel="noopener">{s.support.vessel}</a></li>
+              <li><a href={EPORT_INVOICE} target="_blank" rel="noopener">{s.support.invoice}</a></li>
+              <li><a href={routes.tariffs[lang]} aria-current={cur(routes.tariffs[lang])}>{s.support.tariff}</a></li>
+              <li><a href={EPORT_CONTAINER} target="_blank" rel="noopener">{s.support.container}</a></li>
+            </ul>
+          </div>
+        </li>
+        <li><a href={routes.contact[lang]} aria-current={cur(routes.contact[lang])}>{s.nav.contact}</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="lang-switch" href={altHref} hreflang={lang === 'vi' ? 'en' : 'vi'} lang={lang === 'vi' ? 'en' : 'vi'}>
+        <Icon name="globe" class="ico" />
+        <span>{s.langSwitchShort}</span>
+        <span class="sr-only">{s.langSwitch}</span>
+      </a>
+      <a class="btn btn--sand eport-btn" href={EPORT} target="_blank" rel="noopener">
+        <Icon name="container" /><span class="eport-label">ePort</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="bars"></span><span class="sr-only">{s.menu}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .lang-switch :global(.ico) {
+    width: 16px;
+    height: 16px;
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const toggle = header.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const menus = [...header.querySelectorAll<HTMLElement>('[data-menu]')];
+  const transparent = header.dataset.transparent === 'true';
+  const hero = transparent ? document.querySelector<HTMLElement>('[data-hero]') : null;
+
+  if (hero) {
+    // ponytail: assumes fixed --header-h (72px); recreate observer on resize if header height ever becomes responsive.
+    new IntersectionObserver(
+      (entries) => {
+        header.dataset.solid = entries.at(-1)!.isIntersecting ? 'false' : 'true';
+      },
+      { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` },
+    ).observe(hero);
+  } else if (transparent) {
+    const setSolid = () => {
+      header.dataset.solid = window.scrollY > 40 ? 'true' : 'false';
+    };
+    setSolid();
+    window.addEventListener('scroll', setSolid, { passive: true });
+  }
+
+  const closeAll = (except?: HTMLElement) =>
+    menus.forEach((m) => {
+      if (m === except) return;
+      m.dataset.open = 'false';
+      m.querySelector('button')?.setAttribute('aria-expanded', 'false');
+    });
+
+  const desktop = () => window.matchMedia('(min-width: 1061px)').matches;
+  menus.forEach((m) => {
+    const btn = m.querySelector<HTMLButtonElement>('button')!;
+    const open = (v: boolean) => {
+      m.dataset.open = String(v);
+      btn.setAttribute('aria-expanded', String(v));
+    };
+    btn.addEventListener('click', () => {
+      const next = m.dataset.open !== 'true';
+      closeAll(m);
+      open(next);
+    });
+    m.addEventListener('mouseenter', () => desktop() && (closeAll(m), open(true)));
+    m.addEventListener('mouseleave', () => desktop() && open(false));
+    m.addEventListener('focusout', (e) => {
+      if (desktop() && !m.contains(e.relatedTarget as Node)) open(false);
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const openMenu = menus.find((m) => m.dataset.open === 'true');
+      closeAll();
+      openMenu?.querySelector('button')?.focus();
+      if (header.classList.contains('is-open')) {
+        header.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.documentElement.style.overflow = '';
+        toggle.focus();
+      }
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!header.contains(e.target as Node)) closeAll();
+  });
+
+  toggle.addEventListener('click', () => {
+    const open = !header.classList.contains('is-open');
+    header.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  });
+</script>

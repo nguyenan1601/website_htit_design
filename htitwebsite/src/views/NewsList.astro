@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { routes, t, type Lang } from '../i18n/ui';
+import { postKind, postsFor } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const list = postsFor(lang);
+const kinds = [...new Set(list.map((p) => postKind(p, lang)))];
+const title = lang === 'vi' ? 'Tin tức & Sự kiện' : 'News & Events';
+const lead =
+  lang === 'vi'
+    ? 'Tin hoạt động, thông báo khách hàng và thư mời quan tâm của Cảng HTIT.'
+    : 'Terminal news, customer notices and invitations for expression of interest from HTIT.';
+---
+
+<Base lang={lang} title={title} altHref={routes.news[lang === 'vi' ? 'en' : 'vi']} description={lead}>
+  <PageHero lang={lang} title={title} lead={lead} image="/images/banner-slider2.jpg" crumbs={[{ label: s.nav.news }]} />
+  <section class="section">
+    <div class="wrap">
+      {
+        kinds.length > 1 && (
+          <div class="chip-row" role="group" aria-label={lang === 'vi' ? 'Lọc theo loại tin' : 'Filter by type'} data-filter>
+            <button class="chip" type="button" aria-pressed="true" data-kind="">
+              {lang === 'vi' ? 'Tất cả' : 'All'} ({list.length})
+            </button>
+            {kinds.map((k) => (
+              <button class="chip" type="button" aria-pressed="false" data-kind={k}>
+                {k} ({list.filter((p) => postKind(p, lang) === k).length})
+              </button>
+            ))}
+          </div>
+        )
+      }
+      <div class="news-grid" data-list>
+        {
+          list.map((p) => (
+            <div data-kind={postKind(p, lang)}>
+              <NewsCard post={p} lang={lang} headingLevel="h2" />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  bar?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+    if (!b) return;
+    bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach((it) => (it.hidden = !!b.dataset.kind && it.dataset.kind !== b.dataset.kind));
+  });
+</script>

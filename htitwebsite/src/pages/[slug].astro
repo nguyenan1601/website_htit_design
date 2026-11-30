@@ -1,0 +1,12 @@
+---
+/** News posts keep their WordPress URLs: https://htit.com.vn/<slug>/ */
+import V from '../views/PostView.astro';
+import { posts } from '../lib/data';
+
+export function getStaticPaths() {
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props;
+---
+
+<V post={post} />

@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { routes, t, type Lang } from '../i18n/ui';
+import { tariffs } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const vi = lang === 'vi';
+const title = vi ? 'Tra cứu biểu cước' : 'Tariff lookup';
+const nVi = tariffs.filter((x) => x.lang === 'vi').length;
+const nEn = tariffs.filter((x) => x.lang === 'en').length;
+---
+
+<Base lang={lang} title={title} altHref={routes.tariffs[vi ? 'en' : 'vi']}>
+  <PageHero
+    lang={lang}
+    title={title}
+    lead={vi
+      ? 'Biểu giá dịch vụ cảng biển nội địa và quốc tế, kèm số văn bản, ngày ban hành và ngày hiệu lực.'
+      : 'Domestic and international port service tariffs, with document number, issue date and effective date.'}
+    image="/images/dich-vu-luu-bai.jpg"
+    crumbs={[{ label: s.nav.support }, { label: title }]}
+  />
+  <section class="section">
+    <div class="wrap">
+      <div class="chip-row" role="group" aria-label={vi ? 'Ngôn ngữ văn bản' : 'Document language'} data-filter>
+        <button class="chip" type="button" aria-pressed="true" data-kind="">{vi ? 'Tất cả' : 'All'} ({tariffs.length})</button>
+        <button class="chip" type="button" aria-pressed="false" data-kind="vi">{vi ? 'Bản tiếng Việt' : 'Vietnamese'} ({nVi})</button>
+        <button class="chip" type="button" aria-pressed="false" data-kind="en">{vi ? 'Bản tiếng Anh' : 'English'} ({nEn})</button>
+      </div>
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th scope="col">{vi ? 'Biểu cước' : 'Tariff'}</th>
+            <th scope="col">{vi ? 'Văn bản số' : 'Document no.'}</th>
+            <th scope="col">{vi ? 'Ngày ban hành' : 'Issued'}</th>
+            <th scope="col">{vi ? 'Ngày hiệu lực' : 'Effective'}</th>
+            <th scope="col"><span class="sr-only">PDF</span></th>
+          </tr>
+        </thead>
+        <tbody data-list>
+          {
+            tariffs.map((x) => (
+              <tr data-kind={x.lang}>
+                <td class="doc-title">{x.title}</td>
+                <td class="num" data-label={vi ? 'Văn bản số' : 'Document no.'}>
+                  {x.docNo || '—'}
+                </td>
+                <td class="num" data-label={vi ? 'Ngày ban hành' : 'Issued'}>
+                  {x.issued || '—'}
+                </td>
+                <td class="num" data-label={vi ? 'Ngày hiệu lực' : 'Effective'}>
+                  {x.effective || '—'}
+                </td>
+                <td style="text-align:right;white-space:nowrap">
+                  <a class="link-arrow" href={x.pdf} target="_blank" rel="noopener">
+                    {s.viewPdf}
+                    <Icon name="arrow-up-right" />
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter]')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  bar.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+    if (!b) return;
+    bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    rows.forEach((r) => (r.hidden = !!b.dataset.kind && r.dataset.kind !== b.dataset.kind));
+  });
+  // English visitors see the English editions first
+  if (document.documentElement.lang === 'en') (bar.querySelector('[data-kind="en"]') as HTMLButtonElement)?.click();
+</script>
