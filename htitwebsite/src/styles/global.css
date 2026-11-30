@@ -1569,9 +1569,10 @@ html.veil-instant .page-veil {
 }
 
 /* ---------------------------------------------------------------- native route transition
-   Cross-document view transitions slide the real old page down and away,
-   revealing the new one underneath. No fake delay: the browser holds the
-   snapshots while the next document loads. */
+   Cross-document view transitions: the outgoing page drifts down as it fades
+   while the incoming one settles from above, so a route change reads as a
+   soft vertical dissolve. No fake delay: the browser holds the snapshots
+   while the next document loads. */
 @view-transition {
   navigation: auto;
 }
@@ -1585,12 +1586,10 @@ html.veil-instant .page-veil {
     mix-blend-mode: normal;
   }
   ::view-transition-old(root) {
-    z-index: 2;
-    animation: vt-page-down 0.62s var(--ease-page) both;
+    animation: vt-page-out 0.44s cubic-bezier(0.4, 0, 1, 1) both;
   }
   ::view-transition-new(root) {
-    z-index: 1;
-    animation: none;
+    animation: vt-page-in 0.44s cubic-bezier(0, 0, 0.2, 1) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1601,9 +1600,16 @@ html.veil-instant .page-veil {
     animation: none;
   }
 }
-@keyframes vt-page-down {
+@keyframes vt-page-out {
   to {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(56px);
+  }
+}
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(-56px);
   }
 }
 
