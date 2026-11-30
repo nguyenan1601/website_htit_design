@@ -45,7 +45,7 @@ const CONTAINER_COLORS = ['#b8432c', '#c96b2c', '#2f6e9e', '#d9a43a', '#e5e2da',
 const SUN_DIR = new THREE.Vector3(-80, 45, -60).normalize();
 const GROUND = 0.5;
 
-const rand = mulberry32(20250405); // first vessel call, MSC Greenville
+const rand = mulberry32(20250405); // first vessel call is the main MSC KALINA
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 type Stack = { x: number; z: number; y0: number; tiers: number; twenty?: boolean; color?: string };
@@ -236,7 +236,7 @@ export class PortScene {
         s.add(this.quayFurniture());
       },
       () => {
-        const ship = this.vessel();
+        const ship = this.vessel({ name: VESSEL.name });
         ship.position.set(-10.7, 0, -2.65);
         s.add(ship);
         // a smaller ship at the neighbouring berth, rotated so its bow points west;
