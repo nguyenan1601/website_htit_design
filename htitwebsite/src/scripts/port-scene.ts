@@ -1097,41 +1097,60 @@ export class PortScene {
     const x0 = -len / 2,
       x1 = len / 2,
       hb = beam / 2;
-    shape.moveTo(x0 + 1.2, -hb);
-    shape.lineTo(x1 - 4.2, -hb);
-    shape.quadraticCurveTo(x1 + 0.2, -hb * 0.55, x1, 0);
-    shape.quadraticCurveTo(x1 + 0.2, hb * 0.55, x1 - 4.2, hb);
-    shape.lineTo(x0 + 1.2, hb);
-    shape.quadraticCurveTo(x0 - 0.2, hb, x0, hb * 0.6);
+    // shoulders where the straight sides leave the body: raked bow (+x), rounded stern
+    const bowShoulder = x1 - 4.8,
+      sternShoulder = x0 + 1.4;
+    shape.moveTo(sternShoulder, -hb);
+    shape.lineTo(bowShoulder, -hb);
+    shape.quadraticCurveTo(x1 - 1.0, -hb, x1, -hb * 0.38);
+    shape.lineTo(x1 + 0.65, 0);
+    shape.lineTo(x1, hb * 0.38);
+    shape.quadraticCurveTo(x1 - 1.0, hb, bowShoulder, hb);
+    shape.lineTo(sternShoulder, hb);
+    shape.quadraticCurveTo(x0 - 0.25, hb, x0, hb * 0.6);
     shape.lineTo(x0, -hb * 0.6);
-    shape.quadraticCurveTo(x0 - 0.2, -hb, x0 + 1.2, -hb);
+    shape.quadraticCurveTo(x0 - 0.25, -hb, sternShoulder, -hb);
+    shape.closePath();
     const hullGeo = new THREE.ExtrudeGeometry(shape, { depth: deckY + 1.2, bevelEnabled: false });
     hullGeo.rotateX(-Math.PI / 2);
-    const hull = new THREE.Mesh(hullGeo, std(C.hull, { roughness: 0.52, metalness: 0.3 }));
+    const hull = new THREE.Mesh(hullGeo, std(VESSEL.hull, { roughness: 0.52, metalness: 0.3 }));
     hull.position.y = -1.2;
     hull.castShadow = hull.receiveShadow = true;
     g.add(hull);
-    const redMat = std(C.hullRed, { roughness: 0.68, metalness: 0.15 });
-    const red = new THREE.Mesh(hullGeo, redMat);
-    red.scale.set(1.004, 0.4, 1.004);
-    red.position.y = -1.2;
-    g.add(red);
-    // bulbous bow breaking the waterline at +x
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), redMat);
+    // shallow overlays reuse the outline (never scaled in Y) so the raked bow stays undistorted
+    const overlay = (depth: number, y: number, mat: THREE.Material) => {
+      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      geo.scale(1.004, 1, 1.004);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = y;
+      g.add(m);
+      return m;
+    };
+    const redMat = std(VESSEL.waterline, { roughness: 0.68, metalness: 0.15 });
+    overlay(0.7, -0.75, redMat); // narrow red anti-fouling strip breaking the waterline
+    overlay(0.09, 0.075, std(VESSEL.boot, { roughness: 0.6 })); // thin white boot stripe
+    // low-segment bulbous bow ellipsoid breaking the waterline at +x
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), redMat);
     bulb.scale.set(1.45, 0.58, 0.62);
     bulb.position.set(x1 + 0.3, -0.42, 0);
     g.add(bulb);
-    // white sheer stripe & boot-topping waterline band
-    const sheer = new THREE.Mesh(hullGeo, std('#d9dde2', { roughness: 0.5 }));
-    sheer.scale.set(1.003, 0.03, 1.003);
-    sheer.position.y = deckY - 0.22;
-    g.add(sheer);
-    const boot = new THREE.Mesh(hullGeo, std('#e4e7ec', { roughness: 0.6 }));
-    boot.scale.set(1.005, 0.018, 1.005);
-    boot.position.y = 0.24;
-    g.add(boot);
+    // dark deck slab with a slightly larger beam over the parallel body
+    const slabLen = bowShoulder - sternShoulder;
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(slabLen, 0.1, beam + 0.24), std(VESSEL.deck, { roughness: 0.7 }));
+    slab.position.set((bowShoulder + sternShoulder) / 2, deckY + 0.03, 0);
+    slab.castShadow = slab.receiveShadow = true;
+    g.add(slab);
+    // thin edge rails along both deck sides and the bow cheeks
+    const railZ = (beam + 0.3) / 2;
+    const HP = new Parts();
+    for (const s of [-1, 1]) {
+      HP.box(0, slabLen - 0.4, 0.06, 0.06, (bowShoulder + sternShoulder) / 2, deckY + 0.11, s * railZ);
+      HP.beam(0, v3(bowShoulder - 0.4, deckY + 0.03, s * (railZ - 0.35)), v3(x1 - 0.9, deckY + 0.03, s * 0.55), 0.06);
+    }
+    g.add(HP.mesh([std(VESSEL.hullHighlight, { roughness: 0.5, metalness: 0.3 })]));
     // hull name & Plimsoll markings along both sides
-    const hullMarkTex = textTexture(name, 1024, 96, C.hull, '#e6e9ee');
+    const hullMarkTex = textTexture(name, 1024, 96, VESSEL.hull, '#e6e9ee');
     const hullMarkMat = new THREE.MeshStandardMaterial({ map: hullMarkTex, roughness: 0.55, metalness: 0.2 });
     for (const s of [-1, 1]) {
       const plate = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 0.72), hullMarkMat);
