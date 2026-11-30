@@ -24,6 +24,7 @@ const cur = (p: string) => (is(p) ? 'page' : undefined);
 
     <nav class="nav" id="site-nav" aria-label={lang === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
       <ul>
+        <li><a href={routes.home[lang]} aria-current={cur(routes.home[lang])}>{s.nav.home}</a></li>
         <li><a href={routes.about[lang]} aria-current={cur(routes.about[lang])}>{s.nav.about}</a></li>
         <li class:list={['has-menu', { 'is-current': is(routes.services[lang]) }]} data-menu>
           <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="menu-services">
