@@ -1505,6 +1505,35 @@ dialog.viewer .viewer__close:hover {
    HTIT × TIL convergence: two partner discs fly in, spiral into a charged
    core, supernova flash, then the joint-venture logo rises. Pure CSS
    timeline (1.95s spiral, ~2.9s total) — JS only closes the overlay. */
+/* ---------------------------------------------------------------- page transition veil */
+.page-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: var(--night);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s var(--ease);
+}
+html.is-loading .page-veil,
+html.is-leaving .page-veil {
+  opacity: 1;
+}
+html.is-leaving .page-veil {
+  pointer-events: auto;
+}
+html.veil-instant .page-veil {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-veil {
+    transition: none;
+  }
+  html.is-loading .page-veil {
+    opacity: 0;
+  }
+}
+
 .preloader {
   --pre-r: clamp(120px, 24vw, 290px);
   --pre-blue: #5b8def;

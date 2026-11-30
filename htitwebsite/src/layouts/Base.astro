@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FloatingContact from '../components/FloatingContact.astro';
-import { t, type Lang } from '../i18n/ui';
+import { routes, t, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -27,10 +27,14 @@ const desc =
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const altUrl = new URL(altHref, Astro.site);
 const ogImage = new URL(image, Astro.site);
+// The convergence preloader belongs to the home page only; every other page
+// crossfades through the page veil instead.
+const normPath = (p: string) => p.replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
+const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} class="is-loading">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,10 +60,14 @@ const ogImage = new URL(image, Astro.site);
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800;900&display=swap"
     />
-    <noscript><style>.preloader{display:none!important}</style></noscript>
+    <noscript><style>.preloader{display:none!important}.page-veil{opacity:0!important}</style></noscript>
     <slot name="head" />
   </head>
   <body>
+    <div class="page-veil" data-page-veil aria-hidden="true"></div>
+    {
+      isHome && (
+        <>
     <div class="preloader" data-preloader role="status" aria-live="polite" aria-label={lang === 'vi' ? 'Đang tải trang' : 'Loading page'}>
       <!-- Sự hợp tác HTIT × TIL: hai đối tác xoáy vào lõi năng lượng rồi bùng nổ thành HTIT -->
       <div class="preloader__fx" aria-hidden="true">
@@ -175,6 +183,9 @@ const ogImage = new URL(image, Astro.site);
         else start();
       })();
     </script>
+        </>
+      )
+    }
     <a class="skip" href="#main">{s.skip}</a>
     <Header lang={lang} altHref={altHref} transparent={transparentHeader} />
     <main id="main">
@@ -187,6 +198,67 @@ const ogImage = new URL(image, Astro.site);
       initSmooth();
       initHeroParallax();
       initReveals();
+    </script>
+    <script is:inline>
+      // Page-to-page crossfade through the veil (the preloader stays home-only).
+      (() => {
+        const root = document.documentElement;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const FADE = 320;
+        const KEY = 'htit-veil-nav';
+
+        // Only continue the fade when the previous page started it; a direct
+        // visit (new tab, search result, reload) must never wait on the veil.
+        let incoming = false;
+        try {
+          incoming = sessionStorage.getItem(KEY) === '1';
+          sessionStorage.removeItem(KEY);
+        } catch {}
+
+        if (!incoming) {
+          root.classList.add('veil-instant');
+          root.classList.remove('is-loading');
+          requestAnimationFrame(() => root.classList.remove('veil-instant'));
+        } else {
+          // Double rAF: paint the opaque veil once, then transition it out.
+          requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-loading')));
+        }
+
+        addEventListener('pageshow', (e) => {
+          if (!e.persisted) return;
+          root.classList.remove('is-loading', 'is-leaving', 'veil-instant');
+        });
+
+        if (reduced) return;
+
+        document.addEventListener(
+          'click',
+          (e) => {
+            if (e.defaultPrevented || e.button !== 0) return;
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const link = e.target.closest('a');
+            if (!link) return;
+            if (link.target && link.target !== '_self') return;
+            if (link.hasAttribute('download')) return;
+            // The shared viewer owns these clicks: it preventDefaults after us.
+            if (link.closest('[data-video],[data-lightbox]')) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#')) return;
+            const url = new URL(link.href, location.href);
+            if (url.origin !== location.origin) return;
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+            // Same page, only a hash: let the browser scroll.
+            if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+            e.preventDefault();
+            try {
+              sessionStorage.setItem(KEY, '1');
+            } catch {}
+            root.classList.add('is-leaving');
+            setTimeout(() => location.assign(url.href), FADE);
+          },
+          false,
+        );
+      })();
     </script>
   </body>
 </html>
