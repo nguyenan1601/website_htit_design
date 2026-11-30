@@ -138,6 +138,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
             return (
               <li>
                 <a class="tool" href={tool.url} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+                  <span class="tool__sheen" aria-hidden="true" />
                   <Icon name={tool.icon} class="tool__icon" />
                   <span class="tool__label">{tool.label}</span>
                   <Icon name={external ? 'arrow-up-right' : 'arrow'} class="tool__go" />
@@ -758,7 +759,24 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     text-decoration: none;
     color: #fff;
     overflow: hidden;
-    transition: background 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    transition: background 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease), opacity 0.3s var(--ease);
+  }
+  .tools__grid:has(.tool:is(:hover, :focus-visible)) .tool:not(:hover, :focus-visible) {
+    opacity: 0.55;
+  }
+  .tool__sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 55%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.09) 50%, transparent 80%);
+    transform: translateX(-120%) skewX(-12deg);
+    pointer-events: none;
+  }
+  .tool:is(:hover, :focus-visible) .tool__sheen {
+    transform: translateX(260%) skewX(-12deg);
+    transition: transform 0.9s var(--ease);
   }
   .tool:is(:hover, :focus-visible) {
     border-color: rgba(231, 207, 127, 0.45);
@@ -797,10 +815,11 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     width: 34px;
     height: 34px;
     color: var(--sand);
-    transition: transform 0.3s var(--ease);
+    transition: transform 0.3s var(--ease), filter 0.3s var(--ease);
   }
   .tool:is(:hover, :focus-visible) :global(.tool__icon) {
-    transform: translateY(-2px);
+    transform: translateY(-2px) scale(1.06);
+    filter: drop-shadow(0 0 10px rgba(231, 207, 127, 0.45));
   }
   .tool__label {
     font-family: var(--font-display);
