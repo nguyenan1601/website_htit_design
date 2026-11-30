@@ -1154,7 +1154,7 @@ export class PortScene {
     const hullMarkTex = multiLineTextTexture(name, VESSEL.type, 1536, 144, VESSEL.hull, '#f0f2f4');
     const plateMat = new THREE.MeshStandardMaterial({ map: hullMarkTex, roughness: 0.55, metalness: 0.2 });
     for (const s of [-1, 1]) {
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 0.72), plateMat);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 0.98), plateMat);
       plate.position.set(4.5, 1.35, s * (hb + 0.015));
       if (s < 0) plate.rotation.y = Math.PI;
       g.add(plate);
