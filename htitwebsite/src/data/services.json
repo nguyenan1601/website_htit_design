@@ -1,4 +1,4 @@
-[
+﻿[
  {
   "slug": {
    "vi": "lai-dat-tau",
@@ -273,11 +273,11 @@
   },
   "body": {
    "vi": [
-    "Dịch vụ cổng Smart Gate của HTIT là bước tiến quan trọng trong chuyển đổi số và tự động hóa hoạt động khai thác cảng. Hệ thống Smart Gate hiện đại được tích hợp công nghệ nhận diện biển số, mã container, quét RFID và camera AI, cho phép xe ra vào cảng nhanh chóng, chính xác và hoàn toàn tự động. Quy trình kiểm tra, xác thực và ghi nhận dữ liệu được kết nối trực tiếp với hệ thống ePort và phần mềm quản lý khai thác, giúp giảm thời gian chờ đợi, hạn chế sai sót thủ công và nâng cao hiệu quả vận hành.",
+    "Dịch vụ cổng Smart Gate của HTIT là bước tiến quan trọng trong chuyển đổi số và tự động hóa hoạt động khai thác cảng. Hệ thống Smart Gate hiện đại được tích hợp công nghệ nhận diện biển số, mã container và camera AI, cho phép xe ra vào cảng nhanh chóng, chính xác và hoàn toàn tự động. Quy trình kiểm tra, xác thực và ghi nhận dữ liệu được kết nối trực tiếp với hệ thống ePort và phần mềm quản lý khai thác, giúp giảm thời gian chờ đợi, hạn chế sai sót thủ công và nâng cao hiệu quả vận hành.",
     "Với mô hình quản lý thông minh, an ninh chặt chẽ và khả năng truy xuất dữ liệu theo thời gian thực, dịch vụ Smart Gate của HTIT không chỉ tối ưu trải nghiệm khách hàng mà còn khẳng định vị thế tiên phong của cảng trong ứng dụng công nghệ hiện đại vào quản lý và khai thác container."
    ],
    "en": [
-    "HTIT’s Smart Gate service represents a significant step in the digital transformation and automation of port operations. The state-of-the-art Smart Gate system integrates license plate recognition, container code scanning, RFID, and AI cameras, enabling vehicles to enter and exit the port quickly, accurately, and fully automatically. The inspection, verification, and data recording processes are directly connected to the ePort system and port management software, reducing waiting times, minimizing manual errors, and improving operational efficiency.",
+    "HTIT’s Smart Gate service represents a significant step in the digital transformation and automation of port operations. The state-of-the-art Smart Gate system integrates license plate recognition, container code scanning, and AI cameras, enabling vehicles to enter and exit the port quickly, accurately, and fully automatically. The inspection, verification, and data recording processes are directly connected to the ePort system and port management software, reducing waiting times, minimizing manual errors, and improving operational efficiency.",
     "With intelligent management, tight security, and real-time data traceability, HTIT’s Smart Gate service not only optimizes the customer experience but also reinforces the port’s pioneering role in applying advanced technology to container management and operations."
    ]
   },

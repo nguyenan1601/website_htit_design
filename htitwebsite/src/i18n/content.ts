@@ -1,4 +1,4 @@
-import { EPORT, EPORT_INVOICE, EPORT_VESSEL, routes, type Lang } from './ui';
+﻿import { EPORT, EPORT_INVOICE, EPORT_VESSEL, routes, type Lang } from './ui';
 
 /** Terminal key figures. Kept in one place: the 3D hero, About and Home all read from here. */
 export const figures = {
@@ -77,7 +77,7 @@ export const home = {
       {
         k: 'gate',
         title: 'Cổng Smart Gate & ePort',
-        body: 'Nhận diện biển số, mã container, RFID và camera AI – xe ra vào cảng tự động.',
+        body: 'Nhận diện biển số, mã container và camera AI – xe ra vào cảng tự động.',
       },
     ],
     intro: [
@@ -126,7 +126,7 @@ export const home = {
       {
         k: 'gate',
         title: 'Smart Gate & ePort',
-        body: 'Number-plate and container-code recognition, RFID and AI cameras let trucks pass the gate automatically.',
+        body: 'Number-plate and container-code recognition with AI cameras let trucks pass the gate automatically.',
       },
     ],
     intro: [
