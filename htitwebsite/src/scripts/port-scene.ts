@@ -1159,56 +1159,69 @@ export class PortScene {
       g.add(plate);
     }
 
-    // accommodation block with window rows
-    const accTex = windowTexture(5, 9, '#e8ebef', '#36414f', 0.18);
-    const accSide = new THREE.MeshStandardMaterial({ map: accTex.map, emissiveMap: accTex.glow, emissive: '#ffd08a', emissiveIntensity: 0.65, roughness: 0.5 });
-    const accRoof = std('#c9cdd2');
-    const acc = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.6, 4.2), [accSide, accSide, accRoof, accRoof, accSide, accSide]);
-    acc.position.set(-10.5, deckY + 1.8, 0);
-    acc.castShadow = acc.receiveShadow = true;
-    g.add(acc);
+    // stepped accommodation block: lit window rows on the sides, pale warm grey roofs
+    const accMats = (cols: number, rows: number) => {
+      const t = windowTexture(cols, rows, '#e8ebef', '#36414f', 0.18);
+      return new THREE.MeshStandardMaterial({ map: t.map, emissiveMap: t.glow, emissive: '#ffd08a', emissiveIntensity: 0.65, roughness: 0.5 });
+    };
+    const accRoof = std('#cbc6ba');
+    const accTier = (side: THREE.MeshStandardMaterial, w: number, h: number, d: number, x: number, y: number) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, accRoof, accRoof, side, side]);
+      m.position.set(x, y, 0);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    };
+    accTier(accMats(5, 6), 1.55, 2.75, 4.25, -10.6, deckY + 1.375); // main block, seated on the deck
+    accTier(accMats(4, 3), 1.42, 1.15, 4.05, -10.45, deckY + 3.28); // upper tier
 
-    // 0 white, 1 dark steel, 2 glass, 3 funnel, 4 lifeboat, 5 lashing grey, 6 hatch, 7 red light, 8 green light
+    // 0 white, 1 dark steel, 2 glass, 3 funnel, 4 lifeboat, 5 lashing grey, 6 hatch, 7 red light, 8 green light, 9 gold band, 10 white light
     const P = new Parts();
-    P.box(0, 2.0, 0.55, 4.5, -10.4, deckY + 3.88, 0); // bridge deck
-    P.box(2, 2.03, 0.22, 4.53, -10.4, deckY + 3.92, 0); // bridge windows
-    P.box(0, 0.9, 0.08, beam + 0.85, -10.1, deckY + 3.66, 0); // bridge wings
-    P.box(0, 0.85, 0.18, 0.05, -10.1, deckY + 3.78, (beam + 0.85) / 2); // wing dodgers
-    P.box(0, 0.85, 0.18, 0.05, -10.1, deckY + 3.78, -(beam + 0.85) / 2);
-    // bridge wing support struts + port (red) / starboard (green) nav lights
+    P.box(0, 1.22, 0.5, 3.7, -10.35, deckY + 4.1, 0); // bridge tier
+    P.box(2, 1.26, 0.2, 3.74, -10.35, deckY + 4.08, 0); // bridge window band wrapping the bridge tier
+    // bridge wings just inside the hull beam, with dodgers, struts and nav lights
+    const wingZ = (beam - 0.2) / 2;
+    P.box(0, 1.0, 0.07, beam - 0.2, -10.15, deckY + 3.92, 0); // bridge wings
     for (const s of [-1, 1]) {
-      P.beam(0, v3(-10.1, deckY + 3.05, s * 2.1), v3(-10.1, deckY + 3.62, s * (hb + 0.35)), 0.06);
-      P.box(s < 0 ? 7 : 8, 0.09, 0.09, 0.09, -9.85, deckY + 3.9, s * (hb + 0.42));
+      P.box(0, 0.85, 0.16, 0.05, -10.15, deckY + 3.98, s * wingZ); // wing dodgers
+      P.beam(0, v3(-10.15, deckY + 3.35, s * 1.95), v3(-10.15, deckY + 3.9, s * (wingZ - 0.05)), 0.06);
+      P.box(s < 0 ? 7 : 8, 0.09, 0.09, 0.09, -10.15, deckY + 4.45, s * wingZ); // port (red) / starboard (green) nav lights
     }
-    // satcom radomes + lattice radar mast on bridge roof
-    for (const sz of [-1.45, 1.45]) {
-      P.cyl(1, 0.04, 0.24, -10.6, deckY + 4.26, sz, 'y', 6);
-      P.add(0, new THREE.SphereGeometry(0.18, 10, 8).translate(-10.6, deckY + 4.46, sz));
+    // satcom radomes + taller lattice mast with two crossbars on the bridge roof
+    for (const sz of [-1.35, 1.35]) {
+      P.cyl(1, 0.04, 0.24, -10.55, deckY + 4.46, sz, 'y', 6);
+      P.add(0, new THREE.SphereGeometry(0.18, 10, 8).translate(-10.55, deckY + 4.66, sz));
     }
-    P.beam(1, v3(-10.4, deckY + 4.16, -0.25), v3(-10.7, deckY + 5.5, 0), 0.055);
-    P.beam(1, v3(-10.4, deckY + 4.16, 0.25), v3(-10.7, deckY + 5.5, 0), 0.055);
-    P.beam(1, v3(-10.9, deckY + 4.16, 0), v3(-10.7, deckY + 5.5, 0), 0.055);
-    P.box(0, 0.08, 0.05, 1.15, -10.7, deckY + 5.38, 0); // primary X-band radar scanner
-    P.box(0, 0.07, 0.045, 0.78, -10.7, deckY + 5.08, 0); // S-band scanner
-    P.box(7, 0.08, 0.08, 0.08, -10.7, deckY + 5.58, 0); // masthead beacon
+    P.beam(1, v3(-10.45, deckY + 4.3, -0.25), v3(-10.75, deckY + 5.85, 0), 0.055);
+    P.beam(1, v3(-10.45, deckY + 4.3, 0.25), v3(-10.75, deckY + 5.85, 0), 0.055);
+    P.beam(1, v3(-10.95, deckY + 4.3, 0), v3(-10.75, deckY + 5.85, 0), 0.055);
+    P.box(0, 1.5, 0.05, 0.05, -10.7, deckY + 5.0, 0); // lower yard crossbar
+    P.box(0, 0.9, 0.05, 0.05, -10.73, deckY + 5.45, 0); // upper yard crossbar
+    P.box(0, 0.08, 0.05, 1.15, -10.7, deckY + 5.7, 0); // primary X-band radar scanner
+    P.box(0, 0.07, 0.045, 0.78, -10.7, deckY + 5.28, 0); // S-band scanner
+    P.box(10, 0.09, 0.09, 0.09, -10.75, deckY + 5.9, 0); // white masthead light
+    P.cyl(1, 0.015, 1.0, -9.95, deckY + 4.85, -0.9, 'y', 4); // antenna rods
+    P.cyl(1, 0.015, 0.85, -9.95, deckY + 4.78, 0.9, 'y', 4);
     // external zig-zag companionway stairs on forward face of accommodation block
     for (let st = 0; st < 5; st++) {
       const y0 = deckY + 0.25 + st * 0.65;
       const zA = st % 2 === 0 ? -1.4 : 1.4;
-      P.beam(0, v3(-9.62, y0, zA), v3(-9.62, y0 + 0.62, -zA * 0.2), 0.04, 0.08);
-      P.box(0, 0.16, 0.04, 0.5, -9.62, y0 + 0.62, -zA * 0.2);
+      P.beam(0, v3(-9.72, y0, zA), v3(-9.72, y0 + 0.62, -zA * 0.2), 0.04, 0.08);
+      P.box(0, 0.16, 0.04, 0.5, -9.72, y0 + 0.62, -zA * 0.2);
     }
-    for (const s of [-1, 1]) {
-      P.box(4, 0.9, 0.3, 0.32, -11.7, deckY + 1.1, s * 2.25); // free-fall/davit lifeboats
-      P.box(1, 0.06, 0.6, 0.06, -11.3, deckY + 1.3, s * 2.05);
-      P.box(1, 0.06, 0.6, 0.06, -12.1, deckY + 1.3, s * 2.05);
+    // two lifeboat/davit sets on the quay-facing side
+    for (const lx of [-11.6, -12.7]) {
+      P.box(4, 0.9, 0.3, 0.32, lx, deckY + 1.1, 2.25); // free-fall/davit lifeboat
+      P.box(1, 0.06, 0.6, 0.06, lx - 0.4, deckY + 1.3, 2.05);
+      P.box(1, 0.06, 0.6, 0.06, lx + 0.4, deckY + 1.3, 2.05);
     }
-    // funnel with livery band + exhaust stacks + vent louvers
-    P.box(3, 1.15, 2.25, 1.55, -14.5, deckY + 1.32, 0);
-    P.box(0, 1.18, 0.22, 1.58, -14.5, deckY + 1.65, 0);
-    P.box(1, 1.18, 0.35, 1.58, -14.5, deckY + 2.28, 0);
-    P.cyl(1, 0.14, 0.35, -14.55, deckY + 2.55, -0.32, 'y', 8);
-    P.cyl(1, 0.14, 0.35, -14.55, deckY + 2.55, 0.32, 'y', 8);
+    // funnel aft of the bridge: pale body, one gold band, dark cap, twin exhausts, side louvers
+    P.box(3, 1.15, 2.4, 1.55, -14.5, deckY + 1.29, 0);
+    P.box(9, 1.18, 0.3, 1.58, -14.5, deckY + 1.42, 0);
+    P.box(1, 1.18, 0.35, 1.58, -14.5, deckY + 2.32, 0);
+    P.cyl(1, 0.14, 0.35, -14.55, deckY + 2.66, -0.32, 'y', 8);
+    P.cyl(1, 0.14, 0.35, -14.55, deckY + 2.66, 0.32, 'y', 8);
+    P.box(1, 0.5, 0.22, 0.04, -14.5, deckY + 0.75, 0.79); // side vent louvers
+    P.box(1, 0.5, 0.22, 0.04, -14.5, deckY + 0.75, -0.79);
     P.cyl(1, 0.05, 2.05, 17.2, deckY + 1.0, 0, 'y', 6); // foremast
     P.box(0, 0.04, 0.04, 0.7, 17.2, deckY + 1.65, 0);
     P.box(7, 0.08, 0.08, 0.08, 17.2, deckY + 2.08, 0);
@@ -1223,10 +1236,12 @@ export class PortScene {
       P.box(1, 0.22, 0.32, 0.08, x1 - 2.35, deckY - 0.65, s * (hb * 0.76));
       P.box(1, 0.34, 0.12, 0.09, x1 - 2.35, deckY - 0.8, s * (hb * 0.76));
     }
-    // white deck railing posts along bow & stern edges
+    // sparse white rail posts with top rails along the bow and stern edges only
     for (const s of [-1, 1]) {
-      P.box(0, 2.6, 0.04, 0.04, 16.2, deckY + 0.22, s * 1.4);
-      P.box(0, 2.2, 0.04, 0.04, -17.1, deckY + 0.22, s * 2.2);
+      for (const rx of [15.4, 16.0, 16.6]) P.box(0, 0.04, 0.85, 0.04, rx, deckY + 0.45, s * 1.4);
+      P.box(0, 1.35, 0.03, 0.03, 16.0, deckY + 0.82, s * 1.4); // bow top rail
+      for (const rx of [-16.4, -16.9, -17.4]) P.box(0, 0.04, 0.85, 0.04, rx, deckY + 0.45, s * 2.2);
+      P.box(0, 1.35, 0.03, 0.03, -16.9, deckY + 0.82, s * 2.2); // stern top rail
     }
     // accommodation gangway sloping from quay-side hull down toward the apron
     P.beam(0, v3(-9.2, deckY + 0.02, hb + 0.05), v3(-7.6, GROUND + 0.05, hb + 0.62), 0.18, 0.06);
@@ -1261,12 +1276,14 @@ export class PortScene {
         std(C.white, { roughness: 0.45 }),
         std(C.dark, { roughness: 0.55, metalness: 0.35 }),
         std(C.glass, { roughness: 0.12, metalness: 0.4, emissive: '#ffcf7a', emissiveIntensity: 0.18 }),
-        std('#d8b04a', { roughness: 0.5 }),
+        std(VESSEL.funnel, { roughness: 0.55 }),
         std('#ef7a1a', { roughness: 0.48 }),
         std('#9aa1ab', { roughness: 0.48, metalness: 0.35 }),
         std('#3d4752', { roughness: 0.7 }),
         new THREE.MeshBasicMaterial({ color: '#ff4a3a' }),
         new THREE.MeshBasicMaterial({ color: '#39e67c' }),
+        std(VESSEL.funnelBand, { roughness: 0.5, metalness: 0.25 }),
+        new THREE.MeshBasicMaterial({ color: '#fff6d8' }),
       ]),
     );
     g.add(this.stackMesh(stacks));
