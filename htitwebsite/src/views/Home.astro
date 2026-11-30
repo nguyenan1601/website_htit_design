@@ -375,7 +375,8 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     max-width: 30em;
   }
   .station--intro {
-    max-width: min(46rem, 100%);
+    /* wide enough for the nowrap EN title at its 6.2rem cap (820px) */
+    max-width: min(54rem, 100%);
   }
   .station--intro h1 {
     font-size: clamp(3.1rem, 1.3rem + 4.6vw, 6.2rem);
