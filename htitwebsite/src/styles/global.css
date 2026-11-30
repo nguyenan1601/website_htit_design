@@ -1871,22 +1871,6 @@ dialog.viewer .viewer__close:hover {
   animation-delay: 1.5s;
 }
 
-/* ---- energy counter 000→100 */
-.preloader__pct {
-  position: absolute;
-  right: clamp(16px, 3vw, 34px);
-  bottom: clamp(14px, 2.6vh, 28px);
-  z-index: 2;
-  font-family: var(--font-body);
-  font-size: clamp(0.8rem, 1.5vw, 1rem);
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  font-variant-numeric: tabular-nums;
-  color: rgba(231, 207, 127, 0.85);
-  opacity: 0;
-  animation: pre-fade 0.5s ease 0.15s forwards;
-}
-
 /* ---- result: the joint-venture logo rises from the supernova */
 .preloader__result {
   position: relative;
@@ -2230,8 +2214,7 @@ dialog.viewer .viewer__close:hover {
   .preloader__flash,
   .preloader__wave,
   .preloader__ray,
-  .preloader__words,
-  .preloader__pct {
+  .preloader__words {
     display: none;
   }
   .preloader__result {
