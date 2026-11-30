@@ -249,10 +249,6 @@ p {
   align-items: center;
   flex: none;
 }
-.brand img {
-  height: 44px;
-  width: auto;
-}
 .nav {
   margin-left: auto;
 }
@@ -703,9 +699,6 @@ p {
   }
   .eport__ext {
     display: none;
-  }
-  .brand img {
-    height: 38px;
   }
   .header-actions {
     gap: 0.45rem;
@@ -1276,8 +1269,7 @@ p {
 .footer-brand {
   grid-column: span 4;
 }
-.footer-brand img {
-  width: 260px;
+.footer-brand .logo {
   margin-bottom: 1.25rem;
 }
 .footer-col {
@@ -1376,9 +1368,6 @@ p {
   .footer-top {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 3.5rem 2.5rem;
-  }
-  .footer-brand img {
-    width: 220px;
   }
 }
 

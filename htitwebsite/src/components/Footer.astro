@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { contact, routes, t, type Lang } from '../i18n/ui';
 import { groups } from '../lib/data';
 
@@ -19,7 +20,7 @@ const groupLink = {
 <footer class="site-footer">
   <div class="wrap footer-top">
     <div class="footer-brand">
-      <img src="/images/logo-footer.png" alt={s.siteName} width="406" height="64" loading="lazy" />
+      <Logo variant="inline" />
       <p><strong style="color:#fff">{s.siteName}</strong> – {s.footerAbout}</p>
       <div class="socials">
         <a href={contact.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>

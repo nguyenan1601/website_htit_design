@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { EPORT, EPORT_CONTAINER, EPORT_INVOICE, EPORT_VESSEL, routes, t, type Lang } from '../i18n/ui';
 import { groups, services, serviceUrl } from '../lib/data';
 
@@ -19,7 +20,7 @@ const cur = (p: string) => (is(p) ? 'page' : undefined);
 <header class="site-header" data-solid={transparent ? 'false' : 'true'} data-transparent={transparent ? 'true' : 'false'}>
   <div class="wrap">
     <a class="brand" href={routes.home[lang]} aria-label={`${s.siteName} – ${s.nav.home}`}>
-      <img src="/images/logo_header_invert.png" alt="HTIT" width="140" height="68" />
+      <Logo />
     </a>
 
     <nav class="nav" id="site-nav" aria-label={lang === 'vi' ? 'Điều hướng chính' : 'Main navigation'}>
