@@ -1,8 +1,7 @@
 ﻿---
 /**
- * Brand lockup taken from src/assets/logonho.png (official artwork). Only the
- * wordmark is recoloured white for the night surfaces; the mark keeps its
- * gradient. Widths are picked so the raster is downscaled at 1x/2x.
+ * Official HTIT mark from src/assets/Logo.png (cropped to the artwork), used
+ * on its own — no wordmark. `lg` is the footer, `sm` the header.
  */
 interface Props {
   size?: 'sm' | 'lg';
@@ -12,33 +11,33 @@ const { size = 'sm' } = Astro.props;
 
 <img
   class:list={['logo', `logo--${size}`]}
-  src="/images/logo-lockup.png"
-  alt="HTIT – Haiphong Port TIL International Terminal Company Limited"
-  width="361"
-  height="166"
+  src="/images/logo-mark.png"
+  alt="HTIT"
+  width="931"
+  height="399"
   decoding="async"
 />
 
 <style>
   .logo {
-    --logo-w: 124px;
+    --logo-h: 40px;
     display: block;
-    width: var(--logo-w);
-    height: auto;
+    height: var(--logo-h);
+    width: auto;
     /* the official gradient bottoms out dark on the night surfaces */
     filter: brightness(1.1) saturate(1.03);
   }
   .logo--lg {
-    --logo-w: 190px;
+    --logo-h: 60px;
   }
   @media (max-width: 600px) {
     .logo--lg {
-      --logo-w: 170px;
+      --logo-h: 52px;
     }
   }
   @media (max-width: 420px) {
     .logo--sm {
-      --logo-w: 118px;
+      --logo-h: 36px;
     }
   }
 </style>
