@@ -1,4 +1,4 @@
----
+﻿---
 import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -736,27 +736,34 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     padding: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line-dark);
-    border-left: 1px solid var(--line-dark);
-    background: rgba(255, 255, 255, 0.015);
+    gap: clamp(0.5rem, 0.9vw, 0.9rem);
   }
   .tools__grid li {
     counter-increment: tool;
-    border-right: 1px solid var(--line-dark);
-    border-bottom: 1px solid var(--line-dark);
+    display: flex;
   }
   .tool {
+    --mx: 50%;
+    --my: 20%;
     position: relative;
     display: flex;
+    flex: 1;
     flex-direction: column;
     justify-content: space-between;
     gap: 2.75rem;
     min-height: 184px;
     padding: 1.5rem 1.5rem 1.4rem;
+    border: 1px solid var(--line-dark);
+    background: rgba(255, 255, 255, 0.015);
     text-decoration: none;
     color: #fff;
     overflow: hidden;
-    transition: background 0.3s var(--ease);
+    transition: background 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .tool:is(:hover, :focus-visible) {
+    border-color: rgba(231, 207, 127, 0.45);
+    transform: translateY(-4px);
+    box-shadow: 0 22px 40px -28px rgba(0, 0, 0, 0.95);
   }
   .tool::before {
     content: '';
@@ -780,13 +787,10 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     color: rgba(231, 207, 127, 0.32);
     transition: color 0.3s var(--ease);
   }
-  .tool:hover {
-    background: linear-gradient(180deg, rgba(64, 106, 179, 0.2) 0%, rgba(11, 40, 86, 0.72) 100%);
-  }
-  .tool:hover::before {
+  .tool:is(:hover, :focus-visible)::before {
     transform: scaleX(1);
   }
-  .tool:hover::after {
+  .tool:is(:hover, :focus-visible)::after {
     color: var(--sand);
   }
   .tool :global(.tool__icon) {
@@ -795,7 +799,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     color: var(--sand);
     transition: transform 0.3s var(--ease);
   }
-  .tool:hover :global(.tool__icon) {
+  .tool:is(:hover, :focus-visible) :global(.tool__icon) {
     transform: translateY(-2px);
   }
   .tool__label {
@@ -814,7 +818,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     color: rgba(255, 255, 255, 0.42);
     transition: color 0.2s, transform 0.25s var(--ease);
   }
-  .tool:hover :global(.tool__go) {
+  .tool:is(:hover, :focus-visible) :global(.tool__go) {
     color: var(--sand);
     transform: translate(3px, -3px);
   }
@@ -1302,12 +1306,11 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     pointer-events: none;
   }
 
-  .tool { --mx: 50%; --my: 20%; }
   .tool:is(:hover, :focus-visible) {
     background: radial-gradient(220px circle at var(--mx) var(--my), rgba(91, 141, 239, 0.28), transparent 65%), linear-gradient(180deg, rgba(64, 106, 179, 0.2) 0%, rgba(11, 40, 86, 0.72) 100%);
   }
   .tool::after { transition: color 0.3s var(--ease), transform 0.3s var(--ease); }
-  .tool:hover::after { transform: translate(-2px, -2px); }
+  .tool:is(:hover, :focus-visible)::after { transform: translate(-2px, -2px); }
 
   .ops__video { transform: translateZ(0); }
   .ops__video::after {
