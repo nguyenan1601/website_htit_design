@@ -369,28 +369,177 @@ p {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   flex: none;
+  padding-inline: 0.35rem;
 }
-.lang-switch {
+/* Twin chamfered HTIT control pair: champagne-gold language badge + maritime-cobalt ePort CTA.
+   Skew lives strictly on the background layers so text and SVG icons render razor-sharp. */
+.lang-switch,
+.eport {
+  --btn-slant: -18deg;
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 40px;
-  padding: 0 0.7rem;
-  color: #fff;
-  font-size: 0.9rem;
-  font-weight: 600;
+  justify-content: center;
+  height: 40px;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: var(--radius);
+  transition: transform 0.25s var(--ease);
 }
-.lang-switch:hover {
-  border-color: var(--sand);
+.lang-switch {
+  gap: 0.42rem;
+  padding: 0 0.85rem 0 0.72rem;
+  color: var(--night);
 }
-.eport-btn {
-  min-height: 40px;
-  padding: 0.45em 1em;
+.lang-switch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  transform: skewX(var(--btn-slant));
+  background: linear-gradient(145deg, #f2df9c 0%, #e1c46b 58%, #cda947 100%);
+  border: 1px solid rgba(255, 248, 220, 0.55);
+  box-shadow:
+    0 6px 14px -4px rgba(4, 23, 58, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: filter 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.lang-switch__flag {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.92),
+    0 2px 4px rgba(4, 23, 58, 0.28);
+  overflow: hidden;
+  flex: none;
+  transition: transform 0.28s var(--ease);
+}
+.lang-switch__flag svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.lang-switch__code {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+.lang-switch:hover,
+.lang-switch:focus-visible {
+  transform: translateY(-1.5px);
+}
+.lang-switch:hover::before,
+.lang-switch:focus-visible::before {
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 20px -5px rgba(4, 23, 58, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+.lang-switch:hover .lang-switch__flag {
+  transform: scale(1.08);
+}
+.lang-switch:active {
+  transform: translateY(0) scale(0.98);
+}
+.lang-switch:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.eport {
+  gap: 0.48rem;
+  padding: 0 1.05rem 0 1rem;
+  color: #fff;
+}
+.eport__surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  transform: skewX(var(--btn-slant));
+  background: linear-gradient(145deg, #4f7ed4 0%, #3761ad 56%, #26488a 100%);
+  border: 1px solid rgba(168, 204, 255, 0.36);
+  box-shadow:
+    0 8px 18px -5px rgba(4, 23, 58, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+  transition: filter 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.eport__surface::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -65%;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-20deg);
+  transition: transform 0.6s var(--ease);
+  pointer-events: none;
+}
+.eport__icon {
+  flex: none;
+  filter: drop-shadow(0 1px 2px rgba(4, 23, 58, 0.35));
+  transition: transform 0.32s var(--ease);
+}
+.eport__label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+.eport__ext {
+  flex: none;
+  margin-left: -0.15rem;
+  opacity: 0.72;
+  transition: transform 0.28s var(--ease), opacity 0.25s var(--ease);
+}
+.eport:hover,
+.eport:focus-visible {
+  transform: translateY(-1.5px);
+}
+.eport:hover .eport__surface,
+.eport:focus-visible .eport__surface {
+  filter: brightness(1.09);
+  border-color: rgba(231, 207, 127, 0.65);
+  box-shadow:
+    0 12px 24px -6px rgba(4, 23, 58, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+.eport:hover .eport__surface::after {
+  transform: translateX(360%) skewX(-20deg);
+}
+.eport:hover .eport__icon,
+.eport:focus-visible .eport__icon {
+  transform: rotate(-16deg) scale(1.06);
+}
+.eport:hover .eport__ext,
+.eport:focus-visible .eport__ext {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+.eport:active {
+  transform: translateY(0) scale(0.98);
+}
+.eport:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eport__surface::after {
+    display: none;
+  }
+  .eport:hover .eport__icon,
+  .eport:hover .eport__ext,
+  .lang-switch:hover .lang-switch__flag {
+    transform: none;
+  }
 }
 .menu-toggle {
   display: none;
@@ -446,6 +595,7 @@ p {
 @media (max-width: 1060px) {
   .menu-toggle {
     display: inline-flex;
+    margin-left: 0.3rem;
   }
   .nav {
     position: fixed;
@@ -521,14 +671,45 @@ p {
   }
 }
 @media (max-width: 560px) {
-  .eport-btn .eport-label {
+  .lang-switch,
+  .eport {
+    height: 38px;
+  }
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
+  }
+  .lang-switch {
+    padding: 0 0.65rem;
+  }
+  .lang-switch__code {
+    display: none;
+  }
+  .lang-switch__flag,
+  .lang-switch__flag svg {
+    width: 19px;
+    height: 19px;
+  }
+  .eport {
+    gap: 0.36rem;
+    padding: 0 0.85rem;
+  }
+  .eport__icon {
+    width: 16px;
+    height: 16px;
+  }
+  .eport__label {
+    font-size: 0.84rem;
+  }
+  .eport__ext {
     display: none;
   }
   .brand img {
     height: 38px;
   }
   .header-actions {
-    gap: 0.35rem;
+    gap: 0.45rem;
+    padding-inline: 0.2rem;
   }
 }
 
@@ -1331,8 +1512,15 @@ dialog.viewer .viewer__close:hover {
   background: rgba(255, 255, 255, 0.22);
 }
 
-/* ---------------------------------------------------------------- preloader */
+/* ---------------------------------------------------------------- preloader
+   HTIT × TIL convergence: two partner discs fly in, spiral into a charged
+   core, supernova flash, then the joint-venture logo rises. Pure CSS
+   timeline (1.95s spiral, ~2.9s total) — JS only closes the overlay. */
 .preloader {
+  --pre-r: clamp(120px, 24vw, 290px);
+  --pre-blue: #5b8def;
+  --pre-gold: #f4c55c;
+  --charge: 0;
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -1342,26 +1530,402 @@ dialog.viewer .viewer__close:hover {
   color: var(--sand);
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.55s var(--ease), visibility 0s linear 0.55s;
+  /* iris wipe: overlay collapses into the energy core on exit */
+  clip-path: circle(141% at 50% 46%);
+  transition: clip-path 0.65s var(--ease), visibility 0s linear 0.7s;
 }
 .preloader.is-done {
-  opacity: 0;
+  clip-path: circle(0% at 50% 46%);
   visibility: hidden;
   pointer-events: none;
 }
-.preloader__inner {
+
+/* ---- backdrop fx (starfield + radar sweep + blueprint grid + charge gauge) */
+.preloader__fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.preloader__stars {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1.6px 1.6px at 12% 22%, rgba(255, 255, 255, 0.7), transparent 100%),
+    radial-gradient(1.1px 1.1px at 72% 14%, rgba(255, 255, 255, 0.55), transparent 100%),
+    radial-gradient(1.8px 1.8px at 86% 62%, rgba(255, 255, 255, 0.6), transparent 100%),
+    radial-gradient(1.2px 1.2px at 34% 78%, rgba(255, 255, 255, 0.5), transparent 100%),
+    radial-gradient(1.4px 1.4px at 56% 40%, rgba(255, 255, 255, 0.5), transparent 100%),
+    radial-gradient(1.3px 1.3px at 22% 55%, rgba(255, 255, 255, 0.45), transparent 100%),
+    radial-gradient(1.5px 1.5px at 64% 88%, rgba(255, 255, 255, 0.5), transparent 100%),
+    radial-gradient(1.2px 1.2px at 92% 34%, rgba(255, 255, 255, 0.5), transparent 100%),
+    radial-gradient(1.1px 1.1px at 8% 82%, rgba(255, 255, 255, 0.4), transparent 100%);
+  animation: pre-twinkle 3.4s ease-in-out infinite alternate;
+}
+.preloader__gauge {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: clamp(120px, 20vw, 200px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: conic-gradient(
+    from -90deg,
+    rgba(91, 141, 239, 0.85),
+    rgba(244, 197, 92, 0.95) calc(var(--charge, 0) * 1turn),
+    transparent calc(var(--charge, 0) * 1turn)
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  opacity: 0.85;
+  filter: drop-shadow(0 0 8px rgba(244, 197, 92, 0.35));
+}
+.preloader__sweep {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 160vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: conic-gradient(from 0deg, rgba(91, 141, 239, 0.12) 0deg, transparent 65deg, transparent 300deg, rgba(91, 141, 239, 0.12) 360deg);
+  animation: pre-spin 9s linear infinite;
+}
+.preloader__grid {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(91, 141, 239, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 141, 239, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 46%, #000 0%, transparent 70%);
+}
+.preloader__core {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: clamp(64px, 11vw, 104px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle at 50% 40%, #fff 0 5%, rgba(244, 197, 92, 0.9) 20%, rgba(91, 141, 239, 0.55) 46%, transparent 72%);
+  filter: blur(1px);
+  opacity: 0;
+  animation: pre-core 2s var(--ease) both;
+}
+.preloader__ray {
+  position: absolute;
+  top: calc(46% - 1px);
+  height: 2px;
+  width: calc(var(--pre-r) * 2.1);
+  opacity: 0;
+  animation: pre-ray 1.5s ease-in-out 0.35s both;
+}
+.preloader__ray--l {
+  left: calc(50% - var(--pre-r) * 2.1);
+  background: linear-gradient(90deg, transparent, var(--pre-blue) 75%, var(--pre-gold));
+}
+.preloader__ray--r {
+  right: calc(50% - var(--pre-r) * 2.1);
+  background: linear-gradient(270deg, transparent, var(--pre-blue) 75%, var(--pre-gold));
+}
+.preloader__flash {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: clamp(220px, 36vw, 430px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #fff 0 12%, rgba(244, 197, 92, 0.92) 30%, rgba(91, 141, 239, 0.45) 55%, transparent 75%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: pre-flash 0.6s ease-out 1.9s both;
+}
+.preloader__wave {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: clamp(70px, 12vw, 110px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 197, 92, 0.8);
+  translate: -50% -50%;
+  opacity: 0;
+  animation: pre-wave 0.8s var(--ease) 1.92s both;
+}
+.preloader__wave--2 {
+  border-color: rgba(91, 141, 239, 0.7);
+  animation-delay: 2s;
+}
+
+/* ---- partner discs on spiral cranks (left: Hai Phong Port, right: TIL) */
+.preloader__duo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Cầu năng lượng giữa hai đối tác: HP (xanh) và TIL (vàng) gặp nhau ở lõi */
+.preloader__link {
+  --half-disc: clamp(42px, 7.5vw, 64px);
+  position: absolute;
+  top: calc(46% - 2px);
+  height: 4px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: pre-link-l 1.3s var(--ease) both;
+}
+.preloader__link--l {
+  right: calc(50% + 4px);
+  width: calc(var(--pre-r) - var(--half-disc) - 8px);
+  background: linear-gradient(90deg, rgba(91, 141, 239, 0.95), #ffffff);
+  box-shadow: 0 0 18px 4px rgba(91, 141, 239, 0.5);
+  transform-origin: right center;
+}
+.preloader__link--r {
+  left: calc(50% + 4px);
+  width: calc(var(--pre-r) - var(--half-disc) - 8px);
+  background: linear-gradient(270deg, rgba(244, 197, 92, 0.95), #ffffff);
+  box-shadow: 0 0 18px 4px rgba(244, 197, 92, 0.5);
+  transform-origin: left center;
+}
+/* dải sáng mềm phủ quanh cầu */
+.preloader__link::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+  border-radius: 8px;
+  filter: blur(7px);
+  background: linear-gradient(90deg, rgba(91, 141, 239, 0.4), rgba(255, 255, 255, 0.3));
+}
+.preloader__link--r::before {
+  background: linear-gradient(270deg, rgba(244, 197, 92, 0.4), rgba(255, 255, 255, 0.3));
+}
+/* dòng năng lượng chảy dọc cầu: từ mỗi bên đối tác vào lõi */
+.preloader__link::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, 0.95) 9px 15px);
+  animation: pre-flow-l 0.42s linear infinite;
+}
+.preloader__link--r::after {
+  animation-name: pre-flow-r;
+}
+/* điểm giao: hai dòng năng lượng chạm nhau, tia lửa kết nối */
+.preloader__link-spark {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: #fff;
+  box-shadow: 0 0 26px 8px rgba(244, 197, 92, 0.95), 0 0 52px 20px rgba(91, 141, 239, 0.5);
+  opacity: 0;
+  animation: pre-spark 1.35s var(--ease) both;
+}
+/* vòng xung lan toả khi hai bên chạm nhau */
+.preloader__link-spark::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border: 1.5px solid rgba(244, 197, 92, 0.9);
+  border-radius: 50%;
+  opacity: 0;
+  animation: pre-spark-ring 0.7s ease-out 0.7s both;
+}
+.preloader__crank {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  animation-duration: 1.95s;
+  animation-fill-mode: both;
+}
+.preloader__crank--hp {
+  animation-name: pre-crank-hp;
+}
+.preloader__crank--til {
+  animation-name: pre-crank-til;
+}
+.preloader__chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  margin: 0;
   display: grid;
   justify-items: center;
-  gap: 1.15rem;
-  padding: 1.5rem;
-  transition: transform 0.55s var(--ease);
+  animation-duration: 1.95s;
+  animation-fill-mode: both;
 }
-.preloader.is-done .preloader__inner {
-  transform: translateY(-12px);
+.preloader__chip--hp {
+  animation-name: pre-chip-hp;
+  --chip-glow: var(--pre-blue);
+}
+.preloader__chip--til {
+  animation-name: pre-chip-til;
+  --chip-glow: var(--pre-gold);
+}
+.preloader__disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 15vw, 128px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 55%),
+    radial-gradient(circle at 50% 45%, var(--night-3), var(--night) 80%);
+  border: 1px solid rgba(238, 242, 247, 0.18);
+  box-shadow: 0 0 34px -6px var(--chip-glow), inset 0 0 22px rgba(4, 23, 58, 0.9);
+  /* hai đĩa cùng phát một xung sáng khi cầu năng lượng nối liền (t≈0.65s) */
+  animation: pre-handshake 1s ease both;
+}
+.preloader__disc::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 68%, var(--chip-glow) 86%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: pre-spin 2.6s linear infinite;
+}
+.preloader__disc::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px dashed var(--chip-glow);
+  opacity: 0.55;
+  animation: pre-spin-rev 5s linear infinite;
+}
+.preloader__disc img {
+  width: 58%;
+  height: auto;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+}
+.preloader__tag {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.preloader__tag b {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fog);
+}
+.preloader__tag span {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(238, 242, 247, 0.55);
+}
+
+/* ---- cycling tagline (links → alliance → brand unity) */
+.preloader__words {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10vh;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.preloader__words span {
+  grid-area: 1 / 1;
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.6vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(231, 207, 127, 0.6);
+  opacity: 0;
+  animation: pre-word 0.85s var(--ease) both;
+}
+.preloader__words span:nth-child(2) {
+  animation-delay: 0.75s;
+}
+.preloader__words span:nth-child(3) {
+  animation-delay: 1.5s;
+}
+
+/* ---- energy counter 000→100% */
+.preloader__pct {
+  position: absolute;
+  right: clamp(16px, 3vw, 34px);
+  bottom: clamp(14px, 2.6vh, 28px);
+  z-index: 2;
+  font-family: var(--font-body);
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(231, 207, 127, 0.85);
+  opacity: 0;
+  animation: pre-fade 0.5s ease 0.15s forwards;
+}
+.preloader__pct::after {
+  content: ' %';
+  font-size: 0.72em;
+  color: rgba(231, 207, 127, 0.5);
+}
+
+/* ---- result: the joint-venture logo rises from the supernova */
+.preloader__result {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 1.05rem;
+  padding: 1.5rem;
+  animation: pre-rise 0.55s var(--ease) 2.12s both;
 }
 .preloader__logo {
   width: clamp(132px, 22vw, 176px);
   height: auto;
+  filter: drop-shadow(0 0 26px rgba(91, 141, 239, 0.45));
+}
+/* HTIT emblem draws itself stroke-by-stroke, then fills */
+.preloader__logo path {
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation:
+    pre-draw 0.55s var(--ease) calc(2.12s + var(--i) * 50ms) forwards,
+    pre-fill 0.45s ease calc(2.5s + var(--i) * 50ms) forwards;
+}
+.preloader__jv {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(231, 207, 127, 0.78);
 }
 .preloader__bar {
   position: relative;
@@ -1388,12 +1952,316 @@ dialog.viewer .viewer__close:hover {
   text-align: center;
   color: rgba(231, 207, 127, 0.88);
 }
+
+/* ---- keyframes */
 @keyframes preloader-sweep {
   0% {
     transform: translateX(-110%);
   }
   100% {
     transform: translateX(260%);
+  }
+}
+@keyframes pre-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pre-spin-rev {
+  to {
+    transform: rotate(-1turn);
+  }
+}
+@keyframes pre-twinkle {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes pre-word {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  22%,
+  72% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes pre-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pre-fill {
+  to {
+    fill-opacity: 1;
+  }
+}
+@keyframes pre-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pre-link-l {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  33% {
+    opacity: 0.95;
+  }
+  62% {
+    transform: scaleX(1);
+  }
+  68% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+@keyframes pre-flow-l {
+  to {
+    background-position-x: 18px;
+  }
+}
+@keyframes pre-flow-r {
+  to {
+    background-position-x: -18px;
+  }
+}
+@keyframes pre-spark {
+  0%,
+  55% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  62% {
+    opacity: 1;
+    scale: 1.5;
+  }
+  70% {
+    scale: 1;
+  }
+  86% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes pre-handshake {
+  0%,
+  58%,
+  100% {
+    box-shadow: 0 0 34px -6px var(--chip-glow), inset 0 0 22px rgba(4, 23, 58, 0.9);
+    scale: 1;
+  }
+  64% {
+    box-shadow: 0 0 58px 6px var(--chip-glow), inset 0 0 22px rgba(4, 23, 58, 0.9);
+    scale: 1.05;
+  }
+  76% {
+    box-shadow: 0 0 34px -6px var(--chip-glow), inset 0 0 22px rgba(4, 23, 58, 0.9);
+    scale: 1;
+  }
+}
+@keyframes pre-core {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 1;
+    scale: 1.25;
+  }
+}
+@keyframes pre-ray {
+  0% {
+    opacity: 0;
+    scale: 0.2 1;
+  }
+  30% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 1;
+  }
+}
+@keyframes pre-flash {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+@keyframes pre-wave {
+  0% {
+    opacity: 0.9;
+    scale: 0.6;
+  }
+  100% {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+@keyframes pre-crank-hp {
+  0% {
+    transform: rotate(180deg) translateX(calc(var(--pre-r) * 2.5));
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  30.8% {
+    transform: rotate(180deg) translateX(var(--pre-r));
+  }
+  50% {
+    transform: rotate(180deg) translateX(var(--pre-r));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: rotate(-25deg) translateX(0px);
+  }
+}
+@keyframes pre-crank-til {
+  0% {
+    transform: rotate(0deg) translateX(calc(var(--pre-r) * 2.5));
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  30.8% {
+    transform: rotate(0deg) translateX(var(--pre-r));
+  }
+  50% {
+    transform: rotate(0deg) translateX(var(--pre-r));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: rotate(205deg) translateX(0px);
+  }
+}
+@keyframes pre-chip-hp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-180deg) scale(0.5);
+    /* must mirror pre-crank-hp so the disc never tumbles */
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  30.8% {
+    transform: translate(-50%, -50%) rotate(-180deg) scale(1);
+  }
+  41% {
+    transform: translate(-50%, -50%) rotate(-180deg) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(25deg) scale(0.08);
+  }
+}
+@keyframes pre-chip-til {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.5);
+    /* must mirror pre-crank-til so the disc never tumbles */
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  30.8% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  }
+  41% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-205deg) scale(0.08);
+  }
+}
+@keyframes pre-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---- accessibility: skip the cinematic, show the mark */
+@media (prefers-reduced-motion: reduce) {
+  .preloader__duo,
+  .preloader__stars,
+  .preloader__gauge,
+  .preloader__sweep,
+  .preloader__core,
+  .preloader__flash,
+  .preloader__wave,
+  .preloader__ray,
+  .preloader__words,
+  .preloader__pct {
+    display: none;
+  }
+  .preloader__result {
+    animation: none;
+  }
+  .preloader__logo path {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .preloader__tag b {
+    font-size: 10px;
+  }
+  .preloader__tag span {
+    font-size: 9px;
+  }
+  .preloader__jv {
+    font-size: 10px;
+    letter-spacing: 0.26em;
+  }
+  .preloader__words span {
+    letter-spacing: 0.28em;
   }
 }
 

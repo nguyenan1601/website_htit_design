@@ -61,22 +61,101 @@ const ogImage = new URL(image, Astro.site);
   </head>
   <body>
     <div class="preloader" data-preloader role="status" aria-live="polite" aria-label={lang === 'vi' ? 'Đang tải trang' : 'Loading page'}>
-      <div class="preloader__inner">
-        <img class="preloader__logo" src="/images/logo_header_invert.png" alt="HTIT" width="168" height="82" loading="eager" fetchpriority="high" />
+      <!-- Sự hợp tác HTIT × TIL: hai đối tác xoáy vào lõi năng lượng rồi bùng nổ thành HTIT -->
+      <div class="preloader__fx" aria-hidden="true">
+        <div class="preloader__stars"></div>
+        <div class="preloader__sweep"></div>
+        <div class="preloader__grid"></div>
+        <div class="preloader__gauge"></div>
+        <div class="preloader__core"></div>
+        <div class="preloader__ray preloader__ray--l"></div>
+        <div class="preloader__ray preloader__ray--r"></div>
+        <div class="preloader__flash"></div>
+        <div class="preloader__wave"></div>
+        <div class="preloader__wave preloader__wave--2"></div>
+      </div>
+      <div class="preloader__duo" aria-hidden="true">
+        <!-- Cầu năng lượng: hai thương hiệu kết nối qua tâm (HP xanh → lõi trắng → TIL vàng) -->
+        <span class="preloader__link preloader__link--l"></span>
+        <span class="preloader__link preloader__link--r"></span>
+        <span class="preloader__link-spark"></span>
+        <div class="preloader__crank preloader__crank--hp">
+          <figure class="preloader__chip preloader__chip--hp">
+            <span class="preloader__disc">
+              <img src="/images/logo-haiphongport.webp" alt="" width="260" height="232" loading="eager" />
+            </span>
+            <figcaption class="preloader__tag">
+              <b>{lang === 'vi' ? 'Cảng Hải Phòng' : 'Port of Hai Phong'}</b>
+              <span>Since 1874</span>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="preloader__crank preloader__crank--til">
+          <figure class="preloader__chip preloader__chip--til">
+            <span class="preloader__disc">
+              <img src="/images/logo-til.png" alt="" width="220" height="175" loading="eager" />
+            </span>
+            <figcaption class="preloader__tag">
+              <b>TIL · MSC Group</b>
+              <span>Terminal Investment Limited</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <!-- Tagline hoán đổi chữ theo từng nhịp nạp năng lượng -->
+      <div class="preloader__words" aria-hidden="true">
+        <span>{lang === 'vi' ? 'Kết nối chuỗi cảng' : 'Linking the ports'}</span>
+        <span>{lang === 'vi' ? 'Cảng Hải Phòng × TIL' : 'Port of Hai Phong × TIL'}</span>
+        <span>{lang === 'vi' ? 'Hợp nhất thương hiệu' : 'Uniting the brand'}</span>
+      </div>
+      <div class="preloader__result">
+        <svg class="preloader__logo" viewBox="0 0 113 49" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HTIT">
+          <path style="--i:0" pathLength="1" fill="#5B8DEF" stroke="#5B8DEF" d="M0.00407303 14.51C4.15767 14.51 8.27055 14.51 12.4445 14.51C12.4445 17.8751 12.4445 21.2238 12.4445 24.6094C18.1415 24.6094 23.7773 24.6094 29.4621 24.6094C29.4621 21.2525 29.4621 17.8997 29.4621 14.5141C33.6279 14.5141 37.7407 14.5141 41.8943 14.5141C41.8943 25.8103 41.8943 37.1107 41.8943 48.4561C37.7774 48.4561 33.6523 48.4561 29.4865 48.4561C29.4865 44.7221 29.4865 40.9922 29.4865 37.2254C23.8099 37.2254 18.174 37.2254 12.473 37.2254C12.473 40.9553 12.473 44.6934 12.473 48.4643C8.28277 48.4643 4.1536 48.4643 0 48.4643C0.00407216 37.1517 0.00407303 25.8636 0.00407303 14.51Z" />
+          <path style="--i:1" pathLength="1" fill="#5B8DEF" stroke="#5B8DEF" d="M74.0642 12.5383C74.0642 8.34118 74.0642 4.20551 74.0642 0.0411415C86.9648 0.0411415 99.841 0.0411415 112.762 0.0411415C112.717 0.151809 112.689 0.258377 112.636 0.34855C110.367 4.30388 108.095 8.25101 105.843 12.2145C105.656 12.5465 105.42 12.5383 105.131 12.5383C96.1801 12.5383 87.2295 12.5383 78.283 12.5383C76.8944 12.5383 75.5058 12.5383 74.0642 12.5383Z" />
+          <path style="--i:2" pathLength="1" fill="#F4C55C" stroke="#F4C55C" d="M44.358 14.51C48.4994 14.51 52.6123 14.51 56.7618 14.51C56.7618 25.8267 56.7618 37.1271 56.7618 48.4684C52.6204 48.4684 48.4953 48.4684 44.358 48.4684C44.358 37.1394 44.358 25.839 44.358 14.51Z" />
+          <path style="--i:3" pathLength="1" fill="#5B8DEF" stroke="#5B8DEF" d="M71.6171 48.4849C67.4553 48.4849 63.3587 48.4849 59.2214 48.4849C59.2214 37.164 59.2214 25.8637 59.2214 14.5264C63.3343 14.5264 67.4594 14.5264 71.6171 14.5264C71.6171 25.835 71.6171 37.1353 71.6171 48.4849Z" />
+          <path style="--i:4" pathLength="1" fill="#5B8DEF" stroke="#5B8DEF" d="M74.0767 14.5017C78.2221 14.5017 82.3228 14.5017 86.4764 14.5017C86.4845 14.6944 86.5049 14.8747 86.5049 15.0551C86.5049 22.1132 86.509 29.1754 86.5008 36.2335C86.5008 36.4466 86.4764 36.6885 86.3746 36.8688C84.5502 40.0167 82.5101 43.0047 79.8062 45.4681C78.3769 46.7715 76.8294 47.8904 74.9155 48.3782C74.8015 48.4069 74.6834 48.4356 74.5694 48.452C74.4187 48.4725 74.2681 48.4807 74.0807 48.4971C74.0767 37.168 74.0767 25.8554 74.0767 14.5017Z" />
+          <path style="--i:5" pathLength="1" fill="#F4C55C" stroke="#F4C55C" d="M0.00830078 12.5097C0.00830078 8.34531 0.00830078 4.21374 0.00830078 0.0493698C4.1619 0.0493698 8.28292 0.0493698 12.4365 0.0493698C12.4365 4.21374 12.4365 8.34531 12.4365 12.5097C8.28292 12.5097 4.15783 12.5097 0.00830078 12.5097Z" />
+          <path style="--i:6" pathLength="1" fill="#F4C55C" stroke="#F4C55C" d="M27.1491 12.5179C22.9996 12.5179 18.8867 12.5179 14.7454 12.5179C14.7454 8.36174 14.7454 4.23016 14.7454 0.0575981C18.8705 0.0575981 22.9915 0.0575981 27.1491 0.0575981C27.1491 4.19327 27.1491 8.32895 27.1491 12.5179Z" />
+          <path style="--i:7" pathLength="1" fill="#F4C55C" stroke="#F4C55C" d="M41.9067 0.0526619C41.9067 4.19244 41.9067 8.32811 41.9067 12.5007C37.7735 12.5007 33.6525 12.5007 29.5029 12.5007C29.5029 8.3568 29.5029 4.22523 29.5029 0.0526619C33.628 0.0526619 37.7531 0.0526619 41.9067 0.0526619Z" />
+          <path style="--i:8" pathLength="1" fill="#F4C55C" stroke="#F4C55C" d="M44.24 12.4974C44.24 8.33715 44.24 4.21787 44.24 0.0575981C48.3732 0.0575981 52.4983 0.0575981 56.656 0.0575981C56.656 4.18918 56.656 8.32485 56.656 12.4974C52.5309 12.4974 48.4099 12.4974 44.24 12.4974Z" />
+          <path style="--i:9" pathLength="1" fill="#5B8DEF" stroke="#5B8DEF" d="M59.1931 12.5054C60.0808 10.952 60.936 9.4641 61.7871 7.98034C62.3775 6.94744 62.9476 5.90225 63.5707 4.88575C65.1222 2.3568 67.313 0.704991 70.2287 0.0983709C70.6684 0.00819757 71.1327 0.0327903 71.6213 0C71.6213 4.20126 71.6213 8.33693 71.6213 12.5095C67.4922 12.5054 63.3834 12.5054 59.1931 12.5054Z" />
+        </svg>
+        <p class="preloader__jv">{lang === 'vi' ? 'Liên doanh Cảng Hải Phòng × TIL' : 'Port of Hai Phong × TIL joint venture'}</p>
         <div class="preloader__bar" aria-hidden="true"><span></span></div>
         <p class="preloader__note">{lang === 'vi' ? 'Cảng Quốc tế TIL · Lạch Huyện' : 'Haiphong Port TIL · Lach Huyen'}</p>
       </div>
+      <!-- Bộ đếm nạp năng lượng 000→100% -->
+      <span class="preloader__pct" data-pct aria-hidden="true">000</span>
     </div>
     <script is:inline>
       (() => {
         const el = document.querySelector('[data-preloader]');
         if (!el) return;
         const t0 = performance.now();
+        // convergence sequence length; reduced-motion shows the static result only
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const seq = reduced ? 400 : 2950;
         let closed = false;
+
+        // Energy counter 000→100% + charging gauge, synced with the 1.95s spiral
+        const pct = el.querySelector('[data-pct]');
+        if (pct && !reduced) {
+          const c0 = performance.now();
+          const tick = (n) => {
+            const p = Math.min(1, (n - c0) / 1950);
+            const e = 1 - Math.pow(1 - p, 2.2);
+            pct.textContent = String(Math.round(e * 100)).padStart(3, '0');
+            el.style.setProperty('--charge', e.toFixed(4));
+            if (p < 1 && !closed) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+
         const close = () => {
           if (closed) return;
           closed = true;
-          const wait = Math.max(0, 220 - (performance.now() - t0));
+          const wait = Math.max(0, seq - (performance.now() - t0));
           setTimeout(() => {
             el.classList.add('is-done');
             el.setAttribute('aria-hidden', 'true');
@@ -84,16 +163,16 @@ const ogImage = new URL(image, Astro.site);
             setTimeout(() => el.remove(), 700);
           }, wait);
         };
-        // ponytail: hard cap (3 s on 3D hero, 1.2 s on static pages) guarantees preloader never stalls; wire real byte progress if GLB assets are added later.
+        // ponytail: hard cap (3.8 s on 3D hero, 3.4 s on static pages) guarantees preloader never stalls; wire real byte progress if GLB assets are added later.
         const start = () => {
           if (document.querySelector('[data-hero]')) {
             if (window.__htitReady) close();
             else window.addEventListener('htit:ready', close, { once: true });
-            setTimeout(close, 3000);
+            setTimeout(close, 3800);
           } else {
             if (document.readyState === 'complete') close();
             else window.addEventListener('load', close, { once: true });
-            setTimeout(close, 1200);
+            setTimeout(close, 3400);
           }
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

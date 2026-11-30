@@ -83,7 +83,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   </section>
 
   <!-- ============ KEY FIGURES BRIDGE ============ -->
-  <section class="metrics" aria-label={vi ? 'Thông số chính của cảng' : 'Terminal key figures'}>
+  <section class="metrics" data-motion="metrics" aria-label={vi ? 'Thông số chính của cảng' : 'Terminal key figures'}>
     <div class="wrap">
       <dl class="metrics__grid">
         {
@@ -91,7 +91,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
             <div class="metric">
               <div class="quay-rule" aria-hidden="true" />
               <dd class="metric__val">
-                {f.v}
+                <span data-count>{f.v}</span>
                 <small>{f.u}</small>
               </dd>
               <dt>{f.label}</dt>
@@ -103,7 +103,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   </section>
 
   <!-- ============ INTRO ============ -->
-  <section class="section intro">
+  <section class="section intro" data-motion="intro">
     <div class="wrap intro__grid">
       <div class="intro__text">
         <p class="section-kicker">{vi ? '01 · Tổng quan' : '01 · Overview'}</p>
@@ -112,6 +112,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
         <a class="link-arrow intro__cta" href={routes.about[lang]}>{h.aboutCta}<Icon name="arrow" /></a>
       </div>
       <figure class="intro__media">
+        <span class="intro__watermark" aria-hidden="true">HTIT</span>
         <div class="intro__frame">
           <Img src="/images/banner-slider2.jpg" alt={vi ? 'Tàu MSC Kalina làm hàng tại Cảng HTIT' : 'MSC Kalina working at HTIT'} sizes="(max-width: 900px) 100vw, 45vw" data-parallax="media" />
         </div>
@@ -121,7 +122,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   </section>
 
   <!-- ============ CUSTOMER TOOLS ============ -->
-  <section class="section section--night tools" aria-labelledby="tools-title">
+  <section class="section section--night tools" data-motion="tools" aria-labelledby="tools-title">
     <div class="wrap">
       <div class="section-head section-head--split">
         <div>
@@ -151,11 +152,11 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   </section>
 
   <!-- ============ OPERATIONS: year, IT, equipment ============ -->
-  <section class="section ops" aria-labelledby="ops-title">
+  <section class="section ops" data-motion="ops" aria-labelledby="ops-title">
     <div class="wrap ops__grid">
       <div class="ops__year">
         <p class="section-kicker">{vi ? '03 · Năng lực khai thác' : '03 · Terminal capacity'}</p>
-        <p class="figure-num" id="ops-title">{h.opsYear}</p>
+        <p class="figure-num" id="ops-title" data-year-count>{h.opsYear}</p>
         <p class="ops__year-label">{h.opsYearLabel}</p>
         <div class="quay-rule ops__rule" aria-hidden="true" />
         <div class="ops__video">
@@ -170,13 +171,14 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
         <ul class="equip">
           {
             equipment[lang].map((e) => (
-              <li>
-                <span class="equip__qty">{e.qty}</span>
-                <span class="equip__name">
-                  {e.name}
-                  <small>{e.note}</small>
-                </span>
-              </li>
+            <li>
+              <span class="equip__qty">{e.qty}</span>
+              <span class="equip__name">
+                {e.name}
+                <small>{e.note}</small>
+              </span>
+              <span class="equip__bar" aria-hidden="true"><i></i></span>
+            </li>
             ))
           }
         </ul>
@@ -189,9 +191,9 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   </section>
 
   <!-- ============ LOCATION ============ -->
-  <section class="section section--night location" aria-labelledby="loc-title">
+  <section class="section section--night location" data-motion="location" aria-labelledby="loc-title">
     <div class="wrap location__grid">
-      <div>
+      <div class="location__copy">
         <p class="section-kicker">{vi ? '04 · Vị trí chiến lược' : '04 · Strategic gateway'}</p>
         <h2 id="loc-title">{h.locationTitle}</h2>
         <p>{h.location}</p>
@@ -206,9 +208,13 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   </section>
 
   <!-- ============ SHIPPING LINES ============ -->
-  <section class="lines" aria-labelledby="lines-title">
+  <section class="lines" data-motion="lines" aria-labelledby="lines-title">
     <div class="wrap lines__inner">
-      <h2 id="lines-title">{h.linesTitle}</h2>
+      <div class="lines__head">
+        <span class="lines__eyebrow">{vi ? 'Kết nối toàn cầu' : 'Global connectivity'}</span>
+        <h2 id="lines-title">{h.linesTitle}</h2>
+      </div>
+      <div class="lines__marquee" aria-label={h.linesTitle}>
       <ul>
         {
           shippingLines.map((l) => (
@@ -220,11 +226,12 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
           ))
         }
       </ul>
+      </div>
     </div>
   </section>
 
   <!-- ============ NEWS ============ -->
-  <section class="section section--fog news" aria-labelledby="news-title">
+  <section class="section section--fog news" data-motion="news" aria-labelledby="news-title">
     <div class="wrap">
       <div class="section-head section-head--split">
         <div>
@@ -1237,10 +1244,145 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
       font-size: 0.95rem;
     }
   }
+
+  /* ========================== motion-led polish ========================== */
+  .metrics {
+    position: relative;
+    overflow: hidden;
+  }
+  .metrics::before {
+    content: 'HTIT / 03—04';
+    position: absolute;
+    right: clamp(1rem, 4vw, 4rem);
+    top: 0.8rem;
+    color: rgba(255, 255, 255, 0.22);
+    font: 600 0.68rem/1 var(--font-body);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .metrics::after {
+    content: '';
+    position: absolute;
+    right: -10rem;
+    bottom: -14rem;
+    width: 34rem;
+    height: 34rem;
+    border: 1px solid rgba(231, 207, 127, 0.15);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2rem rgba(231, 207, 127, 0.035), 0 0 0 4rem rgba(91, 141, 239, 0.035);
+    pointer-events: none;
+  }
+  .metric {
+    position: relative;
+    padding-right: 0.75rem;
+    transition: transform 0.35s var(--ease);
+  }
+  .metric:hover { transform: translateY(-5px); }
+  .metric__val [data-count] { display: inline-block; min-width: 2ch; }
+
+  .intro__media { isolation: isolate; }
+  .intro__media::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0.7rem;
+    border: 1px solid rgba(231, 207, 127, 0.5);
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  .intro__watermark {
+    position: absolute;
+    z-index: 1;
+    right: -0.15em;
+    top: 0.2em;
+    color: rgba(255, 255, 255, 0.13);
+    font: 800 clamp(5rem, 13vw, 11rem)/0.8 var(--font-display);
+    letter-spacing: -0.08em;
+    pointer-events: none;
+  }
+
+  .tool { --mx: 50%; --my: 20%; }
+  .tool:is(:hover, :focus-visible) {
+    background: radial-gradient(220px circle at var(--mx) var(--my), rgba(91, 141, 239, 0.28), transparent 65%), linear-gradient(180deg, rgba(64, 106, 179, 0.2) 0%, rgba(11, 40, 86, 0.72) 100%);
+  }
+  .tool::after { transition: color 0.3s var(--ease), transform 0.3s var(--ease); }
+  .tool:hover::after { transform: translate(-2px, -2px); }
+
+  .ops__video { transform: translateZ(0); }
+  .ops__video::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(120deg, transparent 0 38%, rgba(255,255,255,0.18) 49%, transparent 60%);
+    transform: translateX(-120%);
+    transition: transform 0.9s var(--ease);
+  }
+  .ops__video:hover::after { transform: translateX(120%); }
+  .equip li { overflow: hidden; }
+  .equip__bar {
+    position: absolute;
+    left: 7.5rem;
+    right: 0.65rem;
+    bottom: 0;
+    height: 2px;
+    background: rgba(64, 106, 179, 0.12);
+    transform-origin: left;
+  }
+  .equip__bar i { display: block; width: var(--equip-fill, 68%); height: 100%; background: linear-gradient(90deg, var(--blue), var(--sand)); transform-origin: left; }
+  .equip li:nth-child(1) { --equip-fill: 42%; }
+  .equip li:nth-child(2) { --equip-fill: 34%; }
+  .equip li:nth-child(3) { --equip-fill: 82%; }
+  .equip li:nth-child(4) { --equip-fill: 55%; }
+  .equip li:nth-child(5) { --equip-fill: 96%; }
+
+  .location__map { position: relative; isolation: isolate; }
+  .location__map::before {
+    content: 'LACH HUYEN / 20°49\'N 106°54\'E';
+    position: absolute;
+    z-index: 2;
+    left: 1rem;
+    top: 1rem;
+    padding: 0.42rem 0.6rem;
+    background: rgba(4, 23, 58, 0.86);
+    border: 1px solid rgba(231, 207, 127, 0.42);
+    color: var(--sand);
+    font: 600 0.64rem/1 var(--font-body);
+    letter-spacing: 0.12em;
+    pointer-events: none;
+  }
+
+  .lines__head { flex: 0 0 auto; display: grid; gap: 0.28rem; width: 11rem; padding-right: 1.4rem; border-right: 1px solid var(--line); }
+  .lines__eyebrow { color: var(--sand-deep); font: 700 0.64rem/1.2 var(--font-body); letter-spacing: 0.15em; text-transform: uppercase; }
+  .lines__head h2 { padding: 0; border: 0; }
+  .lines__marquee { min-width: 0; flex: 1 1 20rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .lines__marquee ul { width: 100%; }
+
+  .news-lead { position: relative; }
+  .news-lead::before {
+    content: 'FEATURED / HTIT NEWSROOM';
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.4rem 0.55rem;
+    color: #fff;
+    background: rgba(4, 23, 58, 0.76);
+    border: 1px solid rgba(255,255,255,0.28);
+    font: 700 0.64rem/1 var(--font-body);
+    letter-spacing: 0.12em;
+  }
+  @media (max-width: 760px) {
+    .lines__head { width: 100%; padding: 0 0 0.8rem; border-right: 0; border-bottom: 1px solid var(--line); }
+    .lines__marquee { flex-basis: 100%; }
+    .location__map::before { font-size: 0.56rem; }
+    .equip__bar { left: 5.5rem; }
+  }
 </style>
 
 <script>
   import '../scripts/home-hero';
+  import { initHomeMotion } from '../scripts/home-motion';
   // operations video: play only while visible and only when motion is welcome
   const v = document.querySelector<HTMLVideoElement>('video[data-autoplay]');
   if (v && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1248,4 +1390,5 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
   } else if (v) {
     v.controls = true;
   }
+  initHomeMotion();
 </script>
