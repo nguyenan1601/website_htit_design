@@ -248,6 +248,7 @@ p {
   display: flex;
   align-items: center;
   flex: none;
+  text-decoration: none;
 }
 .nav {
   margin-left: auto;
@@ -703,6 +704,19 @@ p {
   .header-actions {
     gap: 0.45rem;
     padding-inline: 0.2rem;
+  }
+}
+@media (max-width: 420px) {
+  .site-header .wrap {
+    gap: 0.5rem;
+  }
+}
+@media (max-width: 340px) {
+  .eport {
+    padding-inline: 0.7rem;
+  }
+  .eport__label {
+    display: none;
   }
 }
 
@@ -1505,22 +1519,35 @@ dialog.viewer .viewer__close:hover {
    HTIT × TIL convergence: two partner discs fly in, spiral into a charged
    core, supernova flash, then the joint-venture logo rises. Pure CSS
    timeline (1.95s spiral, ~2.9s total) — JS only closes the overlay. */
-/* ---------------------------------------------------------------- page transition veil */
+/* ---------------------------------------------------------------- page transition veil
+   A night curtain that slides down over the old page and keeps sliding
+   down off the new one, so a route change reads as one continuous move. */
 .page-veil {
   position: fixed;
   inset: 0;
   z-index: 9000;
   background: var(--night);
-  opacity: 0;
+  transform: translateY(101%);
   pointer-events: none;
-  transition: opacity 0.32s var(--ease);
+  transition: transform 0.46s var(--ease);
+  will-change: transform;
 }
-html.is-loading .page-veil,
-html.is-leaving .page-veil {
-  opacity: 1;
+html.is-loading .page-veil {
+  transform: translateY(0);
 }
 html.is-leaving .page-veil {
+  transform: translateY(0);
+  animation: veil-down 0.46s var(--ease) both;
   pointer-events: auto;
+}
+/* The curtain starts just above the viewport, so it always travels down. */
+@keyframes veil-down {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 html.veil-instant .page-veil {
   transition: none;
@@ -1529,8 +1556,10 @@ html.veil-instant .page-veil {
   .page-veil {
     transition: none;
   }
-  html.is-loading .page-veil {
-    opacity: 0;
+  html.is-loading .page-veil,
+  html.is-leaving .page-veil {
+    transform: translateY(101%);
+    animation: none;
   }
 }
 

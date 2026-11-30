@@ -58,7 +58,7 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Big+Shoulders+Display:wght@600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Big+Shoulders+Display:wght@600;700;800;900&display=swap"
     />
     <noscript><style>.preloader{display:none!important}.page-veil{opacity:0!important}</style></noscript>
     <slot name="head" />
@@ -200,11 +200,12 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
       initReveals();
     </script>
     <script is:inline>
-      // Page-to-page crossfade through the veil (the preloader stays home-only).
+      // Route change: a night curtain slides down over the old page, then
+      // keeps sliding down off the new one. The preloader stays home-only.
       (() => {
         const root = document.documentElement;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const FADE = 320;
+        const FADE = 460;
         const KEY = 'htit-veil-nav';
 
         // Only continue the fade when the previous page started it; a direct
@@ -253,6 +254,7 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
             try {
               sessionStorage.setItem(KEY, '1');
             } catch {}
+            // Start above the viewport; the .is-leaving keyframes slide it down.
             root.classList.add('is-leaving');
             setTimeout(() => location.assign(url.href), FADE);
           },
