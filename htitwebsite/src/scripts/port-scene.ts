@@ -29,6 +29,18 @@ const C = {
   glass: '#1a2433',
   white: '#e8ebef',
 };
+const VESSEL = {
+  name: 'MSC KALINA',
+  type: 'CONTAINER CARRIER',
+  hull: '#202b3a',
+  hullHighlight: '#354253',
+  waterline: '#a82e28',
+  boot: '#d8dde2',
+  deck: '#3c4652',
+  funnel: '#e7ebef',
+  funnelBand: '#d9b44a',
+  glass: '#34485d',
+};
 const CONTAINER_COLORS = ['#b8432c', '#c96b2c', '#2f6e9e', '#d9a43a', '#e5e2da', '#3e7f6a', '#7a2f2a', '#5b6f8c', '#9c9a92', '#1f4f7a'];
 const SUN_DIR = new THREE.Vector3(-80, 45, -60).normalize();
 const GROUND = 0.5;
@@ -38,6 +50,10 @@ const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 type Stack = { x: number; z: number; y0: number; tiers: number; twenty?: boolean; color?: string };
 type Block = { x0: number; x1: number; z0: number; z1: number; reefer?: boolean };
+type VesselOptions = {
+  name?: string;
+  scale?: number;
+};
 
 export function supportsWebGL() {
   try {
@@ -1069,8 +1085,11 @@ export class PortScene {
 
   /* ------------------------------------------------------------------ vessel, barge, tug */
   /** Container ship in local coordinates (centre at x = 0, quay side +z, bow +x) with its deck cargo. */
-  private vessel() {
+  private vessel(options: VesselOptions = {}) {
+    const name = options.name ?? VESSEL.name;
+    const scale = options.scale ?? 1;
     const g = new THREE.Group();
+    g.scale.setScalar(scale);
     const len = 36.6,
       beam = 5.1,
       deckY = 2.4;
@@ -1112,7 +1131,7 @@ export class PortScene {
     boot.position.y = 0.24;
     g.add(boot);
     // hull name & Plimsoll markings along both sides
-    const hullMarkTex = textTexture('TIL · HAIPHONG EXPRESS', 1024, 96, C.hull, '#e6e9ee');
+    const hullMarkTex = textTexture(name, 1024, 96, C.hull, '#e6e9ee');
     const hullMarkMat = new THREE.MeshStandardMaterial({ map: hullMarkTex, roughness: 0.55, metalness: 0.2 });
     for (const s of [-1, 1]) {
       const plate = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 0.72), hullMarkMat);
