@@ -1,4 +1,4 @@
----
+﻿---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -125,7 +125,7 @@ const ogImage = new URL(image, Astro.site);
         <div class="preloader__bar" aria-hidden="true"><span></span></div>
         <p class="preloader__note">{lang === 'vi' ? 'Cảng Quốc tế TIL · Lạch Huyện' : 'Haiphong Port TIL · Lach Huyen'}</p>
       </div>
-      <!-- Bộ đếm nạp năng lượng 000→100% -->
+      <!-- Bộ đếm nạp năng lượng 000-100 -->
       <span class="preloader__pct" data-pct aria-hidden="true">000</span>
     </div>
     <script is:inline>
@@ -138,7 +138,7 @@ const ogImage = new URL(image, Astro.site);
         const seq = reduced ? 400 : 2950;
         let closed = false;
 
-        // Energy counter 000→100% + charging gauge, synced with the 1.95s spiral
+        // Energy counter 000-100 + charging gauge, synced with the 1.95s spiral
         const pct = el.querySelector('[data-pct]');
         if (pct && !reduced) {
           const c0 = performance.now();

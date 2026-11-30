@@ -1871,7 +1871,7 @@ dialog.viewer .viewer__close:hover {
   animation-delay: 1.5s;
 }
 
-/* ---- energy counter 000→100% */
+/* ---- energy counter 000→100 */
 .preloader__pct {
   position: absolute;
   right: clamp(16px, 3vw, 34px);
@@ -1885,11 +1885,6 @@ dialog.viewer .viewer__close:hover {
   color: rgba(231, 207, 127, 0.85);
   opacity: 0;
   animation: pre-fade 0.5s ease 0.15s forwards;
-}
-.preloader__pct::after {
-  content: ' %';
-  font-size: 0.72em;
-  color: rgba(231, 207, 127, 0.5);
 }
 
 /* ---- result: the joint-venture logo rises from the supernova */
