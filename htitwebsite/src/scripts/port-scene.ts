@@ -239,9 +239,10 @@ export class PortScene {
         const ship = this.vessel();
         ship.position.set(-10.7, 0, -2.65);
         s.add(ship);
-        // a smaller ship at the neighbouring berth, mirrored so its bow points west
-        const other = ship.clone();
-        other.scale.set(-0.86, 0.86, 0.86);
+        // a smaller ship at the neighbouring berth, rotated so its bow points west;
+        // built, not cloned, so it carries its own name instead of masquerading as MSC KALINA
+        const other = this.vessel({ name: 'MSC GREENVILLE', scale: 0.86 });
+        other.rotation.y = Math.PI;
         other.position.set(-84, 0, -2.3);
         s.add(other);
         s.add(this.mooringLines());
@@ -1149,15 +1150,25 @@ export class PortScene {
       HP.beam(0, v3(bowShoulder - 0.4, deckY + 0.03, s * (railZ - 0.35)), v3(x1 - 0.9, deckY + 0.03, s * 0.55), 0.06);
     }
     g.add(HP.mesh([std(VESSEL.hullHighlight, { roughness: 0.5, metalness: 0.3 })]));
-    // hull name & Plimsoll markings along both sides
-    const hullMarkTex = textTexture(name, 1024, 96, VESSEL.hull, '#e6e9ee');
-    const hullMarkMat = new THREE.MeshStandardMaterial({ map: hullMarkTex, roughness: 0.55, metalness: 0.2 });
+    // hull name plate + type line along both sides, name only on the small plates
+    const hullMarkTex = multiLineTextTexture(name, VESSEL.type, 1536, 144, VESSEL.hull, '#f0f2f4');
+    const plateMat = new THREE.MeshStandardMaterial({ map: hullMarkTex, roughness: 0.55, metalness: 0.2 });
     for (const s of [-1, 1]) {
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 0.72), hullMarkMat);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 0.72), plateMat);
       plate.position.set(4.5, 1.35, s * (hb + 0.015));
       if (s < 0) plate.rotation.y = Math.PI;
       g.add(plate);
     }
+    const idTex = textTexture(name, 512, 64, VESSEL.hull, '#e6e9ee');
+    const idMat = new THREE.MeshStandardMaterial({ map: idTex, roughness: 0.55, metalness: 0.2 });
+    const sternPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.3), idMat); // on the aft bulwark face
+    sternPlate.rotation.y = -Math.PI / 2;
+    sternPlate.position.set(-18.005, deckY + 0.17, 0);
+    g.add(sternPlate);
+    const deckPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), idMat); // on the accommodation front
+    deckPlate.rotation.y = Math.PI / 2;
+    deckPlate.position.set(-9.815, deckY + 0.5, 0);
+    g.add(deckPlate);
 
     // stepped accommodation block: lit window rows on the sides, pale warm grey roofs
     const accMats = (cols: number, rows: number) => {
@@ -1252,11 +1263,16 @@ export class PortScene {
     const stacks: Stack[] = [];
     let bay = 0;
     const deckBays: number[] = [];
-    for (let bx = -17.5; bx < 16.2; bx += 1.3, bay++) {
-      if (bx > -12.0 && bx < -8.8) continue;
-      if (bx > -15.7 && bx < -13.4) continue;
+    // fixed bay spacing across the cargo hold: hatch covers seat the first tier, dark slot-6 hatches
+    // read as shadowed lower rows while the randomized upper tiers stay bright
+    const baySpacing = 1.28;
+    const firstBay = -17.4;
+    const lastBay = 16.0;
+    for (let bx = firstBay; bx <= lastBay; bx += baySpacing, bay++) {
+      if (bx > -12.0 && bx < -8.8) continue; // accommodation block: keep bridge sightlines clear
+      if (bx > -15.7 && bx < -13.4) continue; // funnel clearance
       deckBays.push(bx);
-      const fromBow = 16.1 - bx;
+      const fromBow = lastBay - bx;
       const taper = fromBow < 2.6 ? 5 : fromBow < 5.2 ? 2 : 0;
       P.box(6, 1.26, 0.08, (19 - 2 * taper) * 0.245 + 0.08, bx, deckY + 0.04, 0);
       const worked = bay % 7 === 3; // a few bays already discharged
@@ -1267,8 +1283,8 @@ export class PortScene {
     }
     // lashing bridges between neighbouring deck bays
     for (let i = 0; i < deckBays.length - 1; i++) {
-      if (deckBays[i + 1] - deckBays[i] > 1.4 || 16.1 - deckBays[i] < 5.2) continue;
-      const lx = deckBays[i] + 0.65;
+      if (deckBays[i + 1] - deckBays[i] > 1.4 || lastBay - deckBays[i] < 5.2) continue;
+      const lx = deckBays[i] + 0.64;
       for (const z of [-2.05, 0, 2.05]) P.box(5, 0.05, 0.62, 0.05, lx, deckY + 0.39, z);
       P.box(5, 0.05, 0.04, 4.2, lx, deckY + 0.7, 0);
       P.box(5, 0.05, 0.04, 4.2, lx, deckY + 0.36, 0);
@@ -2389,6 +2405,32 @@ function textTexture(text: string, w: number, h: number, bg: string, fg: string)
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(text, w / 2, h * 0.54);
+    tex.needsUpdate = true;
+  };
+  draw();
+  document.fonts?.ready.then(draw);
+  return tex;
+}
+
+/** Two-line livery plate: vessel name over a smaller type line, both centred. */
+function multiLineTextTexture(name: string, type: string, w: number, h: number, bg: string, fg: string) {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const x = cv.getContext('2d')!;
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const draw = () => {
+    x.fillStyle = bg;
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = fg;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = `800 ${Math.round(h * 0.7)}px "Big Shoulders Display", Impact, sans-serif`;
+    x.fillText(name, w / 2, h * 0.36);
+    x.font = `700 ${Math.round(h * 0.28)}px "Big Shoulders Display", Impact, sans-serif`;
+    x.fillText(type, w / 2, h * 0.8);
     tex.needsUpdate = true;
   };
   draw();
