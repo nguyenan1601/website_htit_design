@@ -1,9 +1,8 @@
 ﻿---
 /**
- * Brand lockup. The mark is the official artwork traced as vector paths so it
- * stays sharp at any DPR (the export in src/assets went soft at 4x); the
- * gradients are sampled from that same official file. Wordmark is live text —
- * the old PNG lockups blurred when scaled, and Big Shoulders was too narrow.
+ * Brand lockup taken from src/assets/logonho.png (official artwork). Only the
+ * wordmark is recoloured white for the night surfaces; the mark keeps its
+ * gradient. Widths are picked so the raster is downscaled at 1x/2x.
  */
 interface Props {
   size?: 'sm' | 'lg';
@@ -11,102 +10,35 @@ interface Props {
 const { size = 'sm' } = Astro.props;
 ---
 
-<span class:list={['logo', `logo--${size}`]} role="img" aria-label="HTIT – Haiphong Port TIL International Terminal Company Limited">
-  <svg class="logo__mark" viewBox="0 0 113 49" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="htit-blue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="49">
-        <stop offset="0" stop-color="#406ab3" />
-        <stop offset="1" stop-color="#1e457f" />
-      </linearGradient>
-      <linearGradient id="htit-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="49">
-        <stop offset="0" stop-color="#e6ca7a" />
-        <stop offset="1" stop-color="#cf8b2c" />
-      </linearGradient>
-    </defs>
-    <g fill="url(#htit-blue)">
-      <path d="M0.00407303 14.51C4.15767 14.51 8.27055 14.51 12.4445 14.51C12.4445 17.8751 12.4445 21.2238 12.4445 24.6094C18.1415 24.6094 23.7773 24.6094 29.4621 24.6094C29.4621 21.2525 29.4621 17.8997 29.4621 14.5141C33.6279 14.5141 37.7407 14.5141 41.8943 14.5141C41.8943 25.8103 41.8943 37.1107 41.8943 48.4561C37.7774 48.4561 33.6523 48.4561 29.4865 48.4561C29.4865 44.7221 29.4865 40.9922 29.4865 37.2254C23.8099 37.2254 18.174 37.2254 12.473 37.2254C12.473 40.9553 12.473 44.6934 12.473 48.4643C8.28277 48.4643 4.1536 48.4643 0 48.4643C0.00407216 37.1517 0.00407303 25.8636 0.00407303 14.51Z" />
-      <path d="M74.0642 12.5383C74.0642 8.34118 74.0642 4.20551 74.0642 0.0411415C86.9648 0.0411415 99.841 0.0411415 112.762 0.0411415C112.717 0.151809 112.689 0.258377 112.636 0.34855C110.367 4.30388 108.095 8.25101 105.843 12.2145C105.656 12.5465 105.42 12.5383 105.131 12.5383C96.1801 12.5383 87.2295 12.5383 78.283 12.5383C76.8944 12.5383 75.5058 12.5383 74.0642 12.5383Z" />
-      <path d="M71.6171 48.4849C67.4553 48.4849 63.3587 48.4849 59.2214 48.4849C59.2214 37.164 59.2214 25.8637 59.2214 14.5264C63.3343 14.5264 67.4594 14.5264 71.6171 14.5264C71.6171 25.835 71.6171 37.1353 71.6171 48.4849Z" />
-      <path d="M74.0767 14.5017C78.2221 14.5017 82.3228 14.5017 86.4764 14.5017C86.4845 14.6944 86.5049 14.8747 86.5049 15.0551C86.5049 22.1132 86.509 29.1754 86.5008 36.2335C86.5008 36.4466 86.4764 36.6885 86.3746 36.8688C84.5502 40.0167 82.5101 43.0047 79.8062 45.4681C78.3769 46.7715 76.8294 47.8904 74.9155 48.3782C74.8015 48.4069 74.6834 48.4356 74.5694 48.452C74.4187 48.4725 74.2681 48.4807 74.0807 48.4971C74.0767 37.168 74.0767 25.8554 74.0767 14.5017Z" />
-      <path d="M59.1931 12.5054C60.0808 10.952 60.936 9.4641 61.7871 7.98034C62.3775 6.94744 62.9476 5.90225 63.5707 4.88575C65.1222 2.3568 67.313 0.704991 70.2287 0.0983709C70.6684 0.00819757 71.1327 0.0327903 71.6213 0C71.6213 4.20126 71.6213 8.33693 71.6213 12.5095C67.4922 12.5054 63.3834 12.5054 59.1931 12.5054Z" />
-    </g>
-    <g fill="url(#htit-gold)">
-      <path d="M44.358 14.51C48.4994 14.51 52.6123 14.51 56.7618 14.51C56.7618 25.8267 56.7618 37.1271 56.7618 48.4684C52.6204 48.4684 48.4953 48.4684 44.358 48.4684C44.358 37.1394 44.358 25.839 44.358 14.51Z" />
-      <path d="M0.00830078 12.5097C0.00830078 8.34531 0.00830078 4.21374 0.00830078 0.0493698C4.1619 0.0493698 8.28292 0.0493698 12.4365 0.0493698C12.4365 4.21374 12.4365 8.34531 12.4365 12.5097C8.28292 12.5097 4.15783 12.5097 0.00830078 12.5097Z" />
-      <path d="M27.1491 12.5179C22.9996 12.5179 18.8867 12.5179 14.7454 12.5179C14.7454 8.36174 14.7454 4.23016 14.7454 0.0575981C18.8705 0.0575981 22.9915 0.0575981 27.1491 0.0575981C27.1491 4.19327 27.1491 8.32895 27.1491 12.5179Z" />
-      <path d="M41.9067 0.0526619C41.9067 4.19244 41.9067 8.32811 41.9067 12.5007C37.7735 12.5007 33.6525 12.5007 29.5029 12.5007C29.5029 8.3568 29.5029 4.22523 29.5029 0.0526619C33.628 0.0526619 37.7531 0.0526619 41.9067 0.0526619Z" />
-      <path d="M44.24 12.4974C44.24 8.33715 44.24 4.21787 44.24 0.0575981C48.3732 0.0575981 52.4983 0.0575981 56.656 0.0575981C56.656 4.18918 56.656 8.32485 56.656 12.4974C52.5309 12.4974 48.4099 12.4974 44.24 12.4974Z" />
-    </g>
-  </svg>
-  <span class="logo__word" aria-hidden="true">
-    <span class="logo__name">Haiphong Port TIL</span>
-    <span class="logo__sub">International Terminal Company Limited</span>
-  </span>
-</span>
+<img
+  class:list={['logo', `logo--${size}`]}
+  src="/images/logo-lockup.png"
+  alt="HTIT – Haiphong Port TIL International Terminal Company Limited"
+  width="361"
+  height="166"
+  decoding="async"
+/>
 
 <style>
   .logo {
-    --mark-h: 26px;
-    --name-size: 13px;
-    --sub-size: 5.5px;
-    --gap: 4px;
-    --sub-gap: 2px;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    color: #fff;
-    text-decoration: none;
-    line-height: 1;
-    text-align: center;
-  }
-  .logo--lg {
-    --mark-h: 42px;
-    --name-size: 21px;
-    --sub-size: 9px;
-    --gap: 6px;
-    --sub-gap: 3px;
-  }
-  @media (max-width: 420px) {
-    .logo--sm {
-      --mark-h: 22px;
-      --name-size: 11px;
-      --sub-size: 5px;
-    }
-  }
-  .logo__mark {
+    --logo-w: 124px;
     display: block;
-    flex: none;
-    height: var(--mark-h);
-    width: auto;
+    width: var(--logo-w);
+    height: auto;
     /* the official gradient bottoms out dark on the night surfaces */
     filter: brightness(1.1) saturate(1.03);
   }
-  .logo__word {
-    display: block;
-    min-width: 0;
-    margin-top: var(--gap);
+  .logo--lg {
+    --logo-w: 190px;
   }
-  .logo__name,
-  .logo__sub {
-    display: block;
-    text-transform: uppercase;
-    white-space: nowrap;
+  @media (max-width: 600px) {
+    .logo--lg {
+      --logo-w: 170px;
+    }
   }
-  .logo__name {
-    font-family: var(--font-body, 'Be Vietnam Pro', system-ui, sans-serif);
-    font-weight: 800;
-    font-size: var(--name-size);
-    letter-spacing: 0.005em;
-    line-height: 1;
-    color: #fff;
-  }
-  .logo__sub {
-    font-family: var(--font-body, 'Be Vietnam Pro', system-ui, sans-serif);
-    font-weight: 500;
-    font-size: var(--sub-size);
-    letter-spacing: 0.04em;
-    line-height: 1.2;
-    color: rgba(255, 255, 255, 0.88);
-    margin-top: var(--sub-gap);
+  @media (max-width: 420px) {
+    .logo--sm {
+      --logo-w: 118px;
+    }
   }
 </style>
