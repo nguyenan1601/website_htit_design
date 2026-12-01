@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Sóng nước thủy nội địa -->
+  <path d="M6 53C12 51.5 17 54.5 23 53C29 51.5 35 54.5 41 53C47 51.5 53 54.5 58 53" stroke="#406AB3" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M10 57C15 56 19 57.5 24 56.5C29 55.5 34 57.5 39 56.5C44 55.5 49 57.5 54 56.5" stroke="#406AB3" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Thân sà lan chuyên dụng mạn thấp (Container Barge Hull) -->
+  <path d="M8 43L12 50C13 51.5 17 52 24 52H48C53 52 56 50.5 57 48L59 43H8Z" fill="#406AB3"/>
+  <line x1="7" y1="43" x2="60" y2="43" stroke="#406AB3" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Các khối Container vận chuyển bằng sà lan (2 hàng xếp gọn) -->
+  <!-- Hàng dưới -->
+  <rect x="18" y="34" width="9" height="7.5" rx="1" fill="#406AB3"/>
+  <rect x="29" y="34" width="9" height="7.5" rx="1" fill="#406AB3"/>
+  <rect x="40" y="34" width="9" height="7.5" rx="1" fill="#406AB3"/>
+
+  <!-- Hàng trên -->
+  <rect x="23" y="25" width="9" height="7.5" rx="1" fill="#406AB3"/>
+  <rect x="34" y="25" width="9" height="7.5" rx="1" fill="#406AB3"/>
+
+  <!-- Cabin lái / Đài điều khiển ở đuôi sà lan (Wheelhouse at Stern) -->
+  <path d="M10 32H16V43H10V32Z" fill="#406AB3"/>
+  <rect x="9" y="27" width="8" height="5" rx="1" fill="#406AB3"/>
+  <line x1="11" y1="29.5" x2="15" y2="29.5" stroke="#ffffff" stroke-width="1"/>
+  <line x1="13" y1="21" x2="13" y2="27" stroke="#406AB3" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="13" cy="20" r="1.3" fill="#E7CF7F"/>
+
+  <!-- Mũi sà lan vát góc đẩy nước -->
+  <path d="M50 43L57 43L55 48" stroke="#ffffff" stroke-width="1" opacity="0.7"/>
+</svg>

@@ -91,7 +91,7 @@ export function initHomeMotion() {
       scrollTrigger: { trigger: metrics, start: 'top 86%', once: true },
     });
     tl.from(rules, { scaleX: 0, transformOrigin: 'left center', duration: 0.75, stagger: 0.08, ease: 'expo.out' })
-      .from(items, { y: 26, opacity: 0, duration: 0.65, stagger: 0.08, ease: 'power3.out' }, '<0.08')
+      .from(items, { y: 26, opacity: 0, duration: 0.65, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }, '<0.08')
       .add(() => nums.forEach((el) => animateCounter(el, 0, 1.45)), '<0.1');
   }
 
