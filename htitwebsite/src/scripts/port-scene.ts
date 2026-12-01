@@ -159,10 +159,11 @@ export class PortScene {
     this.lite = !!opts.lite;
     this.still = !!opts.still;
     this.labels = labels;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.lite, powerPreference: 'high-performance' });
-    this.prMax = Math.min(window.devicePixelRatio, this.lite ? 1.5 : 1.75);
-    this.prMin = Math.min(this.prMax, this.lite ? 0.75 : 0.85);
-    this.pr = Math.min(this.prMax, this.lite ? 1.25 : 1.5);
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    // phones render at up to 2x and never downscale: the visible softness came from a 1.25x buffer
+    this.prMax = Math.min(window.devicePixelRatio, this.lite ? 2 : 1.75);
+    this.prMin = this.lite ? this.prMax : Math.min(this.prMax, 0.85);
+    this.pr = this.lite ? this.prMax : Math.min(this.prMax, 1.5);
     this.renderer.setPixelRatio(this.pr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
