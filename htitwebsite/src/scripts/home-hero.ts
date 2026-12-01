@@ -150,7 +150,8 @@ function setup() {
       drag = false;
     });
 
-    // the drag must not activate a link or button it started on
+    // the drag must not activate a link or button it started on, or start a native link drag
+    stage.addEventListener('dragstart', (e) => e.preventDefault());
     stage.addEventListener(
       'click',
       (e) => {

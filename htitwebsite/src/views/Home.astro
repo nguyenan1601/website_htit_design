@@ -633,6 +633,9 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     }
     .hero[data-mode='journey'] .hero__stage {
       touch-action: pan-y pinch-zoom;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
     .hero__hint {
       display: flex;
