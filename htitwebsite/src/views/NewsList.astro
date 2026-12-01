@@ -39,24 +39,80 @@ const lead =
       }
       <div class="news-grid" data-list>
         {
-          list.map((p) => (
-            <div data-kind={postKind(p, lang)}>
+          list.map((p, i) => (
+            <div data-kind={postKind(p, lang)} hidden={i >= 6}>
               <NewsCard post={p} lang={lang} headingLevel="h2" />
             </div>
           ))
         }
       </div>
+      <nav
+        class="chip-row pager"
+        data-pager
+        data-prev={lang === 'vi' ? 'Trang trước' : 'Previous page'}
+        data-next={lang === 'vi' ? 'Trang sau' : 'Next page'}
+        aria-label={lang === 'vi' ? 'Phân trang tin tức' : 'News pagination'}
+        hidden
+      />
     </div>
   </section>
 </Base>
 
 <script>
+  const SIZE = 6;
   const bar = document.querySelector<HTMLElement>('[data-filter]');
+  const pager = document.querySelector<HTMLElement>('[data-pager]');
+  const list = document.querySelector<HTMLElement>('[data-list]');
   const items = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  let kind = '';
+  let page = 1;
+
+  const button = (label: string, to: number, name: string, active = false, off = false) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = label;
+    b.dataset.page = String(to);
+    b.disabled = off;
+    b.setAttribute('aria-label', name);
+    if (active) b.setAttribute('aria-current', 'page');
+    return b;
+  };
+
+  const render = () => {
+    const shown = items.filter((it) => !kind || it.dataset.kind === kind);
+    const pages = Math.max(1, Math.ceil(shown.length / SIZE));
+    page = Math.min(Math.max(1, page), pages);
+    items.forEach((it) => (it.hidden = true));
+    shown.slice((page - 1) * SIZE, page * SIZE).forEach((it) => (it.hidden = false));
+    if (!pager) return;
+    pager.hidden = pages < 2;
+    if (pager.hidden) return;
+    const prev = pager.dataset.prev ?? '';
+    const next = pager.dataset.next ?? '';
+    pager.replaceChildren(
+      button('‹', page - 1, prev, false, page === 1),
+      ...Array.from({ length: pages }, (_, i) => button(String(i + 1), i + 1, `${i + 1}`, i + 1 === page)),
+      button('›', page + 1, next, false, page === pages),
+    );
+  };
+
+  pager?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-page]');
+    if (!b || b.disabled) return;
+    page = Number(b.dataset.page);
+    render();
+    list?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   bar?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
     if (!b) return;
     bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    items.forEach((it) => (it.hidden = !!b.dataset.kind && it.dataset.kind !== b.dataset.kind));
+    kind = b.dataset.kind ?? '';
+    page = 1;
+    render();
   });
+
+  render();
 </script>

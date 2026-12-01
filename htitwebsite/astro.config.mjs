@@ -39,6 +39,8 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [flattenHtmlRoutes],
   vite: {
+    // ponytail: allow cloudflared quick tunnels during local preview; drop when previews end
+    server: { allowedHosts: ['.trycloudflare.com'] },
     build: { chunkSizeWarningLimit: 900 },
   },
 });
