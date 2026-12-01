@@ -1,11 +1,14 @@
 /**
  * HTIT terminal — procedural Three.js scene for the home hero.
  * Scale: 1 unit = 10 m. Quay edge on z = 0, sea is z < 0, terminal land z > 0, ground top at y = 0.5.
- *   main berth 750 m  -> x ∈ [-37.5, 37.5]  (berths 3 & 4)
- *   barge berth 150 m -> x ∈ [40, 55]
- *   47 ha             -> yard + apron behind the quay
+ * Plan as the layout drawing reads (land at the top, sea at the bottom — the view from the sea), left → right = +x → -x:
+ *   barge berth 150 m -> along the end face x = 42, z ∈ [2, 26]  (Xà Lan, beside berth 4)
+ *   berth 4           -> x ∈ [0, 37.5]    (MSC KALINA, the only vessel alongside)
+ *   berth 3           -> x ∈ [-37.5, 0]   (a small ZIM feeder worked by the other two cranes)
+ *   land-side row     -> technical house, workers' house (L), office, Smart Gate 1 (x = 0, 8 lanes), Smart Gate 2 (x = -26.5, 6 lanes)
+ *   47 ha             -> yard + apron behind the quay; blocks A1–A14 (berth 3 side) and B1–B14 (berth 4 side)
  *   6 STS cranes, 24 E-RTG, 50 terminal trucks — the real equipment list.
- * The neighbouring terminal (berths 1 & 2) sits west of x = -42 for context, drawn with less detail.
+ * The neighbouring terminal (berths 1 & 2) sits beyond berth 3, west of x = -42, for context, drawn with less detail.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -18,7 +21,6 @@ const C = {
   night: '#04173a',
   sand: '#e7cf7f',
   crane: '#f6b52e',
-  rtg: '#e9edf2',
   hull: '#2b3546',
   hullRed: '#8e2b22',
   asphalt: '#30363f',
@@ -41,15 +43,24 @@ const VESSEL = {
   funnelBand: '#d9b44a',
   glass: '#34485d',
 };
+/** ZIM feeder at berth 3, worked by STS-05/06: same build as MSC KALINA at a smaller scale. */
+/** Main Smart Gate: 8 lanes, 4 OUT + 4 IN, in the same 19.2-unit lane span as Smart Gate 2's 6. */
+const MAIN_GATE = { lanes: 8, pitch: 19.2 / 8 };
+const GATE2_LANES = 6;
+/** Centre of Smart Gate 2 (behind berth 3); the main Smart Gate sits at x = 0. */
+const GATE2_X = -26.5;
+const FEEDER = { name: 'ZIM SAN DIEGO', scale: 0.55, x: -27 };
 const CONTAINER_COLORS = ['#b8432c', '#c96b2c', '#2f6e9e', '#d9a43a', '#e5e2da', '#3e7f6a', '#7a2f2a', '#5b6f8c', '#9c9a92', '#1f4f7a'];
 const SUN_DIR = new THREE.Vector3(-80, 45, -60).normalize();
+/** The painted sky; the water samples the same gradient along its reflected rays. */
+const SKY = { mid: '#47669a', horizon: '#e9c99a', haze: '#9aa6b8', sun: new THREE.Vector3(-0.8, 0.12, -0.6).normalize() };
 const GROUND = 0.5;
 
 const rand = mulberry32(20250405); // first vessel call is the main MSC KALINA
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 type Stack = { x: number; z: number; y0: number; tiers: number; twenty?: boolean; color?: string };
-type Block = { x0: number; x1: number; z0: number; z1: number; reefer?: boolean };
+type Block = { x0: number; x1: number; z0: number; z1: number; reefer?: boolean; name?: string };
 type VesselOptions = {
   name?: string;
   scale?: number;
@@ -119,7 +130,7 @@ export class PortScene {
   private waterMat!: THREE.ShaderMaterial;
   private containerMat!: THREE.MeshStandardMaterial;
   private containerMats!: THREE.MeshStandardMaterial[];
-  private trolleys: { group: THREE.Group; phase: number; spreader: THREE.Object3D; box: THREE.Object3D; cables: THREE.Object3D }[] = [];
+  private trolleys: { group: THREE.Group; phase: number; spreader: THREE.Object3D; box: THREE.Object3D; cables: THREE.Object3D; seaZ: number; seaDrop: number }[] = [];
   private trucks!: THREE.InstancedMesh;
   private truckBoxes!: THREE.InstancedMesh;
   private truckLaden: boolean[] = [];
@@ -143,6 +154,8 @@ export class PortScene {
   private pr: number;
   private prMax: number;
   private prMin: number;
+  /** Highest ratio we may climb back to: lowered for good once a step down was needed. */
+  private prCap: number;
   private introFrom: Pose;
   private tmpM = new THREE.Matrix4();
   private tmpQ = new THREE.Quaternion();
@@ -162,8 +175,10 @@ export class PortScene {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     // phones render at up to 2x and never downscale: the visible softness came from a 1.25x buffer
     this.prMax = Math.min(window.devicePixelRatio, this.lite ? 2 : 1.75);
-    this.prMin = this.lite ? this.prMax : Math.min(this.prMax, 0.85);
+    // never below the screen's own resolution: under 1.0 the canvas is upscaled and reads as blur
+    this.prMin = this.lite ? this.prMax : Math.min(this.prMax, 1);
     this.pr = this.lite ? this.prMax : Math.min(this.prMax, 1.5);
+    this.prCap = this.prMax;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
@@ -182,12 +197,15 @@ export class PortScene {
 
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.3, 1200);
 
-    // Camera stations: sea approach → quay → yard → barge berth → gate.
+    // Camera stations, always moving inland as the visitor scrolls on: sea approach → quay → barge berth
+    // (still at the water's edge) → yard → gate.
     this.poses = [
       { pos: new THREE.Vector3(-55, 12, -60), target: new THREE.Vector3(30, 1, 12) },
-      { pos: new THREE.Vector3(30, 6.5, -17), target: new THREE.Vector3(-10, 4, 0) },
+      { pos: new THREE.Vector3(-24, 6.5, -17), target: new THREE.Vector3(20, 4, 0) },
+      // held out over the water and a little high, so the run along berth 4 clears the STS booms and the
+      // ship's deck stacks by ~4.7 units (checked by sampling the curve)
+      { pos: new THREE.Vector3(64, 12, -18), target: new THREE.Vector3(45, 1.5, 15) },
       { pos: new THREE.Vector3(14, 40, 4), target: new THREE.Vector3(2, 0, 30) },
-      { pos: new THREE.Vector3(70, 9, -10), target: new THREE.Vector3(46, 1, 6) },
       { pos: new THREE.Vector3(16, 7.5, 86), target: new THREE.Vector3(0, 2.5, 60) },
     ];
     this.introFrom = { pos: new THREE.Vector3(-120, 30, -130), target: new THREE.Vector3(-10, 4, 10) };
@@ -237,15 +255,15 @@ export class PortScene {
         s.add(this.quayFurniture());
       },
       () => {
+        // the one large vessel in the scene: MSC KALINA alongside berth 4, bow toward the barge berth
         const ship = this.vessel({ name: VESSEL.name });
-        ship.position.set(-10.7, 0, -2.65);
+        ship.position.set(19, 0, -2.65);
         s.add(ship);
-        // a smaller ship at the neighbouring berth, rotated so its bow points west;
-        // built, not cloned, so it carries its own name instead of masquerading as MSC KALINA
-        const other = this.vessel({ name: 'MSC GREENVILLE', scale: 0.86 });
-        other.rotation.y = Math.PI;
-        other.position.set(-84, 0, -2.3);
-        s.add(other);
+        // small feeder under the two cranes on berth 3; the hull scales about its centre, so keep
+        // its quay-side hull face at z = -0.1 like the big ship
+        const feeder = this.vessel({ name: FEEDER.name, scale: FEEDER.scale });
+        feeder.position.set(FEEDER.x, 0, -0.1 - 2.55 * FEEDER.scale);
+        s.add(feeder);
         s.add(this.mooringLines());
         s.add(this.barge());
         s.add(this.bargeCranes());
@@ -256,7 +274,11 @@ export class PortScene {
         this.buildTrucks();
       },
       () => {
-        s.add(this.gate());
+        s.add(this.gate('HTIT SMART GATE', MAIN_GATE.lanes));
+        // Smart Gate 2 behind berth 3: the same build as the main gate, with 6 lanes
+        const gate2 = this.gate('HTIT SMART GATE 2', GATE2_LANES);
+        gate2.position.x = GATE2_X;
+        s.add(gate2);
         s.add(this.buildings());
         s.add(this.trees());
         s.add(this.lights());
@@ -293,8 +315,8 @@ export class PortScene {
       const cam = sun.shadow.camera;
       cam.left = -115;
       cam.right = 115;
-      cam.top = 80;
-      cam.bottom = -80;
+      cam.top = 85;
+      cam.bottom = -85;
       cam.near = 60;
       cam.far = 420;
       sun.shadow.bias = -0.0004;
@@ -311,15 +333,15 @@ export class PortScene {
   private buildTugs() {
     const s = this.scene;
     const tug = this.tugboat();
-    tug.position.set(-36, 0, -9);
+    tug.position.set(-8, 0, -9);
     tug.rotation.y = 0.35;
     s.add(tug);
-    this.tugs.push({ obj: tug, x0: -36, sway: 6, phase: 0 });
+    this.tugs.push({ obj: tug, x0: -8, sway: 6, phase: 0 });
     const tug2 = this.tugboat();
-    tug2.position.set(-1, 0, -8.2);
+    tug2.position.set(39, 0, -8.2);
     tug2.rotation.y = 2.9;
     s.add(tug2);
-    this.tugs.push({ obj: tug2, x0: -1, sway: 1.2, phase: 2 });
+    this.tugs.push({ obj: tug2, x0: 39, sway: 1.2, phase: 2 });
   }
 
   private sky() {
@@ -330,10 +352,10 @@ export class PortScene {
       fog: false,
       uniforms: {
         top: { value: new THREE.Color(C.night) },
-        mid: { value: new THREE.Color('#47669a') },
-        horizon: { value: new THREE.Color('#e9c99a') },
-        haze: { value: new THREE.Color('#9aa6b8') },
-        sunDir: { value: v3(-0.8, 0.12, -0.6).normalize() },
+        mid: { value: new THREE.Color(SKY.mid) },
+        horizon: { value: new THREE.Color(SKY.horizon) },
+        haze: { value: new THREE.Color(SKY.haze) },
+        sunDir: { value: SKY.sun.clone() },
       },
       vertexShader: /* glsl */ `
         varying vec3 vDir;
@@ -364,6 +386,17 @@ export class PortScene {
     return new THREE.Mesh(geo, mat);
   }
 
+  /**
+   * Harbour water. Scene units are 10 m, so g = 0.98 units/s².
+   * - Geometry carries only the long swell (the mesh is ~12 units per cell).
+   * - The surface detail is a 12-wave directional spectrum evaluated per pixel with analytic slopes:
+   *   wavelengths 60 m → 2 m spread around the wind, deep-water dispersion ω = √(gk), amplitudes
+   *   modulated by slow gust patches. Waves shorter than two pixels fade out, so the far water
+   *   calms into a mirror instead of shimmering, and its sun path widens with distance.
+   * - Shading: Schlick Fresnel for water (F0 = 0.02) over the analytic sky, a sun-lit body colour
+   *   with light scattered through wave crests, dark hull reflections beside the berthed ships,
+   *   and noise-broken foam along the quay wall, the barge berth and the hulls.
+   */
   private water() {
     const seg = this.lite ? 90 : 150;
     const geo = new THREE.PlaneGeometry(1800, 1800, seg, seg);
@@ -374,25 +407,36 @@ export class PortScene {
         THREE.UniformsLib.fog,
         {
           uTime: { value: 0 },
-          uDeep: { value: new THREE.Color('#0a2f4f') },
-          uShallow: { value: new THREE.Color('#2f6a84') },
-          uSky: { value: new THREE.Color('#b9c4d6') },
+          uDeep: { value: new THREE.Color('#0d3f58') },
+          uBody: { value: new THREE.Color('#2b7590') },
+          uScatter: { value: new THREE.Color('#3fa6a6') },
+          uSkyTop: { value: new THREE.Color(C.night) },
+          uSkyMid: { value: new THREE.Color(SKY.mid) },
+          uHorizon: { value: new THREE.Color(SKY.horizon) },
+          uHaze: { value: new THREE.Color(SKY.haze) },
+          uSkySun: { value: SKY.sun.clone() },
           uSun: { value: new THREE.Color('#ffd49a') },
           uSunDir: { value: SUN_DIR.clone() },
+          uDetail: { value: this.lite ? 8 : 12 },
         },
       ]),
       vertexShader: /* glsl */ `
         uniform float uTime;
         varying vec3 vWorld;
         #include <fog_pars_vertex>
-        float wave(vec2 p) {
-          return sin(p.x * 0.12 + uTime * 0.9) * 0.10 + sin(p.y * 0.17 - uTime * 0.7) * 0.08
-               + sin((p.x + p.y) * 0.31 + uTime * 1.3) * 0.035;
+        // long swell only: 300–550 m crests rolling in from the open sea (−z)
+        float swell(vec2 p) {
+          float h = 0.0;
+          vec2 d1 = normalize(vec2(0.35, 1.0)), d2 = normalize(vec2(-0.5, 1.0)), d3 = normalize(vec2(0.9, 0.6));
+          h += sin(dot(d1, p) * 0.115 - uTime * 0.34) * 0.09;
+          h += sin(dot(d2, p) * 0.155 - uTime * 0.39 + 1.7) * 0.06;
+          h += sin(dot(d3, p) * 0.21 - uTime * 0.45 + 4.1) * 0.035;
+          return h;
         }
         void main() {
           vec3 p = position;
           float d = clamp(-p.z / 6.0, 0.0, 1.0);   // calm right at the quay wall
-          p.y += wave(p.xz) * d;
+          p.y += swell(p.xz) * d;
           vec4 world = modelMatrix * vec4(p, 1.0);
           vWorld = world.xyz;
           vec4 mvPosition = viewMatrix * world;
@@ -400,33 +444,117 @@ export class PortScene {
           #include <fog_vertex>
         }`,
       fragmentShader: /* glsl */ `
-        uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uSun; uniform vec3 uSunDir;
+        uniform float uTime; uniform float uDetail;
+        uniform vec3 uDeep; uniform vec3 uBody; uniform vec3 uScatter;
+        uniform vec3 uSkyTop; uniform vec3 uSkyMid; uniform vec3 uHorizon; uniform vec3 uHaze; uniform vec3 uSkySun;
+        uniform vec3 uSun; uniform vec3 uSunDir;
         varying vec3 vWorld;
         #include <fog_pars_fragment>
-        float h(vec2 p) {
-          return sin(p.x * 0.12 + uTime * 0.9) * 0.10 + sin(p.y * 0.17 - uTime * 0.7) * 0.08
-               + sin((p.x + p.y) * 0.31 + uTime * 1.3) * 0.035
-               + sin(p.x * 1.7 + uTime * 2.1) * sin(p.y * 1.3 - uTime * 1.7) * 0.012
-               + sin(p.x * 3.9 - uTime * 2.7) * sin(p.y * 4.3 + uTime * 2.2) * 0.005;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float vnoise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), u.x), u.y);
         }
+        float fbm(vec2 p) {
+          return vnoise(p) * 0.55 + vnoise(p * 2.03 + 7.1) * 0.3 + vnoise(p * 4.1 + 2.3) * 0.15;
+        }
+
+        // the sky shader, sampled along the reflected ray
+        vec3 sky(vec3 d) {
+          float h = max(d.y, 0.0);
+          vec3 col = mix(uHorizon, uSkyMid, smoothstep(0.0, 0.22, h));
+          col = mix(col, uSkyTop, smoothstep(0.18, 0.75, h));
+          float s = max(dot(uSkySun, d), 0.0);
+          col += vec3(1.0, 0.78, 0.5) * pow(s, 12.0) * 0.35;
+          return mix(uHaze, col, smoothstep(-0.02, 0.06, d.y));
+        }
+
+        // surface slope dh/dx, dh/dz of the wave spectrum; 'crest' is the signed height (−1..1-ish)
+        vec2 spectrum(vec2 p, float footprint, out float crest) {
+          vec2 g = vec2(0.0);
+          crest = 0.0;
+          float wl = 6.0, amp = 0.03, wind = 1.12;   // wind blows toward the quay (+z), a little to +x
+          // slow gust patches (cat's paws): the long waves and the short chop breathe independently
+          float gustL = 0.55 + 0.9 * vnoise(p * 0.011 + vec2(uTime * 0.01, -uTime * 0.006));
+          float gustS = 0.35 + 1.3 * vnoise(p * 0.035 + vec2(-uTime * 0.02, uTime * 0.015) + 13.0);
+          for (int i = 0; i < 12; i++) {
+            if (float(i) >= uDetail) break;
+            float fi = float(i);
+            float ang = wind + 1.25 * sin(fi * 2.39996 + 0.7);
+            vec2 dir = vec2(cos(ang), sin(ang));
+            float k = 6.2831853 / wl;
+            float w = sqrt(0.98 * k);
+            float ph = k * dot(dir, p) - w * uTime + fi * 1.618;
+            // fade waves shorter than ~3 pixels: no aliasing shimmer, and the far sea calms naturally
+            float keep = clamp(wl / footprint * 0.5 - 1.0, 0.0, 1.0);
+            float a = amp * keep * (i < 4 ? gustL : gustS);
+            g += dir * (a * k * cos(ph));
+            crest += a * sin(ph) / amp * 0.12;
+            wl *= 0.73;
+            amp *= 0.7;
+          }
+          // a little non-periodic ripple on top so no two patches repeat
+          float keepN = clamp(0.8 / footprint * 0.5 - 1.0, 0.0, 1.0);
+          if (keepN > 0.0) {
+            vec2 q = p * 1.3 + vec2(uTime * 0.21, uTime * 0.34);
+            float e = 0.08;
+            float n0 = fbm(q);
+            g += vec2(fbm(q + vec2(e, 0.0)) - n0, fbm(q + vec2(0.0, e)) - n0) / e * 0.022 * keepN * gustS;
+          }
+          return g;
+        }
+
         void main() {
-          vec2 e = vec2(0.12, 0.0);
           vec2 p = vWorld.xz;
-          vec3 n = normalize(vec3(h(p - e.xy) - h(p + e.xy), 0.24, h(p - e.yx) - h(p + e.yx)));
-          vec3 v = normalize(cameraPosition - vWorld);
-          float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
-          vec3 col = mix(uDeep, uShallow, 0.35 + 0.25 * n.x);
-          col = mix(col, uSky, fres * 0.75);
-          vec3 r = reflect(-uSunDir, n);
-          float spec = pow(max(dot(r, v), 0.0), 140.0);
-          float glint = pow(max(dot(r, v), 0.0), 620.0);
-          col += uSun * (spec * 1.5 + glint * 2.2);
-          // churned water along the quay wall, barge berth and berthed vessel hulls
-          float band = smoothstep(-0.95, -0.02, vWorld.z) * step(-126.0, vWorld.x) * step(vWorld.x, 58.0);
-          float shipEdge = smoothstep(0.85, 0.0, abs(vWorld.z + 5.25)) * step(-29.0, vWorld.x) * step(vWorld.x, 7.6);
-          float bargeEdge = smoothstep(0.65, 0.0, abs(vWorld.z + 2.55)) * step(42.5, vWorld.x) * step(vWorld.x, 52.5);
-          float churn = 0.5 + 0.5 * sin(vWorld.x * 2.3 + uTime * 1.4) * sin(vWorld.x * 0.7 - uTime * 0.9);
-          col = mix(col, vec3(0.8, 0.86, 0.9), max(band, max(shipEdge, bargeEdge) * 0.7) * churn * 0.38);
+          vec3 toCam = cameraPosition - vWorld;
+          float dist = length(toCam);
+          vec3 v = toCam / dist;
+          float footprint = max(length(fwidth(p)), 1e-3);
+          float crest;
+          vec2 g = spectrum(p, footprint, crest);
+          float calm = mix(0.35, 1.0, clamp(-vWorld.z / 3.0, 0.0, 1.0)); // sheltered right against the wall
+          vec3 n = normalize(vec3(-g.x * calm, 1.0, -g.y * calm));
+
+          // reflection: Schlick Fresnel for water over the sky
+          float cosT = clamp(dot(n, v), 0.0, 1.0);
+          float F = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
+          vec3 r = reflect(-v, n);
+          r.y = abs(r.y);
+          vec3 refl = sky(r) * 0.9;
+
+          // dark reflections of the berthed hulls, rippled by the surface normal
+          float rz = vWorld.z + n.z * 1.6;
+          float hullK = smoothstep(-7.4, -5.4, rz) * step(rz, -5.25) * smoothstep(0.0, 1.2, vWorld.x) * smoothstep(37.8, 36.5, vWorld.x);
+          float hullF = smoothstep(-4.4, -3.0, rz) * step(rz, -2.95) * smoothstep(-37.6, -36.6, vWorld.x) * smoothstep(-16.4, -17.4, vWorld.x);
+          refl = mix(refl, vec3(0.035, 0.05, 0.07), max(hullK, hullF) * 0.75);
+
+          // water body: deep when looking down, lit by the sun on the faces turned to it,
+          // and glowing teal where light passes through the thin wave crests
+          float lambert = max(dot(n, uSunDir), 0.0);
+          vec3 body = mix(uDeep, uBody, 0.45 + 0.45 * lambert);
+          float through = pow(max(dot(-v, uSunDir) * 0.5 + 0.5, 0.0), 3.0);
+          body += uScatter * clamp(crest, 0.0, 1.0) * (0.25 + 0.75 * through) * 0.55;
+          vec3 col = mix(body, refl, F);
+
+          // sun: a tight glitter close by that broadens into a soft path with distance
+          vec3 hv = normalize(uSunDir + v);
+          float nh = max(dot(n, hv), 0.0);
+          float shine = mix(1400.0, 90.0, smoothstep(0.04, 2.0, footprint));
+          col += uSun * pow(nh, shine) * mix(5.0, 1.2, smoothstep(0.04, 2.0, footprint));
+
+          // foam: broken white water along the quay wall, the barge berth and the hulls
+          float band = smoothstep(-0.9, -0.02, vWorld.z) * step(-126.0, vWorld.x) * step(vWorld.x, 42.0);
+          band = max(band, smoothstep(-0.9, -0.02, 42.0 - vWorld.x) * step(0.0, vWorld.z) * step(vWorld.z, 68.0));
+          float shipEdge = smoothstep(0.9, 0.0, abs(vWorld.z + 5.25)) * step(0.5, vWorld.x) * step(vWorld.x, 37.5);
+          shipEdge = max(shipEdge, smoothstep(0.6, 0.0, abs(vWorld.z + 2.95)) * step(-37.3, vWorld.x) * step(vWorld.x, -16.7));
+          float bargeEdge = smoothstep(0.65, 0.0, abs(vWorld.x - 44.75)) * step(8.4, vWorld.z) * step(vWorld.z, 17.6);
+          float mask = max(band, max(shipEdge, bargeEdge) * 0.75);
+          float lace = fbm(p * vec2(1.7, 2.6) + vec2(uTime * 0.11, -uTime * 0.07) + g * 3.0);
+          float foam = mask * smoothstep(0.42, 0.72, lace + mask * 0.18);
+          col = mix(col, vec3(0.82, 0.87, 0.9), foam * 0.55);
+
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -442,7 +570,7 @@ export class PortScene {
   private terminalGround() {
     const g = new THREE.Group();
     const xmin = -42,
-      xmax = 58,
+      xmax = 42,
       zmin = 0,
       zmax = 68;
     const W = xmax - xmin,
@@ -475,7 +603,7 @@ export class PortScene {
       x.fillStyle = C.apron;
       x.fillRect(X(-37.5), Z(0), X(37.5) - X(-37.5), Z(8));
       x.fillStyle = '#566069';
-      x.fillRect(X(39.5), Z(0), X(55.5) - X(39.5), Z(7));
+      x.fillRect(X(37.5), Z(0), X(xmax) - X(37.5), Z(28));
       x.strokeStyle = 'rgba(0,0,0,0.16)';
       x.lineWidth = Math.max(1, 0.03 * S);
       for (let gx = -37.5; gx <= 37.5; gx += 1) {
@@ -493,7 +621,15 @@ export class PortScene {
       // quay edge safety line, crane rails with their rail pits
       x.fillStyle = C.sand;
       x.fillRect(X(-37.5), Z(0.12), X(37.5) - X(-37.5), 0.2 * S);
-      x.fillRect(X(39.5), Z(0.12), X(55.5) - X(39.5), 0.2 * S);
+      x.fillRect(X(37.5), Z(0.12), X(xmax) - X(37.5), 0.2 * S);
+      x.fillRect(X(xmax - 0.32), Z(0), 0.2 * S, 28 * S);
+      // barge-crane rails along the end face
+      for (const rx of [39.48, 40.52]) {
+        x.fillStyle = '#4b5158';
+        x.fillRect(X(rx - 0.12), Z(1), 0.24 * S, 26 * S);
+        x.fillStyle = '#b9bec4';
+        x.fillRect(X(rx - 0.025), Z(1), Math.max(1.5, 0.05 * S), 26 * S);
+      }
       for (const rz of [1.1, 4.1]) {
         x.fillStyle = '#4b5158';
         x.fillRect(X(-37.5), Z(rz - 0.12), X(37.5) - X(-37.5), 0.24 * S);
@@ -514,13 +650,13 @@ export class PortScene {
       // hatched hatch-cover laydown zone
       x.strokeStyle = 'rgba(231,207,127,0.5)';
       x.lineWidth = 0.05 * S;
-      for (let hx = 12; hx < 34; hx += 0.6) {
+      for (let hx = -14; hx < -2; hx += 0.6) {
         x.beginPath();
         x.moveTo(X(hx), Z(5.2));
         x.lineTo(X(hx + 0.8), Z(7.6));
         x.stroke();
       }
-      x.strokeRect(X(12), Z(5.2), 22.6 * S, 2.4 * S);
+      x.strokeRect(X(-14), Z(5.2), 12.6 * S, 2.4 * S);
       // berth numbers painted on the apron, readable from the sea
       x.save();
       x.fillStyle = 'rgba(255,255,255,0.82)';
@@ -528,8 +664,8 @@ export class PortScene {
       x.textAlign = 'center';
       x.textBaseline = 'middle';
       for (const [num, cx] of [
-        ['3', -19],
-        ['4', 19],
+        ['4', 18.75],
+        ['3', -18.75],
       ] as const) {
         x.save();
         x.translate(X(cx), Z(6.1));
@@ -540,9 +676,9 @@ export class PortScene {
       x.restore();
       // yard blocks: outlines, slot ticks and block names
       const blocks = yardBlocks();
-      x.font = `800 ${Math.round(0.95 * S)}px "Big Shoulders Display", Impact, sans-serif`;
+      // small enough that the two names facing each other across the 3-unit spine never touch
+      x.font = `800 ${Math.round(0.8 * S)}px "Big Shoulders Display", Impact, sans-serif`;
       x.textBaseline = 'middle';
-      x.textAlign = 'left';
       blocks.forEach((b) => {
         x.fillStyle = b.reefer ? '#3c434c' : '#363c45';
         x.fillRect(X(b.x0), Z(b.z0), (b.x1 - b.x0) * S, (b.z1 - b.z0) * S);
@@ -559,35 +695,45 @@ export class PortScene {
         }
       });
       x.fillStyle = 'rgba(255,255,255,0.75)';
-      const cols = [-36, -9.5, 18, 41];
-      let row = 0;
-      for (let zz = 10; zz < 50; zz += 3.6, row++) {
-        cols.forEach((cx, ci) => {
-          if (zz > 44 && ci === 1) return;
-          // upright when seen from the land side (the yard camera looks inland)
+      // the block name sits at both ends of its row, just outside the pad, so a driver entering
+      // the row from either the spine or the outer road reads it
+      blocks.forEach((b) => {
+        for (const [ex, align] of [
+          [b.x0 - 0.25, 'left'],
+          [b.x1 + 0.25, 'right'],
+        ] as const) {
+          // upright when seen from the land side (the yard camera looks inland); after the half turn
+          // 'left' runs towards -x and 'right' towards +x, i.e. always away from the pad
           x.save();
-          x.translate(X(cx - 0.25), Z(zz + 0.98));
+          x.translate(X(ex), Z((b.z0 + b.z1) / 2));
           x.rotate(Math.PI);
-          x.fillText(`${'ABCD'[ci]}${String(row + 1).padStart(2, '0')}`, 0, 0);
+          x.textAlign = align;
+          x.fillText(b.name ?? '', 0, 0);
           x.restore();
-        });
-      }
+        }
+      });
       // traffic lanes between blocks: dashed centre line + direction arrows
       x.setLineDash([1.2 * S, 0.9 * S]);
       x.strokeStyle = 'rgba(231,207,127,0.6)';
       x.lineWidth = 0.07 * S;
-      for (let zz = 9.2; zz < 50; zz += 3.6) {
+      for (let k = 0; k <= YARD.rows; k++) {
         x.beginPath();
-        x.moveTo(X(-37), Z(zz));
-        x.lineTo(X(54), Z(zz));
+        x.moveTo(X(-37), Z(laneZ(k)));
+        x.lineTo(X(36.5), Z(laneZ(k)));
         x.stroke();
       }
+      // central spine lane between the A and B lines, up to the main gate
+      x.beginPath();
+      x.moveTo(X(0), Z(laneZ(0)));
+      x.lineTo(X(0), Z(laneZ(YARD.rows)));
+      x.stroke();
       x.setLineDash([]);
       x.fillStyle = 'rgba(255,255,255,0.5)';
-      for (let zz = 9.2; zz < 50; zz += 3.6)
-        for (let ax = -32; ax < 52; ax += 9) {
-          const dir = Math.round((zz - 9.2) / 3.6) % 2 ? 1 : -1;
-          const ay = Z(zz + dir * 0.45);
+      for (let k = 0; k <= YARD.rows; k++)
+        for (let ax = -32; ax < 36; ax += 9) {
+          if (Math.abs(ax) < 2) continue; // keep the spine clear
+          const dir = k % 2 ? 1 : -1;
+          const ay = Z(laneZ(k) + dir * 0.3);
           x.beginPath();
           x.moveTo(X(ax + dir * 0.7), ay);
           x.lineTo(X(ax - dir * 0.3), ay - 0.22 * S);
@@ -595,57 +741,64 @@ export class PortScene {
           x.closePath();
           x.fill();
         }
-      // zebra crossing in front of the gate
-      x.fillStyle = 'rgba(255,255,255,0.7)';
-      for (let zx = -11.5; zx < 11.5; zx += 0.7) x.fillRect(X(zx), Z(52.2), 0.35 * S, 1.4 * S);
-      // gate plaza & 6 lanes (3 OUT left + 3 IN right)
-      x.fillStyle = '#3a4049';
-      x.fillRect(X(-12), Z(54), 24 * S, 14 * S);
-      x.lineWidth = 0.08 * S;
-      for (let i = 0; i <= 6; i++) {
-        const lx = -9.6 + i * 3.2;
-        if (i === 3) {
-          // double yellow center divider separating 3 OUT and 3 IN lanes
-          x.strokeStyle = '#f0b830';
-          for (const dx of [-0.09, 0.09]) {
+      // both smart gates share one design: zebra crossing, plaza and n lanes (half OUT left, half IN right)
+      const paintGate = (gx: number, n: number) => {
+        const pitch = 19.2 / n,
+          half = n / 2;
+        const GX = (v: number) => X(v + gx);
+        // zebra crossing in front of the gate
+        x.fillStyle = 'rgba(255,255,255,0.7)';
+        for (let zx = -11.5; zx < 11.5; zx += 0.7) x.fillRect(GX(zx), Z(52.2), 0.35 * S, 1.4 * S);
+        // gate plaza & lanes
+        x.fillStyle = '#3a4049';
+        x.fillRect(GX(-12), Z(54), 24 * S, 14 * S);
+        x.lineWidth = 0.08 * S;
+        for (let i = 0; i <= n; i++) {
+          const lx = -9.6 + i * pitch;
+          if (i === half) {
+            // double yellow center divider separating the OUT and IN lanes
+            x.strokeStyle = '#f0b830';
+            for (const dx of [-0.09, 0.09]) {
+              x.beginPath();
+              x.moveTo(GX(lx + dx), Z(54.4));
+              x.lineTo(GX(lx + dx), Z(67.2));
+              x.stroke();
+            }
+          } else {
+            x.strokeStyle = 'rgba(255,255,255,0.7)';
             x.beginPath();
-            x.moveTo(X(lx + dx), Z(54.4));
-            x.lineTo(X(lx + dx), Z(67.2));
+            x.moveTo(GX(lx), Z(56));
+            x.lineTo(GX(lx), Z(66));
             x.stroke();
           }
-        } else {
-          x.strokeStyle = 'rgba(255,255,255,0.7)';
-          x.beginPath();
-          x.moveTo(X(lx), Z(56));
-          x.lineTo(X(lx), Z(66));
-          x.stroke();
-        }
-        if (i < 6) {
-          // directional lane arrows painted on asphalt: left 3 OUT (+z), right 3 IN (-z)
-          const cx = lx + 1.6;
-          const dir = i < 3 ? 1 : -1;
-          x.fillStyle = i < 3 ? 'rgba(245, 198, 102, 0.78)' : 'rgba(130, 238, 172, 0.78)';
-          for (const az of [57.6, 64.9]) {
-            x.fillRect(X(cx - 0.1), Z(az - 0.45), 0.2 * S, 0.9 * S);
-            x.beginPath();
-            x.moveTo(X(cx), Z(az + dir * 0.85));
-            x.lineTo(X(cx - 0.38), Z(az + dir * 0.35));
-            x.lineTo(X(cx + 0.38), Z(az + dir * 0.35));
-            x.closePath();
-            x.fill();
+          if (i < n) {
+            // directional lane arrows painted on asphalt: left OUT (+z), right IN (-z)
+            const cx = lx + pitch / 2;
+            const dir = i < half ? 1 : -1;
+            x.fillStyle = i < half ? 'rgba(245, 198, 102, 0.78)' : 'rgba(130, 238, 172, 0.78)';
+            for (const az of [57.6, 64.9]) {
+              x.fillRect(GX(cx - 0.1), Z(az - 0.45), 0.2 * S, 0.9 * S);
+              x.beginPath();
+              x.moveTo(GX(cx), Z(az + dir * 0.85));
+              x.lineTo(GX(cx - 0.38), Z(az + dir * 0.35));
+              x.lineTo(GX(cx + 0.38), Z(az + dir * 0.35));
+              x.closePath();
+              x.fill();
+            }
           }
         }
-      }
-      // building pads, parking bays, landscaped edge
+      };
+      paintGate(0, MAIN_GATE.lanes);
+      paintGate(GATE2_X, GATE2_LANES);
+      // building pads, substation pad, landscaped edge
       x.fillStyle = '#6b7077';
-      x.fillRect(X(-29.5), Z(58.6), 11 * S, 7 * S);
-      x.fillRect(X(27), Z(57.2), 14.5 * S, 8 * S);
-      x.fillRect(X(42.6), Z(57.6), 11.8 * S, 7 * S);
-      x.strokeStyle = 'rgba(255,255,255,0.6)';
-      x.lineWidth = 0.04 * S;
-      for (const pz of [56.4, 59.8]) for (let px = -40.5; px <= -31; px += 0.55) x.strokeRect(X(px), Z(pz), 0.55 * S, 1.1 * S);
+      x.fillRect(X(10.5), Z(58.6), 11 * S, 7 * S);
+      x.fillRect(X(21.6), Z(57.8), 6.8 * S, 7.4 * S);
+      x.fillRect(X(28.5), Z(57.2), 11 * S, 8 * S);
+      x.fillRect(X(-41.8), Z(57.2), 3 * S, 8 * S);
       x.fillStyle = '#3b5236';
-      x.fillRect(X(xmin), Z(66.3), X(-12.5) - X(xmin), 1.7 * S);
+      x.fillRect(X(xmin), Z(66.3), X(-38.5) - X(xmin), 1.7 * S);
+      x.fillRect(X(-14.5), Z(66.3), X(-12.5) - X(-14.5), 1.7 * S);
       x.fillRect(X(12.5), Z(66.3), X(xmax) - X(12.5), 1.7 * S);
     };
     draw();
@@ -718,6 +871,12 @@ export class PortScene {
     road.position.set(0, 0.3, 68 + 120);
     road.receiveShadow = true;
     g.add(road);
+    // short access road from Smart Gate 2 out to the cross road
+    const access = new THREE.Mesh(new THREE.PlaneGeometry(10, 8.5), roadMat);
+    access.rotation.x = -Math.PI / 2;
+    access.position.set(GATE2_X, 0.3, 68 + 4.25);
+    access.receiveShadow = true;
+    g.add(access);
     const cross = new THREE.Mesh(new THREE.PlaneGeometry(420, 3.5), roadMat);
     cross.rotation.x = -Math.PI / 2;
     cross.position.set(-40, 0.29, 76);
@@ -1018,7 +1177,7 @@ export class PortScene {
           for (let r = 0; r < 6; r++) {
             const tiers = Math.floor(rand() * (rand() < 0.15 ? 2 : maxTier));
             if (!tiers) continue;
-            stacks.push({ x: b.x0 + 0.68 + i * 1.3, z: b.z0 + 0.35 + r * 0.27, y0: GROUND, tiers, twenty, color: b.reefer ? '#e9ecef' : undefined });
+            stacks.push({ x: b.x0 + 0.68 + i * 1.3, z: b.z0 + 0.27 + r * 0.26, y0: GROUND, tiers, twenty, color: b.reefer ? '#e9ecef' : undefined });
           }
         }
       }
@@ -1044,10 +1203,11 @@ export class PortScene {
   /** Yellow T-head bollards, cone fenders with frontal shields, safety ladders and lifebuoy stands. */
   private quayFurniture() {
     const g = new THREE.Group();
-    const xs: number[] = [];
-    for (let x = -37; x <= 37; x += 2) xs.push(x);
-    for (let x = 40.5; x <= 55; x += 2) xs.push(x);
-    for (let x = -124; x <= -44; x += 2.5) xs.push(x);
+    // [x, z, yaw]: bollard spot on the quay edge; yaw turns the fender to face the water
+    const spots: [number, number, number][] = [];
+    for (let x = -37; x <= 41; x += 2) spots.push([x, 0.32, 0]);
+    for (let z = 3; z <= 25; z += 2) spots.push([41.68, z, -Math.PI / 2]);
+    for (let x = -124; x <= -44; x += 2.5) spots.push([x, 0.32, 0]);
     const bollardGeo = mergeGeometries([
       paint(new THREE.BoxGeometry(0.24, 0.03, 0.22).translate(0, 0.015, 0), '#2b2f36'),
       paint(new THREE.CylinderGeometry(0.06, 0.085, 0.12, 10).translate(0, 0.09, 0), '#e8b32a'),
@@ -1058,12 +1218,17 @@ export class PortScene {
       paint(new THREE.BoxGeometry(0.62, 0.46, 0.07).translate(0, 0, -0.14), '#222831'),
       paint(new THREE.BoxGeometry(0.54, 0.38, 0.02).translate(0, 0, -0.18), '#101318'),
     ])!;
-    const bollards = new THREE.InstancedMesh(bollardGeo, std('#ffffff', { vertexColors: true, roughness: 0.48, metalness: 0.35 }), xs.length);
-    const fenders = new THREE.InstancedMesh(fenderGeo, std('#ffffff', { vertexColors: true, roughness: 0.85, metalness: 0.15 }), xs.length);
-    xs.forEach((x, i) => {
-      this.tmpM.compose(this.tmpV.set(x, GROUND, 0.32), this.tmpQ.identity(), this.tmpS);
+    const bollards = new THREE.InstancedMesh(bollardGeo, std('#ffffff', { vertexColors: true, roughness: 0.48, metalness: 0.35 }), spots.length);
+    const fenders = new THREE.InstancedMesh(fenderGeo, std('#ffffff', { vertexColors: true, roughness: 0.85, metalness: 0.15 }), spots.length);
+    const up = new THREE.Vector3(0, 1, 0);
+    spots.forEach(([x, z, yaw], i) => {
+      this.tmpQ.setFromAxisAngle(up, yaw);
+      this.tmpM.compose(this.tmpV.set(x, GROUND, z), this.tmpQ, this.tmpS);
       bollards.setMatrixAt(i, this.tmpM);
-      this.tmpM.compose(this.tmpV.set(x + 1, 0.22, 0), this.tmpQ.identity(), this.tmpS);
+      // the fender sits on the quay wall, one step along the edge from its bollard
+      if (yaw) this.tmpV.set(42, 0.22, z + 1);
+      else this.tmpV.set(x + 1, 0.22, 0);
+      this.tmpM.compose(this.tmpV, this.tmpQ, this.tmpS);
       fenders.setMatrixAt(i, this.tmpM);
     });
     bollards.castShadow = true;
@@ -1073,8 +1238,7 @@ export class PortScene {
     // Quay-wall safety ladders and apron orange lifebuoy stands along HTIT berths
     const P = new Parts();
     // 0 safety yellow steel, 1 white stand, 2 safety orange lifebuoy
-    for (let x = -34; x <= 52; x += 12) {
-      if (x > 37 && x < 40) continue;
+    for (let x = -34; x <= 38; x += 12) {
       for (const sx of [-0.08, 0.08]) P.box(0, 0.025, 0.65, 0.025, x + sx, 0.22, -0.04);
       for (let ry = 0.02; ry <= 0.48; ry += 0.12) P.box(0, 0.16, 0.02, 0.02, x, ry, -0.04);
       // lifebuoy stand near safety ladder
@@ -1315,13 +1479,13 @@ export class PortScene {
     const ship = (x: number) => v3(x, 2.35, -0.25);
     const quay = (x: number) => v3(x, GROUND + 0.14, 0.32);
     for (const [sx, qx] of [
-      [-28.4, -33],
-      [-28, -31],
-      [-27, -25],
-      [-17, -21],
-      [-4, 1],
-      [6.5, 9],
-      [7.2, 11],
+      [1.8, -3],
+      [2.2, -1],
+      [3.2, 5],
+      [13, 9],
+      [26, 30],
+      [35.2, 37],
+      [35.8, 39],
     ]) {
       const a = ship(sx),
         b = quay(qx);
@@ -1330,15 +1494,32 @@ export class PortScene {
       P.beam(0, a, mid, 0.025);
       P.beam(0, mid, b, 0.025);
     }
-    // Barge mooring lines
-    for (const [bx, qx] of [
-      [43.2, 40.5],
-      [43.6, 42.5],
-      [51.4, 52.5],
-      [51.8, 54.5],
+    // Feeder mooring lines
+    const k = FEEDER.scale;
+    for (const [sx, qx] of [
+      [-36.2, -39],
+      [-35.4, -37],
+      [-28, -31],
+      [-25, -21],
+      [-18.2, -17],
+      [-17.6, -15],
     ]) {
-      const a = v3(bx, 0.68, -0.35),
+      const a = v3(sx, 2.35 * k, -0.25),
         b = quay(qx);
+      const mid = a.clone().lerp(b, 0.5);
+      mid.y -= 0.12;
+      P.beam(0, a, mid, 0.022);
+      P.beam(0, mid, b, 0.022);
+    }
+    // Barge mooring lines: barge hull side x = 42.4, bollards along the end face x = 41.68
+    for (const [bz, qz] of [
+      [9.4, 5],
+      [9.8, 7],
+      [16.2, 19],
+      [16.6, 21],
+    ]) {
+      const a = v3(42.4, 0.68, bz),
+        b = v3(41.68, GROUND + 0.14, qz);
       const mid = a.clone().lerp(b, 0.5);
       mid.y -= 0.1;
       P.beam(0, a, mid, 0.022);
@@ -1399,16 +1580,16 @@ export class PortScene {
     const stacks: Stack[] = [];
     for (let i = 0; i < 6; i++) for (let r = 0; r < 7; r++) stacks.push({ x: -3.0 + i * 1.3, z: -0.75 + r * 0.25, y0: 0.65, tiers: 1 + (rand() < 0.7 ? 1 : 0) });
     g.add(this.stackMesh(stacks));
-    g.position.set(47.5, 0, -1.4);
+    g.rotation.y = Math.PI / 2; // local +x (bow) → world -z (to sea), local +z → world +x (off the quay)
+    g.position.set(43.4, 0, 13);
     return g;
   }
 
-  /** Two rail-mounted slewing portal cranes serving the 150 m barge berth (x ∈ [40, 55]). */
+  /** Two rail-mounted slewing portal cranes on the end-face apron of berth 4, serving the barge berth. */
   private bargeCranes() {
     const P = new Parts();
     // 0 crane yellow, 1 dark steel/cables, 2 white house, 3 glass, 4 navy accent
-    const place = (cx: number, yaw: number) => {
-      const z0 = 2.0;
+    const place = (cx: number, z0: number, yaw: number) => {
       const hx = 0.52,
         hz = 0.58,
         pTop = 2.2;
@@ -1460,15 +1641,12 @@ export class PortScene {
       P.box(0, 1.15, 0.09, 0.26, tip.x, spY, tip.z);
       P.box(1, 0.42, 0.1, 0.18, tip.x, spY + 0.08, tip.z);
     };
-    place(45.8, -0.14);
-    place(50.2, 0.14);
-    return P.mesh([
-      std(C.crane, { roughness: 0.48, metalness: 0.3 }),
-      std('#2a2f36', { roughness: 0.65, metalness: 0.35 }),
-      std('#f1f2ee', { roughness: 0.48 }),
-      std(C.glass, { roughness: 0.14, metalness: 0.35 }),
-      std('#1c3a6e', { roughness: 0.5 }),
-    ]);
+    // yaw -π/2 turns the jib (local -z) toward +x, over the barge
+    place(40, 10.6, -Math.PI / 2 + 0.14);
+    place(40, 15.4, -Math.PI / 2 - 0.14);
+    // every crane is yellow all over: house and accent share the structure colour
+    const yellow = std(C.crane, { roughness: 0.48, metalness: 0.3 });
+    return P.mesh([yellow, std('#2a2f36', { roughness: 0.65, metalness: 0.35 }), yellow, std(C.glass, { roughness: 0.14, metalness: 0.35 }), yellow]);
   }
 
   private tugboat() {
@@ -1601,13 +1779,13 @@ export class PortScene {
     const mats = [
       std(C.crane, { roughness: 0.46, metalness: 0.35 }),
       std('#2a2f36', { roughness: 0.68, metalness: 0.35 }),
-      std('#f1f2ee', { roughness: 0.48 }),
+      std(C.crane, { roughness: 0.5, metalness: 0.3 }), // machinery house: yellow like the rest of the crane
       new THREE.MeshBasicMaterial({ color: '#ff3b2f' }),
       new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 1.2 }),
     ];
     const working = this.stsGeometry(false);
     const raised = this.stsGeometry(true);
-    // every crane body is static: merged per material, eleven cranes cost five draw calls
+    // every crane body is static: merged per material, the six HTIT cranes cost five draw calls
     const perMat: THREE.BufferGeometry[][] = mats.map(() => []);
     const make = (x: number, isRaised: boolean) => {
       const src = isRaised ? raised : working;
@@ -1618,20 +1796,16 @@ export class PortScene {
         perMat[gr.materialIndex!].push(part.toNonIndexed().translate(x, 0, 0));
       });
     };
-    // neighbouring terminal
-    [-52, -60, -68].forEach((x) => make(x, false));
-    [-102, -114].forEach((x) => make(x, true));
-
-    const cabin = std('#f4f4f0', { roughness: 0.45 });
+    const cabin = std(C.crane, { roughness: 0.45, metalness: 0.3 });
     const glass = std(C.glass, { roughness: 0.12, metalness: 0.4, emissive: '#ffd58a', emissiveIntensity: 0.12 });
     const dark = std('#2a2f36', { roughness: 0.65, metalness: 0.35 });
     const spreaderMat = std('#e8b22c', { roughness: 0.5, metalness: 0.25 });
     const lampMat = mats[4];
-    const xs = [-27, -21, -15, -9, -3, 24];
+    const xs = [8, 15, 22, 29, -24, -30];
     // HTIT livery signboard on the seaward portal beam of each of the 6 HTIT cranes
     const brandGeo = new THREE.PlaneGeometry(1.75, 0.34);
     xs.forEach((x, i) => {
-      const isParked = i === xs.length - 1;
+      const isParked = false;
       make(x, isParked);
       const labelTex = textTexture(`HTIT · STS-0${i + 1}`, 256, 48, C.night, C.sand);
       const sign = new THREE.Mesh(brandGeo, new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.5 }));
@@ -1672,7 +1846,18 @@ export class PortScene {
       trolley.add(cbox);
       trolley.position.set(x, 7.85, 0);
       this.scene.add(trolley);
-      this.trolleys.push({ group: trolley, phase: i * 1.37, spreader, box: cbox, cables });
+      // on the feeder the trolley stops over its narrower hull and lowers onto its shorter deck stack
+      const onFeeder = x < 0;
+      const k = FEEDER.scale;
+      this.trolleys.push({
+        group: trolley,
+        phase: i * 1.37,
+        spreader,
+        box: cbox,
+        cables,
+        seaZ: onFeeder ? -0.1 - 2.55 * k : -4.2,
+        seaDrop: onFeeder ? 2.3 + 4.5 * (1 - k) : 2.3,
+      });
     });
     const slots = perMat.map((list, mi) => ({ list, mi })).filter((x) => x.list.length);
     const merged = mergeGeometries(
@@ -1710,7 +1895,7 @@ export class PortScene {
     // access ladder climbing one leg
     for (const lz of [-0.05, 0.05]) P.box(D, 0.02, h - 0.1, 0.02, lx + 0.1, GROUND + 0.25 + h / 2, span / 2 + lz);
     for (let ry = 0.45; ry < h + 0.1; ry += 0.24) P.box(D, 0.02, 0.02, 0.12, lx + 0.1, GROUND + ry, span / 2);
-    // main girders with navy HTIT livery stripe, top safety rail & downward work lights
+    // main girders with livery stripe, top safety rail & downward work lights
     for (const x of [-lx, lx]) {
       P.box(S, 0.2, 0.24, span + 0.28, x, GROUND + h + 0.25, 0);
       P.box(N, 0.21, 0.07, span + 0.24, x, GROUND + h + 0.25, 0);
@@ -1732,12 +1917,14 @@ export class PortScene {
   }
 
   private buildRTGs() {
+    // yellow all over like the STS cranes; only tyres, glass and lamps keep their own colour
+    const yellow = std(C.crane, { roughness: 0.46, metalness: 0.3 });
     const mats = [
-      std(C.rtg, { roughness: 0.44, metalness: 0.25 }),
+      yellow,
       std('#1d2026', { roughness: 0.85 }),
       std(C.glass, { roughness: 0.14, metalness: 0.35 }),
-      std(C.sand, { roughness: 0.48 }),
-      std('#1c3a6e', { roughness: 0.5 }),
+      yellow,
+      yellow,
       new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 1.1 }),
     ];
     const blocks = yardBlocks();
@@ -1795,38 +1982,63 @@ export class PortScene {
     // loops: under the cranes ↔ yard lanes ↔ gate ↔ barge berth
     const loops = [
       [
-        [-33, 2.6],
-        [10, 2.6],
-        [12, 9.2],
-        [-31, 9.2],
+        [4, 2.6],
+        [33, 2.6],
+        [31, laneZ(0)],
+        [2, laneZ(0)],
+      ],
+      [
+        [-36, 2.6],
+        [-17, 2.6],
+        [-18, 9.2],
+        [-34, 9.2],
       ],
       [
         [-20, 6.8],
         [32, 6.8],
-        [34, 16.4],
-        [-18, 16.4],
+        [33.5, laneZ(3)],
+        [-18, laneZ(3)],
+      ],
+      // up the central spine and back along a yard lane on each side
+      [
+        [0.4, laneZ(1)],
+        [0.4, laneZ(8)],
+        [30, laneZ(8)],
+        [30, laneZ(8) + 0.35],
+        [-0.4, laneZ(8) + 0.35],
+        [-0.4, laneZ(11)],
+        [-30, laneZ(11)],
+        [-30, laneZ(11) - 0.35],
+        [-0.4, laneZ(11) - 0.35],
+        [-0.4, laneZ(1)],
       ],
       [
-        [-6, 23.6],
-        [30, 23.6],
-        [33, 41.6],
-        [-4, 41.6],
+        [MAIN_GATE.pitch * 1.5, 71],
+        [MAIN_GATE.pitch * 1.5, 65],
+        [MAIN_GATE.pitch * 1.5, 55],
+        [MAIN_GATE.pitch * 1.5, laneZ(YARD.rows)],
+        [-MAIN_GATE.pitch * 1.5, laneZ(YARD.rows)],
+        [-MAIN_GATE.pitch * 1.5, 55],
+        [-MAIN_GATE.pitch * 1.5, 65],
+        [-MAIN_GATE.pitch * 1.5, 71],
       ],
       [
-        [4.8, 71],
-        [4.8, 65],
-        [4.8, 55],
-        [4.8, 49.5],
-        [-4.8, 49.5],
-        [-4.8, 55],
-        [-4.8, 65],
-        [-4.8, 71],
+        [GATE2_X + 4.8, 75],
+        [GATE2_X + 4.8, 65],
+        [GATE2_X + 4.8, 55],
+        [GATE2_X + 4.8, laneZ(YARD.rows)],
+        [GATE2_X - 4.8, laneZ(YARD.rows)],
+        [GATE2_X - 4.8, 55],
+        [GATE2_X - 4.8, 65],
+        [GATE2_X - 4.8, 75],
       ],
       [
-        [40, 6],
-        [54, 6],
-        [54, 20],
-        [41, 20],
+        [40, 3],
+        [40, 24],
+        [38.4, 25],
+        [37.2, 23.6],
+        [37.2, 3.6],
+        [38.4, 2.4],
       ],
     ];
     loops.forEach((pts) => {
@@ -1869,21 +2081,22 @@ export class PortScene {
     this.truckBoxes.instanceMatrix.needsUpdate = true;
   }
 
-  /** Smart gate: 6-lane canopy (3 OUT + 3 IN) with LED lane boards, soffit lighting, booths, truss OCR portal & striped barriers. */
-  private gate() {
+  /** A smart gate of n lanes (half OUT, half IN) centred on x = 0; the caller moves the group to place it. */
+  private gate(title: string, n: number) {
+    const pitch = 19.2 / n,
+      half = n / 2;
     const g = new THREE.Group();
     const P = new Parts();
-    // 0 steel, 1 roof blue, 2 sand light strip, 3 booth white, 4 glass, 5 red barrier, 6 camera dark, 7 soffit LED, 8 yellow bollard
-    P.box(1, 22.4, 0.35, 5, 0, 3.2, 61);
-    P.box(2, 22.45, 0.12, 5.05, 0, 3.0, 61);
-    // central safety median kerb dividing 3 OUT lanes (-x) from 3 IN lanes (+x)
+    // 0 steel, 1 (unused), 2 (unused), 3 booth white, 4 glass, 5 red barrier, 6 camera dark, 7 soffit LED, 8 yellow bollard
+    // central safety median kerb dividing the OUT lanes (-x) from the IN lanes (+x)
     P.box(8, 0.24, 0.18, 6.2, 0, GROUND + 0.09, 61);
-    for (let i = 0; i <= 6; i++) {
-      const lx = -9.6 + i * 3.2;
-      P.box(0, 0.18, 2.5, 0.18, lx, GROUND + 1.25, 59.2);
-      P.box(0, 0.18, 2.5, 0.18, lx, GROUND + 1.25, 62.8);
-      if (i < 6) {
-        const isIn = i >= 3;
+    for (let i = 0; i <= n; i++) {
+      const lx = -9.6 + i * pitch;
+      const colH = WING.under(lx) - GROUND;
+      P.box(0, 0.18, colH, 0.18, lx, GROUND + colH / 2, 59.2);
+      P.box(0, 0.18, colH, 0.18, lx, GROUND + colH / 2, 62.8);
+      if (i < n) {
+        const isIn = i >= half;
         const bx = lx + 0.42;
         P.box(3, 0.5, 0.9, 0.9, bx, GROUND + 0.45, 61);
         P.box(4, 0.52, 0.3, 0.92, bx, GROUND + 0.72, 61);
@@ -1891,23 +2104,25 @@ export class PortScene {
         // yellow protective bollards at both ends of booth island
         for (const bz of [59.35, 62.65]) P.cyl(8, 0.04, 0.36, bx, GROUND + 0.25, bz, 'y', 6);
         // under-canopy LED soffit strip illuminating each lane
-        P.box(7, 0.22, 0.04, 3.8, lx + 1.6, 2.93, 61);
-        // red/white striped barrier arms: middle 2 OUT & 2 IN lanes open, outer lanes standby
-        const open = i >= 1 && i <= 4;
-        const barZ = isIn ? 63.3 : 58.7;
+        P.box(7, 0.22, 0.04, 3.8, lx + pitch / 2, WING.under(lx + pitch / 2) - 0.04, 61);
+        // red/white striped barrier arms: the outermost lane on each side stands by, the rest are open.
+        // Each arm sits at the lane's exit: IN lanes on the terminal side (inner, -z), OUT lanes on the road side (outer, +z)
+        const open = i >= 1 && i <= n - 2;
+        const barZ = isIn ? 58.7 : 63.3;
         if (open) {
           P.beam(5, v3(lx + 0.32, GROUND + 0.75, barZ), v3(lx + 0.48, GROUND + 1.6, barZ), 0.06);
           P.beam(3, v3(lx + 0.48, GROUND + 1.6, barZ), v3(lx + 0.64, GROUND + 2.45, barZ), 0.06);
         } else {
+          const seg = (pitch - 0.9) / 4; // the lowered arm spans its own lane only
           for (let s = 0; s < 4; s++) {
-            P.box(s % 2 === 0 ? 5 : 3, 0.58, 0.06, 0.06, lx + 0.62 + s * 0.58, GROUND + 0.75, barZ);
+            P.box(s % 2 === 0 ? 5 : 3, seg, 0.06, 0.06, lx + 0.62 + seg / 2 + s * seg, GROUND + 0.75, barZ);
           }
         }
         P.box(3, 0.18, 0.62, 0.18, lx + 0.32, GROUND + 0.4, barZ);
         P.box(8, 0.12, 0.05, 0.12, lx + 0.32, GROUND + 0.73, barZ); // barrier beacon cap
         // OCR camera pods + scanner bar above each lane
-        P.box(6, 0.22, 0.16, 0.24, lx + 1.6, GROUND + 2.55, 56.4);
-        P.box(7, 0.38, 0.04, 0.08, lx + 1.6, GROUND + 2.45, 56.55);
+        P.box(6, 0.22, 0.16, 0.24, lx + pitch / 2, GROUND + 2.55, 56.4);
+        P.box(7, 0.38, 0.04, 0.08, lx + pitch / 2, GROUND + 2.45, 56.55);
       }
     }
     // Truss OCR portal in front of the canopy (double chord + diagonal web)
@@ -1934,7 +2149,34 @@ export class PortScene {
         std('#f0b830', { roughness: 0.48 }),
       ]),
     );
-    // Overhead LED lane status fascia: 3 OUT lanes (left) + 3 IN lanes (right)
+    // Gull-wing canopy, all white: low over the centre like a bird's body, each half sweeping up and
+    // thinning toward its tip, the planform narrowing like a wing. A white light line runs under both long edges.
+    const roof = new THREE.Mesh(
+      wingSlab(WING.half, WING.under, (x) => WING.under(x) + WING.thick(x), (x) => WING.cz - WING.depth(x), (x) => WING.cz + WING.depth(x)),
+      std('#f4f5f3', { roughness: 0.4, metalness: 0.08 }),
+    );
+    roof.castShadow = roof.receiveShadow = true;
+    g.add(roof);
+    const edgeGlow = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#eef6ff', emissiveIntensity: 0.8 });
+    for (const side of [-1, 1]) {
+      const inner = (x: number) => WING.cz + side * (WING.depth(x) - 0.16);
+      const outer = (x: number) => WING.cz + side * (WING.depth(x) + 0.025);
+      g.add(
+        new THREE.Mesh(
+          wingSlab(WING.half, (x) => WING.under(x) - 0.06, (x) => WING.under(x) + 0.02, side < 0 ? outer : inner, side < 0 ? inner : outer),
+          edgeGlow,
+        ),
+      );
+    }
+    // the lane board hangs under the front edge on steel rods that lengthen toward the raised tips
+    const hangers = new Parts();
+    for (const hx of [-9.6, -4.8, 0, 4.8, 9.6]) {
+      const top = WING.under(hx);
+      const len = top - WING.ledTop;
+      hangers.box(0, 0.07, len, 0.07, hx, WING.ledTop + len / 2, 63.5);
+    }
+    g.add(hangers.mesh([std('#d9dde3', { roughness: 0.38, metalness: 0.45 })]));
+    // Overhead LED lane status fascia: OUT lanes (left) + IN lanes (right)
     const ledCv = document.createElement('canvas');
     ledCv.width = 1024;
     ledCv.height = 64;
@@ -1946,38 +2188,42 @@ export class PortScene {
     lx2d.font = '800 30px "Big Shoulders Display", Impact, sans-serif';
     lx2d.textAlign = 'center';
     lx2d.textBaseline = 'middle';
-    const slotW = 1024 / 6;
-    for (let i = 0; i < 6; i++) {
+    const slotW = 1024 / n;
+    const fs = n > 6 ? 24 : 30;
+    lx2d.font = `800 ${fs}px "Big Shoulders Display", Impact, sans-serif`;
+    for (let i = 0; i < n; i++) {
       const cx = (i + 0.5) * slotW;
-      const isIn = i >= 3;
-      const open = i >= 1 && i <= 4;
-      const label = isIn ? `IN 0${i - 2}` : `OUT 0${i + 1}`;
+      const isIn = i >= half;
+      const open = i >= 1 && i <= n - 2;
+      // left → right: OUT 01 … OUT n/2, then IN n/2 … IN 01 (IN 01 is the outermost lane on the right)
+      const label = isIn ? `IN 0${n - i}` : `OUT 0${i + 1}`;
       lx2d.fillStyle = '#182438';
-      lx2d.fillRect(cx - 68, 8, 136, 48);
+      lx2d.fillRect(cx - slotW * 0.41, 8, slotW * 0.82, 48);
       lx2d.fillStyle = isIn ? '#e7cf7f' : '#c6d6ee';
-      lx2d.fillText(label, cx - 18, 33);
+      lx2d.fillText(label, cx - slotW * 0.11, 33);
       lx2d.fillStyle = open ? (isIn ? '#39e67c' : '#ffae38') : '#ff4d42';
-      lx2d.fillText(open ? (isIn ? '▼' : '▲') : '✕', cx + 44, 33);
+      lx2d.fillText(open ? (isIn ? '▼' : '▲') : '✕', cx + slotW * 0.27, 33);
     }
     const ledTex = new THREE.CanvasTexture(ledCv);
     ledTex.colorSpace = THREE.SRGBColorSpace;
     ledTex.anisotropy = 4;
     const ledMat = new THREE.MeshStandardMaterial({ map: ledTex, emissiveMap: ledTex, emissive: '#ffffff', emissiveIntensity: 0.95, roughness: 0.4 });
     const ledBar = new THREE.Mesh(new THREE.PlaneGeometry(19.2, 0.58), ledMat);
-    ledBar.position.set(0, 3.2, 63.54);
+    ledBar.position.set(0, WING.ledTop - 0.29, 63.54);
     g.add(ledBar);
     // name board on the canopy
-    const board = textTexture('HTIT SMART GATE', 1024, 96, C.night, C.sand);
+    const board = textTexture(title, 1024, 96, C.night, C.sand);
     const boardMat = new THREE.MeshStandardMaterial({ map: board, emissiveMap: board, emissive: '#ffffff', emissiveIntensity: 0.4, roughness: 0.55 });
     const navy = std(C.night);
     const sign = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.9, 0.12), [navy, navy, navy, navy, boardMat, boardMat]);
-    sign.position.set(0, 3.85, 63.35);
+    // the name board stands on the low centre of the wing, between the raised halves
+    sign.position.set(0, WING.under(0) + WING.thick(0) + 0.46, 63.1);
     sign.castShadow = true;
     g.add(sign);
     return g;
   }
 
-  /** Admin office, maintenance workshop, CFS warehouse, substation, perimeter fence & parked cars. */
+  /** Land-side row behind berth 4 (office, L-shaped workers' house, technical house), substation & perimeter fence. */
   private buildings() {
     const g = new THREE.Group();
     // administration building
@@ -1985,7 +2231,7 @@ export class PortScene {
     const wall = new THREE.MeshStandardMaterial({ map: office.map, emissiveMap: office.glow, emissive: '#ffd08a', emissiveIntensity: 0.55, roughness: 0.42, metalness: 0.15 });
     const roof = std('#9aa1ab');
     const adm = new THREE.Mesh(new THREE.BoxGeometry(9, 2.2, 4.4), [wall, wall, roof, roof, wall, wall]);
-    adm.position.set(-24, GROUND + 1.1, 62);
+    adm.position.set(16, GROUND + 1.1, 62);
     adm.castShadow = adm.receiveShadow = true;
     g.add(adm);
     // illuminated HTIT rooftop sign on the admin building
@@ -1993,46 +2239,39 @@ export class PortScene {
     const roofSignMat = new THREE.MeshStandardMaterial({ map: roofSignTex, emissiveMap: roofSignTex, emissive: '#ffffff', emissiveIntensity: 0.45, roughness: 0.5 });
     const navy = std(C.night);
     const roofSign = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.65, 0.1), [navy, navy, navy, navy, roofSignMat, roofSignMat]);
-    roofSign.position.set(-24, GROUND + 2.65, 59.95);
+    roofSign.position.set(16, GROUND + 2.65, 59.95);
     g.add(roofSign);
     const P = new Parts();
     // 0 white, 1 glass, 2 blue roof/solar, 3 grey wall, 4 dark door/mullion, 5 plant grey, 6 red, 7 yellow safety
     // admin rooftop parapet + glass lobby vestibule with dark aluminium mullions + solar array
-    P.box(0, 9.2, 0.16, 0.14, -24, GROUND + 2.26, 59.82);
-    P.box(0, 9.2, 0.16, 0.14, -24, GROUND + 2.26, 64.18);
-    P.box(1, 3, 0.9, 0.9, -24, GROUND + 0.45, 59.5); // glass lobby
-    for (const mx of [-25.1, -24.4, -23.6, -22.9]) P.box(4, 0.04, 0.92, 0.04, mx, GROUND + 0.45, 59.04);
-    P.box(0, 3.6, 0.12, 1.35, -24, GROUND + 0.96, 59.45); // entrance awning
-    P.box(5, 1.6, 0.4, 1.2, -26.2, GROUND + 2.4, 62.6); // rooftop HVAC plant
-    P.box(5, 0.8, 0.3, 0.8, -21.6, GROUND + 2.35, 61.4);
+    P.box(0, 9.2, 0.16, 0.14, 16, GROUND + 2.26, 59.82);
+    P.box(0, 9.2, 0.16, 0.14, 16, GROUND + 2.26, 64.18);
+    P.box(1, 3, 0.9, 0.9, 16, GROUND + 0.45, 59.5); // glass lobby
+    for (const mx of [14.9, 15.6, 16.4, 17.1]) P.box(4, 0.04, 0.92, 0.04, mx, GROUND + 0.45, 59.04);
+    P.box(0, 3.6, 0.12, 1.35, 16, GROUND + 0.96, 59.45); // entrance awning
+    P.box(5, 1.6, 0.4, 1.2, 13.8, GROUND + 2.4, 62.6); // rooftop HVAC plant
+    P.box(5, 0.8, 0.3, 0.8, 18.4, GROUND + 2.35, 61.4);
     // rooftop solar panel banks
-    for (let sx = -23.8; sx <= -20.8; sx += 1.0) P.box(2, 0.82, 0.05, 1.25, sx, GROUND + 2.3, 62.9);
-    for (const [fi, fx] of [-25.4, -24, -22.6].entries()) {
+    for (let sx = 16.2; sx <= 19.2; sx += 1.0) P.box(2, 0.82, 0.05, 1.25, sx, GROUND + 2.3, 62.9);
+    for (const [fi, fx] of [14.6, 16, 17.4].entries()) {
       P.cyl(0, 0.025, 1.8, fx, GROUND + 0.9, 58.6, 'y', 6); // flag poles
       P.box(fi === 1 ? 6 : 2, 0.44, 0.28, 0.02, fx + 0.23, GROUND + 1.62, 58.6);
     }
-    // maintenance workshop with bay doors, safety bollards & ridge vents
-    P.box(3, 12, 1.6, 6, 34, GROUND + 0.8, 61.2);
-    for (const dx of [-3.8, 0, 3.8]) {
-      P.box(4, 2.2, 1.2, 0.05, 34 + dx, GROUND + 0.6, 58.18);
-      for (const bx of [-1.25, 1.25]) P.cyl(7, 0.04, 0.32, 34 + dx + bx, GROUND + 0.16, 58.05, 'y', 6);
+    // technical house: maintenance hall behind berth 4, bay doors facing the yard
+    const tx = 34;
+    P.box(3, 10, 1.6, 6, tx, GROUND + 0.8, 61.2);
+    for (const dx of [-3, 0, 3]) {
+      P.box(4, 2.2, 1.2, 0.05, tx + dx, GROUND + 0.6, 58.18);
+      for (const bx of [-1.25, 1.25]) P.cyl(7, 0.04, 0.32, tx + dx + bx, GROUND + 0.16, 58.05, 'y', 6);
     }
-    // CFS warehouse with dock doors, dock bumpers, canopy & roof vents
-    P.box(0, 10, 1.4, 5, 48.5, GROUND + 0.7, 61);
-    for (let dx = -4; dx <= 4; dx += 1.3) {
-      P.box(4, 0.8, 0.8, 0.05, 48.5 + dx, GROUND + 0.4, 58.48);
-      P.box(7, 0.9, 0.06, 0.14, 48.5 + dx, GROUND + 0.04, 58.42); // loading dock bumper
-    }
-    P.box(5, 10.4, 0.12, 1.15, 48.5, GROUND + 1.2, 58.05); // dock canopy
-    for (let vx = 45; vx <= 52; vx += 2.3) P.cyl(5, 0.14, 0.22, vx, GROUND + 1.5, 61, 'y', 8); // roof turbine vents
     // substation + transformer cooling bays
-    P.box(3, 3, 1.0, 2.2, 18.5, GROUND + 0.5, 62);
+    P.box(3, 2.2, 1.0, 3, -40.3, GROUND + 0.5, 59.4);
     for (let i = 0; i < 4; i++) {
-      P.box(5, 0.5, 0.6, 0.5, 21 + i * 0.8, GROUND + 0.3, 62);
-      P.cyl(4, 0.04, 0.28, 21 + i * 0.8, GROUND + 0.74, 62, 'y', 6); // bushings
+      P.box(5, 0.5, 0.6, 0.5, -40.3, GROUND + 0.3, 61.8 + i * 0.8);
+      P.cyl(4, 0.04, 0.28, -40.3, GROUND + 0.74, 61.8 + i * 0.8, 'y', 6); // bushings
     }
-    // terminal perimeter security fence along the landside boundary (leaving gate plaza open)
-    for (const [x0, x1] of [[-41.5, -12.5], [12.5, 57.5]] as const) {
+    // terminal perimeter security fence along the landside boundary (leaving both gate plazas open)
+    for (const [x0, x1] of [[-41.5, -38.5], [-14.5, -12.5], [12.5, 41.5]] as const) {
       P.box(5, x1 - x0, 0.05, 0.04, (x0 + x1) / 2, GROUND + 0.52, 66.2);
       P.box(5, x1 - x0, 0.05, 0.04, (x0 + x1) / 2, GROUND + 0.24, 66.2);
       for (let fx = x0; fx <= x1; fx += 2.2) P.box(4, 0.04, 0.6, 0.04, fx, GROUND + 0.3, 66.2);
@@ -2054,32 +2293,46 @@ export class PortScene {
     gable.lineTo(0, 0.92);
     gable.lineTo(3.15, 0);
     gable.lineTo(-3.15, 0);
-    const roofGeo = new THREE.ExtrudeGeometry(gable, { depth: 12.4, bevelEnabled: false });
+    const roofGeo = new THREE.ExtrudeGeometry(gable, { depth: 10.4, bevelEnabled: false });
     roofGeo.rotateY(Math.PI / 2);
     const gableRoof = new THREE.Mesh(roofGeo, std('#406ab3', { roughness: 0.48, metalness: 0.35 }));
-    gableRoof.position.set(34 - 6.2, GROUND + 1.6, 61.2);
+    gableRoof.position.set(tx - 5.2, GROUND + 1.6, 61.2);
     gableRoof.castShadow = gableRoof.receiveShadow = true;
     g.add(gableRoof);
-    // parked cars
-    const cars: THREE.Vector3[] = [];
-    for (const pz of [56.95, 60.35]) for (let px = -40.2; px <= -31.3; px += 0.55) if (rand() < 0.7) cars.push(v3(px, GROUND, pz));
-    const carGeo = mergeGeometries([new THREE.BoxGeometry(0.2, 0.09, 0.44).translate(0, 0.07, 0), new THREE.BoxGeometry(0.18, 0.07, 0.24).translate(0, 0.15, -0.02)])!;
-    const carMesh = new THREE.InstancedMesh(carGeo, std('#ffffff', { roughness: 0.3, metalness: 0.35 }), cars.length);
-    const col = new THREE.Color();
-    cars.forEach((p, i) => {
-      this.tmpM.compose(p, this.tmpQ.identity(), this.tmpS);
-      carMesh.setMatrixAt(i, this.tmpM);
-      carMesh.setColorAt(i, col.set(['#e8ebef', '#2b2f36', '#9aa1ab', '#8e2b22', '#2f4f7a'][i % 5]));
-    });
-    carMesh.castShadow = true;
-    g.add(carMesh);
+    // workers' house: L-shaped three-storey block between the technical house and the office —
+    // a long wing at the back along the fence line, a short wing reaching forward on the technical-house side
+    const dorm = std('#d9d4c8', { roughness: 0.6 });
+    const wing = (x0: number, x1: number, z0: number, z1: number, seed: number) => {
+      const w = x1 - x0,
+        d = z1 - z0,
+        h = 1.35;
+      const long = windowTexture(Math.round(w * 2), 3, '#e9e4d8', '#33404f', 0.3 + seed * 0.05);
+      const short = windowTexture(Math.round(d * 2), 3, '#e9e4d8', '#33404f', 0.3 + seed * 0.05);
+      const face = (t: typeof long) => new THREE.MeshStandardMaterial({ map: t.map, emissiveMap: t.glow, emissive: '#ffd08a', emissiveIntensity: 0.5, roughness: 0.5 });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [face(short), face(short), dorm, dorm, face(long), face(long)]);
+      m.position.set((x0 + x1) / 2, GROUND + h / 2, (z0 + z1) / 2);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    };
+    wing(22, 28, 62.4, 64.6, 0);
+    wing(25.8, 28, 58.4, 62.4, 1);
+    const W = new Parts();
+    // 0 parapet, 1 roof plant, 2 entrance canopy
+    W.box(0, 6.1, 0.12, 0.1, 25, GROUND + 1.41, 62.4);
+    W.box(0, 6.1, 0.12, 0.1, 25, GROUND + 1.41, 64.6);
+    W.box(0, 0.1, 0.12, 6.2, 28, GROUND + 1.41, 61.5);
+    W.box(0, 0.1, 0.12, 4, 25.8, GROUND + 1.41, 60.4);
+    W.box(0, 2.2, 0.12, 0.1, 26.9, GROUND + 1.41, 58.4);
+    W.box(1, 1.2, 0.3, 0.8, 24, GROUND + 1.5, 63.5);
+    W.box(1, 0.8, 0.3, 0.8, 26.9, GROUND + 1.5, 60);
+    W.box(2, 1.6, 0.06, 0.8, 24.2, GROUND + 0.62, 62);
+    g.add(W.mesh([std('#c4beb0', { roughness: 0.6 }), std('#8a9099', { roughness: 0.48, metalness: 0.35 }), std('#406ab3', { roughness: 0.48 })]));
     return g;
   }
 
   private trees() {
     const pts: THREE.Vector3[] = [];
-    for (let x = -41; x < -13; x += 1.6) pts.push(v3(x + rand() * 0.4, GROUND, 67.2));
-    for (let x = 13.5; x < 57; x += 1.6) pts.push(v3(x + rand() * 0.4, GROUND, 67.2));
+    for (const [x0, x1] of [[-41.5, -39], [-14, -13], [13.5, 41.5]]) for (let x = x0; x < x1; x += 1.6) pts.push(v3(x + rand() * 0.4, GROUND, 67.2));
     for (let z = 74; z < 190; z += 3.2) for (const sx of [-1, 1]) pts.push(v3(sx * (6.4 + rand() * 0.6), 0.25, z));
     const scatter = this.lite ? 90 : 220;
     for (let i = 0; i < scatter; i++) {
@@ -2119,7 +2372,7 @@ export class PortScene {
       new THREE.BoxGeometry(0.09, 0.07, 0.36).translate(0, GROUND + 4.67, 0),
     ])!;
     const spots: [number, number][] = [];
-    for (let x = -34; x <= 52; x += 12.5) for (const z of [10, 27, 44, 54]) spots.push([x, z]);
+    for (let x = -34; x <= 38; x += 12.5) for (const z of [laneZ(0), laneZ(6), laneZ(12), 54]) spots.push([x, z]);
     for (let x = -118; x <= -50; x += 17) for (const z of [12, 32, 52]) spots.push([x, z]);
     const poles = new THREE.InstancedMesh(pole, std('#8a9099', { metalness: 0.3, roughness: 0.4 }), spots.length);
     const heads = new THREE.InstancedMesh(head, new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 1.1 }), spots.length);
@@ -2177,9 +2430,13 @@ export class PortScene {
       return o;
     };
     this.markers.push({ key: 'quay', center: 1, mesh: bar(-37.5, 37.5, 1.2, -0.25), label: label(labels.quay, -31, 2.2, -0.25) });
-    this.markers.push({ key: 'dwt', center: 1, mesh: [], label: label(labels.dwt, -13, 6.4, -2.6) });
-    this.markers.push({ key: 'yard', center: 2, mesh: rect(-41.5, 0.3, 57.5, 67.5, 1.1), label: label(labels.yard, 4, 2.2, 30) });
-    this.markers.push({ key: 'barge', center: 3, mesh: bar(40, 55, 1.15, -0.25), label: label(labels.barge, 47.5, 2, -0.25) });
+    this.markers.push({ key: 'dwt', center: 1, mesh: [], label: label(labels.dwt, 13, 6.4, -2.6) });
+    this.markers.push({ key: 'yard', center: 3, mesh: rect(-41.5, 0.3, 41.5, 67.5, 1.1), label: label(labels.yard, 4, 2.2, 30) });
+    // the barge berth runs along the end face (z), so the bar is turned a quarter round about its midpoint
+    const bargeBar = bar(-7.5, 7.5, 1.15, 0);
+    bargeBar[0].parent!.rotation.y = Math.PI / 2;
+    bargeBar[0].parent!.position.set(42.25, 0, 14);
+    this.markers.push({ key: 'barge', center: 2, mesh: bargeBar, label: label(labels.barge, 42.25, 2, 14) });
     this.markers.push({ key: 'gate', center: 4, mesh: [], label: label(labels.gate, -8, 6.2, 61) });
   }
 
@@ -2249,12 +2506,12 @@ export class PortScene {
     if (Math.abs(this.target - this.progress) < 1e-5) this.progress = this.target;
     this.waterMat.uniforms.uTime.value = t;
     this.trolleys.forEach((tr) => {
-      // trolley shuttles between ship bay (z -4.2) and the truck lane under the portal (z 2.6);
+      // trolley shuttles between its ship bay (seaZ) and the truck lane under the portal (z 2.6);
       // the spreader drops onto the deck stack at sea and down to truck height on the apron
       const a = t * 0.35 + tr.phase;
       const s = Math.sin(a);
-      tr.group.position.z = THREE.MathUtils.lerp(-4.2, 2.6, (s + 1) / 2);
-      const drop = Math.pow(Math.abs(s), 10) * (s > 0 ? 5.7 : 2.3);
+      tr.group.position.z = THREE.MathUtils.lerp(tr.seaZ, 2.6, (s + 1) / 2);
+      const drop = Math.pow(Math.abs(s), 10) * (s > 0 ? 5.7 : tr.seaDrop);
       const cableLen = 1.0 + drop;
       tr.cables.scale.y = cableLen; // unit-length cables hang from y = 0 down to y = -1
       tr.spreader.position.y = -cableLen - 0.04;
@@ -2277,14 +2534,20 @@ export class PortScene {
     this.render();
   };
 
-  /** Lower the render resolution when frames run long, raise it again when there is headroom. */
+  /**
+   * Lower the render resolution when frames run long (under ~42 fps), raise it again while frames hold
+   * vsync. A level that had to be left is never retried, so the canvas does not flicker between two.
+   * On a 1x screen there is nothing to lower: prMin is the native resolution.
+   */
   private adaptResolution(deltaMs: number) {
     if (deltaMs <= 0 || deltaMs > 250) return; // tab switch or first frame
     this.frameAvg += (deltaMs - this.frameAvg) * 0.08;
     this.sinceAdapt += deltaMs;
     let next = this.pr;
-    if (this.sinceAdapt > 1000 && this.frameAvg > 21) next = Math.max(this.prMin, this.pr - 0.25);
-    else if (this.sinceAdapt > 4000 && this.frameAvg < 12.5) next = Math.min(this.prMax, this.pr + 0.25);
+    if (this.sinceAdapt > 1500 && this.frameAvg > 24 && this.pr > this.prMin) {
+      next = Math.max(this.prMin, this.pr - 0.25);
+      this.prCap = next;
+    } else if (this.sinceAdapt > 4000 && this.frameAvg < 17.5) next = Math.min(this.prCap, this.pr + 0.25);
     if (next !== this.pr) {
       this.pr = next;
       this.sinceAdapt = 0;
@@ -2320,20 +2583,83 @@ export class PortScene {
 }
 
 /* ------------------------------------------------------------------ helpers */
+/**
+ * The HTIT yard: two block lines of 14 — A1–A14 behind berth 3 (-x), B1–B14 behind berth 4 (+x) —
+ * numbered from the quay inland, with a central spine lane (x ∈ [-1.5, 1.5]) up to the main gate.
+ */
+const YARD = { z0: 9, pitch: 3, depth: 1.8, rows: 14 };
+/** Centre of the traffic lane in front of yard row k (k = rows is the lane behind the last row). */
+const laneZ = (k: number) => YARD.z0 - (YARD.pitch - YARD.depth) / 2 + k * YARD.pitch;
+
+/**
+ * Smart gate canopy as a gull wing (gate-local x, centred on 0): soffit height, thickness and half-depth
+ * at x. The soffit sits at 3.3 over the centre and rises 1.15 toward the 11.8-unit tips.
+ */
+const WING = {
+  half: 11.8,
+  cz: 61,
+  ledTop: 3.22,
+  under: (x: number) => 3.3 + 1.15 * Math.pow(Math.min(1, Math.abs(x) / 11.8), 2.3),
+  thick: (x: number) => 0.36 - 0.22 * Math.pow(Math.min(1, Math.abs(x) / 11.8), 1.4),
+  depth: (x: number) => 2.6 - 0.55 * Math.pow(Math.min(1, Math.abs(x) / 11.8), 2.5),
+};
+
+/**
+ * A slab swept along x ∈ [-half, half]: bottom/top heights and back/front z are functions of x. Each face
+ * is its own strip so the curve shades smoothly along x while the long edges stay crisp.
+ */
+function wingSlab(half: number, bottom: (x: number) => number, top: (x: number) => number, back: (x: number) => number, front: (x: number) => number, seg = 48) {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  // one strip = two rails of (seg + 1) points; quads wound counter-clockwise seen from outside
+  const strip = (a: (x: number) => THREE.Vector3, b: (x: number) => THREE.Vector3) => {
+    const base = pos.length / 3;
+    for (let i = 0; i <= seg; i++) {
+      const x = -half + (2 * half * i) / seg;
+      const pa = a(x),
+        pb = b(x);
+      pos.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
+    }
+    for (let i = 0; i < seg; i++) {
+      const r = base + i * 2;
+      idx.push(r, r + 1, r + 3, r, r + 3, r + 2);
+    }
+  };
+  const tb = (x: number) => v3(x, top(x), back(x)),
+    tf = (x: number) => v3(x, top(x), front(x)),
+    bb = (x: number) => v3(x, bottom(x), back(x)),
+    bf = (x: number) => v3(x, bottom(x), front(x));
+  strip(tb, tf); // top, facing +y
+  strip(bf, bb); // soffit, facing -y
+  strip(tf, bf); // front edge, facing +z
+  strip(bb, tb); // back edge, facing -z
+  // tip caps
+  for (const [x, flip] of [
+    [-half, false],
+    [half, true],
+  ] as const) {
+    const base = pos.length / 3;
+    for (const p of [bb(x), bf(x), tf(x), tb(x)]) pos.push(p.x, p.y, p.z);
+    if (flip) idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    else idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function yardBlocks(): Block[] {
   const out: Block[] = [];
-  const cols = [
-    [-36, -12],
-    [-9.5, 15.5],
-    [18, 36.5],
-    [41, 54],
+  const lines = [
+    { name: 'A', x0: -37, x1: -1.5 },
+    { name: 'B', x0: 1.5, x1: 36 },
   ];
-  let row = 0;
-  for (let z = 10; z < 50; z += 3.6, row++) {
-    cols.forEach(([x0, x1], ci) => {
-      if (z > 44 && ci === 1) return; // keep the lane to the gate open
-      out.push({ x0, x1, z0: z, z1: z + 1.95, reefer: ci === 3 && row > 6 });
-    });
+  for (let row = 0; row < YARD.rows; row++) {
+    const z0 = YARD.z0 + row * YARD.pitch;
+    for (const l of lines)
+      out.push({ x0: l.x0, x1: l.x1, z0, z1: z0 + YARD.depth, reefer: l.name === 'A' && row >= 11, name: `${l.name}${row + 1}` });
   }
   return out;
 }

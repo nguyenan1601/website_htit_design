@@ -109,19 +109,19 @@ export function initHomeMotion() {
     }
   }
 
-  // 3. Customer Tools: header reveal + staggered bento tiles
+  // 3. Customer Tools: header reveal, then the card rail glides in from the right
   const tools = document.querySelector<HTMLElement>('[data-motion="tools"]');
   if (tools) {
     const head = tools.querySelectorAll<HTMLElement>('.section-head > *');
-    const cards = tools.querySelectorAll<HTMLElement>('.tools__grid > li');
+    // the lens moves as one piece: the endless track inside it is positioned by tools-slider.ts
+    const lens = tools.querySelector<HTMLElement>('.tools__lens');
     const tl = gsap.timeline({
       scrollTrigger: { trigger: tools, start: 'top 82%', once: true },
     });
-    tl.from(head, { y: 24, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' }).from(
-      cards,
-      { y: 28, opacity: 0, scale: 0.97, duration: 0.58, stagger: { amount: 0.42, from: 'start' }, ease: 'power3.out', clearProps: 'transform' },
-      '-=0.35',
-    );
+    tl.from(head, { y: 24, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' });
+    if (lens) tl.from(lens, { x: 140, opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity' }, '-=0.35');
+    const nav = tools.querySelector<HTMLElement>('.tools__nav');
+    if (nav) tl.from(nav, { y: 12, opacity: 0, duration: 0.5, ease: 'power3.out', clearProps: 'transform,opacity' }, '-=0.7');
   }
 
   // 4. Operations & Equipment: monumental year count-up + video frame + equipment bars + tech pills
@@ -164,39 +164,32 @@ export function initHomeMotion() {
     }
   }
 
-  // 5. Strategic Location: radar map reveal + subtle depth parallax
+  // 5. Gateway: title + lead, the map surfacing from the night, the pin card dropping in,
+  // then the shipping-line tiles. The map is never scaled: the pin and card are placed in
+  // percentages of it and must stay on Lach Huyen.
   const loc = document.querySelector<HTMLElement>('[data-motion="location"]');
   if (loc) {
-    const copy = loc.querySelectorAll<HTMLElement>('.location__copy > *');
+    const head = loc.querySelectorAll<HTMLElement>('.location__title, .location__lead');
     const map = loc.querySelector<HTMLElement>('.location__map');
-    const mapImg = loc.querySelector<HTMLElement>('.location__map img');
+    const card = loc.querySelector<HTMLElement>('.location__card');
+    const tiles = loc.querySelectorAll<HTMLElement>('.location__lines li');
     const tl = gsap.timeline({
       scrollTrigger: { trigger: loc, start: 'top 82%', once: true },
     });
-    tl.from(copy, { y: 24, opacity: 0, duration: 0.65, stagger: 0.08, ease: 'power3.out' });
-    if (map) {
-      tl.from(map, { y: 32, opacity: 0, scale: 0.97, duration: 0.85, ease: 'expo.out', clearProps: 'transform' }, '<0.15');
+    tl.from(head, { y: 24, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' });
+    if (map) tl.from(map, { y: 28, opacity: 0, duration: 0.9, ease: 'expo.out', clearProps: 'transform' }, '<0.15');
+    if (card) tl.from(card, { y: 14, opacity: 0, duration: 0.55, ease: 'back.out(1.6)', clearProps: 'transform' }, '-=0.35');
+    if (tiles.length) {
+      gsap.from(tiles, {
+        y: 18,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: { trigger: tiles[0], start: 'top 92%', once: true },
+      });
     }
-    if (mapImg) {
-      gsap.fromTo(
-        mapImg,
-        { scale: 1.08, yPercent: -3 },
-        { scale: 1.02, yPercent: 3, ease: 'none', scrollTrigger: { trigger: map, start: 'top bottom', end: 'bottom top', scrub: true } },
-      );
-    }
-  }
-
-  // 6. Shipping Lines: crisp fade-in of marquee band
-  const lines = document.querySelector<HTMLElement>('[data-motion="lines"]');
-  if (lines) {
-    gsap.from(lines.querySelectorAll('.lines__head, .lines__marquee'), {
-      y: 20,
-      opacity: 0,
-      duration: 0.65,
-      stagger: 0.1,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: lines, start: 'top 88%', once: true },
-    });
   }
 
   // 7. News & Updates: split header + editorial lead + staggered 4-card cascade

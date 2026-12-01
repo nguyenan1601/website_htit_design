@@ -41,14 +41,14 @@ export const shippingLines = [
 export function customerTools(lang: Lang) {
   const vi = lang === 'vi';
   return [
-    { id: 'working', icon: 'crane', label: vi ? 'Tàu đang làm hàng' : 'Vessel under operation', url: EPORT_VESSEL },
-    { id: 'schedule', icon: 'ship', label: vi ? 'Lịch tàu container' : 'Container ship schedule', url: EPORT_VESSEL },
-    { id: 'productivity', icon: 'gauge', label: vi ? 'Năng suất xếp dỡ' : 'Handling productivity', url: EPORT },
-    { id: 'invoice', icon: 'invoice', label: vi ? 'Hóa đơn điện tử' : 'Electronic invoice', url: EPORT_INVOICE },
-    { id: 'customer', icon: 'user', label: vi ? 'Khách hàng' : 'Customer', url: EPORT },
-    { id: 'shift', icon: 'clock', label: vi ? 'Kế hoạch CA' : 'Shift schedule', url: EPORT },
-    { id: 'tariff', icon: 'tariff', label: vi ? 'Biểu cước' : 'Tariff', url: routes.tariffs[lang] },
-    { id: 'notice', icon: 'bell', label: vi ? 'Thông báo khách hàng' : 'Customer notification', url: routes.news[lang] },
+    { id: 'working', icon: 'crane', label: vi ? 'Tàu đang làm hàng' : 'Vessel under operation', desc: vi ? 'Theo dõi các tàu đang xếp dỡ tại cầu bến.' : 'Follow the vessels being worked at the berth.', url: EPORT_VESSEL },
+    { id: 'schedule', icon: 'ship', label: vi ? 'Lịch tàu container' : 'Container ship schedule', desc: vi ? 'Lịch tàu đến, rời cảng của các tuyến container.' : 'Arrivals and departures of the container services.', url: EPORT_VESSEL },
+    { id: 'productivity', icon: 'gauge', label: vi ? 'Năng suất xếp dỡ' : 'Handling productivity', desc: vi ? 'Năng suất xếp dỡ của từng tàu tại cảng.' : 'Handling rates for each vessel at the terminal.', url: EPORT },
+    { id: 'invoice', icon: 'invoice', label: vi ? 'Hóa đơn điện tử' : 'Electronic invoice', desc: vi ? 'Tra cứu và tải hóa đơn điện tử.' : 'Look up and download electronic invoices.', url: EPORT_INVOICE },
+    { id: 'customer', icon: 'user', label: vi ? 'Khách hàng' : 'Customer', desc: vi ? 'Đăng nhập ePort để quản lý giao dịch với cảng.' : 'Sign in to ePort to manage your business with the terminal.', url: EPORT },
+    { id: 'shift', icon: 'clock', label: vi ? 'Kế hoạch CA' : 'Shift schedule', desc: vi ? 'Kế hoạch ca làm việc tại cảng.' : 'The shift plan at the terminal.', url: EPORT },
+    { id: 'tariff', icon: 'tariff', label: vi ? 'Biểu cước' : 'Tariff', desc: vi ? 'Biểu cước các dịch vụ của cảng.' : 'Rates for the terminal’s services.', url: routes.tariffs[lang] },
+    { id: 'notice', icon: 'bell', label: vi ? 'Thông báo khách hàng' : 'Customer notification', desc: vi ? 'Thông báo mới nhất dành cho khách hàng.' : 'The latest notices for customers.', url: routes.news[lang] },
   ];
 }
 
@@ -65,14 +65,14 @@ export const home = {
         body: 'Sáu cẩu bờ STS phục vụ tàu mẹ cỡ lớn với năng lực tiếp nhận tàu đến 165.000 DWT.',
       },
       {
-        k: 'yard',
-        title: 'Tổng diện tích 47 ha',
-        body: '24 E-RTG chạy điện và 50 xe đầu kéo nội bộ vận hành bãi container.',
-      },
-      {
         k: 'barge',
         title: 'Bến sà lan dài 150 m',
         body: 'Kết nối hàng hóa bằng đường thủy nội địa với khu bến cảng Lạch Huyện.',
+      },
+      {
+        k: 'yard',
+        title: 'Tổng diện tích 47 ha',
+        body: '24 E-RTG chạy điện và 50 xe đầu kéo nội bộ vận hành bãi container.',
       },
       {
         k: 'gate',
@@ -96,7 +96,7 @@ export const home = {
     location:
       'HTIT tọa lạc tại khu bến cảng Lạch Huyện, đặc khu Cát Hải, thành phố Hải Phòng – vị trí chiến lược giữ vai trò cửa ngõ xuất nhập khẩu hàng hóa miền Bắc. Với cơ sở hạ tầng hiện đại, công nghệ tiên tiến và đội ngũ nhân sự chuyên nghiệp, HTIT cung cấp dịch vụ xếp dỡ container, lưu kho bãi và logistics chất lượng cao, đáp ứng nhu cầu ngày càng lớn của khách hàng trong nước và quốc tế.',
     mapAlt: 'Bản đồ vị trí Cảng HTIT tại Lạch Huyện, Hải Phòng',
-    openMap: 'Mở Google Maps',
+    openMap: 'Xem bản đồ',
     linesTitle: 'Hãng tàu đối tác',
     newsTitle: 'Tin tức & Sự kiện',
     newsLead:
@@ -114,14 +114,14 @@ export const home = {
         body: 'Six STS quay cranes serve large mainline vessels, with capacity for ships up to 165,000 DWT.',
       },
       {
-        k: 'yard',
-        title: '47 ha of terminal',
-        body: '24 electric RTGs and 50 terminal trucks run the container yard.',
-      },
-      {
         k: 'barge',
         title: 'A 150 m barge berth',
         body: 'Inland-waterway connections into the Lach Huyen port area.',
+      },
+      {
+        k: 'yard',
+        title: '47 ha of terminal',
+        body: '24 electric RTGs and 50 terminal trucks run the container yard.',
       },
       {
         k: 'gate',
@@ -145,7 +145,7 @@ export const home = {
     location:
       'Situated at the Lach Huyen port complex in the Cat Hai Special Zone of Hai Phong City, HTIT occupies a strategic position as a major gateway for cargo import and export in Northern Vietnam. Equipped with modern infrastructure, advanced technology, and a highly skilled workforce, HTIT delivers high-quality container handling, warehousing, and logistics services to meet the increasing needs of domestic and international clients.',
     mapAlt: 'Map of HTIT’s location at Lach Huyen, Hai Phong',
-    openMap: 'Open in Google Maps',
+    openMap: 'View map',
     linesTitle: 'Shipping line partners',
     newsTitle: 'News & Events',
     newsLead: 'Explore our news and updates for insights into port operations and terminal performance.',

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import BrandIcon from './BrandIcon.astro';
 import { contact, t, type Lang } from '../i18n/ui';
 interface Props {
   lang: Lang;
@@ -10,11 +11,11 @@ const s = t(lang);
 
 <div class="fab" data-open="false">
   <div class="fab__panel" id="fab-panel">
-    <a href={contact.zalo} target="_blank" rel="noopener"><Icon name="chat" /><span>{s.callZalo}<small>0823 612 958</small></span></a>
-    <a href={`tel:${contact.hotlineOps.tel}`}><Icon name="headset" /><span>{s.hotlineOps}<small>{contact.hotlineOps.display}</small></span></a>
-    <a href={`tel:${contact.hotlineCommercial.tel}`}><Icon name="phone" /><span>{s.hotlineCommercial}<small>{contact.hotlineCommercial.display}</small></span></a>
-    <a href={contact.facebook} target="_blank" rel="noopener"><Icon name="facebook" /><span>Facebook<small>HTIT Port</small></span></a>
-    <a href={`mailto:${contact.email}`}><Icon name="mail" /><span>Email<small>{contact.email}</small></span></a>
+    <a href={contact.zalo} target="_blank" rel="noopener"><span class="fab__mark"><BrandIcon name="zalo" /></span><span>{s.callZalo}<small>0823 612 958</small></span></a>
+    <a href={`tel:${contact.hotlineOps.tel}`}><span class="fab__mark fab__mark--phone"><BrandIcon name="phone" /></span><span>{s.hotlineOps}<small>{contact.hotlineOps.display}</small></span></a>
+    <a href={`tel:${contact.hotlineCommercial.tel}`}><span class="fab__mark fab__mark--phone"><BrandIcon name="phone" /></span><span>{s.hotlineCommercial}<small>{contact.hotlineCommercial.display}</small></span></a>
+    <a href={contact.facebook} target="_blank" rel="noopener"><span class="fab__mark"><BrandIcon name="facebook" /></span><span>Facebook<small>HTIT Port</small></span></a>
+    <a href={`mailto:${contact.email}`}><span class="fab__mark fab__mark--mail"><BrandIcon name="gmail" /></span><span>Email<small>{contact.email}</small></span></a>
   </div>
   <button class="fab__toggle" type="button" aria-expanded="false" aria-controls="fab-panel">
     <Icon name="headset" /><span class="sr-only">{s.floatingContact}</span>

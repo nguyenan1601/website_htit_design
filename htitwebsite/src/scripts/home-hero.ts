@@ -231,9 +231,11 @@ function setup() {
     document.addEventListener('visibilitychange', () => (document.hidden ? s.stop() : s.start()));
 
     // the one orchestrated moment: approach from open sea while the canvas fades in
+    // On the home page the approach waits for the preloader to lift, so it is seen, not spent behind it.
     if (window.scrollY < 40) {
+      const end = (window as unknown as { __htitPreloaderEnd?: number }).__htitPreloaderEnd ?? 0;
       s.intro = 0;
-      gsap.to(s, { intro: 1, duration: 3.2, ease: 'power2.inOut' });
+      gsap.to(s, { intro: 1, duration: 3.2, ease: 'power2.inOut', delay: Math.max(0, (end - performance.now()) / 1000 - 0.15) });
     }
     s.start();
   });

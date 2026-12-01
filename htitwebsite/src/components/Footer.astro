@@ -1,6 +1,6 @@
 ---
-import Icon from './Icon.astro';
 import Logo from './Logo.astro';
+import BrandIcon from './BrandIcon.astro';
 import { contact, routes, t, type Lang } from '../i18n/ui';
 import { groups } from '../lib/data';
 
@@ -23,9 +23,9 @@ const groupLink = {
       <Logo size="lg" />
       <p><strong style="color:#fff">{s.siteName}</strong> – {s.footerAbout}</p>
       <div class="socials">
-        <a href={contact.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
-        <a href={contact.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>
-        <a href={contact.youtube} target="_blank" rel="noopener" aria-label="YouTube"><Icon name="youtube" /></a>
+        <a href={contact.facebook} target="_blank" rel="noopener" aria-label="Facebook"><BrandIcon name="facebook" /></a>
+        <a href={contact.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><BrandIcon name="linkedin" /></a>
+        <a href={contact.youtube} target="_blank" rel="noopener" aria-label="YouTube"><BrandIcon name="youtube" /></a>
       </div>
     </div>
 

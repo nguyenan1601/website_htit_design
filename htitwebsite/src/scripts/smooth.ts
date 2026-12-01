@@ -17,6 +17,12 @@ export function initSmooth() {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis!.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  // no wheel scrolling under the preloader curtain; it lifts at __htitPreloaderEnd
+  if (document.documentElement.classList.contains('is-preloading')) {
+    lenis.stop();
+    const end = (window as unknown as { __htitPreloaderEnd?: number }).__htitPreloaderEnd ?? 0;
+    setTimeout(() => lenis?.start(), Math.max(0, end - performance.now()));
+  }
   return lenis;
 }
 
