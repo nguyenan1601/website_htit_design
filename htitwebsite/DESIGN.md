@@ -156,6 +156,10 @@ Composition is asymmetric by default: hero copy occupies the left 54rem while th
 
 **The Reserved Night Rule.** Night is reserved for the hero, the key-figures strip and the two capability sections (services, location). Every other content section sits on paper or fog. Consecutive night blocks are joined by a 1px sand-tinted rule rather than a gap; light sections step between paper and fog where a block begins.
 
+### Dossier sheet (2026)
+
+The static content below the hero is one continuous terminal dossier, not a series of unrelated blocks. Every `.section` increments a sheet counter rendered as an oversized outlined numeral in the section's top padding; light sections carry a 56px hairline grid that fades at the section edges; section heads open with a 1px rule and use a 1.35fr / 0.65fr split on desktop; a vertical `HTIT · PORT DOSSIER` label sits outside the wrap at 1200px and above. The customer-service block is a two-column manifest of ruled rows — icon plate, display label, tabular index, arrow — rather than a card grid.
+
 ## Elevation & Depth
 
 Structural on chrome, state-driven on content. Header controls (language switch, ePort) are physically raised surfaces: a skewed face with a persistent `0 6px 14px -4px rgba(4, 23, 58, 0.45)` drop and an inset top highlight, because they sit over live imagery. Content cards are flat at rest and lift only when touched, with a wide soft shadow that reads as distance rather than a glow.

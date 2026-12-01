@@ -230,6 +230,8 @@ const figs = [
     display: grid;
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
     gap: 2rem 4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
   }
   .profile h2 {
     font-size: var(--step-5);
@@ -425,10 +427,23 @@ const figs = [
 
   /* org chart */
   .org {
+    position: relative;
     display: grid;
     gap: 1.5rem;
     justify-items: center;
+    padding: clamp(1.75rem, 3vw, 2.75rem);
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.55);
     font-size: 0.92rem;
+  }
+  #bo-may .org::before {
+    content: 'ORG / HTIT · REV. 2026';
+    position: absolute;
+    top: 0.7rem;
+    left: 1rem;
+    font: 700 0.6rem/1 var(--font-body);
+    letter-spacing: 0.16em;
+    color: var(--steel);
   }
   .org__top {
     display: grid;
@@ -492,9 +507,11 @@ const figs = [
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1.25rem;
     border-top: 2px dashed var(--sand-deep);
+    counter-reset: div;
   }
   .org__divs > li {
     position: relative;
+    counter-increment: div;
   }
   .org__divs > li::before {
     content: '';
@@ -502,7 +519,7 @@ const figs = [
     left: 50%;
     top: -1.5rem;
     height: 1.5rem;
-    border-left: 2px dashed var(--line);
+    border-left: 2px dashed rgba(4, 23, 58, 0.18);
   }
   .org__divs > li > ul {
     list-style: none;
@@ -513,12 +530,22 @@ const figs = [
     gap: 0.45rem;
   }
   .org__node--head {
+    position: relative;
     background: var(--night);
     color: #fff;
     font-family: var(--font-display);
     font-size: 1.35rem;
     font-weight: 800;
     min-width: 0;
+  }
+  .org__node--head::before {
+    content: 'D' counter(div, decimal-leading-zero);
+    position: absolute;
+    top: 0.4rem;
+    left: 0.55rem;
+    font: 700 0.52rem/1 var(--font-body);
+    letter-spacing: 0.12em;
+    color: rgba(231, 207, 127, 0.6);
   }
   .org__mgr,
   .org__sub {
@@ -528,12 +555,25 @@ const figs = [
     font-weight: 600;
   }
   .org__mgr {
-    background: #5f6773;
-    color: #fff;
+    padding-inline: 0;
+    background: transparent;
+    color: var(--ink);
+    border-bottom: 1px dashed var(--line);
+    border-radius: 0;
+  }
+  .org__mgr::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+    background: var(--sand-deep);
   }
   .org__sub {
-    background: var(--fog);
+    background: transparent;
     color: var(--blue-strong);
+    border: 1px dashed var(--line);
   }
   @media (min-width: 1001px) {
     /* side-by-side staff roles branch left and right off the spine */
@@ -591,6 +631,8 @@ const figs = [
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: 3rem;
     align-items: center;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line-dark);
   }
   .gw h2 {
     font-size: var(--step-5);
@@ -621,6 +663,8 @@ const figs = [
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 3rem;
     align-items: center;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
   }
   .logi h2 {
     font-size: var(--step-4);

@@ -790,7 +790,50 @@ p {
 
 /* ---------------------------------------------------------------- sections */
 .section {
+  position: relative;
+  isolation: isolate;
+  counter-increment: dossier;
   padding-block: clamp(4rem, 3rem + 5vw, 7.5rem);
+}
+main {
+  counter-reset: dossier;
+}
+.section > .wrap {
+  position: relative;
+  z-index: 1;
+}
+/* the section reads as a sheet of the terminal dossier: a ruled field and a
+   sheet number in the top margin, behind the content */
+.section:not(.section--night)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(4, 23, 58, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(4, 23, 58, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+.section::after {
+  content: counter(dossier, decimal-leading-zero);
+  position: absolute;
+  top: 0;
+  right: clamp(1rem, 4vw, 4rem);
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 9vw, 7.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgba(4, 23, 58, 0.05);
+  -webkit-text-stroke: 1px rgba(4, 23, 58, 0.14);
+  pointer-events: none;
+}
+.section--night::after {
+  color: rgba(231, 207, 127, 0.05);
+  -webkit-text-stroke-color: rgba(231, 207, 127, 0.18);
 }
 .section--fog {
   background: var(--fog);
@@ -832,6 +875,11 @@ p {
   gap: 1rem 3rem;
   grid-template-columns: minmax(0, 1fr);
   margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.section--night .section-head {
+  border-top-color: var(--line-dark);
 }
 .section-head h2 {
   font-size: var(--step-5);
@@ -846,8 +894,28 @@ p {
 }
 @media (min-width: 900px) {
   .section-head--split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
     align-items: end;
+  }
+}
+@media (min-width: 1200px) {
+  .section > .wrap::after {
+    content: 'HTIT · PORT DOSSIER';
+    position: absolute;
+    left: calc(-1 * clamp(1.5rem, 2.2vw, 3rem));
+    top: 0.1rem;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font: 700 0.56rem/1 var(--font-body);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--steel);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .section--night > .wrap::after {
+    color: var(--sand);
+    opacity: 0.4;
   }
 }
 

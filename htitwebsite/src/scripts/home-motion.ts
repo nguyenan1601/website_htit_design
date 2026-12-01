@@ -45,18 +45,6 @@ function animateCounter(el: HTMLElement, fromRatio = 0, duration = 1.35) {
   });
 }
 
-/** Cursor-tracking radial spotlight for dark maritime command tiles (desktop fine pointers only). */
-function bindSpotlights(selector: string) {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
-      el.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
-    });
-  });
-}
-
 export function initHomeMotion() {
   // The shared reveal observer owns generic pages. Home has authored timelines;
   // release its descendants first so a deep-link/fast-scroll cannot strand a block at opacity:0.
@@ -67,7 +55,6 @@ export function initHomeMotion() {
     el.style.removeProperty('filter');
     el.style.removeProperty('--reveal-delay');
   });
-  bindSpotlights('.tool, .metric');
 
   // Scroll progress hairline across the page
   const rail = document.querySelector<HTMLElement>('[data-scroll-rail]');
