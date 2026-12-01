@@ -2302,8 +2302,9 @@ export class PortScene {
     gableRoof.position.set(tx - 5.2, GROUND + 1.6, 61.2);
     gableRoof.castShadow = gableRoof.receiveShadow = true;
     g.add(gableRoof);
-    // workers' house: L-shaped three-storey block between the technical house and the office —
-    // a long wing at the back along the fence line, a short wing reaching forward on the technical-house side
+    // workers' house: L-shaped three-storey block between the office and the technical house —
+    // a long wing along the yard front, a short wing reaching back on the technical-house side,
+    // so the right angle sits in the seaward corner of the footprint facing the yard gate
     const dorm = std('#d9d4c8', { roughness: 0.6 });
     const wing = (x0: number, x1: number, z0: number, z1: number, seed: number) => {
       const w = x1 - x0,
@@ -2317,18 +2318,18 @@ export class PortScene {
       m.castShadow = m.receiveShadow = true;
       g.add(m);
     };
-    wing(22, 28, 62.4, 64.6, 0);
-    wing(25.8, 28, 58.4, 62.4, 1);
+    wing(22, 28, 58.4, 60.6, 0);
+    wing(25.8, 28, 60.6, 64.6, 1);
     const W = new Parts();
     // 0 parapet, 1 roof plant, 2 entrance canopy
-    W.box(0, 6.1, 0.12, 0.1, 25, GROUND + 1.41, 62.4);
-    W.box(0, 6.1, 0.12, 0.1, 25, GROUND + 1.41, 64.6);
+    W.box(0, 6.1, 0.12, 0.1, 25, GROUND + 1.41, 60.6);
+    W.box(0, 6.1, 0.12, 0.1, 25, GROUND + 1.41, 58.4);
     W.box(0, 0.1, 0.12, 6.2, 28, GROUND + 1.41, 61.5);
-    W.box(0, 0.1, 0.12, 4, 25.8, GROUND + 1.41, 60.4);
-    W.box(0, 2.2, 0.12, 0.1, 26.9, GROUND + 1.41, 58.4);
-    W.box(1, 1.2, 0.3, 0.8, 24, GROUND + 1.5, 63.5);
-    W.box(1, 0.8, 0.3, 0.8, 26.9, GROUND + 1.5, 60);
-    W.box(2, 1.6, 0.06, 0.8, 24.2, GROUND + 0.62, 62);
+    W.box(0, 0.1, 0.12, 4, 25.8, GROUND + 1.41, 62.6);
+    W.box(0, 2.2, 0.12, 0.1, 26.9, GROUND + 1.41, 64.6);
+    W.box(1, 1.2, 0.3, 0.8, 24, GROUND + 1.5, 59.5);
+    W.box(1, 0.8, 0.3, 0.8, 26.9, GROUND + 1.5, 63);
+    W.box(2, 1.6, 0.06, 0.8, 24.2, GROUND + 0.62, 61);
     g.add(W.mesh([std('#c4beb0', { roughness: 0.6 }), std('#8a9099', { roughness: 0.48, metalness: 0.35 }), std('#406ab3', { roughness: 0.48 })]));
     return g;
   }
