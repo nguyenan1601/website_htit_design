@@ -148,10 +148,25 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
         const t0 = performance.now();
         // convergence sequence length; reduced-motion shows the static result only
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const seq = reduced ? 400 : 2950;
+        // the authored motion is ~18% slower than the original; keep the JS holds in step
+        const pace = reduced ? 1 : 0.85;
+        const seq = reduced ? 400 : Math.round(2950 / pace);
         let closed = false;
 
-        // Charging gauge, synced with the 1.95s spiral. Write the variable on
+        // Slow every CSS keyframe in the overlay together, so the chips, links,
+        // words, gauge and logo draw stay in sync instead of retiming each rule.
+        const slow = () => {
+          if (typeof el.getAnimations === 'function') {
+            el.getAnimations({ subtree: true }).forEach((anim) => (anim.playbackRate = pace));
+          }
+        };
+        if (!reduced) {
+          slow();
+          // stylesheets can land after the inline script on a cold load
+          requestAnimationFrame(slow);
+        }
+
+        // Charging gauge, synced with the spiral. Write the variable on
         // the gauge itself and at ~30fps: setting it on the overlay invalidated
         // the whole preloader tree and repainted the ring every frame.
         if (!reduced) {
@@ -159,7 +174,7 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
           const gauge = el.querySelector('.preloader__gauge');
           let last = 0;
           const tick = (n) => {
-            const p = Math.min(1, (n - c0) / 1950);
+            const p = Math.min(1, (n - c0) / (1950 / pace));
             if (n - last >= 33) {
               last = n;
               if (gauge) gauge.style.setProperty('--charge', (1 - Math.pow(1 - p, 2.2)).toFixed(3));
@@ -185,11 +200,11 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
           if (document.querySelector('[data-hero]')) {
             if (window.__htitReady) close();
             else window.addEventListener('htit:ready', close, { once: true });
-            setTimeout(close, 3800);
+            setTimeout(close, Math.round(3800 / pace));
           } else {
             if (document.readyState === 'complete') close();
             else window.addEventListener('load', close, { once: true });
-            setTimeout(close, 3400);
+            setTimeout(close, Math.round(3400 / pace));
           }
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
