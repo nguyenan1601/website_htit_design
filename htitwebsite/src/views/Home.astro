@@ -421,6 +421,20 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     gap: 0.6rem;
     margin-top: 1.6rem;
   }
+  /* phones: primary full width, the two secondary CTAs split the next row.
+     This is the same hierarchy in VI and EN, so neither language wraps into an orphan. */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .hero__actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero__actions :global(.btn) {
+      justify-content: center;
+    }
+    .hero__actions :global(.btn--sand) {
+      grid-column: 1 / -1;
+    }
+  }
   /* first-load reveal of the title (runs with the camera approach) */
   .hero[data-mode='journey'] .station--intro h1 .line,
   .hero[data-mode='journey'] .station--intro > :not(h1) {
