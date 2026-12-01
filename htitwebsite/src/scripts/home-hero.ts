@@ -59,24 +59,133 @@ function setup() {
   };
 
   let scene: import('./port-scene').PortScene | null = null;
+  // Phones drive the walk with a horizontal swipe; the page itself keeps native vertical scrolling.
+  const mobile = matchMedia('(max-width: 760px)').matches;
+  const last = stops.length - 1;
+  let progress = 0;
+  const glide = { p: 0 };
+
+  const apply = (p: number, immediate = false) => {
+    progress = Math.min(1, Math.max(0, p));
+    setActive(progress);
+    scene?.setProgress(progress, immediate);
+  };
+
+  const glideTo = (p: number) => {
+    gsap.killTweensOf(glide);
+    glide.p = progress;
+    gsap.to(glide, { p, duration: 0.55, ease: 'power3.out', onUpdate: () => apply(glide.p) });
+  };
+
+  // one swipe ≈ 55% of the screen width, released onto the nearest station
+  function setupSwipe() {
+    const step = innerWidth * 0.55 * last;
+    let x0 = 0;
+    let y0 = 0;
+    let base = 0;
+    let active = false;
+    let drag = false;
+    let decided = false;
+    let ended = -1e9;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      active = true;
+      drag = false;
+      decided = false;
+      base = progress;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      gsap.killTweensOf(glide);
+    });
+
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (!active || !e.isPrimary) return;
+        const dx = e.clientX - x0;
+        const dy = e.clientY - y0;
+        if (!decided) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          decided = true;
+          // a vertical gesture belongs to the page: let native scrolling take it
+          if (Math.abs(dy) >= Math.abs(dx)) {
+            active = false;
+            return;
+          }
+          drag = true;
+          try {
+            stage.setPointerCapture(e.pointerId);
+          } catch {
+            /* drags still work without capture */
+          }
+        }
+        if (drag) apply(base - dx / step);
+      },
+      { passive: true },
+    );
+
+    addEventListener('pointerup', (e) => {
+      if (!active) return;
+      active = false;
+      if (!drag) return;
+      const dx = e.clientX - x0;
+      const startIdx = Math.round(base * last);
+      let idx = Math.round(progress * last);
+      // a short flick still advances one station instead of snapping back
+      if (Math.abs(dx) > 24 && idx === startIdx) idx = startIdx - Math.sign(dx);
+      glideTo(Math.min(last, Math.max(0, idx)) / last);
+      ended = performance.now();
+      drag = false;
+      try {
+        stage.releasePointerCapture(e.pointerId);
+      } catch {
+        /* pointer already released */
+      }
+    });
+
+    addEventListener('pointercancel', () => {
+      if (drag) glideTo(Math.round(progress * last) / last);
+      active = false;
+      drag = false;
+    });
+
+    // the drag must not activate a link or button it started on
+    stage.addEventListener(
+      'click',
+      (e) => {
+        if (performance.now() - ended < 350) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+  }
 
   if (!reducedMotion) {
-    ScrollTrigger.create({
-      trigger: hero,
-      start: 'top top',
-      end: 'bottom bottom',
-      onUpdate: (self) => {
-        scene?.setProgress(self.progress);
-        setActive(self.progress);
-      },
-    });
-    setActive(0);
+    if (mobile) {
+      apply(0);
+      setupSwipe();
+    } else {
+      const st = ScrollTrigger.create({
+        trigger: hero,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: (self) => apply(self.progress),
+      });
+      apply(st.progress, true);
+    }
 
     // jump links on the progress rail (through Lenis when it is driving the scroll)
     stops.forEach((el, i) =>
       el.addEventListener('click', (e) => {
         e.preventDefault();
-        const top = hero.offsetTop + (hero.offsetHeight - window.innerHeight) * (i / (stops.length - 1));
+        if (mobile) {
+          glideTo(i / last);
+          return;
+        }
+        const top = hero.offsetTop + (hero.offsetHeight - window.innerHeight) * (i / last);
         const lenis = getLenis();
         if (lenis) lenis.scrollTo(top, { duration: 1.6 });
         else window.scrollTo({ top, behavior: 'smooth' });
@@ -98,8 +207,7 @@ function setup() {
       return;
     }
     const s = scene;
-    const st = ScrollTrigger.getAll().find((t) => t.trigger === hero);
-    s.setProgress(st ? st.progress : 0, true);
+    s.setProgress(progress, true);
     hero.classList.add('is-ready');
     notifyReady();
     if (location.search.includes('perf')) {

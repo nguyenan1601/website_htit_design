@@ -78,7 +78,11 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
           }
         </ol>
       </nav>
-      <p class="hero__hint" aria-hidden="true"><span></span>{h.scrollHint}</p>
+      <p class="hero__hint" aria-hidden="true">
+        <span class="hero__hint-mouse"></span>
+        <span class="hero__hint-scroll">{h.scrollHint}</span>
+        <span class="hero__hint-swipe">{vi ? 'Lướt ngang để xem sa bàn 3D' : 'Swipe across to explore the 3D terminal'}</span>
+      </p>
     </div>
   </section>
 
@@ -500,14 +504,14 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.7);
   }
-  .hero__hint span {
+  .hero__hint-mouse {
     width: 18px;
     height: 28px;
     border: 1.5px solid currentColor;
     border-radius: 10px;
     position: relative;
   }
-  .hero__hint span::after {
+  .hero__hint-mouse::after {
     content: '';
     position: absolute;
     left: 50%;
@@ -518,6 +522,9 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     background: var(--sand);
     border-radius: 2px;
     animation: hint 1.8s var(--ease) infinite;
+  }
+  .hero__hint-swipe {
+    display: none;
   }
   @keyframes hint {
     0% {
@@ -616,6 +623,28 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
     }
     .hero__addr {
       display: none !important;
+    }
+  }
+
+  @media (max-width: 760px) {
+    /* the walk is a horizontal swipe here, so vertical scrolling leaves for the next section */
+    .hero[data-mode='journey'] {
+      height: 100svh;
+    }
+    .hero[data-mode='journey'] .hero__stage {
+      touch-action: pan-y pinch-zoom;
+    }
+    .hero__hint {
+      display: flex;
+      bottom: 1.6rem;
+      font-size: 0.78rem;
+    }
+    .hero__hint-mouse,
+    .hero__hint-scroll {
+      display: none;
+    }
+    .hero__hint-swipe {
+      display: inline;
     }
   }
 
