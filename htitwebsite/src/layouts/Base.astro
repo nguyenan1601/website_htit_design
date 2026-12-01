@@ -151,13 +151,19 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
         const seq = reduced ? 400 : 2950;
         let closed = false;
 
-        // Charging gauge, synced with the 1.95s spiral
+        // Charging gauge, synced with the 1.95s spiral. Write the variable on
+        // the gauge itself and at ~30fps: setting it on the overlay invalidated
+        // the whole preloader tree and repainted the ring every frame.
         if (!reduced) {
           const c0 = performance.now();
+          const gauge = el.querySelector('.preloader__gauge');
+          let last = 0;
           const tick = (n) => {
             const p = Math.min(1, (n - c0) / 1950);
-            const e = 1 - Math.pow(1 - p, 2.2);
-            el.style.setProperty('--charge', e.toFixed(4));
+            if (n - last >= 33) {
+              last = n;
+              if (gauge) gauge.style.setProperty('--charge', (1 - Math.pow(1 - p, 2.2)).toFixed(3));
+            }
             if (p < 1 && !closed) requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);

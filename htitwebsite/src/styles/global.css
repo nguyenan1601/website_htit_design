@@ -1627,12 +1627,13 @@ html.veil-instant .page-veil {
   color: var(--sand);
   opacity: 1;
   visibility: visible;
-  /* iris wipe: overlay collapses into the energy core on exit */
-  clip-path: circle(141% at 50% 46%);
-  transition: clip-path 0.65s var(--ease), visibility 0s linear 0.7s;
+  transform: scale(1);
+  /* fade + lift on exit; transform/opacity stay on the compositor */
+  transition: opacity 0.5s var(--ease), transform 0.55s var(--ease), visibility 0s linear 0.55s;
 }
 .preloader.is-done {
-  clip-path: circle(0% at 50% 46%);
+  opacity: 0;
+  transform: scale(1.04);
   visibility: hidden;
   pointer-events: none;
 }
@@ -1677,13 +1678,12 @@ html.veil-instant .page-veil {
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
   opacity: 0.85;
-  filter: drop-shadow(0 0 8px rgba(244, 197, 92, 0.35));
 }
 .preloader__sweep {
   position: absolute;
   left: 50%;
   top: 46%;
-  width: 160vmax;
+  width: 120vmax;
   aspect-ratio: 1;
   border-radius: 50%;
   translate: -50% -50%;
@@ -2140,15 +2140,12 @@ html.veil-instant .page-veil {
   0%,
   58%,
   100% {
-    box-shadow: 0 0 34px -6px var(--chip-glow), inset 0 0 22px rgba(4, 23, 58, 0.9);
     scale: 1;
   }
   64% {
-    box-shadow: 0 0 58px 6px var(--chip-glow), inset 0 0 22px rgba(4, 23, 58, 0.9);
     scale: 1.05;
   }
   76% {
-    box-shadow: 0 0 34px -6px var(--chip-glow), inset 0 0 22px rgba(4, 23, 58, 0.9);
     scale: 1;
   }
 }
@@ -2292,17 +2289,18 @@ html.veil-instant .page-veil {
   from {
     opacity: 0;
     transform: translateY(16px) scale(0.96);
-    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
 /* ---- accessibility: skip the cinematic, show the mark */
 @media (prefers-reduced-motion: reduce) {
+  .preloader {
+    transition: none;
+  }
   .preloader__duo,
   .preloader__stars,
   .preloader__gauge,
