@@ -20,7 +20,7 @@ export type SceneLabels = Record<'quay' | 'dwt' | 'yard' | 'barge' | 'gate', str
 const C = {
   night: '#04173a',
   sand: '#e7cf7f',
-  crane: '#f6b52e',
+  crane: '#ffcd20',
   hull: '#2b3546',
   hullRed: '#8e2b22',
   asphalt: '#30363f',
