@@ -438,8 +438,7 @@ const figs = [
   .org__top .org__node + .org__node {
     position: relative;
   }
-  .org__top .org__node + .org__node::before,
-  .org__staff::before {
+  .org__top .org__node + .org__node::before {
     content: '';
     position: absolute;
     left: 50%;
@@ -468,12 +467,23 @@ const figs = [
     justify-content: center;
     gap: 1rem 8rem;
   }
+  /* the reporting spine runs from the Deputy CEO through the staff row to the division bus */
+  .org__staff::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -1.5rem;
+    bottom: -2.5rem;
+    border-left: 2px dashed var(--line);
+  }
   .org__node--staff {
+    position: relative;
     background: var(--fog);
     color: var(--blue-strong);
     border: 1px solid var(--line);
   }
   .org__divs {
+    position: relative;
     list-style: none;
     margin: 1rem 0 0;
     padding: 1.5rem 0 0;
@@ -482,6 +492,17 @@ const figs = [
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1.25rem;
     border-top: 2px dashed var(--sand-deep);
+  }
+  .org__divs > li {
+    position: relative;
+  }
+  .org__divs > li::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -1.5rem;
+    height: 1.5rem;
+    border-left: 2px dashed var(--line);
   }
   .org__divs > li > ul {
     list-style: none;
@@ -514,17 +535,54 @@ const figs = [
     background: var(--fog);
     color: var(--blue-strong);
   }
+  @media (min-width: 1001px) {
+    /* side-by-side staff roles branch left and right off the spine */
+    .org__staff {
+      display: grid;
+      grid-template-columns: repeat(2, 13rem);
+      gap: 1rem 8rem;
+      padding-top: 1.5rem;
+    }
+    .org__staff .org__node {
+      width: 13rem;
+    }
+    .org__staff::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: calc(50% - 10.5rem);
+      right: calc(50% - 10.5rem);
+      border-top: 2px dashed var(--line);
+    }
+    .org__staff .org__node::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -1.5rem;
+      height: 1.5rem;
+      border-left: 2px dashed var(--line);
+    }
+  }
   @media (max-width: 1000px) {
     .org__divs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .org__staff {
+      flex-direction: column;
+      align-items: center;
       gap: 1rem;
+    }
+    /* only the first row sits directly under the bus */
+    .org__divs > li:not(:nth-child(-n + 2))::before {
+      display: none;
     }
   }
   @media (max-width: 560px) {
     .org__divs {
       grid-template-columns: 1fr;
+    }
+    .org__divs > li:not(:first-child)::before {
+      display: none;
     }
   }
 
