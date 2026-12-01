@@ -539,6 +539,19 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
       opacity: 0;
     }
   }
+  @keyframes hint-x {
+    0% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    70% {
+      transform: translateX(12px);
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
 
   /* still / fallback: stack all stations as a readable column over the image */
   .hero[data-mode='still'] .hero__copy,
@@ -642,9 +655,22 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Bãi', 'Sà lan', 'Cổng'] 
       bottom: 1.6rem;
       font-size: 0.78rem;
     }
-    .hero__hint-mouse,
     .hero__hint-scroll {
       display: none;
+    }
+    /* the mouse becomes a trackpad: a dash runs sideways instead of down */
+    .hero__hint-mouse {
+      width: 30px;
+      height: 18px;
+      border-radius: 9px;
+    }
+    .hero__hint-mouse::after {
+      left: 6px;
+      top: 50%;
+      width: 7px;
+      height: 2px;
+      translate: 0 -50%;
+      animation-name: hint-x;
     }
     .hero__hint-swipe {
       display: inline;
