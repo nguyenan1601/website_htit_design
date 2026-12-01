@@ -25,4 +25,5 @@ pnpm-debug.log*
 .impeccable/*
 !.impeccable/config.json
 !.impeccable/design.json
+!.impeccable/design-full.md
 __pycache__/

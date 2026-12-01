@@ -5,7 +5,7 @@
  *   barge berth 150 m -> along the end face x = 42, z ∈ [2, 26]  (Xà Lan, beside berth 4)
  *   berth 4           -> x ∈ [0, 37.5]    (MSC KALINA, the only vessel alongside)
  *   berth 3           -> x ∈ [-37.5, 0]   (a small ZIM feeder worked by the other two cranes)
- *   land-side row     -> technical house, workers' house (L), office, Smart Gate 1 (x = 0, 8 lanes), Smart Gate 2 (x = -26.5, 6 lanes)
+ *   land-side row     -> technical house, workers' house (L), office, Smart Gate 1 (x = 0, 12 lanes: 4 out + 8 in), Smart Gate 2 (x = -30, 6 lanes, at the far west corner of the land side)
  *   47 ha             -> yard + apron behind the quay; blocks A1–A14 (berth 3 side) and B1–B14 (berth 4 side)
  *   6 STS cranes, 24 E-RTG, 50 terminal trucks — the real equipment list.
  * The neighbouring terminal (berths 1 & 2) sits beyond berth 3, west of x = -42, for context, drawn with less detail.
@@ -43,17 +43,20 @@ const VESSEL = {
   funnelBand: '#d9b44a',
   glass: '#34485d',
 };
-/** ZIM feeder at berth 3, worked by STS-05/06: same build as MSC KALINA at a smaller scale. */
-/** Main Smart Gate: 8 lanes, 4 OUT + 4 IN, in the same 19.2-unit lane span as Smart Gate 2's 6. */
-const MAIN_GATE = { lanes: 8, pitch: 19.2 / 8 };
+/** ZIM feeder at berth 3, worked by STS-01/02: same build as MSC KALINA at a smaller scale. */
+/** Main Smart Gate: 12 lanes, 4 OUT (left) + 8 IN (right), in the same 19.2-unit span as Smart Gate 2's 6. */
+const MAIN_GATE = { lanes: 12, out: 4, pitch: 19.2 / 12 };
+/** Centre x of lane i of the main gate (0 = leftmost OUT lane). */
+const mainLaneX = (i: number) => -9.6 + (i + 0.5) * MAIN_GATE.pitch;
 const GATE2_LANES = 6;
 /** Centre of Smart Gate 2 (behind berth 3); the main Smart Gate sits at x = 0. */
-const GATE2_X = -26.5;
+const GATE2_X = -30; // its plaza runs right up to the terminal's west edge (x = -42)
 const FEEDER = { name: 'ZIM SAN DIEGO', scale: 0.55, x: -27 };
 const CONTAINER_COLORS = ['#b8432c', '#c96b2c', '#2f6e9e', '#d9a43a', '#e5e2da', '#3e7f6a', '#7a2f2a', '#5b6f8c', '#9c9a92', '#1f4f7a'];
 const SUN_DIR = new THREE.Vector3(-80, 45, -60).normalize();
 /** The painted sky; the water samples the same gradient along its reflected rays. */
-const SKY = { mid: '#47669a', horizon: '#e9c99a', haze: '#9aa6b8', sun: new THREE.Vector3(-0.8, 0.12, -0.6).normalize() };
+// a clear late-morning sky: deep blue overhead, bright blue lower down, a pale warm band on the horizon
+const SKY = { top: '#2a68c6', mid: '#6ea8ec', horizon: '#eee6d2', haze: '#cddff2', sun: new THREE.Vector3(-0.8, 0.12, -0.6).normalize() };
 const GROUND = 0.5;
 
 const rand = mulberry32(20250405); // first vessel call is the main MSC KALINA
@@ -181,7 +184,7 @@ export class PortScene {
     this.prCap = this.prMax;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 1.22;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     if (!this.lite) {
       this.renderer.shadowMap.enabled = true;
@@ -274,8 +277,8 @@ export class PortScene {
         this.buildTrucks();
       },
       () => {
-        s.add(this.gate('HTIT SMART GATE', MAIN_GATE.lanes));
-        // Smart Gate 2 behind berth 3: the same build as the main gate, with 6 lanes
+        s.add(this.gate('HTIT SMART GATE', MAIN_GATE.lanes, MAIN_GATE.out));
+        // Smart Gate 2 out at the far west corner of the land side: the same build as the main gate, with 6 lanes
         const gate2 = this.gate('HTIT SMART GATE 2', GATE2_LANES);
         gate2.position.x = GATE2_X;
         s.add(gate2);
@@ -290,8 +293,8 @@ export class PortScene {
 
   private buildBase() {
     const s = this.scene;
-    const fogColor = new THREE.Color('#9aa6b8');
-    s.fog = new THREE.FogExp2(fogColor, 0.0052);
+    const fogColor = new THREE.Color(SKY.haze);
+    s.fog = new THREE.FogExp2(fogColor, 0.0042);
     s.background = fogColor;
 
     const skyMesh = this.sky();
@@ -301,10 +304,10 @@ export class PortScene {
     const envScene = new THREE.Scene();
     envScene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 24, 12), skyMesh.material));
     s.environment = pmrem.fromScene(envScene, 0.04).texture;
-    s.environmentIntensity = this.lite ? 0.45 : 0.72;
+    s.environmentIntensity = this.lite ? 0.55 : 0.85;
     pmrem.dispose();
-    s.add(new THREE.HemisphereLight('#c4d5f0', '#4a4f58', 1.4));
-    const sun = new THREE.DirectionalLight('#ffd49a', 2.75);
+    s.add(new THREE.HemisphereLight('#dbe8fb', '#5a616b', 1.7));
+    const sun = new THREE.DirectionalLight('#ffe2b4', 3.1);
     const focus = v3(-25, 0, 30);
     sun.position.copy(focus).addScaledVector(SUN_DIR, 220);
     sun.target.position.copy(focus);
@@ -323,7 +326,7 @@ export class PortScene {
       sun.shadow.normalBias = 0.025;
     }
     s.add(sun, sun.target);
-    const fill = new THREE.DirectionalLight('#9db6e8', 0.9);
+    const fill = new THREE.DirectionalLight('#b5cbf0', 1.05);
     fill.position.set(60, 30, 80);
     s.add(fill);
 
@@ -351,7 +354,7 @@ export class PortScene {
       depthWrite: false,
       fog: false,
       uniforms: {
-        top: { value: new THREE.Color(C.night) },
+        top: { value: new THREE.Color(SKY.top) },
         mid: { value: new THREE.Color(SKY.mid) },
         horizon: { value: new THREE.Color(SKY.horizon) },
         haze: { value: new THREE.Color(SKY.haze) },
@@ -410,7 +413,7 @@ export class PortScene {
           uDeep: { value: new THREE.Color('#0d3f58') },
           uBody: { value: new THREE.Color('#2b7590') },
           uScatter: { value: new THREE.Color('#3fa6a6') },
-          uSkyTop: { value: new THREE.Color(C.night) },
+          uSkyTop: { value: new THREE.Color(SKY.top) },
           uSkyMid: { value: new THREE.Color(SKY.mid) },
           uHorizon: { value: new THREE.Color(SKY.horizon) },
           uHaze: { value: new THREE.Color(SKY.haze) },
@@ -741,10 +744,10 @@ export class PortScene {
           x.closePath();
           x.fill();
         }
-      // both smart gates share one design: zebra crossing, plaza and n lanes (half OUT left, half IN right)
-      const paintGate = (gx: number, n: number) => {
+      // both smart gates share one design: zebra crossing, plaza and n lanes (`out` OUT lanes left, the rest IN right)
+      const paintGate = (gx: number, n: number, out = n / 2) => {
         const pitch = 19.2 / n,
-          half = n / 2;
+          half = out;
         const GX = (v: number) => X(v + gx);
         // zebra crossing in front of the gate
         x.fillStyle = 'rgba(255,255,255,0.7)';
@@ -788,17 +791,16 @@ export class PortScene {
           }
         }
       };
-      paintGate(0, MAIN_GATE.lanes);
+      paintGate(0, MAIN_GATE.lanes, MAIN_GATE.out);
       paintGate(GATE2_X, GATE2_LANES);
       // building pads, substation pad, landscaped edge
       x.fillStyle = '#6b7077';
       x.fillRect(X(10.5), Z(58.6), 11 * S, 7 * S);
       x.fillRect(X(21.6), Z(57.8), 6.8 * S, 7.4 * S);
       x.fillRect(X(28.5), Z(57.2), 11 * S, 8 * S);
-      x.fillRect(X(-41.8), Z(57.2), 3 * S, 8 * S);
+      x.fillRect(X(-16.8), Z(57.2), 3 * S, 8 * S); // substation, between the two gates
       x.fillStyle = '#3b5236';
-      x.fillRect(X(xmin), Z(66.3), X(-38.5) - X(xmin), 1.7 * S);
-      x.fillRect(X(-14.5), Z(66.3), X(-12.5) - X(-14.5), 1.7 * S);
+      x.fillRect(X(-18), Z(66.3), X(-12.5) - X(-18), 1.7 * S);
       x.fillRect(X(12.5), Z(66.3), X(xmax) - X(12.5), 1.7 * S);
     };
     draw();
@@ -1801,7 +1803,8 @@ export class PortScene {
     const dark = std('#2a2f36', { roughness: 0.65, metalness: 0.35 });
     const spreaderMat = std('#e8b22c', { roughness: 0.5, metalness: 0.25 });
     const lampMat = mats[4];
-    const xs = [8, 15, 22, 29, -24, -30];
+    // STS-01..06 run west → east with the yard, from block A (berth 3) to block B (berth 4)
+    const xs = [-30, -24, 8, 15, 22, 29];
     // HTIT livery signboard on the seaward portal beam of each of the 6 HTIT cranes
     const brandGeo = new THREE.PlaneGeometry(1.75, 0.34);
     xs.forEach((x, i) => {
@@ -2013,14 +2016,14 @@ export class PortScene {
         [-0.4, laneZ(1)],
       ],
       [
-        [MAIN_GATE.pitch * 1.5, 71],
-        [MAIN_GATE.pitch * 1.5, 65],
-        [MAIN_GATE.pitch * 1.5, 55],
-        [MAIN_GATE.pitch * 1.5, laneZ(YARD.rows)],
-        [-MAIN_GATE.pitch * 1.5, laneZ(YARD.rows)],
-        [-MAIN_GATE.pitch * 1.5, 55],
-        [-MAIN_GATE.pitch * 1.5, 65],
-        [-MAIN_GATE.pitch * 1.5, 71],
+        [mainLaneX(7), 71],
+        [mainLaneX(7), 65],
+        [mainLaneX(7), 55],
+        [mainLaneX(7), laneZ(YARD.rows)],
+        [mainLaneX(2), laneZ(YARD.rows)],
+        [mainLaneX(2), 55],
+        [mainLaneX(2), 65],
+        [mainLaneX(2), 71],
       ],
       [
         [GATE2_X + 4.8, 75],
@@ -2081,15 +2084,15 @@ export class PortScene {
     this.truckBoxes.instanceMatrix.needsUpdate = true;
   }
 
-  /** A smart gate of n lanes (half OUT, half IN) centred on x = 0; the caller moves the group to place it. */
-  private gate(title: string, n: number) {
+  /** A smart gate of n lanes (`out` OUT lanes on the left, the rest IN) centred on x = 0; the caller moves the group to place it. */
+  private gate(title: string, n: number, out = n / 2) {
     const pitch = 19.2 / n,
-      half = n / 2;
+      half = out;
     const g = new THREE.Group();
     const P = new Parts();
     // 0 steel, 1 (unused), 2 (unused), 3 booth white, 4 glass, 5 red barrier, 6 camera dark, 7 soffit LED, 8 yellow bollard
-    // central safety median kerb dividing the OUT lanes (-x) from the IN lanes (+x)
-    P.box(8, 0.24, 0.18, 6.2, 0, GROUND + 0.09, 61);
+    // safety median kerb dividing the OUT lanes (-x) from the IN lanes (+x)
+    P.box(8, 0.24, 0.18, 6.2, -9.6 + half * pitch, GROUND + 0.09, 61);
     for (let i = 0; i <= n; i++) {
       const lx = -9.6 + i * pitch;
       const colH = WING.under(lx) - GROUND;
@@ -2184,19 +2187,19 @@ export class PortScene {
     lx2d.fillStyle = '#0c1320';
     lx2d.fillRect(0, 0, 1024, 64);
     lx2d.fillStyle = '#e7cf7f';
-    lx2d.fillRect(510, 6, 4, 52); // divider between OUT and IN
+    lx2d.fillRect((1024 * half) / n - 2, 6, 4, 52); // divider between OUT and IN
     lx2d.font = '800 30px "Big Shoulders Display", Impact, sans-serif';
     lx2d.textAlign = 'center';
     lx2d.textBaseline = 'middle';
     const slotW = 1024 / n;
-    const fs = n > 6 ? 24 : 30;
+    const fs = n > 8 ? 17 : n > 6 ? 24 : 30;
     lx2d.font = `800 ${fs}px "Big Shoulders Display", Impact, sans-serif`;
     for (let i = 0; i < n; i++) {
       const cx = (i + 0.5) * slotW;
       const isIn = i >= half;
       const open = i >= 1 && i <= n - 2;
-      // left → right: OUT 01 … OUT n/2, then IN n/2 … IN 01 (IN 01 is the outermost lane on the right)
-      const label = isIn ? `IN 0${n - i}` : `OUT 0${i + 1}`;
+      // left → right: OUT 01 … OUT `out`, then IN (n - out) … IN 01 (IN 01 is the outermost lane on the right)
+      const label = isIn ? `IN ${String(n - i).padStart(2, '0')}` : `OUT ${String(i + 1).padStart(2, '0')}`;
       lx2d.fillStyle = '#182438';
       lx2d.fillRect(cx - slotW * 0.41, 8, slotW * 0.82, 48);
       lx2d.fillStyle = isIn ? '#e7cf7f' : '#c6d6ee';
@@ -2264,14 +2267,14 @@ export class PortScene {
       P.box(4, 2.2, 1.2, 0.05, tx + dx, GROUND + 0.6, 58.18);
       for (const bx of [-1.25, 1.25]) P.cyl(7, 0.04, 0.32, tx + dx + bx, GROUND + 0.16, 58.05, 'y', 6);
     }
-    // substation + transformer cooling bays
-    P.box(3, 2.2, 1.0, 3, -40.3, GROUND + 0.5, 59.4);
+    // substation + transformer cooling bays, in the strip between the main gate and Smart Gate 2
+    P.box(3, 2.2, 1.0, 3, -15.3, GROUND + 0.5, 59.4);
     for (let i = 0; i < 4; i++) {
-      P.box(5, 0.5, 0.6, 0.5, -40.3, GROUND + 0.3, 61.8 + i * 0.8);
-      P.cyl(4, 0.04, 0.28, -40.3, GROUND + 0.74, 61.8 + i * 0.8, 'y', 6); // bushings
+      P.box(5, 0.5, 0.6, 0.5, -15.3, GROUND + 0.3, 61.8 + i * 0.8);
+      P.cyl(4, 0.04, 0.28, -15.3, GROUND + 0.74, 61.8 + i * 0.8, 'y', 6); // bushings
     }
     // terminal perimeter security fence along the landside boundary (leaving both gate plazas open)
-    for (const [x0, x1] of [[-41.5, -38.5], [-14.5, -12.5], [12.5, 41.5]] as const) {
+    for (const [x0, x1] of [[-17.8, -12.5], [12.5, 41.5]] as const) {
       P.box(5, x1 - x0, 0.05, 0.04, (x0 + x1) / 2, GROUND + 0.52, 66.2);
       P.box(5, x1 - x0, 0.05, 0.04, (x0 + x1) / 2, GROUND + 0.24, 66.2);
       for (let fx = x0; fx <= x1; fx += 2.2) P.box(4, 0.04, 0.6, 0.04, fx, GROUND + 0.3, 66.2);

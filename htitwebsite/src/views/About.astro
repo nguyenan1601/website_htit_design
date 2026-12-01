@@ -3,7 +3,7 @@ import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { routes, type Lang } from '../i18n/ui';
+import { contact, routes, type Lang } from '../i18n/ui';
 import { about, figures, orgChart } from '../i18n/content';
 
 interface Props {
@@ -11,6 +11,35 @@ interface Props {
 }
 const { lang } = Astro.props;
 const a = about[lang];
+const leadTitle = lang === 'vi' ? ['Tổng Giám đốc', 'Phó Tổng Giám đốc'] : ['Chief Executive Officer', 'Deputy CEO'];
+const tabShort = lang === 'vi' ? ['Giới thiệu', 'Tầm nhìn', 'Bộ máy'] : ['About', 'Vision', 'Structure'];
+const pledge =
+  lang === 'vi'
+    ? {
+        eyebrow: 'Cam kết của HTIT',
+        call: 'Hotline khai thác',
+        items: [
+          ['An toàn', 'Quy chuẩn HSSE cho mọi ca làm hàng, trên cầu bến và trong bãi.'],
+          ['Minh bạch', 'Biểu cước, lịch tàu và trạng thái container tra cứu được trên ePort.'],
+          ['Hiệu quả', 'Giải phóng tàu nhanh, xe qua cổng thông minh không phải chờ giấy tờ.'],
+        ],
+      }
+    : {
+        eyebrow: 'Our commitment',
+        call: 'Operations hotline',
+        items: [
+          ['Safe', 'HSSE standards on every shift, on the quay and across the yard.'],
+          ['Transparent', 'Tariffs, vessel schedules and container status, all on ePort.'],
+          ['Efficient', 'Quick vessel turnaround and paperless trucks through the smart gate.'],
+        ],
+      };
+const divArea: Record<string, Record<Lang, string>> = {
+  COO: { vi: 'Vận hành', en: 'Operations' },
+  CCO: { vi: 'Thương mại', en: 'Commercial' },
+  CFO: { vi: 'Tài chính', en: 'Finance' },
+  CHRO: { vi: 'Nhân sự', en: 'People' },
+  'Legal Manager': { vi: 'Pháp chế', en: 'Legal' },
+};
 const figs = [
   { k: 'area', v: figures.area.value, u: 'ha' },
   { k: 'quay', v: figures.quay.value, u: 'm' },
@@ -23,10 +52,16 @@ const figs = [
   <PageHero lang={lang} title={a.title} lead={a.profileHeadline} image="/images/banner-slider1.jpg" crumbs={[{ label: a.title }]} />
 
   <nav class="subnav" aria-label={a.title}>
-    <div class="wrap">
-      <a href="#gioi-thieu">{a.tabs[0]}</a>
-      <a href="#tam-nhin">{a.tabs[1]}</a>
-      <a href="#bo-may">{a.tabs[2]}</a>
+    <div class="wrap subnav__row">
+      {
+        ['gioi-thieu', 'tam-nhin', 'bo-may'].map((id, i) => (
+          <a href={`#${id}`} data-subnav={id}>
+            <span class="subnav__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="subnav__full">{a.tabs[i]}</span>
+            <span class="subnav__short" aria-hidden="true">{tabShort[i]}</span>
+          </a>
+        ))
+      }
     </div>
   </nav>
 
@@ -40,20 +75,21 @@ const figs = [
     </div>
   </section>
 
-  <!-- milestones: a real sequence, so it is drawn as a dated track -->
+  <!-- milestones: a real sequence, drawn as one dated track held in the middle of the page;
+       the milestone under the pointer (or keyboard focus) lifts while the others step back -->
   <section class="milestones" aria-labelledby="ms-title" data-milestones>
     <div class="milestones__pin">
       <div class="wrap milestones__head">
         <h2 id="ms-title">{a.milestonesTitle}</h2>
       </div>
-      <div class="milestones__track" data-track>
+      <div class="wrap milestones__track">
         <ol>
           {
             a.milestones.map((m) => (
-              <li class="ms">
+              <li class="ms" tabindex="0">
                 <time class="ms__date">{m.date}</time>
                 <div class="ms__img">
-                  <Img src={m.img} alt="" sizes="(max-width: 900px) 85vw, 440px" />
+                  <Img src={m.img} alt="" sizes="(max-width: 760px) 85vw, 320px" />
                 </div>
                 <p>{m.text}</p>
               </li>
@@ -121,25 +157,46 @@ const figs = [
         <h2 id="org-title">{a.structureTitle}</h2>
       </div>
       <div class="org" role="group" aria-label={a.orgAlt}>
-        <div class="org__top">
-          {orgChart.top.map((r) => <div class="org__node org__node--lead">{r}</div>)}
+        <!-- leadership: one spine from the CEO down to the five divisions -->
+        <div class="org__lead">
+          {
+            orgChart.top.map((r, i) => (
+              <div class:list={['org__exec', i === 0 && 'org__exec--ceo']}>
+                <span class="org__exec-role">{leadTitle[i]}</span>
+                <strong>{r}</strong>
+              </div>
+            ))
+          }
         </div>
         <div class="org__staff">
-          {orgChart.staff.map((r) => <div class="org__node org__node--staff">{r}</div>)}
+          {orgChart.staff.map((r) => <div class="org__aide">{r}</div>)}
         </div>
         <ul class="org__divs">
           {
-            orgChart.divisions.map((d) => (
-              <li>
-                <div class="org__node org__node--head">{d.head}</div>
-                <ul>
-                  {d.managers.map((m) => (
-                    <li class="org__mgr">{m}</li>
-                  ))}
-                  {d.staff.map((m) => (
-                    <li class="org__sub">{m}</li>
-                  ))}
-                </ul>
+            orgChart.divisions.map((d, i) => (
+              <li class="org__div" tabindex="0">
+                <div class="org__div-head">
+                  <span class="org__div-code">D{String(i + 1).padStart(2, '0')}</span>
+                  <strong class="org__div-title">{d.head}</strong>
+                  <span class="org__div-area">{divArea[d.head]?.[lang]}</span>
+                  <span class="org__div-count">
+                    {d.managers.length + d.staff.length} {lang === 'vi' ? 'vị trí' : 'roles'}
+                  </span>
+                </div>
+                {d.managers.length > 0 && (
+                  <ul class="org__mgrs">
+                    {d.managers.map((m) => (
+                      <li>{m}</li>
+                    ))}
+                  </ul>
+                )}
+                {d.staff.length > 0 && (
+                  <ul class="org__team">
+                    {d.staff.map((m) => (
+                      <li>{m}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))
           }
@@ -178,52 +235,144 @@ const figs = [
     </div>
   </section>
 
-  <section class="commit">
+  <section class="commit" aria-labelledby="commit-title">
     <div class="wrap commit__inner">
-      <p>{a.commitment}</p>
-      <a class="btn btn--sand" href={routes.contact[lang]}>{a.support}<Icon name="arrow" /></a>
+      <div class="commit__lead">
+        <span class="commit__eyebrow">{pledge.eyebrow}</span>
+        <h2 id="commit-title">{a.commitment}</h2>
+        <div class="commit__actions">
+          <a class="btn btn--sand" href={routes.contact[lang]}>{a.support}<Icon name="arrow" /></a>
+          <a class="commit__call" href={`tel:${contact.hotlineOps.tel}`}>
+            <span class="commit__call-icon"><Icon name="phone" /></span>
+            <span><small>{pledge.call}</small>{contact.hotlineOps.display}</span>
+          </a>
+        </div>
+      </div>
+      <ol class="commit__list">
+        {
+          pledge.items.map(([k, d], i) => (
+            <li>
+              <span class="commit__num">{String(i + 1).padStart(2, '0')}</span>
+              <strong>{k}</strong>
+              <p>{d}</p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 </Base>
 
+<script>
+  // mark the tab whose section holds the reading line (just under the sticky bars)
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-subnav]')];
+  const secs = links.map((l) => document.getElementById(l.dataset.subnav!)).filter(Boolean) as HTMLElement[];
+  let current = '';
+  const spy = () => {
+    const line = innerHeight * 0.3;
+    let id = secs[0]?.id ?? '';
+    for (const s of secs) if (s.getBoundingClientRect().top <= line) id = s.id;
+    if (id === current) return;
+    current = id;
+    links.forEach((l) => (l.dataset.subnav === id ? l.setAttribute('aria-current', 'location') : l.removeAttribute('aria-current')));
+  };
+  let raf = 0;
+  addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), spy()))), { passive: true });
+  spy();
+</script>
+
 <style>
+  /* section tabs: numbered, the one in view carries a sand underline. On phones all three sit
+     side by side with short labels, so nothing scrolls off the edge. */
   .subnav {
     position: sticky;
     top: var(--header-h);
     z-index: 40;
-    background: var(--paper);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
-  .subnav .wrap {
+  .subnav__row {
     display: flex;
-    gap: 0.25rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  @media (max-width: 760px) {
-    /* fade the trailing edge so it reads as a row that scrolls */
-    .subnav .wrap {
-      width: 100%;
-      padding-inline: var(--gutter);
-      mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
-    }
-    .subnav a {
-      padding-inline: 0.75rem;
-    }
+    gap: 0.5rem;
   }
   .subnav a {
-    padding: 1rem 1rem;
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 1rem 1.1rem;
     white-space: nowrap;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.95rem;
     color: var(--steel);
-    border-bottom: 2px solid transparent;
+    transition: color 0.25s var(--ease);
   }
-  .subnav a:hover {
-    color: var(--ink);
-    border-bottom-color: var(--blue);
+  .subnav a::after {
+    content: '';
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--sand-deep);
+    transform: scaleX(0);
+    transition: transform 0.35s var(--ease);
+  }
+  .subnav__num {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--sand-deep);
+  }
+  .subnav__short {
+    display: none;
+  }
+  .subnav a:hover,
+  .subnav a[aria-current] {
+    color: var(--night);
+  }
+  .subnav a:hover::after {
+    transform: scaleX(0.5);
+  }
+  .subnav a[aria-current]::after {
+    transform: scaleX(1);
+  }
+  @media (max-width: 760px) {
+    .subnav__row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      padding-inline: 0;
+    }
+    .subnav a {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.6rem 0.25rem 0.7rem;
+      font-size: 0.9rem;
+    }
+    .subnav a::after {
+      left: 18%;
+      right: 18%;
+    }
+    .subnav a + a {
+      border-left: 1px solid var(--line);
+    }
+    .subnav__full {
+      display: none;
+    }
+    .subnav__short {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .subnav a,
+    .subnav a::after {
+      transition: none;
+    }
   }
 
   .profile {
@@ -264,22 +413,27 @@ const figs = [
     margin-bottom: 3rem;
   }
   .milestones__track {
-    padding-left: max(var(--gutter), (100vw - var(--wrap)) / 2);
+    position: relative;
   }
   .milestones ol {
     list-style: none;
     margin: 0;
-    padding: 0 var(--gutter) 0 0;
-    display: flex;
-    gap: 2.5rem;
-    width: max-content;
-    border-top: 2px solid var(--sand);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.4vw, 2.25rem);
+    border-top: 2px solid rgba(231, 207, 127, 0.55);
   }
   .ms {
     position: relative;
-    width: min(380px, 78vw);
-    padding-top: 1.5rem;
+    padding: 1.75rem 0 0;
+    outline: none;
+    transition:
+      opacity 0.4s var(--ease),
+      filter 0.4s var(--ease),
+      transform 0.45s var(--ease);
   }
+  /* the dot on the track */
   .ms::before {
     content: '';
     position: absolute;
@@ -290,12 +444,46 @@ const figs = [
     background: var(--night);
     border: 2px solid var(--sand);
     border-radius: 50%;
+    transition:
+      background-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease),
+      transform 0.35s var(--ease);
+  }
+  /* the stretch of track this milestone owns lights up when it is picked */
+  .ms::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--sand);
+    box-shadow: 0 0 14px rgba(231, 207, 127, 0.6);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease);
+  }
+  /* one milestone picked: it lifts and glows, the rest step back */
+  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:not(:hover, :focus-visible) {
+    opacity: 0.38;
+    filter: saturate(0.4);
+  }
+  .ms:is(:hover, :focus-visible) {
+    transform: translateY(-10px);
+  }
+  .ms:is(:hover, :focus-visible)::before {
+    background: var(--sand);
+    box-shadow: 0 0 0 6px rgba(231, 207, 127, 0.18), 0 0 18px rgba(231, 207, 127, 0.7);
+    transform: translateY(10px) scale(1.15);
+  }
+  .ms:is(:hover, :focus-visible)::after {
+    transform: translateY(10px) scaleX(1);
   }
   .ms__date {
     display: block;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 2.6rem;
+    font-size: clamp(1.9rem, 2.6vw, 2.6rem);
     line-height: 1;
     color: var(--sand);
     font-variant-numeric: tabular-nums;
@@ -312,26 +500,54 @@ const figs = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.7s var(--ease);
+  }
+  .ms__img {
+    transition: box-shadow 0.45s var(--ease);
+  }
+  .ms:is(:hover, :focus-visible) .ms__img {
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(231, 207, 127, 0.5);
+  }
+  .ms:is(:hover, :focus-visible) .ms__img img {
+    transform: scale(1.05);
   }
   .ms p {
     color: rgba(255, 255, 255, 0.82);
     font-size: 0.98rem;
   }
-  @media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  /* narrower screens: the track turns vertical, one milestone under the other */
+  @media (max-width: 900px) {
     .milestones ol {
-      flex-direction: column;
-      width: auto;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
       border-top: 0;
-      border-left: 2px solid var(--sand);
+      border-left: 2px solid rgba(231, 207, 127, 0.55);
       padding-left: 1.75rem;
     }
     .ms {
-      width: auto;
       padding-top: 0;
     }
     .ms::before {
       top: 0.6rem;
       left: calc(-1.75rem - 9px);
+    }
+    .ms::after {
+      display: none;
+    }
+    .ms:is(:hover, :focus-visible),
+    .ms:is(:hover, :focus-visible)::before {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ms,
+    .ms::before,
+    .ms::after,
+    .ms__img img {
+      transition: none;
+    }
+    .ms:is(:hover, :focus-visible) {
+      transform: none;
     }
   }
 
@@ -425,204 +641,358 @@ const figs = [
     }
   }
 
-  /* org chart */
+  /* org chart: a night-blue board with champagne lines. One spine runs from the CEO through the
+     Deputy CEO, picks up the two staff roles on either side, and lands on the bus that feeds the five
+     divisions. Hovering (or focusing) a division lifts it and its line; the others step back. */
   .org {
+    --link: rgba(231, 207, 127, 0.55);
+    --lw: 1.5px;
+    --v-lead: 1.75rem; /* between the two leaders and down to the staff row */
+    --v-bus: 1.4rem; /* from the bus down into each division */
+    --staff-gap: 7.5rem;
     position: relative;
-    display: grid;
-    gap: 1.5rem;
-    justify-items: center;
-    padding: clamp(1.75rem, 3vw, 2.75rem);
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.55);
-    font-size: 0.92rem;
+    padding: clamp(2.75rem, 4vw, 3.75rem) clamp(1rem, 2.6vw, 2.5rem) clamp(1.75rem, 3vw, 2.75rem);
+    border-radius: 10px;
+    color: #fff;
+    background:
+      linear-gradient(rgba(91, 141, 239, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgba(91, 141, 239, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+      radial-gradient(90% 60% at 50% 0%, rgba(64, 106, 179, 0.35), transparent 70%),
+      linear-gradient(180deg, var(--night-2), var(--night));
+    box-shadow: 0 30px 60px -36px rgba(4, 23, 58, 0.7);
   }
   #bo-may .org::before {
     content: 'ORG / HTIT · REV. 2026';
     position: absolute;
-    top: 0.7rem;
-    left: 1rem;
+    top: 1rem;
+    left: 1.25rem;
     font: 700 0.6rem/1 var(--font-body);
-    letter-spacing: 0.16em;
-    color: var(--steel);
+    letter-spacing: 0.18em;
+    color: rgba(231, 207, 127, 0.7);
   }
-  .org__top {
+
+  /* ---- leaders */
+  .org__lead {
     display: grid;
-    gap: 1.5rem;
     justify-items: center;
+    gap: var(--v-lead);
   }
-  .org__top .org__node + .org__node {
+  .org__exec {
     position: relative;
+    z-index: 1;
+    min-width: 15rem;
+    padding: 0.8rem 1.75rem 0.9rem;
+    border: 1px solid var(--link);
+    border-radius: 8px;
+    background: rgba(11, 40, 86, 0.9);
+    text-align: center;
   }
-  .org__top .org__node + .org__node::before {
+  .org__exec + .org__exec::before {
     content: '';
     position: absolute;
     left: 50%;
-    top: -1.5rem;
-    height: 1.5rem;
-    border-left: 2px dashed var(--line);
+    top: calc(-1 * var(--v-lead) - 1px);
+    height: var(--v-lead);
+    width: var(--lw);
+    translate: -50% 0;
+    background: var(--link);
   }
-  .org__node {
-    padding: 0.7rem 1.4rem;
-    border-radius: var(--radius);
-    font-weight: 700;
-    text-align: center;
-    min-width: 12rem;
+  .org__exec-role {
+    display: block;
+    margin-bottom: 0.3rem;
+    font: 600 0.66rem/1.2 var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(231, 207, 127, 0.85);
   }
-  .org__node--lead {
-    background: var(--blue);
-    color: #fff;
+  .org__exec strong {
+    display: block;
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 1.6rem;
     font-weight: 800;
+    line-height: 1;
   }
+  .org__exec--ceo {
+    border-color: transparent;
+    background: linear-gradient(180deg, #f3df9d, #ddbd66);
+    color: var(--night);
+    box-shadow: 0 18px 40px -20px rgba(231, 207, 127, 0.75);
+  }
+  .org__exec--ceo .org__exec-role {
+    color: rgba(4, 23, 58, 0.66);
+  }
+  .org__exec--ceo strong {
+    font-size: 2rem;
+  }
+
+  /* ---- staff roles, branching off the spine */
   .org__staff {
     position: relative;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, 14rem);
+    column-gap: var(--staff-gap);
     justify-content: center;
-    gap: 1rem 8rem;
+    margin-top: var(--v-lead);
   }
-  /* the reporting spine runs from the Deputy CEO through the staff row to the division bus */
+  /* the spine: from the Deputy CEO, past the staff row, down to the division bus */
   .org__staff::before {
     content: '';
     position: absolute;
     left: 50%;
-    top: -1.5rem;
-    bottom: -2.5rem;
-    border-left: 2px dashed var(--line);
+    top: calc(-1 * var(--v-lead));
+    bottom: calc(-1 * (2.6rem - var(--v-bus)));
+    width: var(--lw);
+    translate: -50% 0;
+    background: var(--link);
   }
-  .org__node--staff {
+  .org__aide {
     position: relative;
-    background: var(--fog);
-    color: var(--blue-strong);
-    border: 1px solid var(--line);
+    z-index: 1;
+    padding: 0.7rem 1.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: #0d2a5a;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.9);
   }
+  .org__aide::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: calc(var(--staff-gap) / 2);
+    height: var(--lw);
+    background: var(--link);
+  }
+  .org__aide:first-child::after {
+    left: 100%;
+  }
+  .org__aide:last-child::after {
+    right: 100%;
+  }
+
+  /* ---- divisions on the bus */
   .org__divs {
     position: relative;
     list-style: none;
-    margin: 1rem 0 0;
-    padding: 1.5rem 0 0;
-    width: 100%;
+    margin: 2.6rem 0 0;
+    padding: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.25rem;
-    border-top: 2px dashed var(--sand-deep);
-    counter-reset: div;
+    gap: 1rem;
   }
-  .org__divs > li {
-    position: relative;
-    counter-increment: div;
-  }
-  .org__divs > li::before {
+  /* where the spine meets the bus */
+  .org__divs::before {
     content: '';
     position: absolute;
     left: 50%;
-    top: -1.5rem;
-    height: 1.5rem;
-    border-left: 2px dashed rgba(4, 23, 58, 0.18);
+    top: calc(-1 * var(--v-bus));
+    width: 9px;
+    height: 9px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--sand);
+    box-shadow: 0 0 12px rgba(231, 207, 127, 0.8);
   }
-  .org__divs > li > ul {
-    list-style: none;
-    margin: 0.75rem 0 0;
-    padding: 0 0 0 0.9rem;
-    border-left: 2px dashed var(--line);
-    display: grid;
-    gap: 0.45rem;
-  }
-  .org__node--head {
+  .org__div {
     position: relative;
-    background: var(--night);
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 800;
-    min-width: 0;
+    padding-bottom: 1.15rem;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-top: 2px solid rgba(231, 207, 127, 0.65);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    outline: none;
+    transition:
+      opacity 0.35s var(--ease),
+      background-color 0.35s var(--ease),
+      border-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
   }
-  .org__node--head::before {
-    content: 'D' counter(div, decimal-leading-zero);
-    position: absolute;
-    top: 0.4rem;
-    left: 0.55rem;
-    font: 700 0.52rem/1 var(--font-body);
-    letter-spacing: 0.12em;
-    color: rgba(231, 207, 127, 0.6);
-  }
-  .org__mgr,
-  .org__sub {
-    padding: 0.5rem 0.7rem;
-    border-radius: var(--radius);
-    line-height: 1.3;
-    font-weight: 600;
-  }
-  .org__mgr {
-    padding-inline: 0;
-    background: transparent;
-    color: var(--ink);
-    border-bottom: 1px dashed var(--line);
-    border-radius: 0;
-  }
-  .org__mgr::before {
+  /* drop from the bus */
+  .org__div::before {
     content: '';
-    display: inline-block;
-    width: 4px;
-    height: 4px;
-    margin-right: 0.45rem;
-    vertical-align: middle;
-    background: var(--sand-deep);
+    position: absolute;
+    left: 50%;
+    top: calc(-1 * var(--v-bus) - 2px);
+    height: var(--v-bus);
+    width: var(--lw);
+    translate: -50% 0;
+    background: var(--link);
+    transition:
+      background-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
   }
-  .org__sub {
-    background: transparent;
-    color: var(--blue-strong);
-    border: 1px dashed var(--line);
+  /* this division's stretch of the bus (the first and last stop at their own centre) */
+  .org__div::after {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--v-bus) - 2px);
+    left: -0.5rem;
+    right: -0.5rem;
+    height: var(--lw);
+    background: var(--link);
   }
-  @media (min-width: 1001px) {
-    /* side-by-side staff roles branch left and right off the spine */
-    .org__staff {
-      display: grid;
-      grid-template-columns: repeat(2, 13rem);
-      gap: 1rem 8rem;
-      padding-top: 1.5rem;
+  .org__div:first-child::after {
+    left: 50%;
+  }
+  .org__div:last-child::after {
+    right: 50%;
+  }
+  .org__div-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'code count'
+      'title title'
+      'area area';
+    row-gap: 0.2rem;
+    padding: 0.9rem 1.05rem 0.95rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .org__div-code {
+    grid-area: code;
+    font: 700 0.62rem/1 var(--font-body);
+    letter-spacing: 0.16em;
+    color: rgba(231, 207, 127, 0.75);
+  }
+  .org__div-count {
+    grid-area: count;
+    font: 600 0.62rem/1 var(--font-body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  .org__div-title {
+    grid-area: title;
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.7vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.05;
+  }
+  .org__div-area {
+    grid-area: area;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(231, 207, 127, 0.88);
+  }
+  .org__mgrs,
+  .org__team {
+    list-style: none;
+    margin: 0;
+    padding: 0.9rem 1.05rem 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .org__mgrs li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .org__mgrs li::before {
+    content: '';
+    position: absolute;
+    left: 0.05rem;
+    top: 0.42em;
+    width: 6px;
+    height: 6px;
+    rotate: 45deg;
+    background: var(--sand);
+  }
+  /* specialists hang off a small tree under the managers */
+  .org__team {
+    padding-left: 1.45rem;
+  }
+  .org__team li {
+    position: relative;
+    padding-left: 1.05rem;
+    font-size: 0.83rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: rgba(206, 220, 243, 0.88);
+  }
+  .org__team li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -0.6rem;
+    width: 0.65rem;
+    height: calc(0.6rem + 0.66em);
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    border-bottom-left-radius: 4px;
+  }
+  .org__team li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.66em;
+    bottom: -0.6rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  /* one division picked: it lights up with its line, the others step back */
+  .org__divs:has(.org__div:is(:hover, :focus-visible)) .org__div:not(:hover, :focus-visible) {
+    opacity: 0.42;
+  }
+  .org__div:is(:hover, :focus-visible) {
+    background: rgba(255, 255, 255, 0.075);
+    border-color: rgba(231, 207, 127, 0.45);
+    border-top-color: var(--sand);
+    box-shadow:
+      0 24px 44px -26px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(231, 207, 127, 0.2);
+  }
+  .org__div:is(:hover, :focus-visible)::before {
+    background: var(--sand);
+    box-shadow: 0 0 10px rgba(231, 207, 127, 0.9);
+  }
+
+  /* fewer columns: the divisions sit under one rule instead of individual drops */
+  @media (max-width: 1100px) {
+    .org__divs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-top: var(--v-bus);
+      border-top: var(--lw) solid var(--link);
     }
-    .org__staff .org__node {
-      width: 13rem;
-    }
-    .org__staff::after {
-      content: '';
-      position: absolute;
+    .org__divs::before {
       top: 0;
-      left: calc(50% - 10.5rem);
-      right: calc(50% - 10.5rem);
-      border-top: 2px dashed var(--line);
     }
-    .org__staff .org__node::before {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: -1.5rem;
-      height: 1.5rem;
-      border-left: 2px dashed var(--line);
+    .org__staff::before {
+      bottom: -2.6rem;
+    }
+    .org__div::before,
+    .org__div::after {
+      display: none;
     }
   }
-  @media (max-width: 1000px) {
+  @media (max-width: 760px) {
+    .org {
+      --staff-gap: 0.75rem;
+    }
+    .org__staff {
+      grid-template-columns: minmax(0, 16rem);
+      row-gap: 0.75rem;
+    }
+    .org__aide::after {
+      display: none;
+    }
     .org__divs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .org__staff {
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-    }
-    /* only the first row sits directly under the bus */
-    .org__divs > li:not(:nth-child(-n + 2))::before {
-      display: none;
+  }
+  @media (max-width: 520px) {
+    .org__divs {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (max-width: 560px) {
-    .org__divs {
-      grid-template-columns: 1fr;
-    }
-    .org__divs > li:not(:first-child)::before {
-      display: none;
+  @media (prefers-reduced-motion: reduce) {
+    .org__div,
+    .org__div::before {
+      transition: none;
     }
   }
 
@@ -698,50 +1068,155 @@ const figs = [
     }
   }
 
+  /* commitment: a sand plate that hands over to the night footer. Promise and actions on the left,
+     the three words of the promise spelled out on the right. */
   .commit {
-    background: var(--sand);
+    position: relative;
+    overflow: hidden;
     color: var(--night);
+    background:
+      radial-gradient(70% 120% at 100% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
+      linear-gradient(135deg, #efdb98, var(--sand) 55%, #dcc172);
+  }
+  /* quay-edge hatching along the bottom, where the footer begins */
+  .commit::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, var(--night) 0 10px, transparent 10px 20px);
+    opacity: 0.85;
   }
   .commit__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4rem, 6.5vw, 6rem);
+  }
+  .commit__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font: 700 0.75rem/1 var(--font-body);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(4, 23, 58, 0.7);
+  }
+  .commit__eyebrow::before {
+    content: '';
+    width: 2rem;
+    height: 2px;
+    background: var(--night);
+  }
+  .commit h2 {
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 1.6rem + 3.4vw, 4.25rem);
+    line-height: 0.98;
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .commit__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-block: 3rem;
-  }
-  .commit p {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--step-4);
-    line-height: 1;
-    margin: 0;
-    max-width: 24ch;
+    gap: 1rem 1.75rem;
+    margin-top: 2rem;
   }
   .commit .btn--sand {
     --bg: var(--night);
     --fg: #fff;
   }
+  .commit__call {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--night);
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-decoration: none;
+  }
+  .commit__call small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+  .commit__call-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--night);
+    border-radius: 50%;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .commit__call-icon :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .commit__call:hover .commit__call-icon {
+    background: var(--night);
+    color: var(--sand);
+  }
+  .commit__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1.5px solid var(--night);
+  }
+  .commit__list li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-areas:
+      'num word'
+      'num text';
+    column-gap: 1rem;
+    padding: 1.15rem 0 1.25rem;
+    border-bottom: 1px solid rgba(4, 23, 58, 0.22);
+    transition: padding-left 0.35s var(--ease);
+  }
+  .commit__list li:hover {
+    padding-left: 0.6rem;
+  }
+  .commit__num {
+    grid-area: num;
+    padding-top: 0.45rem;
+    font: 700 0.8rem/1 var(--font-body);
+    letter-spacing: 0.12em;
+    color: rgba(4, 23, 58, 0.55);
+  }
+  .commit__list strong {
+    grid-area: word;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.3rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .commit__list p {
+    grid-area: text;
+    margin: 0.3rem 0 0;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    color: rgba(4, 23, 58, 0.78);
+  }
+  @media (max-width: 900px) {
+    .commit__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .commit__list li {
+      transition: none;
+    }
+  }
 </style>
 
-<script>
-  import { gsap, reducedMotion } from '../scripts/smooth';
-  // milestones: horizontal travel while the section is pinned (desktop only)
-  const sec = document.querySelector<HTMLElement>('[data-milestones]');
-  const track = sec?.querySelector<HTMLElement>('[data-track] ol');
-  if (sec && track && !reducedMotion && window.matchMedia('(min-width: 761px)').matches) {
-    const distance = () => Math.max(0, track.scrollWidth - (sec.clientWidth - track.getBoundingClientRect().left) + 40);
-    gsap.to(track, {
-      x: () => -distance(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: sec,
-        start: 'top 72px',
-        end: () => '+=' + distance(),
-        pin: true,
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-      },
-    });
-  }
-</script>

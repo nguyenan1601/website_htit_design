@@ -39,6 +39,14 @@ export const categoryLabel: Record<string, { vi: string; en: string }> = {
   'chua-phan-loai': { vi: 'Thông báo', en: 'Notice' },
 };
 
+/** Which family a post belongs to, for colour-coding its tag: invitations, notices, everything else. */
+export function postTone(p: Post): 'invite' | 'notice' | 'news' {
+  const title = p.title.toLowerCase();
+  if (/thư mời|invitation for expression/.test(title)) return 'invite';
+  if (/thông báo|notice|announcement/.test(title)) return 'notice';
+  return 'news';
+}
+
 export function postKind(p: Post, lang: Lang) {
   const title = p.title.toLowerCase();
   if (/thư mời|invitation for expression/.test(title)) return lang === 'vi' ? 'Thư mời quan tâm' : 'Expression of interest';

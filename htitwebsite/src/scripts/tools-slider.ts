@@ -9,10 +9,14 @@ import { gsap, reducedMotion } from './smooth';
  * arrows. A drag never opens the card it started on.
  */
 export function initToolsSlider() {
-  const root = document.querySelector<HTMLElement>('[data-tools-slider]');
-  const view = root?.querySelector<HTMLElement>('[data-tools-viewport]');
-  const track = root?.querySelector<HTMLElement>('[data-tools-track]');
-  if (!root || !view || !track) return;
+  document.querySelectorAll<HTMLElement>('[data-tools-slider]').forEach(initRail);
+}
+
+/** One endless rail; used by the customer-tools cards and the home news cards. */
+function initRail(root: HTMLElement) {
+  const view = root.querySelector<HTMLElement>('[data-tools-viewport]');
+  const track = root.querySelector<HTMLElement>('[data-tools-track]');
+  if (!view || !track) return;
   const originals = [...track.children] as HTMLElement[];
   const n = originals.length;
   if (n < 2) return;

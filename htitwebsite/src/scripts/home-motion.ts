@@ -197,7 +197,7 @@ export function initHomeMotion() {
   if (news) {
     const head = news.querySelectorAll<HTMLElement>('.section-head > *');
     const lead = news.querySelector<HTMLElement>('.news-lead');
-    const cards = news.querySelectorAll<HTMLElement>('.news__list > *');
+    const cards = news.querySelectorAll<HTMLElement>('.news__lens, .news__nav');
     const tl = gsap.timeline({
       scrollTrigger: { trigger: news, start: 'top 82%', once: true },
     });

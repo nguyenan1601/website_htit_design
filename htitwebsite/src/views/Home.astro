@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import NewsCard from '../components/NewsCard.astro';
 import { contact, routes, t, type Lang } from '../i18n/ui';
 import { customerTools, equipment, figures, home, shippingLines, technology } from '../i18n/content';
-import { formatDate, postKind, postsFor, postUrl } from '../lib/data';
+import { formatDate, postKind, postTone, postsFor, postUrl } from '../lib/data';
 
 interface Props {
   lang: Lang;
@@ -15,7 +15,7 @@ const vi = lang === 'vi';
 const s = t(lang);
 const h = home[lang];
 const tools = customerTools(lang);
-const news = postsFor(lang).slice(0, 5);
+const news = postsFor(lang).slice(0, 7);
 const [lead, ...rest] = news;
 const keyFigs = [
   { v: figures.area.value, u: figures.area.unit, label: vi ? 'Tổng diện tích cảng' : 'Total terminal area', icon: '/images/icons/metrics/area.svg' },
@@ -286,17 +286,40 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Sà lan', 'Bãi', 'Cổng'] 
               <div class="news-lead__img">{lead.image && <Img src={lead.image} alt="" sizes="(max-width: 900px) 100vw, 55vw" />}</div>
               <div class="news-lead__body">
                 <div class="news-card__meta">
-                  <span class="kind">{postKind(lead, lang)}</span>
+                  <span class="kind" data-tone={postTone(lead)}>{postKind(lead, lang)}</span>
                   <time datetime={lead.date}>{formatDate(lead.date, lang)}</time>
                 </div>
                 <h3>{lead.title}</h3>
-                <p>{lead.excerpt}</p>
+                {lead.excerpt && <p>{lead.excerpt}</p>}
+                <span class="news-lead__cta">
+                  {vi ? 'Xem chi tiết' : 'Read the story'}
+                  <Icon name="arrow" />
+                </span>
               </div>
             </a>
           )
         }
-        <div class="news__list">
-          {rest.map((p) => <NewsCard post={p} lang={lang} />)}
+      </div>
+      <!-- the rest of the news runs past on the same endless rail as the customer tools -->
+      <div class="news__rail" data-tools-slider role="region" aria-label={vi ? 'Các tin khác' : 'More news'}>
+        <div class="news__lens" data-tools-viewport>
+          <ul class="news__track" data-tools-track>
+            {
+              rest.map((p) => (
+                <li>
+                  <NewsCard post={p} lang={lang} />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="news__nav">
+          <button class="news__btn news__btn--prev" type="button" data-tools-prev aria-label={vi ? 'Tin trước' : 'Previous story'}>
+            <Icon name="arrow" />
+          </button>
+          <button class="news__btn" type="button" data-tools-next aria-label={vi ? 'Tin tiếp theo' : 'Next story'}>
+            <Icon name="arrow" />
+          </button>
         </div>
       </div>
     </div>
@@ -356,9 +379,9 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Sà lan', 'Bãi', 'Cổng'] 
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(90deg, rgba(4, 23, 58, 0.78) 0%, rgba(4, 23, 58, 0.35) 38%, rgba(4, 23, 58, 0) 62%),
-      linear-gradient(0deg, rgba(4, 23, 58, 0.55) 0%, rgba(4, 23, 58, 0) 30%),
-      linear-gradient(180deg, rgba(4, 23, 58, 0.55) 0%, rgba(4, 23, 58, 0) 18%);
+      linear-gradient(90deg, rgba(4, 23, 58, 0.62) 0%, rgba(4, 23, 58, 0.24) 36%, rgba(4, 23, 58, 0) 56%),
+      linear-gradient(0deg, rgba(4, 23, 58, 0.42) 0%, rgba(4, 23, 58, 0) 26%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.4) 0%, rgba(4, 23, 58, 0) 14%);
   }
   .hero :global(.hero__labels) {
     position: absolute;
@@ -1546,33 +1569,28 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Sà lan', 'Bãi', 'Cổng'] 
     }
   }
 
-  /* ---------------- news ---------------- */
+  /* ---------------- news: one hero + a horizontal rail of cards ---------------- */
   .news__layout {
     display: grid;
-    gap: 2rem;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: stretch;
+    gap: 1.5rem;
   }
   .news-lead {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    text-decoration: none;
-    color: inherit;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    min-height: 400px;
+    background: var(--night);
+    color: #fff;
+    border-radius: 8px;
     overflow: hidden;
-    transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease), border-color 0.35s var(--ease);
+    text-decoration: none;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
   }
   .news-lead:hover {
     transform: translateY(-3px);
-    border-color: rgba(64, 106, 179, 0.35);
-    box-shadow: 0 24px 52px -30px rgba(4, 23, 58, 0.28);
+    box-shadow: 0 30px 64px -36px rgba(4, 23, 58, 0.55);
   }
   .news-lead__img {
-    flex: 1 1 auto;
-    min-height: 320px;
+    min-height: 100%;
     overflow: hidden;
     background: var(--fog);
   }
@@ -1586,79 +1604,251 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Sà lan', 'Bãi', 'Cổng'] 
     transform: scale(1.03);
   }
   .news-lead__body {
-    padding: 1.5rem 1.6rem 1.7rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: clamp(1.5rem, 2.4vw, 2.6rem);
+  }
+  .news-lead :global(.news-card__meta) {
+    color: rgba(255, 255, 255, 0.6);
   }
   .news-lead h3 {
-    font-size: var(--step-3);
+    margin: 0;
+    font-size: clamp(1.35rem, 1.9vw, 1.9rem);
     line-height: 1.06;
-    margin: 0.65rem 0 0.85rem;
+    color: #fff;
   }
   .news-lead:hover h3 {
-    color: var(--blue-strong);
+    color: var(--sand);
   }
   .news-lead p {
-    color: var(--steel);
-    margin: 0;
-  }
-  .news__list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 1fr;
-    gap: 1.25rem;
-  }
-  .news__list :global(.news-card) {
-    height: 100%;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 0.9rem;
-    gap: 0.75rem;
-    transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease), border-color 0.35s var(--ease);
-  }
-  .news__list :global(.news-card__img) {
-    flex: none;
-  }
-  .news__list :global(.news-card h3) {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    margin: 0;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.72);
   }
-  .news__list :global(.news-card p) {
-    -webkit-line-clamp: 2;
+  .news-lead__cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.5rem;
+    padding: 0.68rem 1.1rem;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--night);
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background 0.25s var(--ease), gap 0.25s var(--ease);
   }
-  .news__list :global(.news-card:hover) {
-    transform: translateY(-3px);
+  .news-lead__cta :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .news-lead:hover .news-lead__cta {
+    background: var(--sand);
+    gap: 0.8rem;
+  }
+  /* ---- the rail: full-bleed, edges fade out, a card comes to rest on the content column */
+  /* the rail lives inside the content column, as wide as the lead story above it: four cards at rest */
+  .news__rail {
+    container-type: inline-size;
+    margin-top: 1.5rem;
+    overflow: hidden;
+  }
+  .news__lens {
+    overflow: hidden;
+    padding-block: 0.4rem 1.6rem; /* room for the hover lift and its shadow */
+    touch-action: pan-y;
+    cursor: grab;
+
+  }
+  .news__lens.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .news__lens.is-dragging :global(.news-card) {
+    pointer-events: none;
+  }
+  .news__track {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    will-change: transform;
+  }
+  .news__track > li {
+    display: flex;
+    flex: 0 0 calc((100cqw - 3rem) / 4);
+  }
+  @media (max-width: 1100px) {
+    .news__track > li {
+      flex-basis: calc((100cqw - 2rem) / 3);
+    }
+  }
+  @media (max-width: 760px) {
+    .news__track > li {
+      flex-basis: calc((100cqw - 1rem) / 2);
+    }
+  }
+  .news__nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+  .news__btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--night);
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+  }
+  .news__btn :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .news__btn--prev :global(svg) {
+    transform: scaleX(-1);
+  }
+  .news__btn:is(:hover, :focus-visible) {
+    background: var(--night);
+    border-color: var(--night);
+    color: var(--sand);
+  }
+  .news__btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .news__track :global(.news-card) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.7rem;
+    padding: 0 0 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .news__track :global(.news-card:hover),
+  .news__track :global(.news-card:focus-visible) {
+    transform: translateY(-4px);
     border-color: rgba(64, 106, 179, 0.35);
     box-shadow: 0 20px 44px -28px rgba(4, 23, 58, 0.24);
   }
+  .news__track :global(.news-card__img) {
+    aspect-ratio: 16 / 10;
+    border: 0;
+    border-radius: 0;
+  }
+  /* the photo stays clean: the tag and date open the text, above the headline */
+  .news__track :global(.news-card__meta) {
+    order: 0;
+    padding: 0.35rem 1rem 0;
+  }
+  .news__track :global(.news-card :is(h2, h3)) {
+    order: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding: 0 1rem;
+    font-size: 0.9rem;
+    line-height: 1.38;
+  }
+  .news__track :global(.news-card p) {
+    order: 2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+    padding: 0 1rem;
+    font-size: 0.84rem;
+  }
+
+  /* ---- tags: type only, magazine style. The family name in small spaced capitals and its own
+     colour, a hairline dash, then the date. Invitations: deep sand. Notices: night. News: signal blue. */
+  .news :global(.news-card__meta) {
+    gap: 0;
+  }
+  .news :global(.news-card__meta .kind) {
+    display: inline-flex;
+    align-items: center;
+    color: var(--blue-strong);
+    font: 700 0.68rem/1 var(--font-body);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .news :global(.news-card__meta .kind::after) {
+    content: '';
+    width: 1.1rem;
+    height: 1px;
+    margin: 0 0.65rem;
+    background: var(--line);
+  }
+  .news :global(.news-card__meta .kind[data-tone='invite']) {
+    color: #87691a; /* sand, deepened until it reads on paper */
+  }
+  .news :global(.news-card__meta .kind[data-tone='notice']) {
+    color: var(--night);
+  }
+  .news :global(.news-card__meta time) {
+    font-size: 0.76rem;
+    color: var(--steel);
+    font-variant-numeric: tabular-nums;
+  }
+  .news-lead :global(.news-card__meta .kind) {
+    color: #a9c1ee;
+  }
+  .news-lead :global(.news-card__meta .kind::after) {
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .news-lead :global(.news-card__meta .kind[data-tone='invite']) {
+    color: var(--sand);
+  }
+  .news-lead :global(.news-card__meta .kind[data-tone='notice']) {
+    color: #fff;
+  }
+  .news-lead :global(.news-card__meta time) {
+    color: rgba(255, 255, 255, 0.6);
+  }
   @media (max-width: 960px) {
-    .news__layout {
+    .news-lead {
       grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .news-lead__img {
+      aspect-ratio: 16 / 9;
+      min-height: 0;
     }
   }
   @media (max-width: 560px) {
-    .news__list {
-      grid-template-columns: 1fr;
-      grid-auto-rows: auto;
-      gap: 0.75rem;
-    }
-    .news__list :global(.news-card) {
-      padding: 0.85rem;
-    }
-    .news-lead__body {
-      padding: 1.15rem;
+    .news__track > li {
+      flex-basis: 100cqw;
     }
     .news-lead h3 {
-      font-size: 1.55rem;
-      line-height: 1.12;
-    }
-    .news-lead p {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      font-size: 0.95rem;
+      font-size: 1.35rem;
     }
   }
 
@@ -1750,31 +1940,6 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Sà lan', 'Bãi', 'Cổng'] 
   .equip li:nth-child(4) { --equip-fill: 55%; }
   .equip li:nth-child(5) { --equip-fill: 96%; }
 
-  .news-lead { position: relative; }
-  .news-lead::after {
-    content: '';
-    position: absolute;
-    z-index: 3;
-    top: 0;
-    left: 0;
-    width: 5.5rem;
-    height: 2px;
-    background: var(--sand);
-    pointer-events: none;
-  }
-  .news-lead::before {
-    content: 'FEATURED / HTIT NEWSROOM';
-    position: absolute;
-    z-index: 2;
-    top: 1rem;
-    left: 1rem;
-    padding: 0.4rem 0.55rem;
-    color: #fff;
-    background: rgba(4, 23, 58, 0.76);
-    border: 1px solid rgba(255,255,255,0.28);
-    font: 700 0.64rem/1 var(--font-body);
-    letter-spacing: 0.12em;
-  }
   @media (max-width: 760px) {
     .equip__bar { left: 5.5rem; }
   }

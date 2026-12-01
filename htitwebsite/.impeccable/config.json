@@ -1,1 +1,17 @@
-﻿{ "buildPath": "comp" }
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/views/About.astro"
+        ],
+        "createdAt": "2026-12-01T15:44:57.670Z",
+        "reason": "assistant triage: L1082 is .commit::after, a full-width 10px hatched strip along the bottom edge of an unrounded band, not a side bar on a rounded box"
+      }
+    ]
+  }
+}
