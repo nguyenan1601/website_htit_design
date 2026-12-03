@@ -86,6 +86,14 @@ out.about = await page.evaluate((sections) => ({
   sections: Object.fromEntries(sections.map((id) => [id, !!document.getElementById(id)])),
   obsolete: document.querySelectorAll('[data-dossier], [data-ds-jump], [data-ds-next]').length,
 }), aboutSections);
+const aboutContractErrors = [];
+if (!out.about.archive) aboutContractErrors.push('about: missing [data-about-archive]');
+if (!out.about.opening) aboutContractErrors.push('about: missing [data-about-opening]');
+for (const [id, present] of Object.entries(out.about.sections)) {
+  if (!present) aboutContractErrors.push(`about: missing #${id}`);
+}
+if (out.about.obsolete) aboutContractErrors.push(`about: found ${out.about.obsolete} obsolete About selector element(s)`);
+errors.push(...aboutContractErrors);
 
 // --- post toc + reading progress
 await go('/thu-moi-bay-to-quan-tam-goi-cung-cap-dich-vu-bao-hiem-cho-hoat-dong-cua-htit-nam-2027/');
@@ -96,3 +104,4 @@ out.post = { tocLinks, progress };
 out.errors = errors.slice(0, 20);
 console.log(JSON.stringify(out, null, 2));
 await browser.close();
+if (aboutContractErrors.length) process.exitCode = 1;
