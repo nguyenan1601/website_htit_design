@@ -1,22 +1,22 @@
 ---
 import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { contact, routes, type Lang } from '../i18n/ui';
-import { about, figures, orgChart } from '../i18n/content';
+import { about, equipment, figures, orgChart } from '../i18n/content';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const a = about[lang];
+const eq = equipment[lang];
+const dwtVal = lang === 'vi' ? figures.dwt.value : figures.dwt.valueEn;
 const leadTitle = lang === 'vi' ? ['Tổng Giám đốc', 'Phó Tổng Giám đốc'] : ['Chief Executive Officer', 'Deputy CEO'];
 const tabShort = lang === 'vi' ? ['Giới thiệu', 'Tầm nhìn', 'Bộ máy'] : ['About', 'Vision', 'Structure'];
 const pledge =
   lang === 'vi'
     ? {
-        eyebrow: 'Cam kết của HTIT',
         call: 'Hotline khai thác',
         items: [
           ['An toàn', 'Quy chuẩn HSSE cho mọi ca làm hàng, trên cầu bến và trong bãi.'],
@@ -25,7 +25,6 @@ const pledge =
         ],
       }
     : {
-        eyebrow: 'Our commitment',
         call: 'Operations hotline',
         items: [
           ['Safe', 'HSSE standards on every shift, on the quay and across the yard.'],
@@ -43,20 +42,390 @@ const divArea: Record<string, Record<Lang, string>> = {
 const figs = [
   { k: 'area', v: figures.area.value, u: 'ha' },
   { k: 'quay', v: figures.quay.value, u: 'm' },
-  { k: 'dwt', v: lang === 'vi' ? figures.dwt.value : figures.dwt.valueEn, u: 'DWT' },
+  { k: 'dwt', v: dwtVal, u: 'DWT' },
   { k: 'barge', v: figures.barge.value, u: 'm' },
 ] as const;
+
+/* ---------------------------------------------------------------- dossier stage
+   Wheel-by-wheel scene stepping like the HTOS landing showcase, but drawn in
+   HTIT's own instrument language: full-bleed night, condensed signage type,
+   survey annotations, a numbered edge index and a sand scan line. */
+interface Note {
+  x: string;
+  y: string;
+  label: string;
+}
+interface Scene {
+  img: string;
+  pos: string;
+  mood?: 'warm';
+  short: string;
+  t1: string;
+  t2?: string;
+  lead: string;
+  readout: [string, string][];
+  notes: Note[];
+  cta?: { label: string; href: string };
+}
+
+const stageCopy =
+  lang === 'vi'
+    ? {
+        label: 'Hồ sơ cảng HTIT',
+        rail: 'Hồ sơ cảng',
+        index: 'Cảnh hồ sơ',
+        scroll: 'Cuộn để khám phá',
+        more: 'Cuộn tiếp để đọc hồ sơ',
+        prev: 'Cảnh trước',
+        next: 'Cảnh sau',
+      }
+    : {
+        label: 'HTIT terminal dossier',
+        rail: 'Terminal dossier',
+        index: 'Dossier scenes',
+        scroll: 'Scroll to explore',
+        more: 'Keep scrolling for the full profile',
+        prev: 'Previous scene',
+        next: 'Next scene',
+      };
+
+const scenes: Scene[] =
+  lang === 'vi'
+    ? [
+        {
+          img: '/images/banner-slider2.jpg',
+          pos: '50% 42%',
+          short: 'Hồ sơ',
+          t1: 'Cảng Quốc tế TIL',
+          t2: 'Cảng Hải Phòng',
+          lead: 'Liên doanh giữa Cảng Hải Phòng và TIL (MSC) — cảng nước sâu tại Lạch Huyện, cửa ngõ xuất nhập khẩu miền Bắc.',
+          readout: [
+            ['Liên doanh', 'Cảng Hải Phòng × TIL'],
+            ['Bến khai thác', '3 & 4 · Lạch Huyện'],
+            ['Cầu bến', `${figures.quay.value} m`],
+          ],
+          notes: [
+            { x: '62%', y: '26%', label: 'Cẩu bờ STS' },
+            { x: '76%', y: '40%', label: 'Tàu container' },
+          ],
+          cta: { label: 'Đọc hồ sơ công ty', href: '#gioi-thieu' },
+        },
+        {
+          img: '/images/banner-slider1.jpg',
+          pos: '50% 50%',
+          short: 'Quy mô',
+          t1: '750 m cầu bến',
+          t2: '47 ha · 165.000 DWT',
+          lead: 'Hai bến container nước sâu tiếp nhận tàu 165.000 DWT, bến sà lan 150 m và bãi hàng 47 ha.',
+          readout: [
+            [a.figureLabels.quay, `${figures.quay.value} m`],
+            [a.figureLabels.barge, `${figures.barge.value} m`],
+            [a.figureLabels.dwt, `${dwtVal} DWT`],
+          ],
+          notes: [
+            { x: '64%', y: '23%', label: 'Bãi container' },
+            { x: '52%', y: '38%', label: 'Cầu bến' },
+          ],
+        },
+        {
+          img: '/images/dich-vu-cong.jpg',
+          pos: '50% 40%',
+          short: 'Thiết bị',
+          t1: '06 STS',
+          t2: '24 E-RTG',
+          lead: 'Cẩu bờ STS, cẩu khung bánh lốp chạy điện, xe đầu kéo nội bộ và thiết bị nâng hạ đồng bộ.',
+          readout: [
+            [eq[0].name, eq[0].qty],
+            [eq[2].name, eq[2].qty],
+            [eq[4].name, eq[4].qty],
+          ],
+          notes: [
+            { x: '64%', y: '24%', label: 'Mitsui STS-01' },
+            { x: '74%', y: '42%', label: 'Xe đầu kéo' },
+          ],
+        },
+        {
+          img: '/images/laidattau.jpg',
+          pos: '50% 46%',
+          short: 'Cột mốc',
+          t1: '2024 → 2025',
+          t2: 'Cột mốc hình thành',
+          lead: 'Từ giấy chứng nhận đăng ký đầu tư đến chuyến tàu thương mại đầu tiên và lễ khánh thành bến 3 & 4.',
+          readout: [
+            ['GCN đầu tư', a.milestones[0].date],
+            ['Tàu đầu tiên', a.milestones[2].date],
+            ['Khánh thành', a.milestones[3].date],
+          ],
+          notes: [
+            { x: '60%', y: '20%', label: 'MSC UTMOST' },
+            { x: '74%', y: '34%', label: 'Bến 3 & 4' },
+          ],
+        },
+        {
+          img: '/images/daochuyencontainer.jpg',
+          pos: '50% 46%',
+          mood: 'warm',
+          short: 'Tầm nhìn',
+          t1: 'Tập trung toàn cầu',
+          t2: 'thấu hiểu địa phương',
+          lead: 'Điểm đến logistics hàng đầu khu vực, khẳng định vị thế trên bản đồ cảng biển quốc tế bằng phát triển bền vững.',
+          readout: [
+            ['Sứ mệnh', 'Toàn cầu · Địa phương'],
+            ['Giá trị', 'Khát vọng · Minh bạch · Xuất sắc'],
+          ],
+          notes: [{ x: '66%', y: '24%', label: 'Chuẩn khai thác toàn cầu' }],
+        },
+        {
+          img: '/images/docontainer.jpg',
+          pos: '50% 50%',
+          short: 'Cửa ngõ',
+          t1: 'Lạch Huyện',
+          t2: 'Cát Hải · Hải Phòng',
+          lead: 'Bến 3 & 4 Cảng nước sâu Lạch Huyện — cửa ngõ xuất nhập khẩu hàng hóa miền Bắc, kết nối Hà Nội và Quảng Ninh.',
+          readout: [
+            ['Vị trí', 'Cát Hải · Hải Phòng'],
+            ['Hotline', contact.hotlineOps.display],
+            ['Kết nối', 'Hà Nội · Quảng Ninh'],
+          ],
+          notes: [
+            { x: '62%', y: '22%', label: 'Luồng tàu nước sâu' },
+            { x: '74%', y: '38%', label: 'Bến 3 & 4' },
+          ],
+          cta: { label: 'Liên hệ HTIT', href: routes.contact[lang] },
+        },
+      ]
+    : [
+        {
+          img: '/images/banner-slider2.jpg',
+          pos: '50% 42%',
+          short: 'Dossier',
+          t1: 'TIL International Port',
+          t2: 'of Hai Phong',
+          lead: 'A joint venture between Port of Hai Phong and TIL (MSC) — a deep-sea terminal at Lach Huyen, the North’s trade gateway.',
+          readout: [
+            ['Joint venture', 'Port of Hai Phong × TIL'],
+            ['Berths', '3 & 4 · Lach Huyen'],
+            ['Main berth', `${figures.quay.value} m`],
+          ],
+          notes: [
+            { x: '62%', y: '26%', label: 'STS cranes' },
+            { x: '76%', y: '40%', label: 'Container vessel' },
+          ],
+          cta: { label: 'Read the full profile', href: '#gioi-thieu' },
+        },
+        {
+          img: '/images/banner-slider1.jpg',
+          pos: '50% 50%',
+          short: 'Scale',
+          t1: '750 m of berth',
+          t2: '47 ha · 165,000 DWT',
+          lead: 'Two deep-sea berths receiving 165,000 DWT vessels, a 150 m barge berth and 47 ha of container yard.',
+          readout: [
+            [a.figureLabels.quay, `${figures.quay.value} m`],
+            [a.figureLabels.barge, `${figures.barge.value} m`],
+            [a.figureLabels.dwt, `${dwtVal} DWT`],
+          ],
+          notes: [
+            { x: '64%', y: '23%', label: 'Container yard' },
+            { x: '52%', y: '38%', label: 'Main berth' },
+          ],
+        },
+        {
+          img: '/images/dich-vu-cong.jpg',
+          pos: '50% 40%',
+          short: 'Fleet',
+          t1: '06 STS',
+          t2: '24 E-RTG',
+          lead: 'Ship-to-shore cranes, electric rubber-tyred gantries, internal trucks and a full handling fleet.',
+          readout: [
+            [eq[0].name, eq[0].qty],
+            [eq[2].name, eq[2].qty],
+            [eq[4].name, eq[4].qty],
+          ],
+          notes: [
+            { x: '64%', y: '24%', label: 'Mitsui STS-01' },
+            { x: '74%', y: '42%', label: 'Terminal trucks' },
+          ],
+        },
+        {
+          img: '/images/laidattau.jpg',
+          pos: '50% 46%',
+          short: 'Milestones',
+          t1: '2024 → 2025',
+          t2: 'From JV to first call',
+          lead: 'From the investment licence to the first commercial vessel call and the inauguration of berths 3 & 4.',
+          readout: [
+            ['Investment licence', a.milestones[0].date],
+            ['First vessel', a.milestones[2].date],
+            ['Inauguration', a.milestones[3].date],
+          ],
+          notes: [
+            { x: '60%', y: '20%', label: 'MSC UTMOST' },
+            { x: '74%', y: '34%', label: 'Berths 3 & 4' },
+          ],
+        },
+        {
+          img: '/images/daochuyencontainer.jpg',
+          pos: '50% 46%',
+          mood: 'warm',
+          short: 'Vision',
+          t1: 'Global focus',
+          t2: 'local insight',
+          lead: 'A leading regional logistics destination, securing its place on the global port map through sustainable growth.',
+          readout: [
+            ['Mission', 'Global · Local'],
+            ['Values', 'Aspiration · Transparency · Excellence'],
+          ],
+          notes: [{ x: '66%', y: '24%', label: 'Global operating standard' }],
+        },
+        {
+          img: '/images/docontainer.jpg',
+          pos: '50% 50%',
+          short: 'Gateway',
+          t1: 'Lach Huyen',
+          t2: 'Cat Hai · Hai Phong',
+          lead: 'Berths 3 & 4 at Lach Huyen deep-sea port — the North’s cargo gateway, linked to Ha Noi and Quang Ninh.',
+          readout: [
+            ['Location', 'Cat Hai · Hai Phong'],
+            ['Hotline', contact.hotlineOps.display],
+            ['Connectivity', 'Ha Noi · Quang Ninh'],
+          ],
+          notes: [
+            { x: '62%', y: '22%', label: 'Deep-sea fairway' },
+            { x: '74%', y: '38%', label: 'Berths 3 & 4' },
+          ],
+          cta: { label: 'Contact HTIT', href: routes.contact[lang] },
+        },
+      ];
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const total = pad2(scenes.length);
 ---
 
-<Base lang={lang} title={a.title} altHref={routes.about[lang === 'vi' ? 'en' : 'vi']} description={a.profile[0]}>
-  <PageHero lang={lang} title={a.title} lead={a.profileHeadline} image="/images/banner-slider1.jpg" crumbs={[{ label: a.title }]} />
+<Base
+  lang={lang}
+  title={a.title}
+  altHref={routes.about[lang === 'vi' ? 'en' : 'vi']}
+  description={a.profile[0]}
+  transparentHeader={true}
+>
+  <link slot="head" rel="preload" as="image" href="/images/banner-slider2.jpg" />
+
+  <h1 class="sr-only">{a.title}</h1>
+
+  <!-- ================================================================
+       DOSSIER STAGE — one wheel notch, one scene. HTIT's instrument
+       language over the HTOS-style scene transition.
+       ================================================================ -->
+  <section
+    class="ds-stage"
+    id="top"
+    data-hero
+    data-dossier-stage
+    data-dossier
+    data-header-hold
+    data-rail={stageCopy.rail}
+    data-hint={stageCopy.scroll}
+    data-more={stageCopy.more}
+    aria-label={stageCopy.label}
+  >
+    <div class="ds-scenes" aria-hidden="true">
+      {
+        scenes.map((sc, i) => (
+          <div class:list={['ds-scene', i === 0 && 'on init', sc.mood === 'warm' && 'is-warm']} data-ds-scene={i}>
+            <div class="ds-media" style={`background-image:url('${sc.img}'); background-position:${sc.pos};`} />
+            {sc.notes.map((n, ni) => (
+              <span class="ds-note" style={`--x:${n.x}; --y:${n.y}; --p:${ni}`}>
+                <i />
+                <b>{n.label}</b>
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <div class="ds-veil" aria-hidden="true" />
+    <span class="ds-scanline" aria-hidden="true" />
+
+    <div class="ds-copy">
+      <div class="wrap">
+        {
+          scenes.map((sc, i) => (
+            <div class="ds-block" data-ds-block={i} hidden={i !== 0}>
+              <p class="ds-title">
+                <span>{sc.t1}</span>
+                {sc.t2 && <em>{sc.t2}</em>}
+              </p>
+              <p class="ds-lead">{sc.lead}</p>
+              <dl class="ds-readout">
+                {sc.readout.map(([k, v]) => (
+                  <div>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {sc.cta && (
+                <a class="btn btn--sand ds-cta" href={sc.cta.href}>
+                  {sc.cta.label}
+                  <Icon name="arrow" />
+                </a>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <nav class="ds-index" aria-label={stageCopy.index}>
+      <ol>
+        {
+          scenes.map((sc, i) => (
+            <li>
+              <button
+                type="button"
+                data-ds-jump={i}
+                aria-current={i === 0 ? 'step' : undefined}
+                aria-label={`${pad2(i + 1)} — ${sc.short}`}
+              >
+                <span class="ds-index-no">{pad2(i + 1)}</span>
+                <span class="ds-index-bar" aria-hidden="true" />
+                <span class="ds-index-lbl">{sc.short}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="ds-cue" aria-hidden="true">
+      <span class="ds-cue-line"><i /></span>
+      <span class="ds-cue-txt" data-ds-cue>{stageCopy.scroll}</span>
+    </div>
+
+    <div class="ds-foot">
+      <div class="wrap">
+        <div class="ds-foot-l">
+          <button type="button" class="ds-arrow ds-arrow--prev" data-ds-prev aria-label={stageCopy.prev}>
+            <Icon name="arrow" />
+          </button>
+          <button type="button" class="ds-arrow" data-ds-next aria-label={stageCopy.next}>
+            <Icon name="arrow" />
+          </button>
+          <p class="ds-count"><b data-ds-count>01</b><span>/ {total}</span></p>
+          <p class="ds-current" data-ds-current>{scenes[0].short}</p>
+        </div>
+        <span class="sr-only" aria-live="polite" data-ds-live />
+      </div>
+    </div>
+  </section>
 
   <nav class="subnav" aria-label={a.title}>
     <div class="wrap subnav__row">
       {
         ['gioi-thieu', 'tam-nhin', 'bo-may'].map((id, i) => (
-          <a href={`#${id}`} data-subnav={id}>
-            <span class="subnav__num">{String(i + 1).padStart(2, '0')}</span>
+          <a class="chip" href={`#${id}`} data-subnav={id}>
+            <span class="subnav__num">{pad2(i + 1)}</span>
             <span class="subnav__full">{a.tabs[i]}</span>
             <span class="subnav__short" aria-hidden="true">{tabShort[i]}</span>
           </a>
@@ -77,12 +446,13 @@ const figs = [
 
   <!-- milestones: a real sequence, drawn as one dated track held in the middle of the page;
        the milestone under the pointer (or keyboard focus) lifts while the others step back -->
-  <section class="milestones" aria-labelledby="ms-title" data-milestones>
+  <section class="milestones" id="hanh-trinh" aria-labelledby="ms-title" data-milestones data-rail={a.milestonesTitle}>
     <div class="milestones__pin">
       <div class="wrap milestones__head">
         <h2 id="ms-title">{a.milestonesTitle}</h2>
       </div>
       <div class="wrap milestones__track">
+        <span class="milestones__fill" aria-hidden="true"></span>
         <ol>
           {
             a.milestones.map((m) => (
@@ -115,7 +485,7 @@ const figs = [
               <div class="quay-rule" aria-hidden="true" />
               <dt>{a.figureLabels[f.k]}</dt>
               <dd class="figure-num">
-                {f.v}
+                <span data-count={f.v}>{f.v}</span>
                 <small>{f.u}</small>
               </dd>
             </div>
@@ -136,7 +506,7 @@ const figs = [
     </div>
   </section>
 
-  <section class="vm">
+  <section class="vm" id="su-menh" data-rail={a.visionLabel}>
     <div class="vm__img"><Img src="/images/about/img-about-company-bottom.jpg" alt="" sizes="(max-width: 900px) 100vw, 50vw" /></div>
     <div class="vm__text">
       <div>
@@ -176,7 +546,7 @@ const figs = [
             orgChart.divisions.map((d, i) => (
               <li class="org__div" tabindex="0">
                 <div class="org__div-head">
-                  <span class="org__div-code">D{String(i + 1).padStart(2, '0')}</span>
+                  <span class="org__div-code">D{pad2(i + 1)}</span>
                   <strong class="org__div-title">{d.head}</strong>
                   <span class="org__div-area">{divArea[d.head]?.[lang]}</span>
                   <span class="org__div-count">
@@ -206,7 +576,7 @@ const figs = [
   </section>
 
   <!-- gateway location -->
-  <section class="section section--night">
+  <section class="section section--night" id="vi-tri" data-rail={a.gatewayTitle}>
     <div class="wrap gw">
       <div>
         <h2>{a.gatewayTitle}</h2>
@@ -220,7 +590,7 @@ const figs = [
   </section>
 
   <!-- logistics -->
-  <section class="section">
+  <section class="section" id="logistics" data-rail={a.logisticsLabel}>
     <div class="wrap logi">
       <div class="logi__text">
         <h2>{a.logisticsHeadline}</h2>
@@ -235,10 +605,9 @@ const figs = [
     </div>
   </section>
 
-  <section class="commit" aria-labelledby="commit-title">
+  <section class="commit" id="cam-ket" aria-labelledby="commit-title" data-rail={a.commitment}>
     <div class="wrap commit__inner">
       <div class="commit__lead">
-        <span class="commit__eyebrow">{pledge.eyebrow}</span>
         <h2 id="commit-title">{a.commitment}</h2>
         <div class="commit__actions">
           <a class="btn btn--sand" href={routes.contact[lang]}>{a.support}<Icon name="arrow" /></a>
@@ -252,7 +621,7 @@ const figs = [
         {
           pledge.items.map(([k, d], i) => (
             <li>
-              <span class="commit__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="commit__num">{pad2(i + 1)}</span>
               <strong>{k}</strong>
               <p>{d}</p>
             </li>
@@ -264,7 +633,163 @@ const figs = [
 </Base>
 
 <script>
-  // mark the tab whose section holds the reading line (just under the sticky bars)
+  import { gsap, reducedMotion } from '../scripts/smooth';
+
+  /* ---------------------------------------------------------------- dossier stage */
+  const stage = document.querySelector<HTMLElement>('[data-dossier]');
+  if (stage) {
+    const scenes = [...stage.querySelectorAll<HTMLElement>('[data-ds-scene]')];
+    const blocks = [...stage.querySelectorAll<HTMLElement>('[data-ds-block]')];
+    const steps = [...stage.querySelectorAll<HTMLButtonElement>('[data-ds-jump]')];
+    const countEl = stage.querySelector<HTMLElement>('[data-ds-count]');
+    const currentEl = stage.querySelector<HTMLElement>('[data-ds-current]');
+    const cueEl = stage.querySelector<HTMLElement>('[data-ds-cue]');
+    const liveEl = stage.querySelector<HTMLElement>('[data-ds-live]');
+    const prevBtn = stage.querySelector<HTMLButtonElement>('[data-ds-prev]');
+    const nextBtn = stage.querySelector<HTMLButtonElement>('[data-ds-next]');    const hint = stage.dataset.hint ?? '';
+    const more = stage.dataset.more ?? '';
+    const total = scenes.length;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let sel = 0;
+    let stepTimer = 0;
+
+    const setScene = (n: number) => {
+      const next = ((n % total) + total) % total;
+      if (next === sel) return;
+      const prev = sel;
+      sel = next;
+      stage.dataset.sel = String(next);
+
+      scenes.forEach((s, i) => {
+        s.classList.toggle('on', i === next);
+        s.classList.toggle('was', i === prev);
+        if (i === next) s.classList.remove('init');
+      });
+      blocks.forEach((b, i) => (b.hidden = i !== next));
+      steps.forEach((b, i) => {
+        if (i === next) b.setAttribute('aria-current', 'step');
+        else b.removeAttribute('aria-current');
+      });
+
+      if (countEl) countEl.textContent = pad(next + 1);
+      if (currentEl) currentEl.textContent = steps[next]?.querySelector('.ds-index-lbl')?.textContent?.trim() ?? '';
+      if (cueEl) cueEl.textContent = next === total - 1 ? more : hint;
+      if (prevBtn) prevBtn.disabled = next === 0;
+      if (nextBtn) nextBtn.disabled = next === total - 1;
+      if (liveEl) {
+        const title = [...(blocks[next]?.querySelectorAll('.ds-title > *') ?? [])]
+          .map((el) => el.textContent?.trim())
+          .filter(Boolean)
+          .join(' — ');
+        liveEl.textContent = `${pad(next + 1)} / ${pad(total)} — ${title}`;
+      }
+
+      // re-arm the scan beam that rides the reveal edge
+      stage.classList.remove('is-stepping');
+      void stage.offsetWidth;
+      stage.classList.add('is-stepping');
+      window.clearTimeout(stepTimer);
+      stepTimer = window.setTimeout(() => stage.classList.remove('is-stepping'), 1200);
+    };
+
+    // edge index + arrows
+    if (prevBtn) prevBtn.disabled = true;
+    stage.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const jump = target.closest<HTMLButtonElement>('[data-ds-jump]');
+      if (jump) {
+        setScene(Number(jump.dataset.dsJump));
+        return;
+      }
+      if (target.closest('[data-ds-prev]')) setScene(sel - 1);
+      else if (target.closest('[data-ds-next]')) setScene(sel + 1);
+    });
+
+    // one wheel notch = one scene; the page only takes over at the first/last scene
+    let acc = 0;
+    let lockUntil = 0;
+    let lastWheel = 0;
+    let lastScrollAt = 0;
+    const heroActive = () => scrollY < 8 && matchMedia('(min-width: 861px)').matches;
+
+    addEventListener(
+      'scroll',
+      () => {
+        if (scrollY > 4) lastScrollAt = performance.now();
+      },
+      { passive: true },
+    );
+
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || !heroActive()) return;
+        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        const now = performance.now();
+        const gap = now - lastWheel;
+        lastWheel = now;
+        if (gap > 300) acc = 0;
+        if (now - lastScrollAt < 380) return;
+        const dir = e.deltaY > 0 ? 1 : -1;
+        const atEdge = (dir > 0 && sel >= total - 1) || (dir < 0 && sel <= 0);
+
+        if (now < lockUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (gap < 140) lockUntil = Math.max(lockUntil, now + 140);
+          return;
+        }
+        if (atEdge) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        acc += e.deltaY;
+        if (Math.abs(acc) < 26) return;
+        acc = 0;
+        lockUntil = now + (reducedMotion ? 220 : 900);
+        setScene(sel + dir);
+      },
+      { passive: false },
+    );
+
+    document.addEventListener('keydown', (e) => {
+      if (!heroActive() || e.altKey || e.ctrlKey || e.metaKey) return;
+      const tag = document.activeElement?.tagName ?? '';
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+      const fwd = e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'ArrowRight';
+      const back = e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'ArrowLeft';
+      if (!fwd && !back) return;
+      if ((fwd && sel >= total - 1) || (back && sel <= 0)) return;
+      e.preventDefault();
+      setScene(sel + (fwd ? 1 : -1));
+    });
+
+    // horizontal swipe steps scenes; vertical swipe scrolls the page as usual
+    let touchX = 0;
+    let touchY = 0;
+    stage.addEventListener(
+      'touchstart',
+      (e) => {
+        const t = e.changedTouches[0];
+        touchX = t.clientX;
+        touchY = t.clientY;
+      },
+      { passive: true },
+    );
+    stage.addEventListener(
+      'touchend',
+      (e) => {
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchX;
+        const dy = t.clientY - touchY;
+        if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        setScene(sel + (dx < 0 ? 1 : -1));
+      },
+      { passive: true },
+    );
+  }
+
+  /* ---------------------------------------------------------------- subnav spy */
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-subnav]')];
   const secs = links.map((l) => document.getElementById(l.dataset.subnav!)).filter(Boolean) as HTMLElement[];
   let current = '';
@@ -279,99 +804,623 @@ const figs = [
   let raf = 0;
   addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), spy()))), { passive: true });
   spy();
+
+  /* ---------------------------------------------------------------- milestone survey line */
+  const fill = document.querySelector<HTMLElement>('.milestones__fill');
+  const track = document.querySelector<HTMLElement>('.milestones__track');
+  if (fill && track) {
+    if (reducedMotion) fill.style.transform = 'scaleX(1)';
+    else
+      gsap.fromTo(
+        fill,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 58%', scrub: 0.4 },
+        },
+      );
+  }
 </script>
 
 <style>
-  /* section tabs: numbered, the one in view carries a sand underline. On phones all three sit
-     side by side with short labels, so nothing scrolls off the edge. */
+  /* ==========================================================================
+     DOSSIER STAGE — HTIT instrument language, HTOS-style scene stepping.
+     Full-bleed night, Big Shoulders signage type, survey annotations,
+     numbered edge index, sand scan line on every reveal.
+     ========================================================================== */
+  #top,
+  #gioi-thieu,
+  #hanh-trinh,
+  #tam-nhin,
+  #su-menh,
+  #bo-may,
+  #vi-tri,
+  #logistics,
+  #cam-ket {
+    scroll-margin-top: 68px;
+  }
+
+  .ds-stage {
+    position: relative;
+    height: 100svh;
+    min-height: 620px;
+    overflow: clip;
+    isolation: isolate;
+    background: var(--night);
+    color: #fff;
+  }
+  .ds-scenes {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .ds-scene {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+  .ds-scene.was {
+    visibility: visible;
+    z-index: 1;
+  }
+  .ds-scene.on {
+    visibility: visible;
+    z-index: 2;
+  }
+  .ds-scene.on:not(.init) {
+    animation: dsWipe 1.05s var(--ease-page) both;
+  }
+  .ds-media {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+    transform: scale(1.04);
+  }
+  .ds-scene.on .ds-media {
+    animation: dsDrift 7s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  }
+  .ds-scene.is-warm .ds-media {
+    filter: sepia(0.24) saturate(1.15) brightness(0.96);
+  }
+  .ds-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(4, 23, 58, 0.82) 0%,
+        rgba(4, 23, 58, 0.24) 22%,
+        rgba(4, 23, 58, 0.08) 40%,
+        rgba(4, 23, 58, 0.62) 68%,
+        rgba(4, 23, 58, 0.94) 86%,
+        var(--night) 100%
+      ),
+      linear-gradient(90deg, rgba(4, 23, 58, 0.9) 0%, rgba(4, 23, 58, 0.36) 46%, rgba(4, 23, 58, 0.04) 74%);
+  }
+
+  /* the sand hairline that rides the reveal edge */
+  .ds-scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 8;
+    height: 2px;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--sand) 18%, var(--sand) 82%, transparent);
+    box-shadow: 0 0 24px rgba(231, 207, 127, 0.55);
+  }
+  .ds-stage.is-stepping .ds-scanline {
+    animation: dsScan 1.05s var(--ease-page) both;
+  }
+
+  /* survey annotations */
+  .ds-note {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+  }
+  .ds-note i {
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--sand);
+    background: rgba(4, 23, 58, 0.5);
+  }
+  .ds-note b {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    padding: 4px 8px;
+    margin-left: 8px;
+    white-space: nowrap;
+    background: rgba(4, 23, 58, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .ds-scene.on .ds-note {
+    animation: dsNote 0.6s var(--ease-out) calc(0.55s + var(--p) * 0.14s) both;
+  }
+
+  /* copy block */
+  .ds-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(78px, 10.5vh, 108px);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .ds-copy .wrap {
+    pointer-events: none;
+  }
+  .ds-block {
+    max-width: min(760px, 56%);
+    pointer-events: auto;
+  }
+  .ds-block > * {
+    animation: dsRise 0.85s var(--ease-out) both;
+  }
+  .ds-block > :nth-child(1) {
+    animation-delay: 0.18s;
+  }
+  .ds-block > :nth-child(2) {
+    animation-delay: 0.27s;
+  }
+  .ds-block > :nth-child(3) {
+    animation-delay: 0.36s;
+  }
+  .ds-block > :nth-child(4) {
+    animation-delay: 0.45s;
+  }
+  .ds-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 4.9vw, 4.5rem);
+    line-height: 0.95;
+    letter-spacing: 0.004em;
+    text-wrap: balance;
+  }
+  .ds-title em {
+    display: block;
+    font-style: normal;
+    color: rgba(255, 255, 255, 0.46);
+  }
+  .ds-lead {
+    margin: 1.15rem 0 0;
+    max-width: 52ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .ds-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 0;
+    margin: 1.55rem 0 0;
+    padding-top: 0.95rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .ds-readout > div {
+    padding-right: 1.5rem;
+    margin-right: 1.5rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .ds-readout > div:last-child {
+    padding-right: 0;
+    margin-right: 0;
+    border-right: 0;
+  }
+  .ds-readout dt {
+    margin-bottom: 0.32rem;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+  .ds-readout dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.45rem;
+    line-height: 1;
+    color: #fff;
+  }
+  .ds-cta {
+    margin-top: 1.5rem;
+  }
+
+  /* numbered edge index */
+  .ds-index {
+    position: absolute;
+    right: clamp(16px, 3vw, 44px);
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 6;
+  }
+  .ds-index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+    justify-items: end;
+  }
+  .ds-index button {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.44rem 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 1px 8px rgba(4, 23, 58, 0.65);
+    transition: color 0.3s var(--ease);
+  }
+  .ds-index button:hover {
+    color: #fff;
+  }
+  .ds-index-no {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-index-bar {
+    width: 16px;
+    height: 1px;
+    background: currentColor;
+    transition:
+      width 0.35s var(--ease),
+      background-color 0.35s var(--ease);
+  }
+  .ds-index-lbl {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition:
+      max-width 0.4s var(--ease-out),
+      opacity 0.3s var(--ease);
+  }
+  .ds-index button:hover .ds-index-lbl,
+  .ds-index button[aria-current='step'] .ds-index-lbl {
+    max-width: 9rem;
+    opacity: 1;
+  }
+  .ds-index button[aria-current='step'] {
+    color: var(--sand);
+  }
+  .ds-index button[aria-current='step'] .ds-index-bar {
+    width: 30px;
+    background: var(--sand);
+  }
+
+  /* scroll cue: a survey line on the left edge */
+  .ds-cue {
+    position: absolute;
+    left: clamp(14px, 2vw, 26px);
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    pointer-events: none;
+  }
+  .ds-cue-line {
+    position: relative;
+    width: 1px;
+    height: 64px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .ds-cue-line i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 20px;
+    background: var(--sand);
+    animation: dsCue 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .ds-cue-txt {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 8px rgba(4, 23, 58, 0.7);
+  }
+
+  /* footer: arrows + counter, kept left so it never meets the contact bubble */
+  .ds-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    z-index: 7;
+  }
+  .ds-foot-l {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .ds-arrow {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius);
+    background: rgba(4, 23, 58, 0.3);
+    color: #fff;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .ds-arrow :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+  .ds-arrow--prev :global(svg) {
+    rotate: 180deg;
+  }
+  .ds-arrow:hover {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--night);
+  }
+  .ds-arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .ds-arrow:disabled:hover {
+    background: rgba(4, 23, 58, 0.3);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .ds-count {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin: 0 0 0 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-count b {
+    color: var(--sand);
+  }
+  .ds-count span {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.85rem;
+  }
+  .ds-current {
+    margin: 0 0 0 0.35rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  @keyframes dsWipe {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes dsDrift {
+    from {
+      transform: scale(1.06);
+    }
+    to {
+      transform: scale(1.005);
+    }
+  }
+  @keyframes dsScan {
+    0% {
+      transform: translateY(calc(100svh - 2px));
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+  }
+  @keyframes dsNote {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes dsRise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes dsCue {
+    0% {
+      transform: translateY(-20px);
+    }
+    60%,
+    100% {
+      transform: translateY(64px);
+    }
+  }
+
+  /* ---------- stage, small screens: the copy sits in flow, scenes stay pinned */
+  @media (max-width: 1100px) {
+    .ds-index,
+    .ds-cue {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .ds-stage {
+      height: auto;
+      min-height: 100svh;
+    }
+    .ds-veil {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(4, 23, 58, 0.72) 0%,
+          rgba(4, 23, 58, 0.2) 20%,
+          rgba(4, 23, 58, 0.44) 40%,
+          rgba(4, 23, 58, 0.88) 56%,
+          var(--night) 70%,
+          var(--night) 100%
+        ),
+        linear-gradient(90deg, rgba(4, 23, 58, 0.55), rgba(4, 23, 58, 0.06));
+    }
+    .ds-copy {
+      position: relative;
+      inset: auto;
+      display: grid;
+      align-content: end;
+      min-height: 100svh;
+      padding: 0 0 104px;
+    }
+    .ds-block {
+      max-width: 100%;
+    }
+    .ds-note {
+      display: none;
+    }
+    .ds-title {
+      font-size: clamp(2.3rem, 8.6vw, 3.1rem);
+    }
+    .ds-lead {
+      font-size: 0.95rem;
+    }
+    .ds-readout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1rem;
+    }
+    .ds-readout > div {
+      padding-right: 0;
+      margin-right: 0;
+      border-right: 0;
+    }
+    .ds-current {
+      display: none;
+    }
+    .ds-foot {
+      bottom: 22px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-scene.on:not(.init),
+    .ds-scene.on .ds-media,
+    .ds-scene.on .ds-note,
+    .ds-block > *,
+    .ds-stage.is-stepping .ds-scanline,
+    .ds-cue-line i {
+      animation: none !important;
+    }
+    .ds-scene.on .ds-note {
+      opacity: 1;
+    }
+  }
+
+  /* ---------------------------------------------------------------- section tabs */
   .subnav {
     position: sticky;
     top: var(--header-h);
     z-index: 40;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
+    background: var(--paper);
     border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px -30px rgba(4, 23, 58, 0.4);
   }
   .subnav__row {
     display: flex;
     gap: 0.5rem;
+    padding-block: 0.75rem;
+    overflow-x: auto;
   }
   .subnav a {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
+    flex: none;
     gap: 0.55rem;
-    padding: 1rem 1.1rem;
-    white-space: nowrap;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--steel);
-    transition: color 0.25s var(--ease);
-  }
-  .subnav a::after {
-    content: '';
-    position: absolute;
-    left: 1.1rem;
-    right: 1.1rem;
-    bottom: -1px;
-    height: 3px;
-    border-radius: 3px 3px 0 0;
-    background: var(--sand-deep);
-    transform: scaleX(0);
-    transition: transform 0.35s var(--ease);
+    padding-inline: 1rem;
+    font-size: 0.92rem;
   }
   .subnav__num {
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 800;
     letter-spacing: 0.08em;
-    color: var(--sand-deep);
+    color: var(--blue-strong);
+  }
+  .subnav a[aria-current='location'] .subnav__num {
+    color: var(--sand);
   }
   .subnav__short {
     display: none;
-  }
-  .subnav a:hover,
-  .subnav a[aria-current] {
-    color: var(--night);
-  }
-  .subnav a:hover::after {
-    transform: scaleX(0.5);
-  }
-  .subnav a[aria-current]::after {
-    transform: scaleX(1);
   }
   @media (max-width: 760px) {
     .subnav__row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0;
-      padding-inline: 0;
+      gap: 0.4rem;
+      padding-block: 0.6rem;
     }
     .subnav a {
       flex-direction: column;
-      align-items: center;
       gap: 0.15rem;
-      padding: 0.6rem 0.25rem 0.7rem;
-      font-size: 0.9rem;
-    }
-    .subnav a::after {
-      left: 18%;
-      right: 18%;
-    }
-    .subnav a + a {
-      border-left: 1px solid var(--line);
+      padding: 0.45rem 0.25rem;
+      font-size: 0.86rem;
+      line-height: 1.2;
     }
     .subnav__full {
       display: none;
     }
     .subnav__short {
       display: block;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .subnav a,
-    .subnav a::after {
-      transition: none;
     }
   }
 
@@ -385,13 +1434,16 @@ const figs = [
   .profile h2 {
     font-size: var(--step-5);
   }
+  .profile__body {
+    max-width: 58ch;
+  }
   .profile__body p {
     color: #33435a;
   }
   .profile__body p:first-child {
     font-size: 1.2rem;
-    color: var(--ink);
     font-weight: 500;
+    color: var(--ink);
   }
   @media (max-width: 860px) {
     .profile {
@@ -414,6 +1466,18 @@ const figs = [
   }
   .milestones__track {
     position: relative;
+  }
+  .milestones__fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    height: 2px;
+    background: linear-gradient(90deg, var(--sand-deep), var(--sand));
+    box-shadow: 0 0 14px rgba(231, 207, 127, 0.6);
+    transform: scaleX(0);
+    transform-origin: left;
   }
   .milestones ol {
     list-style: none;
@@ -473,7 +1537,9 @@ const figs = [
   }
   .ms:is(:hover, :focus-visible)::before {
     background: var(--sand);
-    box-shadow: 0 0 0 6px rgba(231, 207, 127, 0.18), 0 0 18px rgba(231, 207, 127, 0.7);
+    box-shadow:
+      0 0 0 6px rgba(231, 207, 127, 0.18),
+      0 0 18px rgba(231, 207, 127, 0.7);
     transform: translateY(10px) scale(1.15);
   }
   .ms:is(:hover, :focus-visible)::after {
@@ -506,7 +1572,9 @@ const figs = [
     transition: box-shadow 0.45s var(--ease);
   }
   .ms:is(:hover, :focus-visible) .ms__img {
-    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(231, 207, 127, 0.5);
+    box-shadow:
+      0 24px 48px -20px rgba(0, 0, 0, 0.75),
+      0 0 0 1px rgba(231, 207, 127, 0.5);
   }
   .ms:is(:hover, :focus-visible) .ms__img img {
     transform: scale(1.05);
@@ -517,6 +1585,9 @@ const figs = [
   }
   /* narrower screens: the track turns vertical, one milestone under the other */
   @media (max-width: 900px) {
+    .milestones__fill {
+      display: none;
+    }
     .milestones ol {
       grid-template-columns: minmax(0, 1fr);
       gap: 2.5rem;
@@ -700,7 +1771,7 @@ const figs = [
   .org__exec-role {
     display: block;
     margin-bottom: 0.3rem;
-    font: 600 0.66rem/1.2 var(--font-body);
+    font: 600 0.7rem/1.2 var(--font-body);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: rgba(231, 207, 127, 0.85);
@@ -799,7 +1870,6 @@ const figs = [
     position: relative;
     padding-bottom: 1.15rem;
     border: 1px solid rgba(255, 255, 255, 0.09);
-    border-top: 2px solid rgba(231, 207, 127, 0.65);
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.035);
     outline: none;
@@ -852,13 +1922,13 @@ const figs = [
   }
   .org__div-code {
     grid-area: code;
-    font: 700 0.62rem/1 var(--font-body);
+    font: 700 0.7rem/1 var(--font-body);
     letter-spacing: 0.16em;
     color: rgba(231, 207, 127, 0.75);
   }
   .org__div-count {
     grid-area: count;
-    font: 600 0.62rem/1 var(--font-body);
+    font: 600 0.7rem/1 var(--font-body);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.45);
@@ -941,7 +2011,6 @@ const figs = [
   .org__div:is(:hover, :focus-visible) {
     background: rgba(255, 255, 255, 0.075);
     border-color: rgba(231, 207, 127, 0.45);
-    border-top-color: var(--sand);
     box-shadow:
       0 24px 44px -26px rgba(0, 0, 0, 0.85),
       0 0 0 1px rgba(231, 207, 127, 0.2);
@@ -1095,23 +2164,8 @@ const figs = [
     align-items: center;
     padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4rem, 6.5vw, 6rem);
   }
-  .commit__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font: 700 0.75rem/1 var(--font-body);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba(4, 23, 58, 0.7);
-  }
-  .commit__eyebrow::before {
-    content: '';
-    width: 2rem;
-    height: 2px;
-    background: var(--night);
-  }
   .commit h2 {
-    margin: 1rem 0 0;
+    margin: 0;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(2.6rem, 1.6rem + 3.4vw, 4.25rem);
@@ -1191,7 +2245,7 @@ const figs = [
     padding-top: 0.45rem;
     font: 700 0.8rem/1 var(--font-body);
     letter-spacing: 0.12em;
-    color: rgba(4, 23, 58, 0.55);
+    color: rgba(4, 23, 58, 0.7);
   }
   .commit__list strong {
     grid-area: word;
@@ -1219,4 +2273,3 @@ const figs = [
     }
   }
 </style>
-

@@ -1,5 +1,6 @@
 ---
 import Img from './Img.astro';
+import Icon from './Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
 interface Props {
   lang: Lang;
@@ -7,22 +8,58 @@ interface Props {
   lead?: string;
   image?: string;
   crumbs?: { label: string; href?: string }[];
+  /** Short, factual read-outs printed under the lead: service count, update date, operator. */
+  meta?: string[];
+  /** Photo credit line printed small over the bottom-right of the frame. */
+  caption?: string;
 }
-const { lang, title, lead, image = '/images/banner-slider2.jpg', crumbs = [] } = Astro.props;
+const { lang, title, lead, image = '/images/banner-slider2.jpg', crumbs = [], meta = [], caption } = Astro.props;
 const s = t(lang);
+const cue = lang === 'vi' ? 'Cuộn để xem hồ sơ' : 'Scroll the dossier';
 ---
 
-<section class="page-hero">
+<section class="page-hero" data-hero aria-labelledby="page-title">
   <div class="page-hero__img" data-parallax>
     <Img src={image} alt="" loading="eager" fetchpriority="high" sizes="100vw" />
   </div>
-  <div class="wrap">
-    <ol class="crumbs" aria-label={lang === 'vi' ? 'Đường dẫn' : 'Breadcrumb'}>
-      <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
-      {crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
-    </ol>
-    <h1>{title}</h1>
-    {lead && <p>{lead}</p>}
-    <slot />
+  <div class="page-hero__scan" aria-hidden="true"></div>
+  <div class="page-hero__wire" aria-hidden="true">
+    <span class="page-hero__cross page-hero__cross--tl"></span>
+    <span class="page-hero__cross page-hero__cross--br"></span>
+    <span class="page-hero__ruler"></span>
   </div>
+
+  <div class="wrap page-hero__inner">
+    <div class="page-hero__copy">
+      <ol class="crumbs" aria-label={lang === 'vi' ? 'Đường dẫn' : 'Breadcrumb'}>
+        <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+        {crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
+      </ol>
+      <h1 id="page-title">{title}</h1>
+      {lead && <p class="page-hero__lead">{lead}</p>}
+      <slot />
+      {
+        meta.length > 0 && (
+          <ul class="page-hero__meta" aria-label={lang === 'vi' ? 'Thông tin nhanh' : 'At a glance'}>
+            {meta.map((m) => (
+              <li>{m}</li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    <div class="page-hero__side">
+      <div class="page-hero__stamp" aria-hidden="true">
+        <span>HTIT / TERMINAL</span>
+        <strong>{lang === 'vi' ? 'LẠCH HUYỆN' : 'LACH HUYEN'}</strong>
+        <small>20°47′ N · 106°53′ E</small>
+      </div>
+      <button class="page-hero__cue" type="button" data-scroll-cue>
+        <span>{cue}</span>
+        <span class="page-hero__cue-track" aria-hidden="true"><Icon name="chevron" /></span>
+      </button>
+    </div>
+  </div>
+  {caption && <p class="page-hero__caption">{caption}</p>}
 </section>

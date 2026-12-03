@@ -31,13 +31,20 @@ const next = services[(idx + 1) % services.length];
     title={service.title[lang]}
     image={service.image}
     crumbs={[{ label: sp.title, href: routes.services[lang] }, { label: s.groups[service.group as keyof typeof s.groups] }]}
+    meta={[
+      `${String(idx + 1).padStart(2, '0')} / ${String(services.length).padStart(2, '0')} ${lang === 'vi' ? 'dịch vụ' : 'services'}`,
+      s.groups[service.group as keyof typeof s.groups],
+      `${lang === 'vi' ? 'Hotline khai thác' : 'Operations hotline'} ${contact.hotlineOps.display}`,
+    ]}
   />
 
   <section class="section">
     <div class="wrap detail">
       <article class="detail__main">
         <figure class="detail__img">
-          <Img src={service.image} alt={service.title[lang]} loading="eager" sizes="(max-width: 900px) 100vw, 66vw" />
+          <div class="detail__frame" data-parallax="media">
+            <Img src={service.image} alt={service.title[lang]} loading="eager" sizes="(max-width: 900px) 100vw, 66vw" />
+          </div>
         </figure>
         <h2>{sp.description}</h2>
         <div class="detail__text">
@@ -60,9 +67,12 @@ const next = services[(idx + 1) % services.length];
                 <ul>
                   {services
                     .filter((x) => x.group === g)
-                    .map((x) => (
+                    .map((x, i) => (
                       <li>
                         <a href={serviceUrl(x, lang)} aria-current={x === service ? 'page' : undefined}>
+                          <span class="side-num" aria-hidden="true">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
                           {x.title[lang]}
                         </a>
                       </li>
@@ -101,10 +111,15 @@ const next = services[(idx + 1) % services.length];
     align-items: start;
   }
   .detail__img {
-    margin: 0 0 2.5rem;
-    border-radius: var(--radius);
+    margin: 0 0 3rem;
     overflow: hidden;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 8.5;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .detail__frame {
+    width: 100%;
+    height: 100%;
   }
   .detail__img img {
     width: 100%;
@@ -112,16 +127,23 @@ const next = services[(idx + 1) % services.length];
     object-fit: cover;
   }
   .detail__main h2 {
-    font-size: var(--step-4);
     margin-bottom: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--step-4);
   }
   .detail__text {
     max-width: 68ch;
   }
   .detail__text p {
-    font-size: 1.08rem;
-    line-height: 1.75;
+    font-size: 1.06rem;
+    line-height: 1.8;
     color: #2a3a52;
+  }
+  .detail__text p:first-child {
+    color: var(--ink);
+    font-size: 1.16rem;
+    font-weight: 500;
   }
   .next {
     display: grid;
@@ -178,7 +200,10 @@ const next = services[(idx + 1) % services.length];
   .side-help {
     padding: 1.4rem;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 8px;
+  }
+  .detail__side nav {
+    background: var(--fog);
   }
   .side-group + .side-group {
     margin-top: 1rem;
@@ -196,21 +221,40 @@ const next = services[(idx + 1) % services.length];
     padding: 0;
   }
   .side-group a {
-    display: block;
-    padding: 0.35rem 0 0.35rem 0.75rem;
-    border-left: 2px solid var(--line);
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.42rem 0.55rem;
+    border-radius: 4px;
     text-decoration: none;
     font-size: 0.95rem;
     line-height: 1.35;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+  .side-num {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--steel);
+    font-variant-numeric: tabular-nums;
   }
   .side-group a:hover {
+    background: var(--paper);
     color: var(--blue-strong);
-    border-left-color: var(--blue);
   }
   .side-group a[aria-current='page'] {
-    border-left-color: var(--sand-deep);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px rgba(231, 207, 127, 0.6);
     font-weight: 700;
     color: var(--night);
+  }
+  .side-group a[aria-current='page'] .side-num {
+    color: var(--sand-deep);
   }
   .side-help {
     background: var(--night);
@@ -244,9 +288,13 @@ const next = services[(idx + 1) % services.length];
   }
 
   .cta {
-    background: var(--night);
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 56px 56px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 56px 56px,
+      radial-gradient(circle at 90% 0%, rgba(64, 106, 179, 0.35), transparent 45%),
+      var(--night);
     color: #fff;
-    border-top: 1px solid var(--line-dark);
+    border-top: 2px solid var(--sand);
   }
   .cta__inner {
     display: flex;

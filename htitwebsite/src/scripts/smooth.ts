@@ -13,7 +13,7 @@ export const getLenis = () => lenis;
 /** Smooth scrolling (Lenis) driven by GSAP's ticker so ScrollTrigger stays in sync. */
 export function initSmooth() {
   if (reducedMotion || lenis) return lenis;
-  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -88 } });
+  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis!.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -72,8 +72,6 @@ export function initReveals() {
   document.querySelectorAll<HTMLElement>('.site-footer .footer-top > *').forEach((el) => targets.push(el));
   if (!targets.length) return;
 
-  targets.forEach((el) => (el.dataset.reveal = ''));
-  // ponytail: uniform fade-rise + batch stagger via IntersectionObserver; switch to per-section GSAP timelines if choreographed scrub sequences are requested.
   const io = new IntersectionObserver(
     (entries) => {
       let batch = 0;
@@ -95,7 +93,13 @@ export function initReveals() {
     },
     { rootMargin: '0px 0px -32px 0px' },
   );
-  targets.forEach((el) => io.observe(el));
+  // Only elements below the first view are held back; content already on screen at boot
+  // must never blink out while the module initialises.
+  targets.forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight * 0.96) return;
+    el.dataset.reveal = '';
+    io.observe(el);
+  });
 }
 
 export { gsap, ScrollTrigger };

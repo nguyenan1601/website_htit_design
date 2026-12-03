@@ -27,8 +27,7 @@ for (const f of fr) {
     await page.evaluate((y) => window.scrollTo(0, y), +f.slice(1));
   } else {
     await page.evaluate((p) => {
-      const hero = document.querySelector('[data-hero]');
-      const max = hero ? hero.offsetHeight - innerHeight : document.body.scrollHeight - innerHeight;
+      const max = document.body.scrollHeight - innerHeight;
       window.scrollTo(0, max * p);
     }, +f);
   }

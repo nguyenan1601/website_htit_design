@@ -78,6 +78,15 @@ components:
     textColor: "{colors.paper}"
     rounded: "0px"
     padding: "1.5rem 1.5rem 1.4rem"
+motion:
+  ease-arrival: "cubic-bezier(0.16, 1, 0.3, 1)"
+  duration-feedback: "160ms"
+  duration-state: "280ms"
+  duration-layout: "520ms"
+  duration-authored: "900ms"
+  focal: "Gantry scan: the hero image settles from 1.075 and a sand beam crosses the frame while the copy rises"
+  supporting: "Surveyor rail, sticky journey dock, live search consoles, reading beam, scroll-filled milestone track"
+  rule: "Primed in the document head, released by the motion layer in the same task; content is visible without JavaScript after 2.6s."
 ---
 
 # Design System: HTIT
@@ -97,7 +106,11 @@ Rules:
 - The Reserved Night Rule. Night is reserved for the hero, the key-figures strip and the two capability sections (services, location).
 - The Flat At Rest Rule. Content surfaces have no shadow until hover or focus.
 - The Light Source Rule. Every shadow is warm-neutral navy, thrown downward; no coloured glows except the sand drop-shadow on a hovered icon.
-- (+1 more)
+- The Instrument Rail Rule. Routes with three or more sections carry a left surveyor rail: one tick per section, the active tick in sand, the label only on hover or focus. It appears after the hero, never over it.
+- The Live Index Rule. Every list longer than a screen carries a search console with a live count and a real empty state; filtering animates in place and never reorders without feedback.
+- The Reading Beam Rule. Article routes carry a 2px reading beam and a generated table of contents when the body has two or more headings.
+- The Journey Dock Rule. The services route reads as one container journey: four stages on a sticky track, with a container marker that follows the active stage.
+- (+2 more)
 Elevation:
 - Chrome raised: 0 6px 14px -4px rgba(4, 23, 58, 0.45)
 - Chrome hover: 0 10px 20px -5px rgba(4, 23, 58, 0.55)
@@ -111,4 +124,7 @@ Don't:
 - Don't put shadows on content surfaces at rest.
 - Don't set body copy in the display face.
 - Don't add decorative gradients outside the established ones: the night radial bloom, the sand chamfer face and the preloader's blue/gold radial.
+- Don't float a duplicate image over a card that already shows its own photo; one image per service.
+- Don't hold above-the-fold content hidden after paint; the hero is primed in the head and released by the motion layer, with a 2.6s no-script fallback.
+- Don't make the solid header 97% opaque; full night, so no hero title ghosts through the chrome.
 Full: .impeccable/design-full.md (read a section when you need its detail)

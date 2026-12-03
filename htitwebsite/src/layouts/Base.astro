@@ -58,6 +58,16 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
     <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#04173a" />
+    <script is:inline>
+      // Inner-page hero priming: hold the copy until the motion layer is ready, with a
+      // hard 2.6s release so a failed script can never leave the page unreadable.
+      (() => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const root = document.documentElement;
+        root.classList.add('motion-primed');
+        setTimeout(() => root.classList.remove('motion-primed'), 2600);
+      })();
+    </script>
     <meta name="google-site-verification" content="c50MMW4foXcFKqiazAvkZHIS0LC80JlSCOY_idLChu8" />
     <link rel="icon" type="image/png" href="/images/favicon.png" />
     <link rel="apple-touch-icon" href="/images/favicon.png" />
@@ -186,9 +196,11 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
     <FloatingContact lang={lang} />
     <script>
       import { initSmooth, initHeroParallax, initReveals } from '../scripts/smooth';
+      import { initRouteMotion } from '../scripts/route-motion';
       initSmooth();
       initHeroParallax();
       initReveals();
+      initRouteMotion();
     </script>
     <script is:inline>
       (() => {

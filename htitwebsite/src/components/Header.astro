@@ -140,22 +140,23 @@ const cur = (p: string) => (is(p) ? 'page' : undefined);
   const toggle = header.querySelector<HTMLButtonElement>('.menu-toggle')!;
   const menus = [...header.querySelectorAll<HTMLElement>('[data-menu]')];
   const transparent = header.dataset.transparent === 'true';
-  const hero = transparent ? document.querySelector<HTMLElement>('[data-hero]') : null;
 
-  if (hero) {
-    // ponytail: assumes fixed --header-h (72px); recreate observer on resize if header height ever becomes responsive.
-    new IntersectionObserver(
-      (entries) => {
-        header.dataset.solid = entries.at(-1)!.isIntersecting ? 'false' : 'true';
-      },
-      { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` },
-    ).observe(hero);
-  } else if (transparent) {
+  // The home hero runs taller than the header for more than a screen: waiting
+  // for it to leave the header band lets body copy scroll under (and collide
+  // with) the transparent bar. Go solid as soon as the page moves.
+  // Pages that hold a full-screen viewport (e.g. the About dossier stage) can mark
+  // that viewport with [data-header-hold]: the bar stays transparent until it is passed.
+  if (transparent) {
+    const hold = document.querySelector<HTMLElement>('[data-header-hold]');
     const setSolid = () => {
-      header.dataset.solid = window.scrollY > 40 ? 'true' : 'false';
+      const passed = hold
+        ? hold.getBoundingClientRect().bottom <= header.offsetHeight + 8
+        : window.scrollY > 24;
+      header.dataset.solid = passed ? 'true' : 'false';
     };
     setSolid();
     window.addEventListener('scroll', setSolid, { passive: true });
+    window.addEventListener('resize', setSolid);
   }
 
   const closeAll = (except?: HTMLElement) =>

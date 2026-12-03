@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import NewsCard from '../components/NewsCard.astro';
+import Icon from '../components/Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { postKind, postsFor } from '../lib/data';
+import { formatDate, postKind, postsFor } from '../lib/data';
 
 interface Props {
   lang: Lang;
@@ -17,15 +18,54 @@ const lead =
   lang === 'vi'
     ? 'Tin hoạt động, thông báo khách hàng và thư mời quan tâm của Cảng HTIT.'
     : 'Terminal news, customer notices and invitations for expression of interest from HTIT.';
+const latest = [...list].sort((a, b) => +new Date(b.date) - +new Date(a.date))[0];
 ---
 
 <Base lang={lang} title={title} altHref={routes.news[lang === 'vi' ? 'en' : 'vi']} description={lead}>
-  <PageHero lang={lang} title={title} lead={lead} image="/images/banner-slider2.jpg" crumbs={[{ label: s.nav.news }]} />
-  <section class="section">
+  <PageHero
+    lang={lang}
+    title={title}
+    lead={lead}
+    image="/images/banner-slider2.jpg"
+    crumbs={[{ label: s.nav.news }]}
+    meta={[
+      lang === 'vi' ? `${list.length} câu chuyện` : `${list.length} stories`,
+      latest ? `${lang === 'vi' ? 'Cập nhật' : 'Updated'} ${formatDate(latest.date, lang)}` : '',
+      lang === 'vi' ? 'Newsroom HTIT' : 'HTIT newsroom',
+    ].filter(Boolean)}
+  />
+  <section class="section news-index">
     <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="section-kicker">HTIT · Newsroom</p>
+          <h2>{lang === 'vi' ? 'Dòng tin từ cảng' : 'Stories from the terminal'}</h2>
+        </div>
+        <p>{lang === 'vi' ? 'Cập nhật vận hành, hoạt động cộng đồng và những thông tin quan trọng dành cho khách hàng.' : 'Operational updates, community stories and essential information for our customers.'}</p>
+      </div>
+
+      <div class="console news-console" data-console>
+        <label class="console__field" for="news-search">
+          <span class="sr-only">{lang === 'vi' ? 'Tìm tin tức' : 'Search news'}</span>
+          <Icon name="search" />
+          <input
+            id="news-search"
+            type="search"
+            autocomplete="off"
+            placeholder={lang === 'vi' ? 'Tìm theo tiêu đề, thông báo, thư mời…' : 'Search headlines, notices, invitations…'}
+            data-search
+          />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <span class="console__result" data-result role="status" aria-live="polite">
+          <strong>{list.length}</strong>
+          {lang === 'vi' ? 'kết quả' : 'results'}
+        </span>
+      </div>
+
       {
         kinds.length > 1 && (
-          <div class="chip-row" role="group" aria-label={lang === 'vi' ? 'Lọc theo loại tin' : 'Filter by type'} data-filter>
+          <div class="chip-row news-chips" role="group" aria-label={lang === 'vi' ? 'Lọc theo loại tin' : 'Filter by type'} data-filter>
             <button class="chip" type="button" aria-pressed="true" data-kind="">
               {lang === 'vi' ? 'Tất cả' : 'All'} ({list.length})
             </button>
@@ -37,10 +77,14 @@ const lead =
           </div>
         )
       }
+      <p class="filter-empty" data-empty hidden>
+        <strong>{lang === 'vi' ? 'Không có tin phù hợp' : 'No matching stories'}</strong>
+        {lang === 'vi' ? 'Thử một từ khoá ngắn hơn hoặc bỏ bộ lọc loại tin.' : 'Try a shorter keyword or clear the type filter.'}
+      </p>
       <div class="news-grid" data-list>
         {
           list.map((p, i) => (
-            <div data-kind={postKind(p, lang)} hidden={i >= 6}>
+            <div class:list={['news-item', i === 0 && 'news-item--lead']} data-kind={postKind(p, lang)} data-search={`${p.title} ${p.excerpt ?? ''}`} hidden={i >= 10}>
               <NewsCard post={p} lang={lang} headingLevel="h2" />
             </div>
           ))
@@ -58,14 +102,163 @@ const lead =
   </section>
 </Base>
 
+<style>
+  .news-index .news-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .news-console {
+    margin-bottom: 1.1rem;
+  }
+  .news-chips {
+    margin-bottom: 2.5rem;
+  }
+  .filter-empty {
+    margin: 0 0 2rem;
+  }
+  .news-item--lead {
+    grid-column: 1 / -1;
+    margin-bottom: 1.5rem;
+  }
+  .news-item--lead :global(.news-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 1.2rem 3rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(64, 106, 179, 0.36), transparent 55%),
+      var(--night);
+    color: #fff;
+    border-radius: 8px;
+    transition: box-shadow 0.3s var(--ease);
+  }
+  .news-item--lead :global(.news-card:hover) {
+    box-shadow: 0 24px 52px -30px rgba(4, 23, 58, 0.28);
+  }
+  .news-item--lead :global(.news-card__img) {
+    grid-row: 1 / 4;
+    grid-column: 1;
+    min-height: 360px;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+  .news-item--lead :global(.news-card__meta) {
+    grid-area: 1 / 2;
+    align-self: end;
+    padding: 2.5rem 2.5rem 0 0;
+  }
+  .news-item--lead :global(.news-card__meta .kind) {
+    color: var(--sand);
+  }
+  .news-item--lead :global(.news-card__meta time) {
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .news-item--lead :global(.news-card h2) {
+    grid-area: 2 / 2;
+    padding-right: 2.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 2.3vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.08;
+  }
+  .news-item--lead :global(.news-card p) {
+    grid-area: 3 / 2;
+    align-self: start;
+    padding: 0 2.5rem 2.5rem 0;
+    color: rgba(255, 255, 255, 0.72);
+    -webkit-line-clamp: 4;
+  }
+  .news-item--lead :global(.news-card:hover h2) {
+    color: var(--sand);
+  }
+  @media (min-width: 601px) {
+    .news-index .news-item:not(.news-item--lead) :global(.news-card) {
+      height: 100%;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+    /* only two stories: give them the row instead of leaving a third column empty */
+    .news-index .news-grid.is-sparse {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 1100px) {
+    .news-index .news-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .news-item--lead :global(.news-card) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      gap: 1rem 2rem;
+    }
+    .news-item--lead :global(.news-card__meta) {
+      padding: 2rem 2rem 0 0;
+    }
+    .news-item--lead :global(.news-card h2) {
+      padding-right: 2rem;
+    }
+    .news-item--lead :global(.news-card p) {
+      padding: 0 2rem 2rem 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .news-index .news-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .news-item--lead {
+      margin-bottom: 2rem;
+    }
+    .news-item--lead :global(.news-card) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: 0.8rem;
+      padding: 0 0 1.5rem;
+    }
+    .news-item--lead :global(.news-card__img) {
+      grid-area: auto;
+      grid-row: auto;
+      aspect-ratio: 16 / 10;
+      min-height: 0;
+      margin-bottom: 0.5rem;
+    }
+    .news-item--lead :global(.news-card__meta),
+    .news-item--lead :global(.news-card h2),
+    .news-item--lead :global(.news-card p) {
+      grid-area: auto;
+      padding: 0 1rem;
+    }
+    .news-item--lead :global(.news-card h2) {
+      font-size: 1.75rem;
+    }
+    .news-item--lead :global(.news-card p) {
+      -webkit-line-clamp: 3;
+    }
+  }
+</style>
+
 <script>
-  const SIZE = 6;
+  import { gsap, reducedMotion } from '../scripts/smooth';
+
+  const SIZE = 9;
   const bar = document.querySelector<HTMLElement>('[data-filter]');
   const pager = document.querySelector<HTMLElement>('[data-pager]');
   const list = document.querySelector<HTMLElement>('[data-list]');
-  const items = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  const search = document.querySelector<HTMLInputElement>('[data-search]');
+  const count = document.querySelector<HTMLElement>('[data-result] strong');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const allItems = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  const lead = allItems.find((it) => it.classList.contains('news-item--lead'));
+  const items = allItems.filter((it) => it !== lead);
   let kind = '';
   let page = 1;
+
+  const fold = (v: string) =>
+    v
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .toLowerCase();
 
   const button = (label: string, to: number, name: string, active = false, off = false) => {
     const b = document.createElement('button');
@@ -79,12 +272,38 @@ const lead =
     return b;
   };
 
-  const render = () => {
-    const shown = items.filter((it) => !kind || it.dataset.kind === kind);
+  const isMatch = (it: HTMLElement, q: string) =>
+    (!kind || it.dataset.kind === kind) && (!q || fold(it.dataset.search ?? '').includes(q));
+
+  const render = (animate = false) => {
+    const q = fold(search?.value.trim() ?? '');
+    const matched = allItems.filter((it) => isMatch(it, q));
+    const shown = items.filter((it) => isMatch(it, q));
     const pages = Math.max(1, Math.ceil(shown.length / SIZE));
     page = Math.min(Math.max(1, page), pages);
-    items.forEach((it) => (it.hidden = true));
-    shown.slice((page - 1) * SIZE, page * SIZE).forEach((it) => (it.hidden = false));
+
+    allItems.forEach((it) => (it.hidden = true));
+    const leadVisible = !!lead && page === 1 && isMatch(lead, q);
+    if (lead && leadVisible) lead.hidden = false;
+    const visible = shown.slice((page - 1) * SIZE, page * SIZE);
+    visible.forEach((it) => (it.hidden = false));
+
+    if (count) count.textContent = String(matched.length);
+    empty && (empty.hidden = matched.length > 0);
+    list?.classList.toggle('is-sparse', matched.length === 2);
+
+    if (animate && !reducedMotion) {
+      const targets = [leadVisible ? lead : null, ...visible].filter(Boolean) as HTMLElement[];
+      if (targets.length) {
+        gsap.killTweensOf(targets);
+        gsap.fromTo(
+          targets,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.045, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+        );
+      }
+    }
+
     if (!pager) return;
     pager.hidden = pages < 2;
     if (pager.hidden) return;
@@ -101,8 +320,9 @@ const lead =
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-page]');
     if (!b || b.disabled) return;
     page = Number(b.dataset.page);
-    render();
-    list?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    render(true);
+    const top = (list?.getBoundingClientRect().top ?? 0) + scrollY - 120;
+    scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
   });
 
   bar?.addEventListener('click', (e) => {
@@ -111,7 +331,21 @@ const lead =
     bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     kind = b.dataset.kind ?? '';
     page = 1;
-    render();
+    render(true);
+  });
+
+  search?.addEventListener('input', () => {
+    page = 1;
+    render(true);
+  });
+
+  // "/" jumps to the newsroom search from anywhere on the page
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.closest('input, textarea, select, [contenteditable]'))) return;
+    e.preventDefault();
+    search?.focus();
   });
 
   render();

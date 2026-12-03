@@ -37,7 +37,7 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Sà lan', 'Bãi', 'Cổng'] 
 
 <Base lang={lang} altHref={routes.home[lang === 'vi' ? 'en' : 'vi']} transparentHeader>
   <!-- ============ HERO: walk along the terminal ============ -->
-  <section class="hero" data-hero data-mode="init" data-labels={JSON.stringify(labels)} aria-labelledby="hero-title">
+  <section class="hero" data-hero data-mode="init" data-header-hold data-labels={JSON.stringify(labels)} aria-labelledby="hero-title">
     <div class="hero__stage">
       <canvas class="hero__canvas" aria-hidden="true"></canvas>
       <Img class="hero__fallback" src="/images/banner-slider1.jpg" alt="" loading="eager" fetchpriority="high" sizes="100vw" />

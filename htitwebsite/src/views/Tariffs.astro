@@ -14,6 +14,24 @@ const vi = lang === 'vi';
 const title = vi ? 'Tra cứu biểu cước' : 'Tariff lookup';
 const nVi = tariffs.filter((x) => x.lang === 'vi').length;
 const nEn = tariffs.filter((x) => x.lang === 'en').length;
+const toStamp = (d: string) => {
+  const [day, month, year] = d.split('/').map(Number);
+  return year && month && day ? Date.UTC(year, month - 1, day) : 0;
+};
+const latest = [...tariffs].sort((a, b) => toStamp(b.effective) - toStamp(a.effective))[0];
+const label = {
+  search: vi ? 'Tìm theo tên biểu cước hoặc số văn bản…' : 'Search a tariff or document number…',
+  results: vi ? 'văn bản' : 'documents',
+  all: vi ? 'Tất cả' : 'All',
+  vi: vi ? 'Bản tiếng Việt' : 'Vietnamese',
+  en: vi ? 'Bản tiếng Anh' : 'English',
+  sort: vi ? 'Sắp xếp' : 'Sort',
+  newest: vi ? 'Hiệu lực mới nhất' : 'Newest effective',
+  oldest: vi ? 'Hiệu lực cũ nhất' : 'Oldest effective',
+  emptyT: vi ? 'Không tìm thấy biểu cước' : 'No tariff matches',
+  emptyB: vi ? 'Thử một số văn bản khác, hoặc bỏ bộ lọc ngôn ngữ.' : 'Try another document number, or clear the language filter.',
+  latest: vi ? 'Hiệu lực gần nhất' : 'Latest effective',
+};
 ---
 
 <Base lang={lang} title={title} altHref={routes.tariffs[vi ? 'en' : 'vi']}>
@@ -25,62 +43,229 @@ const nEn = tariffs.filter((x) => x.lang === 'en').length;
       : 'Domestic and international port service tariffs, with document number, issue date and effective date.'}
     image="/images/dich-vu-luu-bai.jpg"
     crumbs={[{ label: s.nav.support }, { label: title }]}
+    meta={[
+      `${tariffs.length} ${vi ? 'văn bản' : 'documents'}`,
+      latest ? `${label.latest} ${latest.effective}` : '',
+      'PDF · HTIT',
+    ].filter(Boolean)}
   />
   <section class="section">
     <div class="wrap">
-      <div class="chip-row" role="group" aria-label={vi ? 'Ngôn ngữ văn bản' : 'Document language'} data-filter>
-        <button class="chip" type="button" aria-pressed="true" data-kind="">{vi ? 'Tất cả' : 'All'} ({tariffs.length})</button>
-        <button class="chip" type="button" aria-pressed="false" data-kind="vi">{vi ? 'Bản tiếng Việt' : 'Vietnamese'} ({nVi})</button>
-        <button class="chip" type="button" aria-pressed="false" data-kind="en">{vi ? 'Bản tiếng Anh' : 'English'} ({nEn})</button>
+      <div class="section-head section-head--split">
+        <div>
+          <p class="section-kicker">{vi ? 'Văn bản & biểu giá' : 'Documents & pricing'}</p>
+          <h2>{vi ? 'Biểu cước hiện hành' : 'Current port tariffs'}</h2>
+        </div>
+        <p>{vi ? 'Thông tin văn bản, ngày ban hành và hiệu lực được trình bày đầy đủ để quý khách dễ đối chiếu.' : 'Document references, issue dates and effective dates are kept together for easy verification.'}</p>
       </div>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th scope="col">{vi ? 'Biểu cước' : 'Tariff'}</th>
-            <th scope="col">{vi ? 'Văn bản số' : 'Document no.'}</th>
-            <th scope="col">{vi ? 'Ngày ban hành' : 'Issued'}</th>
-            <th scope="col">{vi ? 'Ngày hiệu lực' : 'Effective'}</th>
-            <th scope="col"><span class="sr-only">PDF</span></th>
-          </tr>
-        </thead>
-        <tbody data-list>
-          {
-            tariffs.map((x) => (
-              <tr data-kind={x.lang}>
-                <td class="doc-title">{x.title}</td>
-                <td class="num" data-label={vi ? 'Văn bản số' : 'Document no.'}>
-                  {x.docNo || '—'}
-                </td>
-                <td class="num" data-label={vi ? 'Ngày ban hành' : 'Issued'}>
-                  {x.issued || '—'}
-                </td>
-                <td class="num" data-label={vi ? 'Ngày hiệu lực' : 'Effective'}>
-                  {x.effective || '—'}
-                </td>
-                <td style="text-align:right;white-space:nowrap">
-                  <a class="link-arrow" href={x.pdf} target="_blank" rel="noopener">
-                    {s.viewPdf}
-                    <Icon name="arrow-up-right" />
-                  </a>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+
+      <div class="console tariff-console">
+        <label class="console__field" for="tariff-search">
+          <span class="sr-only">{vi ? 'Tìm biểu cước' : 'Search tariffs'}</span>
+          <Icon name="search" />
+          <input id="tariff-search" type="search" autocomplete="off" placeholder={label.search} data-search />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="tariff-tools">
+          <span class="console__result" data-result role="status" aria-live="polite">
+            <strong>{tariffs.length}</strong>
+            {label.results}
+          </span>
+          <label class="sort">
+            <Icon name="sort" />
+            <span class="sr-only">{label.sort}</span>
+            <select data-sort>
+              <option value="new">{label.newest}</option>
+              <option value="old">{label.oldest}</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="chip-row tariff-chips" role="group" aria-label={vi ? 'Ngôn ngữ văn bản' : 'Document language'} data-filter>
+        <button class="chip" type="button" aria-pressed="true" data-kind="">{label.all} ({tariffs.length})</button>
+        <button class="chip" type="button" aria-pressed="false" data-kind="vi">{label.vi} ({nVi})</button>
+        <button class="chip" type="button" aria-pressed="false" data-kind="en">{label.en} ({nEn})</button>
+      </div>
+
+      <div class="doc-panel" data-spotlight>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">{vi ? 'Biểu cước' : 'Tariff'}</th>
+              <th scope="col">{vi ? 'Văn bản số' : 'Document no.'}</th>
+              <th scope="col">{vi ? 'Ngày ban hành' : 'Issued'}</th>
+              <th scope="col">{vi ? 'Ngày hiệu lực' : 'Effective'}</th>
+              <th scope="col"><span class="sr-only">PDF</span></th>
+            </tr>
+          </thead>
+          <tbody data-list>
+            {
+              tariffs.map((x, i) => (
+                <tr data-kind={x.lang} data-search={`${x.title} ${x.docNo}`} data-effective={toStamp(x.effective)} data-index={i}>
+                  <td class="doc-title">
+                    <span class="doc-ico"><Icon name="pdf" /></span>
+                    <span class="doc-copy">
+                      {x.title}
+                      <small class="doc-lang">{x.lang === 'vi' ? 'Tiếng Việt' : 'English'} · PDF</small>
+                    </span>
+                  </td>
+                  <td class="num" data-label={vi ? 'Văn bản số' : 'Document no.'}>
+                    {x.docNo || '—'}
+                  </td>
+                  <td class="num" data-label={vi ? 'Ngày ban hành' : 'Issued'}>
+                    {x.issued || '—'}
+                  </td>
+                  <td class="num" data-label={vi ? 'Ngày hiệu lực' : 'Effective'}>
+                    {x.effective || '—'}
+                  </td>
+                  <td class="act">
+                    <a class="link-arrow" href={x.pdf} target="_blank" rel="noopener">
+                      {s.viewPdf}
+                      <Icon name="arrow-up-right" />
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="filter-empty tariff-empty" data-empty hidden>
+          <strong>{label.emptyT}</strong>
+          {label.emptyB}
+        </p>
+      </div>
     </div>
   </section>
 </Base>
 
+<style>
+  .tariff-console {
+    margin-bottom: 1rem;
+  }
+  .tariff-tools {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .sort {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--steel);
+  }
+  .sort :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .sort select {
+    appearance: none;
+    padding: 0.45rem 1.5rem 0.45rem 0.35rem;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--steel) 50%),
+      linear-gradient(135deg, var(--steel) 50%, transparent 50%);
+    background-position:
+      calc(100% - 8px) 52%,
+      calc(100% - 3px) 52%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .sort select:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  .tariff-chips {
+    margin-bottom: 1.25rem;
+  }
+  .doc-table tbody tr {
+    transition: background-color 0.2s var(--ease);
+  }
+  .doc-table tbody tr:hover {
+    background: rgba(238, 242, 247, 0.6);
+  }
+  .tariff-empty {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+  }
+  @media (max-width: 760px) {
+    .tariff-tools {
+      justify-content: space-between;
+      width: 100%;
+    }
+  }
+</style>
+
 <script>
+  import { gsap, reducedMotion } from '../scripts/smooth';
+
   const bar = document.querySelector<HTMLElement>('[data-filter]')!;
-  const rows = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-list] > [data-kind]')];
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const sort = document.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const count = document.querySelector<HTMLElement>('[data-result] strong')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const tbody = document.querySelector<HTMLElement>('[data-list]')!;
+  let kind = '';
+
+  const fold = (v: string) =>
+    v
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .toLowerCase();
+
+  const isMatch = (r: HTMLTableRowElement, q: string) =>
+    (!kind || r.dataset.kind === kind) && (!q || fold(r.dataset.search ?? '').includes(q));
+
+  const render = (animate = false) => {
+    const q = fold(search.value.trim());
+    const matched = rows.filter((r) => isMatch(r, q));
+    rows.forEach((r) => (r.hidden = !matched.includes(r)));
+    count.textContent = String(matched.length);
+    empty.hidden = matched.length > 0;
+
+    const direction = sort.value === 'old' ? 1 : -1;
+    const sorted = [...rows].sort((a, b) => direction * (Number(a.dataset.effective) - Number(b.dataset.effective)));
+    sorted.forEach((r) => tbody.append(r));
+
+    if (animate && !reducedMotion && matched.length) {
+      gsap.killTweensOf(matched);
+      gsap.fromTo(
+        matched,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.45, stagger: 0.035, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+      );
+    }
+  };
+
   bar.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
     if (!b) return;
     bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    rows.forEach((r) => (r.hidden = !!b.dataset.kind && r.dataset.kind !== b.dataset.kind));
+    kind = b.dataset.kind ?? '';
+    render(true);
   });
+  search.addEventListener('input', () => render(true));
+  sort.addEventListener('change', () => render(true));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && t.closest('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault();
+    search.focus();
+  });
+
   // English visitors see the English editions first
   if (document.documentElement.lang === 'en') (bar.querySelector('[data-kind="en"]') as HTMLButtonElement)?.click();
+  else render();
 </script>

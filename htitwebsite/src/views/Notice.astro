@@ -20,37 +20,140 @@ const disclosures = isCareers ? [] : posts.filter((p) => p.categories.includes('
 const reportGroups = vi
   ? ['Báo cáo tài chính', 'Báo cáo thường niên', 'Đại hội cổ đông']
   : ['Financial statements', 'Annual reports', 'Shareholder meetings'];
+const reportNotes = vi
+  ? [
+      'Bảng cân đối kế toán, kết quả hoạt động và lưu chuyển tiền tệ theo kỳ.',
+      'Tổng kết năm hoạt động, định hướng đầu tư và các chỉ tiêu khai thác.',
+      'Tài liệu họp, nghị quyết và biên bản Đại hội cổ đông.',
+    ]
+  : [
+      'Balance sheet, operating results and cash-flow statement for the period.',
+      'The year in review, investment direction and terminal performance.',
+      'Meeting papers, resolutions and minutes of the shareholder meeting.',
+    ];
+const tracks = vi
+  ? [
+      ['Vận hành cầu bến & bãi', 'Cẩu bờ, cẩu bãi, điều độ và an toàn làm hàng.'],
+      ['Thương mại & khách hàng', 'Kinh doanh tuyến, chăm sóc khách hàng và ePort.'],
+      ['Kỹ thuật & an toàn', 'Bảo trì thiết bị, HSSE và hạ tầng cảng.'],
+    ]
+  : [
+      ['Quay & yard operations', 'Ship-to-shore, yard cranes, planning and cargo safety.'],
+      ['Commercial & customer', 'Line commercial, customer care and ePort support.'],
+      ['Engineering & safety', 'Equipment maintenance, HSSE and terminal infrastructure.'],
+    ];
+const prep = vi
+  ? ['CV nêu rõ kinh nghiệm khai thác cảng hoặc vị trí tương đương.', 'Thư giới thiệu ngắn về động lực làm việc tại Lạch Huyện.', 'Chứng chỉ hành nghề, an toàn hoặc ngoại ngữ nếu có.']
+  : ['A CV setting out port-operations experience or an equivalent role.', 'A short note on why you want to work at Lach Huyen.', 'Any trade, safety or language certificates you hold.'];
+const mail = `mailto:${contact.email}?subject=${encodeURIComponent(vi ? 'Hồ sơ ứng tuyển HTIT' : 'HTIT job application')}`;
 ---
 
 <Base lang={lang} title={title} altHref={routes[kind][vi ? 'en' : 'vi']}>
-  <PageHero lang={lang} title={title} image={isCareers ? '/images/neodau.jpg' : '/images/dich-vu-cam-dien-container-lanh.jpg'} crumbs={[{ label: title }]} />
+  <PageHero
+    lang={lang}
+    title={title}
+    lead={isCareers
+      ? vi ? 'Cùng đội ngũ HTIT vận hành một cảng biển hiện đại, an toàn và kết nối quốc tế.' : 'Join the HTIT team operating a modern, safe and internationally connected container terminal.'
+      : vi ? 'Báo cáo định kỳ và thông báo công bố dành cho cổ đông, đối tác và cộng đồng.' : 'Periodic reports and disclosures for shareholders, partners and the community.'}
+    image={isCareers ? '/images/neodau.jpg' : '/images/dich-vu-cam-dien-container-lanh.jpg'}
+    crumbs={[{ label: title }]}
+    meta={isCareers
+      ? [vi ? 'Lạch Huyện · Hải Phòng' : 'Lach Huyen · Hai Phong', vi ? 'Hồ sơ gửi thường xuyên' : 'Open applications', 'HSSE']
+      : [vi ? 'Công bố định kỳ' : 'Periodic disclosure', reportGroups.length + (vi ? ' nhóm báo cáo' : ' report groups'), 'PDF · HTIT']}
+  />
   <section class="section">
     <div class="wrap">
       {
         isCareers ? (
-          <div class="empty">
-            <Icon name="user" />
-            <h2>{vi ? 'Chưa có tin tuyển dụng.' : 'No open positions right now.'}</h2>
-            <p>
-              {vi
-                ? 'Các vị trí mới sẽ được đăng tại đây. Bạn có thể gửi hồ sơ hoặc câu hỏi tới'
-                : 'New positions will be posted here. You can send your CV or questions to'}{' '}
-              <a href={`mailto:${contact.email}`}>{contact.email}</a>.
-            </p>
+          <div class="careers">
+            <div class="empty">
+              <span class="empty__tag">
+                <Icon name="user" />
+                {vi ? 'Cơ hội nghề nghiệp' : 'Careers at HTIT'}
+              </span>
+              <h2>{vi ? 'Chưa có vị trí tuyển dụng đang mở.' : 'No open positions right now.'}</h2>
+              <p>
+                {vi
+                  ? 'Các vị trí mới sẽ được đăng tại đây. Bạn có thể gửi hồ sơ hoặc câu hỏi tới'
+                  : 'New positions will be posted here. You can send your CV or questions to'}{' '}
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+              </p>
+              <div class="empty__actions">
+                <a class="btn" href={mail} data-magnetic>
+                  <Icon name="mail" />{vi ? 'Gửi hồ sơ ứng tuyển' : 'Send your CV'}
+                </a>
+                <a class="link-arrow" href="#cach-ung-tuyen">
+                  {vi ? 'Cách chuẩn bị hồ sơ' : 'How to prepare'}
+                  <Icon name="arrow" />
+                </a>
+              </div>
+            </div>
+
+            <section class="tracks" aria-labelledby="tracks-title">
+              <div class="tracks__head">
+                <h2 id="tracks-title">{vi ? 'Các nhóm công việc tại cảng' : 'Workstreams at the terminal'}</h2>
+                <p>{vi ? 'Hồ sơ của bạn được phân loại theo nhóm công việc để chuyển tới đúng bộ phận.' : 'Your application is routed by workstream so it reaches the right team.'}</p>
+              </div>
+              <ul class="track-list">
+                {tracks.map(([name, desc], i) => (
+                  <li data-spotlight>
+                    <span class="track-list__num">{String(i + 1).padStart(2, '0')}</span>
+                    <h3>{name}</h3>
+                    <p>{desc}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section class="prep" id="cach-ung-tuyen" aria-labelledby="prep-title">
+              <div class="prep__copy">
+                <h2 id="prep-title">{vi ? 'Ba bước để hồ sơ đến đúng người' : 'Three steps to the right desk'}</h2>
+                <p>{vi ? 'Một email ngắn, đính kèm đúng tệp, nêu rõ nhóm công việc bạn quan tâm.' : 'One short email, the right attachments, and the workstream you are interested in.'}</p>
+                <a class="link-arrow" href={mail}>{vi ? 'Mở email ứng tuyển' : 'Open application email'}<Icon name="arrow-up-right" /></a>
+              </div>
+              <details class="prep__details" open>
+                <summary>{vi ? 'Hồ sơ nên gồm những gì?' : 'What should the application include?'}</summary>
+                <ol>
+                  {prep.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ol>
+              </details>
+            </section>
           </div>
         ) : (
-          <>
+          <div class="reports">
+            <div class="reports__head">
+              <h2>{vi ? 'Kho báo cáo & công bố' : 'Reports & disclosure library'}</h2>
+              <p>{vi ? 'Chọn một nhóm để xem nội dung sẽ được công bố. Tài liệu hiện có nằm ở mục công bố bên dưới.' : 'Open a group to see what it will hold. Published documents appear under disclosures below.'}</p>
+            </div>
             <ul class="groups">
-              {reportGroups.map((g) => (
-                <li>
-                  <h2>{g}</h2>
-                  <p>{vi ? 'Thông tin đang được cập nhật!' : 'Information is being updated.'}</p>
+              {reportGroups.map((g, i) => (
+                <li data-spotlight>
+                  <details>
+                    <summary>
+                      <span class="group__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                      <span class="group__title">{g}</span>
+                      <span class="group__state">{vi ? 'Đang cập nhật' : 'Updating'}</span>
+                      <span class="group__chevron" aria-hidden="true"><Icon name="chevron" /></span>
+                    </summary>
+                    <div class="group__body">
+                      <p>{reportNotes[i]}</p>
+                      <a class="link-arrow" href={`mailto:${contact.email}?subject=${encodeURIComponent(g)}`}>
+                        {vi ? 'Liên hệ về nhóm báo cáo này' : 'Ask about this report group'}
+                        <Icon name="arrow-up-right" />
+                      </a>
+                    </div>
+                  </details>
                 </li>
               ))}
             </ul>
             {disclosures.length > 0 && (
               <div class="disc">
-                <h2>{vi ? 'Công bố thông tin' : 'Disclosures'}</h2>
+                <div class="disc__head">
+                  <h2>{vi ? 'Công bố thông tin' : 'Disclosures'}</h2>
+                  <span>{disclosures.length} {vi ? 'văn bản' : 'documents'}</span>
+                </div>
                 <div class="news-grid">
                   {disclosures.map((p) => (
                     <NewsCard post={p} lang={lang} />
@@ -58,7 +161,7 @@ const reportGroups = vi
                 </div>
               </div>
             )}
-          </>
+          </div>
         )
       }
     </div>
@@ -66,51 +169,297 @@ const reportGroups = vi
 </Base>
 
 <style>
-  .empty {
-    max-width: 40rem;
+  .careers,
+  .reports {
     display: grid;
-    gap: 1rem;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
   }
-  .empty :global(svg) {
-    width: 44px;
-    height: 44px;
-    color: var(--blue);
+
+  .empty {
+    position: relative;
+    max-width: 56rem;
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(64, 106, 179, 0.12), transparent 60%),
+      var(--fog);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .empty__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-strong);
+  }
+  .empty__tag :global(svg) {
+    width: 18px;
+    height: 18px;
   }
   .empty h2 {
     font-size: var(--step-4);
+    max-width: 22ch;
   }
   .empty p {
+    margin: 0;
     color: var(--steel);
+    max-width: 58ch;
   }
   .empty a {
     color: var(--blue-strong);
   }
-  .groups {
+  .empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 0.65rem;
+  }
+
+  .tracks__head,
+  .reports__head {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 62rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .tracks__head h2,
+  .reports__head h2 {
+    font-size: var(--step-5);
+  }
+  .tracks__head p,
+  .reports__head p {
+    margin: 0;
+    color: var(--steel);
+    max-width: 58ch;
+  }
+  .track-list {
     list-style: none;
-    margin: 0 0 4rem;
+    margin: 2rem 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
+    gap: 1.25rem;
+  }
+  .track-list li {
+    padding: 1.4rem 1.4rem 1.5rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition:
+      transform 0.35s var(--ease-out),
+      border-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+  .track-list li:hover {
+    transform: translateY(-3px);
+    border-color: rgba(64, 106, 179, 0.45);
+    box-shadow: 0 22px 40px -30px rgba(4, 23, 58, 0.5);
+  }
+  .track-list__num {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--blue);
+  }
+  .track-list h3 {
+    margin: 1.1rem 0 0.5rem;
+    font-size: var(--step-3);
+  }
+  .track-list p {
+    margin: 0;
+    color: var(--steel);
+    font-size: 0.94rem;
+  }
+
+  .prep {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 4rem;
+    align-items: start;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .prep h2 {
+    font-size: var(--step-4);
+    max-width: 18ch;
+  }
+  .prep__copy p {
+    color: var(--steel);
+    max-width: 46ch;
+    margin: 0.9rem 0 1.5rem;
+  }
+  .prep__details {
+    background: var(--fog);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .prep__details summary {
+    padding: 1rem 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .prep__details summary::-webkit-details-marker {
+    display: none;
+  }
+  .prep__details summary::after {
+    content: '+';
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--blue);
+  }
+  .prep__details[open] summary::after {
+    content: '−';
+  }
+  .prep__details ol {
+    margin: 0;
+    padding: 0 1.2rem 1.2rem 2.5rem;
+    color: var(--steel);
+    display: grid;
+    gap: 0.55rem;
+    animation: group-open 0.35s var(--ease-out) both;
+  }
+
+  .groups {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
   }
   .groups li {
-    border-top: 2px solid var(--ink);
-    padding-top: 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
   }
-  .groups h2 {
+  .groups details summary {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto 2rem;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.35rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .groups details summary::-webkit-details-marker {
+    display: none;
+  }
+  .group__num {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--blue);
+    line-height: 1;
+  }
+  .group__title {
+    font-family: var(--font-display);
     font-size: var(--step-3);
-    margin-bottom: 0.75rem;
+    font-weight: 800;
+    line-height: 1.05;
   }
-  .groups p {
+  .group__state {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--steel);
+    padding: 0.25rem 0.55rem;
+    background: var(--fog);
+    border-radius: 3px;
+  }
+  .group__chevron {
+    display: grid;
+    place-items: center;
+    color: var(--blue);
+  }
+  .group__chevron :global(svg) {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s var(--ease);
+  }
+  .groups details[open] .group__chevron :global(svg) {
+    transform: rotate(180deg);
+  }
+  .group__body {
+    padding: 0 1.35rem 1.35rem 4.35rem;
+    border-top: 1px solid var(--line);
+    animation: group-open 0.35s var(--ease-out) both;
+  }
+  @keyframes group-open {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+  .group__body p {
+    color: var(--steel);
+    margin: 1rem 0;
+    max-width: 62ch;
+  }
+  .disc {
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .disc__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
   }
   .disc h2 {
     font-size: var(--step-4);
-    margin-bottom: 2rem;
   }
-  @media (max-width: 760px) {
-    .groups {
+  .disc__head span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .disc .news-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  @media (max-width: 860px) {
+    .track-list {
       grid-template-columns: 1fr;
+    }
+    .prep {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .groups details summary {
+      grid-template-columns: 2.2rem minmax(0, 1fr) 1.5rem;
+      gap: 0.6rem;
+    }
+    .group__state {
+      display: none;
+    }
+    .group__body {
+      padding-left: 1.35rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track-list li {
+      transition: none;
+    }
+    .track-list li:hover {
+      transform: none;
     }
   }
 </style>

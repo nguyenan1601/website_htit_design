@@ -14,6 +14,14 @@ const s = t(lang);
 const vi = lang === 'vi';
 const title = vi ? 'Tài liệu hướng dẫn' : 'User guides';
 const counts = { pdf: guides.filter((g) => g.kind === 'pdf').length, video: guides.filter((g) => g.kind === 'video').length };
+const label = {
+  search: vi ? 'Tìm tài liệu, biểu mẫu hoặc video…' : 'Search a guide, form or video…',
+  results: vi ? 'tài liệu' : 'guides',
+  all: vi ? 'Tất cả' : 'All',
+  pdf: vi ? 'Tài liệu PDF' : 'PDF guides',
+  emptyT: vi ? 'Không tìm thấy tài liệu' : 'No guide matches',
+  emptyB: vi ? 'Thử một từ khoá khác hoặc chọn lại định dạng.' : 'Try a different keyword or reset the format filter.',
+};
 ---
 
 <Base lang={lang} title={title} altHref={routes.guides[vi ? 'en' : 'vi']}>
@@ -25,101 +33,159 @@ const counts = { pdf: guides.filter((g) => g.kind === 'pdf').length, video: guid
       : 'How to use ePort, register lift-on/lift-off and stuffing orders, the driver app, and HSSE training.'}
     image="/images/dich-vu-cong.jpg"
     crumbs={[{ label: title }]}
+    meta={[`${guides.length} ${vi ? 'tài liệu' : 'guides'}`, `${counts.video} video`, `${counts.pdf} PDF`]}
   />
   <section class="section">
     <div class="wrap">
-      <div class="chip-row" role="group" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'} data-filter>
-        <button class="chip" type="button" aria-pressed="true" data-kind="">{vi ? 'Tất cả' : 'All'} ({guides.length})</button>
-        <button class="chip" type="button" aria-pressed="false" data-kind="pdf">{vi ? 'Tài liệu PDF' : 'PDF guides'} ({counts.pdf})</button>
+      <div class="section-head section-head--split">
+        <div>
+          <p class="section-kicker">ePort · HSSE · Smart Gate</p>
+          <h2>{vi ? 'Sổ tay khai thác số' : 'Digital operations handbook'}</h2>
+        </div>
+        <p>{vi ? 'Chọn định dạng phù hợp để xem hướng dẫn chi tiết. Tài liệu mới sẽ được bổ sung tại đây.' : 'Choose a format to view the full guide. New documents will be added here.'}</p>
+      </div>
+
+      <div class="console guide-console">
+        <label class="console__field" for="guide-search">
+          <span class="sr-only">{vi ? 'Tìm tài liệu' : 'Search guides'}</span>
+          <Icon name="search" />
+          <input id="guide-search" type="search" autocomplete="off" placeholder={label.search} data-search />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <span class="console__result" data-result role="status" aria-live="polite">
+          <strong>{guides.length}</strong>
+          {label.results}
+        </span>
+      </div>
+
+      <div class="chip-row guide-chips" role="group" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'} data-filter>
+        <button class="chip" type="button" aria-pressed="true" data-kind="">{label.all} ({guides.length})</button>
+        <button class="chip" type="button" aria-pressed="false" data-kind="pdf">{label.pdf} ({counts.pdf})</button>
         <button class="chip" type="button" aria-pressed="false" data-kind="video">Video ({counts.video})</button>
       </div>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th scope="col">{vi ? 'Tài liệu' : 'Document'}</th>
-            <th scope="col">{vi ? 'Loại' : 'Type'}</th>
-            <th scope="col">{vi ? 'Ngày' : 'Date'}</th>
-            <th scope="col"><span class="sr-only">{vi ? 'Thao tác' : 'Action'}</span></th>
-          </tr>
-        </thead>
-        <tbody data-list>
-          {
-            guides.map((g) => {
-              const yt = g.kind === 'video' ? youtubeId(g.url) : null;
-              return (
-                <tr data-kind={g.kind}>
-                  <td class="doc-title">
-                    <span class="doc-ico">
-                      <Icon name={g.kind === 'video' ? 'play' : 'pdf'} />
-                    </span>
-                    {g.title}
-                  </td>
-                  <td data-label={vi ? 'Loại' : 'Type'}>{g.kind === 'video' ? 'Video' : 'PDF'}</td>
-                  <td class="num" data-label={vi ? 'Ngày' : 'Date'}>
-                    {g.date}
-                  </td>
-                  <td class="act">
-                    {yt ? (
-                      <a class="link-arrow" href={g.url} data-video={yt} data-title={g.title}>
-                        {s.watchVideo}
-                        <Icon name="play" />
-                      </a>
-                    ) : (
-                      <a class="link-arrow" href={g.url} target="_blank" rel="noopener">
-                        {s.viewPdf}
-                        <Icon name="arrow-up-right" />
-                      </a>
-                    )}
-                  </td>
-                </tr>
-              );
-            })
-          }
-        </tbody>
-      </table>
+
+      <div class="doc-panel" data-spotlight>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">{vi ? 'Tài liệu' : 'Document'}</th>
+              <th scope="col">{vi ? 'Loại' : 'Type'}</th>
+              <th scope="col">{vi ? 'Ngày' : 'Date'}</th>
+              <th scope="col"><span class="sr-only">{vi ? 'Thao tác' : 'Action'}</span></th>
+            </tr>
+          </thead>
+          <tbody data-list>
+            {
+              guides.map((g) => {
+                const yt = g.kind === 'video' ? youtubeId(g.url) : null;
+                return (
+                  <tr data-kind={g.kind} data-search={`${g.title} ${g.kind === 'video' ? 'video' : 'pdf'}`}>
+                    <td class="doc-title">
+                      <span class="doc-ico">
+                        <Icon name={g.kind === 'video' ? 'play' : 'pdf'} />
+                      </span>
+                      {g.title}
+                    </td>
+                    <td data-label={vi ? 'Loại' : 'Type'}>{g.kind === 'video' ? 'Video' : 'PDF'}</td>
+                    <td class="num" data-label={vi ? 'Ngày' : 'Date'}>
+                      {g.date}
+                    </td>
+                    <td class="act">
+                      {yt ? (
+                        <a class="link-arrow" href={g.url} data-video={yt} data-title={g.title}>
+                          {s.watchVideo}
+                          <Icon name="play" />
+                        </a>
+                      ) : (
+                        <a class="link-arrow" href={g.url} target="_blank" rel="noopener">
+                          {s.viewPdf}
+                          <Icon name="arrow-up-right" />
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+        <p class="filter-empty guide-empty" data-empty hidden>
+          <strong>{label.emptyT}</strong>
+          {label.emptyB}
+        </p>
+      </div>
     </div>
   </section>
   <Viewer lang={lang} />
 </Base>
 
 <style>
-  .doc-title {
-    display: flex;
-    gap: 0.9rem;
-    align-items: center;
+  .guide-console {
+    margin-bottom: 1rem;
   }
-  .doc-ico {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius);
-    background: var(--fog);
-    color: var(--blue);
+  .guide-chips {
+    margin-bottom: 1.25rem;
   }
-  .doc-ico :global(svg) {
-    width: 20px;
-    height: 20px;
+  .guide-empty {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
   }
-  .act {
-    text-align: right;
-    white-space: nowrap;
+  .doc-table tbody tr {
+    transition: background-color 0.2s var(--ease);
   }
-  @media (max-width: 760px) {
-    .act {
-      text-align: left;
-    }
+  .doc-table tbody tr:hover {
+    background: rgba(238, 242, 247, 0.6);
   }
 </style>
 
 <script>
+  import { gsap, reducedMotion } from '../scripts/smooth';
+
   const bar = document.querySelector<HTMLElement>('[data-filter]')!;
-  const rows = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-list] > [data-kind]')];
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const count = document.querySelector<HTMLElement>('[data-result] strong')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  let kind = '';
+
+  const fold = (v: string) =>
+    v
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .toLowerCase();
+
+  const render = (animate = false) => {
+    const q = fold(search.value.trim());
+    const matched = rows.filter((r) => (!kind || r.dataset.kind === kind) && (!q || fold(r.dataset.search ?? '').includes(q)));
+    rows.forEach((r) => (r.hidden = !matched.includes(r)));
+    count.textContent = String(matched.length);
+    empty.hidden = matched.length > 0;
+    if (animate && !reducedMotion && matched.length) {
+      gsap.killTweensOf(matched);
+      gsap.fromTo(
+        matched,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.45, stagger: 0.035, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+      );
+    }
+  };
+
   bar.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
     if (!b) return;
     bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    rows.forEach((r) => (r.hidden = !!b.dataset.kind && r.dataset.kind !== b.dataset.kind));
+    kind = b.dataset.kind ?? '';
+    render(true);
   });
+  search.addEventListener('input', () => render(true));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && t.closest('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault();
+    search.focus();
+  });
+  render();
 </script>

@@ -17,33 +17,101 @@ const zone = {
   vi: { maritime: 'Trên luồng và vùng nước', wharf: 'Tại cầu bến', yard: 'Trong bãi', gate: 'Tại cổng cảng' },
   en: { maritime: 'In the fairway', wharf: 'At the quay', yard: 'In the yard', gate: 'At the gate' },
 }[lang];
+const zoneLead = {
+  vi: {
+    maritime: 'Tàu được dẫn luồng, lai dắt và neo đậu an toàn trước khi chạm cầu bến.',
+    wharf: 'Cẩu bờ và đội công nhân đưa container qua mạn tàu, đúng nhịp tàu chạy.',
+    yard: 'Bãi xếp dỡ, đóng rút và các nghiệp vụ gia tăng giữ hàng luôn trong tầm kiểm soát.',
+    gate: 'Cổng thông minh, cân và thủ tục phương tiện — container rời cảng không chờ giấy tờ.',
+  },
+  en: {
+    maritime: 'Pilotage, towage and safe anchorage before the vessel touches the quay.',
+    wharf: 'Quay cranes and gangs move the container across the ship’s rail, in step with the vessel.',
+    yard: 'Storage, stuffing and value-added work keep every box under control on the yard.',
+    gate: 'Smart gate, weighing and vehicle clearance — boxes leave without waiting on paper.',
+  },
+}[lang];
+const counts = Object.fromEntries(groups.map((g) => [g, services.filter((x) => x.group === g).length]));
+const total = services.length;
 ---
 
 <Base lang={lang} title={sp.title} altHref={routes.services[lang === 'vi' ? 'en' : 'vi']} description={sp.lead}>
-  <PageHero lang={lang} title={sp.title} lead={sp.lead} image="/images/docontainer.jpg" crumbs={[{ label: sp.title }]} />
+  <PageHero
+    lang={lang}
+    title={sp.title}
+    lead={sp.lead}
+    image="/images/docontainer.jpg"
+    crumbs={[{ label: sp.title }]}
+    meta={[
+      lang === 'vi' ? `${total} dịch vụ` : `${total} services`,
+      lang === 'vi' ? '04 chặng hành trình' : '04 journey stages',
+      lang === 'vi' ? 'Thông tin cảng 24/7' : 'Port information 24/7',
+    ]}
+  />
+
+  <nav class="journey" aria-label={lang === 'vi' ? 'Các chặng hành trình container' : 'Container journey stages'} data-journey>
+    <div class="wrap journey__inner">
+      <div class="journey__meta">
+        <span>{lang === 'vi' ? 'Hành trình container' : 'Container journey'}</span>
+        <strong data-journey-label>01 · {s.groups.maritime}</strong>
+      </div>
+      <div class="journey__track">
+        <span class="journey__line" aria-hidden="true"><span data-journey-fill></span></span>
+        <span class="journey__marker" aria-hidden="true" data-journey-marker>
+          <Icon name="container" />
+        </span>
+        {
+          groups.map((g, i) => (
+            <a class="journey__stop" href={`#${g}`} data-journey-stop={i}>
+              <span class="journey__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="journey__name">{s.groups[g]}</span>
+              <span class="journey__count">
+                {counts[g]} {lang === 'vi' ? 'dịch vụ' : 'services'}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </nav>
 
   <div class="zones">
     {
       groups.map((g, gi) => (
-        <section class="zone section" id={g} aria-labelledby={`z-${g}`}>
+        <section class="zone section" id={g} aria-labelledby={`z-${g}`} data-rail={s.groups[g]}>
           <div class="wrap zone__grid">
             <header class="zone__head">
               <p class="zone__step">
-                <span>{gi + 1}</span>
+                <span>{String(gi + 1).padStart(2, '0')}</span>
                 {zone[g]}
               </p>
               <h2 id={`z-${g}`}>{s.groups[g]}</h2>
+              <p class="zone__lead">{zoneLead[g]}</p>
+              <div class="zone__meter" aria-hidden="true">
+                <span style={`--w:${(counts[g] / total) * 100}%`} />
+              </div>
+              <p class="zone__count">
+                <strong>{counts[g]}</strong>
+                {lang === 'vi' ? ' dịch vụ trong chặng này' : ' services on this stage'}
+              </p>
             </header>
             <ul class="zone__list">
               {services
                 .filter((x) => x.group === g)
-                .map((x) => (
+                .map((x, xi) => (
                   <li>
-                    <a class="svc" href={serviceUrl(x, lang)}>
+                    <a
+                      class="svc"
+                      href={serviceUrl(x, lang)}
+                      data-spotlight
+                    >
                       <div class="svc__img">
-                        <Img src={x.image} alt="" sizes="(max-width: 760px) 100vw, 33vw" />
+                        <Img src={x.image} alt="" sizes="(max-width: 760px) 120px, (max-width: 1100px) 30vw, 260px" />
                       </div>
                       <div class="svc__body">
+                        <span class="svc__index" aria-hidden="true">
+                          {String(gi + 1).padStart(2, '0')}.{String(xi + 1).padStart(2, '0')}
+                        </span>
                         <h3>{x.title[lang]}</h3>
                         <p>{x.body[lang][0]}</p>
                         <span class="link-arrow">
@@ -51,6 +119,7 @@ const zone = {
                           <Icon name="arrow" />
                         </span>
                       </div>
+                      <span class="svc__edge" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
@@ -63,64 +132,293 @@ const zone = {
 </Base>
 
 <style>
+  /* the sticky journey dock replaces the old chip bar: it reads as a track, not a filter */
+  .journey {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 40;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px -30px rgba(4, 23, 58, 0.5);
+  }
+  .journey__inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 0.85rem;
+  }
+  .journey__meta {
+    flex: none;
+    display: grid;
+    gap: 0.15rem;
+    width: 192px;
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--line);
+  }
+  .journey__meta span {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .journey__meta strong {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    color: var(--night);
+  }
+  .journey__track {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .journey__line {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    top: 15px;
+    height: 1px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .journey__line span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--sand-deep);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.55s var(--ease-out);
+  }
+  .journey__marker {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 3px;
+    background: var(--night);
+    color: var(--sand);
+    box-shadow: 0 6px 12px -5px rgba(4, 23, 58, 0.6);
+    transition: transform 0.55s var(--ease-out);
+  }
+  .journey__marker :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+  .journey__stop {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.15rem 0.5rem 0.15rem 2rem;
+    text-decoration: none;
+    color: var(--steel);
+    border-radius: var(--radius);
+    min-width: 0;
+  }
+  .journey__num {
+    position: absolute;
+    left: 0.35rem;
+    top: 0.1rem;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--steel);
+    transition:
+      color 0.3s var(--ease),
+      background-color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+  }
+  .journey__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .journey__count {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--steel);
+  }
+  .journey__stop:hover .journey__name,
+  .journey__stop[aria-current='true'] .journey__name {
+    color: var(--blue-strong);
+  }
+  .journey__stop[aria-current='true'] .journey__num {
+    background: var(--night);
+    border-color: var(--night);
+    color: var(--sand);
+  }
+  @media (max-width: 1080px) {
+    .journey__meta {
+      display: none;
+    }
+    .journey__inner {
+      padding-block: 0.7rem;
+    }
+  }
+  @media (max-width: 700px) {
+    .journey__track {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 0.4rem;
+      padding-bottom: 0.1rem;
+      padding-right: 1.5rem;
+      scroll-snap-type: x proximity;
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent 100%);
+    }
+    .journey__stop {
+      scroll-snap-align: start;
+    }
+    .journey__track::-webkit-scrollbar {
+      display: none;
+    }
+    .journey__stop {
+      flex: 0 0 auto;
+      min-width: 146px;
+    }
+    .journey__line,
+    .journey__marker {
+      display: none;
+    }
+  }
+
+  .zones {
+    position: relative;
+  }
+  .zone {
+    scroll-margin-top: calc(var(--header-h) + 74px);
+  }
   .zone:nth-child(even) {
     background: var(--fog);
   }
   .zone__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 2fr);
     gap: 2rem 4rem;
   }
   .zone__head {
     position: sticky;
-    top: calc(var(--header-h) + 2rem);
+    top: calc(var(--header-h) + 92px);
     align-self: start;
-  }
-  .zone__step {
-    font-size: 0.92rem;
-    color: var(--steel);
-    margin-bottom: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
   }
   .zone__step {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.6rem;
+    margin-bottom: 1.1rem;
+    color: var(--steel);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .zone__step::before {
+    content: '';
+    width: 2rem;
+    height: 2px;
+    background: var(--sand-deep);
   }
   .zone__step span {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.6rem;
     color: var(--blue);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
   }
   .zone__head h2 {
+    max-width: 11ch;
     font-size: var(--step-5);
   }
+  .zone__lead {
+    margin: 1rem 0 0;
+    max-width: 34ch;
+    color: var(--steel);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .zone__meter {
+    position: relative;
+    height: 2px;
+    margin-top: 1.5rem;
+    background: var(--line);
+  }
+  .zone__meter span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    background: var(--sand-deep);
+  }
+  .zone__count {
+    margin: 0.55rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: var(--steel);
+  }
+  .zone__count strong {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--night);
+  }
   .zone__list {
+    display: grid;
+    gap: 1.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 1rem;
   }
   .svc {
+    position: relative;
     display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 1.5rem;
-    padding: 1rem;
+    grid-template-columns: minmax(180px, 0.85fr) minmax(0, 2fr);
+    overflow: hidden;
+    min-height: 218px;
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 8px;
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.25s var(--ease);
+    transition:
+      border-color 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
   }
   .svc:hover {
-    border-color: var(--blue);
+    border-color: rgba(64, 106, 179, 0.55);
+    box-shadow: 0 24px 42px -30px rgba(4, 23, 58, 0.55);
   }
   .svc__img {
-    aspect-ratio: 4 / 3;
+    min-height: 100%;
     overflow: hidden;
-    border-radius: 2px;
+    background: var(--night-2);
   }
   .svc__img img {
     width: 100%;
@@ -129,19 +427,58 @@ const zone = {
     transition: transform 0.7s var(--ease);
   }
   .svc:hover .svc__img img {
-    transform: scale(1.05);
+    transform: scale(1.04);
+  }
+  .svc__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.35rem 1.6rem 1.25rem;
+  }
+  .svc__index {
+    margin-bottom: 0.65rem;
+    color: var(--blue);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
   }
   .svc h3 {
+    margin: 0 0 0.65rem;
     font-size: var(--step-3);
-    margin: 0.25rem 0 0.75rem;
   }
   .svc p {
+    margin-bottom: 1rem;
     color: var(--steel);
-    font-size: 0.97rem;
+    font-size: 0.94rem;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .svc .link-arrow {
+    margin-top: auto;
+    font-size: 0.88rem;
+  }
+  /* the card's sand edge slides along the bottom on hover: a gantry passing over the box */
+  .svc__edge {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--sand), var(--sand-deep));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .svc:hover .svc__edge {
+    transform: scaleX(1);
+  }
+
+  @media (max-width: 1100px) {
+    .zone__grid {
+      gap: 2rem;
+    }
   }
   @media (max-width: 900px) {
     .zone__grid {
@@ -150,27 +487,98 @@ const zone = {
     .zone__head {
       position: static;
     }
+    .zone__head h2 {
+      max-width: none;
+    }
+    .zone__lead {
+      max-width: 58ch;
+    }
   }
   @media (max-width: 600px) {
-    .svc {
-      grid-template-columns: 96px minmax(0, 1fr);
-      gap: 0.9rem;
-      padding: 0.75rem;
-      align-items: center;
+    .zone {
+      scroll-margin-top: calc(var(--header-h) + 62px);
     }
-    .svc__img {
-      aspect-ratio: 1;
+    .svc {
+      grid-template-columns: 112px minmax(0, 1fr);
+      min-height: 156px;
+      border-radius: var(--radius);
+    }
+    .svc__body {
+      padding: 0.9rem 0.9rem 0.9rem 1rem;
+    }
+    .svc__index {
+      display: none;
     }
     .svc h3 {
-      font-size: 1.3rem;
-      margin: 0 0 0.3rem;
+      margin-bottom: 0.4rem;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.35;
     }
     .svc p {
-      font-size: 0.88rem;
+      margin: 0;
+      font-size: 0.83rem;
+      line-height: 1.5;
       -webkit-line-clamp: 2;
     }
     .svc .link-arrow {
       display: none;
     }
   }
+  @media (max-width: 380px) {
+    .svc {
+      grid-template-columns: 92px minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc,
+    .svc__img img,
+    .journey__marker,
+    .journey__line span,
+    .svc__edge {
+      transition: none;
+    }
+    .svc:hover .svc__img img {
+      transform: none;
+    }
+  }
 </style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-journey]');
+  const stops = [...(nav?.querySelectorAll<HTMLAnchorElement>('[data-journey-stop]') ?? [])];
+  const sections = stops.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean) as HTMLElement[];
+  const label = document.querySelector<HTMLElement>('[data-journey-label]');
+  const fill = document.querySelector<HTMLElement>('[data-journey-fill]');
+  const marker = document.querySelector<HTMLElement>('[data-journey-marker]');
+  let current = -1;
+
+  const placeMarker = (i: number) => {
+    if (!marker || !stops[i]) return;
+    const stop = stops[i];
+    const num = stop.querySelector<HTMLElement>('.journey__num');
+    const x = stop.offsetLeft + (num?.offsetLeft ?? 5) + (num?.offsetWidth ?? 22) / 2 - marker.offsetWidth / 2;
+    marker.style.transform = `translateX(${x}px)`;
+    if (fill) fill.style.transform = `scaleX(${stops.length > 1 ? i / (stops.length - 1) : 0})`;
+  };
+
+  const spy = () => {
+    if (!nav) return;
+    const line = nav.getBoundingClientRect().bottom + innerHeight * 0.18;
+    let id = sections[0]?.id ?? '';
+    sections.forEach((s) => {
+      if (s.getBoundingClientRect().top <= line) id = s.id;
+    });
+    const i = stops.findIndex((a) => a.hash === `#${id}`);
+    if (i === current) return;
+    current = i;
+    stops.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    placeMarker(i);
+    if (label) label.textContent = `${String(i + 1).padStart(2, '0')} · ${stops[i]?.querySelector('.journey__name')?.textContent ?? ''}`;
+  };
+  let raf = 0;
+  addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), spy()))), { passive: true });
+  addEventListener('resize', spy);
+  spy();
+
+</script>

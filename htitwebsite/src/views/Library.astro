@@ -17,10 +17,12 @@ const videos = videosFor(lang);
 const images = library.images[lang];
 const slides = library.slides;
 const title = vi ? 'Thư viện' : 'Library';
+const imageTab = vi ? 'hinh-anh' : 'images';
 const tabs = [
-  { id: 'video', label: 'Video', icon: 'play' },
-  { id: vi ? 'hinh-anh' : 'images', label: vi ? 'Hình ảnh' : 'Images', icon: 'image' },
-  { id: 'slide', label: 'Slide', icon: 'slides' },
+  { id: 'all', label: vi ? 'Tất cả' : 'All' },
+  { id: 'video', label: 'Video' },
+  { id: imageTab, label: vi ? 'Hình ảnh' : 'Images' },
+  { id: 'slide', label: 'Slide' },
 ];
 ---
 
@@ -31,86 +33,113 @@ const tabs = [
     lead={vi ? 'Video, hình ảnh và tài liệu giới thiệu về Cảng HTIT.' : 'Videos, photos and presentations about HTIT.'}
     image="/images/laidattau.jpg"
     crumbs={[{ label: title }]}
+    meta={[
+      `${videos.length} video`,
+      `${images.length} ${vi ? 'hình ảnh' : 'photographs'}`,
+      `${slides.length} slide`,
+    ]}
   />
 
-  <section class="section">
+  <section class="section library-index">
     <div class="wrap">
-      <div class="chip-row" role="tablist" aria-label={title} data-tabs>
+      <div class="section-head section-head--split">
+        <div>
+          <p class="section-kicker">HTIT · Media library</p>
+          <h2>{vi ? 'Hình ảnh từ Lạch Huyện' : 'Views from Lach Huyen'}</h2>
+        </div>
+        <p>{vi ? 'Khám phá cảng qua video, hình ảnh vận hành và tài liệu giới thiệu chính thức.' : 'Explore the terminal through videos, operational photography and official presentations.'}</p>
+      </div>
+      <div class="chip-row media-tabs" role="tablist" aria-label={title} data-tabs>
         {
           tabs.map((tb, i) => (
-            <button class="chip" role="tab" id={`tab-${tb.id}`} aria-controls={`panel-${tb.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={tb.id}>
+            <button class="chip" role="tab" id={`tab-${tb.id}`} aria-controls="panel-all" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={tb.id}>
               {tb.label}
             </button>
           ))
         }
       </div>
 
-      <div role="tabpanel" id="panel-video" aria-labelledby="tab-video" data-panel="video">
-        <ul class="videos">
-          {
-            videos.map((v) => (
-              <li>
-                <button class="video" type="button" data-video={v.youtube} data-title={v.title}>
-                  <span class="video__thumb">
-                    {v.thumb && <Img src={v.thumb} alt="" sizes="(max-width: 760px) 100vw, 33vw" />}
-                    <span class="video__play"><Icon name="play" /></span>
-                  </span>
-                  <span class="video__title">{v.title}</span>
-                </button>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="more">
-          <a class="link-arrow" href={contact.youtube} target="_blank" rel="noopener">
-            {vi ? 'Xem thêm trên kênh YouTube HTIT' : 'More on the HTIT YouTube channel'}<Icon name="arrow-up-right" />
-          </a>
-        </p>
-      </div>
+      <div role="tabpanel" id="panel-all" aria-labelledby="tab-all" class="is-all" data-panel>
+        <div class="media-group" data-group="video">
+          <h3 class="media-group__title">Video</h3>
+          <ul class="videos">
+            {
+              videos.map((v, i) => (
+                <li>
+                  <button class="video" type="button" data-video={v.youtube} data-title={v.title} data-spotlight>
+                    <span class="video__thumb">
+                      {v.thumb && <Img src={v.thumb} alt="" sizes="(max-width: 760px) 100vw, 33vw" />}
+                      <span class="video__scan" aria-hidden="true" />
+                      <span class="video__play"><Icon name="play" /></span>
+                      <span class="video__index" aria-hidden="true">REEL {String(i + 1).padStart(2, '0')}</span>
+                    </span>
+                    <span class="video__caption">
+                      <span class="video__eyebrow">HTIT · VIDEO</span>
+                      <span class="video__title">{v.title}</span>
+                      <span class="video__cue">{vi ? 'Phát video' : 'Play film'}<Icon name="arrow" /></span>
+                    </span>
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="more">
+            <a class="link-arrow" href={contact.youtube} target="_blank" rel="noopener">
+              {vi ? 'Xem thêm trên kênh YouTube HTIT' : 'More on the HTIT YouTube channel'}<Icon name="arrow-up-right" />
+            </a>
+          </p>
+        </div>
 
-      <div role="tabpanel" id={`panel-${tabs[1].id}`} aria-labelledby={`tab-${tabs[1].id}`} data-panel={tabs[1].id} hidden>
-        <ul class="gallery">
-          {
-            images.map((im, i) => (
-              <li>
-                <a href={im.full} data-lightbox="library">
-                  <Img src={im.src} alt={`${vi ? 'Hình ảnh Cảng HTIT' : 'HTIT photo'} ${i + 1}`} sizes="(max-width: 760px) 50vw, 25vw" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+        <div class="media-group" data-group={imageTab}>
+          <h3 class="media-group__title">{vi ? 'Hình ảnh' : 'Images'}</h3>
+          <ul class="gallery">
+            {
+              images.map((im, i) => (
+                <li>
+                  <a href={im.full} data-lightbox="library" data-spotlight>
+                    <Img src={im.src} alt={`${vi ? 'Hình ảnh Cảng HTIT' : 'HTIT photo'} ${i + 1}`} sizes="(max-width: 760px) 50vw, 25vw" />
+                    <span class="gallery__tag">
+                      <span>HTIT · {String(i + 1).padStart(2, '0')}</span>
+                      <Icon name="arrow-up-right" />
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
 
-      <div role="tabpanel" id="panel-slide" aria-labelledby="tab-slide" data-panel="slide" hidden>
-        <ul class="slides">
-          {
-            slides.map((sl) => (
-              <li class="slide">
-                <Img src={sl.thumb} alt="" sizes="(max-width: 760px) 100vw, 40vw" />
-                <div class="slide__body">
-                  <h2>{sl.title}</h2>
-                  <p>{vi ? "Tệp PowerPoint, 18 MB" : "PowerPoint file, 18 MB"}</p>
-                  <div class="slide__actions">
-                    <a
-                      class="btn"
-                      href={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(new URL(sl.file, Astro.site).toString())}`}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      <Icon name="eye" />
-                      {s.view}
-                    </a>
-                    <a class="btn btn--ghost on-light" href={sl.file} download>
-                      <Icon name="download" />
-                      {s.download}
-                    </a>
+        <div class="media-group" data-group="slide">
+          <h3 class="media-group__title">Slide</h3>
+          <ul class="slides">
+            {
+              slides.map((sl) => (
+                <li class="slide" data-spotlight>
+                  <Img src={sl.thumb} alt="" sizes="(max-width: 760px) 100vw, 40vw" />
+                  <div class="slide__body">
+                    <h2>{sl.title}</h2>
+                    <p>{vi ? "Tệp PowerPoint, 18 MB" : "PowerPoint file, 18 MB"}</p>
+                    <div class="slide__actions">
+                      <a
+                        class="btn"
+                        href={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(new URL(sl.file, Astro.site).toString())}`}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <Icon name="eye" />
+                        {s.view}
+                      </a>
+                      <a class="btn btn--ghost on-light" href={sl.file} download>
+                        <Icon name="download" />
+                        {s.download}
+                      </a>
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))
-          }
-        </ul>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -118,23 +147,65 @@ const tabs = [
 </Base>
 
 <style>
+  .media-tabs {
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+  .media-group__title {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+    color: var(--steel);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .media-group__title::before {
+    content: '';
+    width: 24px;
+    height: 2px;
+    background: var(--sand-deep);
+  }
+  .is-all .media-group__title {
+    display: flex;
+  }
+  .is-all > .media-group + .media-group {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
   .videos {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
   }
   .video {
     display: grid;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+    align-items: center;
+    gap: 0.5rem 2rem;
     width: 100%;
-    padding: 0;
-    background: none;
-    border: 0;
+    height: 100%;
+    padding: 1rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
     text-align: left;
     cursor: pointer;
+    transition:
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+  .video:hover {
+    border-color: rgba(64, 106, 179, 0.5);
+    box-shadow: 0 24px 42px -32px rgba(4, 23, 58, 0.55);
   }
   .video__thumb {
     position: relative;
@@ -143,6 +214,48 @@ const tabs = [
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--night);
+  }
+  .video__scan {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(231, 207, 127, 0.22) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.9s var(--ease-out);
+    pointer-events: none;
+  }
+  .video:hover .video__scan {
+    transform: translateX(120%);
+  }
+  .video__index {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.7rem;
+    padding: 0.22rem 0.5rem;
+    background: rgba(4, 23, 58, 0.78);
+    border: 1px solid rgba(231, 207, 127, 0.35);
+    border-radius: 3px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--sand);
+  }
+  .video__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--blue-strong);
+  }
+  .video__cue :global(svg) {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.3s var(--ease);
+  }
+  .video:hover .video__cue :global(svg) {
+    transform: translateX(4px);
   }
   .video__thumb img {
     width: 100%;
@@ -159,8 +272,8 @@ const tabs = [
     left: 50%;
     top: 50%;
     translate: -50% -50%;
-    width: 76px;
-    height: 76px;
+    width: 64px;
+    height: 64px;
     display: grid;
     place-items: center;
     border-radius: 50%;
@@ -177,10 +290,26 @@ const tabs = [
   .video:hover .video__play {
     transform: scale(1.08);
   }
+  .video__caption {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  }
+  .video__eyebrow {
+    color: var(--blue-strong);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
   .video__title {
-    font-weight: 600;
-    font-size: 1.1rem;
-    line-height: 1.4;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 800;
+    line-height: 1.03;
+    transition: color 0.2s var(--ease);
+  }
+  .video:hover .video__title {
+    color: var(--blue-strong);
   }
   .more {
     margin-top: 2.5rem;
@@ -197,9 +326,11 @@ const tabs = [
     margin-bottom: 1rem;
   }
   .gallery a {
+    position: relative;
     display: block;
     overflow: hidden;
     border-radius: var(--radius);
+    cursor: zoom-in;
   }
   .gallery img {
     width: 100%;
@@ -207,6 +338,37 @@ const tabs = [
   }
   .gallery a:hover img {
     transform: scale(1.03);
+  }
+  .gallery__tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 1.9rem 0.8rem 0.7rem;
+    background: linear-gradient(180deg, transparent, rgba(4, 23, 58, 0.82));
+    color: #fff;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease-out);
+  }
+  .gallery a:hover .gallery__tag,
+  .gallery a:focus-visible .gallery__tag {
+    opacity: 1;
+    transform: none;
+  }
+  .gallery__tag :global(svg) {
+    width: 14px;
+    height: 14px;
+    color: var(--sand);
   }
   .slides {
     list-style: none;
@@ -244,23 +406,62 @@ const tabs = [
     color: var(--blue-strong);
   }
   @media (max-width: 760px) {
+    .video {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.75rem;
+      gap: 0.5rem;
+    }
+    .video__caption {
+      padding: 0.5rem 0.5rem 0.75rem;
+    }
+    .video__title {
+      font-size: var(--step-3);
+    }
     .slide {
       grid-template-columns: 1fr;
+    }
+    /* nine photos stacked one per row makes a very long page; pair them up */
+    .gallery {
+      columns: 2;
+      column-gap: 0.75rem;
+    }
+    .gallery li {
+      margin-bottom: 0.75rem;
     }
   }
 </style>
 
 <script>
+  import { gsap, reducedMotion } from '../scripts/smooth';
+
   const tablist = document.querySelector<HTMLElement>('[data-tabs]')!;
   const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const panel = document.querySelector<HTMLElement>('[data-panel]')!;
+  const groups = [...panel.querySelectorAll<HTMLElement>('[data-group]')];
   const select = (id: string, focus = false) => {
+    const all = id === 'all';
     tabs.forEach((t) => {
       const on = t.dataset.tab === id;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
     });
-    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
+    panel.classList.toggle('is-all', all);
+    panel.setAttribute('aria-labelledby', `tab-${id}`);
+    groups.forEach((g) => (g.hidden = !all && g.dataset.group !== id));
+    const shown = groups.filter((g) => !g.hidden);
+    if (!reducedMotion && shown.length) {
+      gsap.fromTo(
+        shown,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+      );
+      gsap.fromTo(
+        shown.flatMap((g) => [...g.querySelectorAll('.video, .gallery li, .slide')]),
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.6, stagger: 0.035, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+      );
+    }
   };
   tablist.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[role=tab]');

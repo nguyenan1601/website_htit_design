@@ -16,6 +16,11 @@ const endpoint = import.meta.env.PUBLIC_CF7_ENDPOINT ?? 'https://htit.com.vn/wp-
 const L = vi
   ? {
       heading: 'Kết nối với chúng tôi ngay hôm nay',
+      infoKicker: 'Luôn sẵn sàng hỗ trợ',
+      infoTitle: 'Kết nối trực tiếp với HTIT',
+      infoLead: 'Liên hệ đúng bộ phận để được hỗ trợ nhanh hơn về khai thác, thương vụ và dịch vụ khách hàng.',
+      routerTitle: 'Bạn cần hỗ trợ việc gì?',
+      routerHint: 'Chọn một bộ phận — biểu mẫu bên cạnh sẽ được điền sẵn tiêu đề.',
       formTitle: 'Để lại lời nhắn cho chúng tôi',
       formLead: 'Nếu bạn có bất kỳ câu hỏi hoặc cần thêm thông tin, vui lòng điền vào form bên dưới và gửi cho chúng tôi.',
       subject: 'Tiêu đề',
@@ -29,9 +34,24 @@ const L = vi
       required: 'Vui lòng nhập trường này.',
       badEmail: 'Email chưa đúng định dạng, ví dụ: ten@congty.com',
       map: 'Bản đồ vị trí Cảng HTIT',
+      copied: 'Đã sao chép',
+      copy: 'Sao chép',
+      directions: 'Mở chỉ đường',
+      formProgress: 'Mức độ hoàn thiện',
+      teamNote: 'Biểu mẫu đang gửi tới bộ phận',
+      teams: [
+        { id: 'ops', label: 'Khai thác vận hành', subject: 'Yêu cầu hỗ trợ khai thác vận hành' },
+        { id: 'com', label: 'Thương vụ', subject: 'Yêu cầu trao đổi thương vụ' },
+        { id: 'cs', label: 'Dịch vụ khách hàng', subject: 'Câu hỏi từ bộ phận khách hàng' },
+      ],
     }
   : {
       heading: 'Get in touch with us today',
+      infoKicker: 'Ready to support',
+      infoTitle: 'Talk directly with HTIT',
+      infoLead: 'Reach the right team for faster support with operations, commercial matters and customer services.',
+      routerTitle: 'What can we help with?',
+      routerHint: 'Pick a team — the message form is addressed for you.',
       formTitle: 'Leave us a message',
       formLead: 'If you have any questions or need more information, fill in the form below and send it to us.',
       subject: 'Subject',
@@ -45,46 +65,116 @@ const L = vi
       required: 'Please fill in this field.',
       badEmail: 'Enter an email like name@company.com',
       map: 'Map of HTIT’s location',
+      copied: 'Copied',
+      copy: 'Copy',
+      directions: 'Open directions',
+      formProgress: 'Completion',
+      teamNote: 'This form is addressed to',
+      teams: [
+        { id: 'ops', label: 'Operations', subject: 'Operations support request' },
+        { id: 'com', label: 'Commercial', subject: 'Commercial enquiry' },
+        { id: 'cs', label: 'Customer service', subject: 'Customer service question' },
+      ],
     };
+const coords = '20.7971206, 106.8833035';
 ---
 
 <Base lang={lang} title={title} altHref={routes.contact[vi ? 'en' : 'vi']} description={s.address}>
-  <PageHero lang={lang} title={title} lead={L.heading} image="/images/buocdaytau.jpg" crumbs={[{ label: title }]} />
+  <PageHero
+    lang={lang}
+    title={title}
+    lead={L.heading}
+    image="/images/buocdaytau.jpg"
+    crumbs={[{ label: title }]}
+    meta={[vi ? 'Hỗ trợ trong ngày làm việc' : 'Support during working hours', vi ? 'Khai thác 24/7' : 'Operations 24/7', 'Lạch Huyện · Hải Phòng']}
+  />
 
-  <section class="section">
+  <section class="section section--fog on-light">
     <div class="wrap contact">
       <div class="contact__info">
+        <p class="section-kicker">{L.infoKicker}</p>
+        <h2>{L.infoTitle}</h2>
+        <p class="contact__lead">{L.infoLead}</p>
+
+        <div class="router" data-router>
+          <p class="router__title">{L.routerTitle}</p>
+          <div class="router__chips" role="group" aria-label={L.routerTitle}>
+            {
+              L.teams.map((tm, i) => (
+                <button class="chip router__chip" type="button" data-team={tm.id} data-subject={tm.subject} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <span class="router__num">{String(i + 1).padStart(2, '0')}</span>
+                  {tm.label}
+                </button>
+              ))
+            }
+          </div>
+          <p class="router__hint">
+            {L.routerHint}
+          </p>
+        </div>
+
         <ul class="info">
+          <li data-team-row="ops">
+            <Icon name="headset" />
+            <div>
+              <span>{s.hotlineOps}</span>
+              <a class="big" href={`tel:${contact.hotlineOps.tel}`}>{contact.hotlineOps.display}</a>
+              <button class="copy-btn" type="button" data-copy={contact.hotlineOps.display} aria-label={`${L.copy} ${s.hotlineOps}`}><Icon name="copy" /></button>
+            </div>
+          </li>
+          <li data-team-row="com">
+            <Icon name="phone" />
+            <div>
+              <span>{s.hotlineCommercial}</span>
+              <a class="big" href={`tel:${contact.hotlineCommercial.tel}`}>{contact.hotlineCommercial.display}</a>
+              <button class="copy-btn" type="button" data-copy={contact.hotlineCommercial.display} aria-label={`${L.copy} ${s.hotlineCommercial}`}><Icon name="copy" /></button>
+            </div>
+          </li>
+          <li data-team-row="cs">
+            <Icon name="mail" />
+            <div>
+              <span>{s.email}</span>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              <button class="copy-btn" type="button" data-copy={contact.email} aria-label={`${L.copy} email`}><Icon name="copy" /></button>
+            </div>
+          </li>
           <li>
             <Icon name="pin" />
-            <div><span>{s.addressLabel}</span><a href={contact.mapLink} target="_blank" rel="noopener">{s.address}</a></div>
-          </li>
-          <li>
-            <Icon name="headset" />
-            <div><span>{s.hotlineOps}</span><a class="big" href={`tel:${contact.hotlineOps.tel}`}>{contact.hotlineOps.display}</a></div>
-          </li>
-          <li>
-            <Icon name="phone" />
-            <div><span>{s.hotlineCommercial}</span><a class="big" href={`tel:${contact.hotlineCommercial.tel}`}>{contact.hotlineCommercial.display}</a></div>
+            <div>
+              <span>{s.addressLabel}</span>
+              <a href={contact.mapLink} target="_blank" rel="noopener">{s.address}</a>
+              <button class="copy-btn" type="button" data-copy={s.address} aria-label={`${L.copy} ${s.addressLabel}`}><Icon name="copy" /></button>
+            </div>
           </li>
           <li>
             <Icon name="clock" />
             <div><span>{s.hours}</span><strong>{s.hoursValue}</strong></div>
           </li>
           <li>
-            <Icon name="mail" />
-            <div><span>{s.email}</span><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
-          </li>
-          <li>
             <Icon name="chat" />
-            <div><span>Zalo</span><a href={contact.zalo} target="_blank" rel="noopener">0823 612 958</a></div>
+            <div>
+              <span>Zalo</span>
+              <a href={contact.zalo} target="_blank" rel="noopener">0823 612 958</a>
+              <button class="copy-btn" type="button" data-copy="0823 612 958" aria-label={`${L.copy} Zalo`}><Icon name="copy" /></button>
+            </div>
           </li>
         </ul>
       </div>
 
       <form class="contact__form on-light" action={endpoint} method="post" novalidate data-endpoint={endpoint} data-msg={JSON.stringify(L)}>
-        <h2>{L.formTitle}</h2>
-        <p class="lead">{L.formLead}</p>
+        <div class="form-head">
+          <h2>{L.formTitle}</h2>
+          <p class="lead">{L.formLead}</p>
+        </div>
+        <div class="form-meter" aria-hidden="true">
+          <span class="form-meter__label">{L.formProgress}</span>
+          <span class="form-meter__track"><span data-form-fill></span></span>
+          <span class="form-meter__count" data-form-count>0/3</span>
+        </div>
+        <p class="form-route" data-form-route aria-live="polite">
+          <Icon name="arrow" />
+          <span>{L.teamNote}: <strong>{L.teams[0].label}</strong></span>
+        </p>
         <input type="hidden" name="_wpcf7" value="259" />
         <input type="hidden" name="_wpcf7_version" value="6.1.2" />
         <input type="hidden" name="_wpcf7_locale" value={vi ? 'vi' : 'en_US'} />
@@ -113,42 +203,111 @@ const L = vi
           <span class="err" id="e-msg"></span>
         </div>
         <div class="form-status" role="status" aria-live="polite" hidden></div>
-        <button class="btn" type="submit">{L.send}<Icon name="arrow" /></button>
+        <button class="btn" type="submit" data-magnetic>{L.send}<Icon name="arrow" /></button>
       </form>
     </div>
   </section>
 
-  <section class="map" aria-label={L.map}>
+  <section class="map" aria-label={L.map} data-map>
     <iframe src={contact.mapEmbed} title={L.map} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    <div class="map__card">
+      <span class="map__coords">20°47′49″ N · 106°52′60″ E</span>
+      <strong>HTIT · Lạch Huyện</strong>
+      <span>{s.address}</span>
+      <div class="map__actions">
+        <a class="btn" href={contact.mapLink} target="_blank" rel="noopener">{L.directions}<Icon name="arrow-up-right" /></a>
+        <button class="copy-btn map__copy" type="button" data-copy={coords} aria-label={`${L.copy} coordinates`}><Icon name="copy" /></button>
+      </div>
+    </div>
   </section>
 </Base>
 
 <style>
   .contact {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 3rem 5rem;
     align-items: start;
   }
+  .contact__info > h2 {
+    max-width: 14ch;
+    font-size: var(--step-4);
+  }
+  .contact__lead {
+    max-width: 48ch;
+    margin: 1rem 0 2rem;
+    color: var(--steel);
+  }
+
+  .router {
+    margin-bottom: 1.5rem;
+  }
+  .router__title {
+    margin: 0 0 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .router__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .router__chip {
+    gap: 0.5rem;
+    padding-inline: 0.9rem;
+    font-size: 0.86rem;
+  }
+  .router__num {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    color: var(--blue-strong);
+  }
+  .router__chip[aria-pressed='true'] .router__num {
+    color: var(--sand);
+  }
+  .router__hint {
+    margin: 0.65rem 0 0;
+    font-size: 0.78rem;
+    color: var(--steel);
+  }
+
   .info {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 1.4rem;
     display: grid;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: border-color 0.3s var(--ease);
   }
   .info li {
     display: grid;
-    grid-template-columns: 28px 1fr;
+    grid-template-columns: 28px 1fr auto;
+    align-items: start;
     gap: 1rem;
-    padding: 1.2rem 0;
+    padding: 1.25rem 0;
     border-bottom: 1px solid var(--line);
+    transition:
+      background-color 0.3s var(--ease),
+      padding-left 0.3s var(--ease);
   }
-  .info li:first-child {
-    border-top: 2px solid var(--ink);
+  .info li:last-child {
+    border-bottom: 0;
+  }
+  .info li.is-teamed {
+    background: rgba(64, 106, 179, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(64, 106, 179, 0.32);
+    border-radius: 6px;
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
   }
   .info :global(svg) {
-    width: 24px;
-    height: 24px;
+    width: 23px;
+    height: 23px;
     color: var(--blue);
     margin-top: 0.2rem;
   }
@@ -172,19 +331,83 @@ const L = vi
     font-weight: 800;
     line-height: 1.1;
   }
+  .copy-btn {
+    align-self: center;
+  }
+
   .contact__form {
+    position: relative;
     display: grid;
     gap: 1.1rem;
     padding: clamp(1.25rem, 1rem + 2vw, 2.5rem);
-    background: var(--fog);
-    border-radius: var(--radius);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
   }
   .contact__form h2 {
     font-size: var(--step-4);
   }
   .contact__form .lead {
     color: var(--steel);
-    margin: 0 0 0.5rem;
+    margin: 0.35rem 0 0;
+  }
+  .form-meter {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .form-meter__label {
+    flex: none;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .form-meter__track {
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .form-meter__track span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--sand));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .form-meter__count {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--night);
+    font-variant-numeric: tabular-nums;
+  }
+  .form-route {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0.55rem 0.8rem;
+    background: var(--fog);
+    border-radius: var(--radius);
+    font-size: 0.8rem;
+    color: var(--steel);
+  }
+  .form-route :global(svg) {
+    width: 15px;
+    height: 15px;
+    color: var(--blue);
+    flex: none;
+  }
+  .form-route strong {
+    color: var(--night);
   }
   .row {
     display: grid;
@@ -198,21 +421,93 @@ const L = vi
     opacity: 0.6;
     cursor: progress;
   }
+  .form-status[data-state='ok'] {
+    animation: status-in 0.45s var(--ease-out) both;
+  }
+  @keyframes status-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .map {
+    position: relative;
+    isolation: isolate;
+  }
   .map iframe {
     width: 100%;
-    height: 460px;
+    height: 500px;
     border: 0;
     display: block;
     filter: saturate(0.85);
+  }
+  .map__card {
+    position: absolute;
+    left: max(1rem, calc((100vw - 1240px) / 2));
+    bottom: 2rem;
+    z-index: 2;
+    display: grid;
+    gap: 0.3rem;
+    width: min(340px, calc(100% - 2rem));
+    padding: 1.25rem 1.35rem;
+    background: rgba(4, 23, 58, 0.94);
+    color: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(231, 207, 127, 0.34);
+    border-radius: 6px;
+    backdrop-filter: blur(6px);
+  }
+  .map__coords {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--sand);
+  }
+  .map__card strong {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.05;
+    color: #fff;
+  }
+  .map__card > span:nth-of-type(2) {
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+  .map__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.55rem;
+  }
+  .map__actions .btn {
+    min-height: 40px;
+    padding: 0.45em 0.9em;
+    font-size: 0.84rem;
+  }
+  .map__copy {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #fff;
   }
   @media (max-width: 900px) {
     .contact {
       grid-template-columns: 1fr;
     }
+    .map iframe {
+      height: 420px;
+    }
   }
   @media (max-width: 560px) {
     .row {
       grid-template-columns: 1fr;
+    }
+    .map__card {
+      left: 1rem;
+      bottom: 5rem;
+    }
+    .map iframe {
+      height: 460px;
     }
   }
 </style>
@@ -223,6 +518,59 @@ const L = vi
   const status = form.querySelector<HTMLElement>('.form-status')!;
   const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
   const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=hidden]), textarea')];
+  const subject = form.querySelector<HTMLInputElement>('#f-title')!;
+  const fill = form.querySelector<HTMLElement>('[data-form-fill]')!;
+  const count = form.querySelector<HTMLElement>('[data-form-count]')!;
+  const route = form.querySelector<HTMLElement>('[data-form-route] strong')!;
+  // the subject is written by the team router; completion tracks the visitor's own fields
+  const userFields = fields.filter((f) => f !== subject);
+
+  const meter = () => {
+    const done = userFields.filter((f) => f.value.trim()).length;
+    const p = done / userFields.length;
+    fill.style.transform = `scaleX(${p})`;
+    count.textContent = `${done}/${userFields.length}`;
+  };
+  fields.forEach((f) => f.addEventListener('input', meter));
+  meter();
+
+  // team router: pick a desk, the subject is written for you and its direct line lights up
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-team]')];
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-team-row]')];
+  const chooseTeam = (chip: HTMLButtonElement) => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    const id = chip.dataset.team;
+    rows.forEach((r) => r.classList.toggle('is-teamed', r.dataset.teamRow === id));
+    subject.value = chip.dataset.subject ?? '';
+    route.textContent = chip.textContent?.replace(/^\d+\s*/, '').trim() ?? '';
+    subject.setAttribute('aria-invalid', 'false');
+    document.getElementById('e-title')!.textContent = '';
+    meter();
+    if (matchMedia('(max-width: 900px)').matches) {
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+  chips.forEach((c) => c.addEventListener('click', () => chooseTeam(c)));
+  chooseTeam(chips[0]);
+
+  // copy-to-clipboard with a quiet confirmation on the button itself
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy ?? '');
+        b.classList.add('is-copied');
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+        b.setAttribute('aria-label', msg.copied);
+        setTimeout(() => {
+          b.classList.remove('is-copied');
+          b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+          b.setAttribute('aria-label', msg.copy);
+        }, 1800);
+      } catch {
+        /* clipboard blocked: keep the text selectable */
+      }
+    });
+  });
 
   const check = (f: HTMLInputElement | HTMLTextAreaElement) => {
     const err = document.getElementById(f.getAttribute('aria-describedby')!)!;
@@ -253,6 +601,8 @@ const L = vi
         status.dataset.state = 'ok';
         status.textContent = msg.ok;
         form.reset();
+        chooseTeam(chips[0]);
+        meter();
       } else {
         status.dataset.state = 'error';
         status.textContent = data.message || msg.fail;

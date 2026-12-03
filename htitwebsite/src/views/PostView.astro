@@ -19,10 +19,12 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
 const desc = post.excerpt || stripHtml(post.content).slice(0, 180);
 // the image is only repeated as a hero if the post body does not already open with it
 const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w+$/, '')) : true;
+const words = stripHtml(post.content).split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 190));
 ---
 
 <Base lang={lang} title={post.title} description={desc} image={post.image ?? undefined} altHref={routes.news[lang === 'vi' ? 'en' : 'vi']} type="article">
-  <header class="post-head">
+  <header class="post-head" data-hero data-article>
     <div class="wrap">
       <ol class="crumbs">
         <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
@@ -31,12 +33,14 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
       <p class="post-meta">
         <span class="kind">{postKind(post, lang)}</span>
         <time datetime={post.date}>{formatDate(post.date, lang)}</time>
+        <span class="read-time">{lang === 'vi' ? `${minutes} phút đọc` : `${minutes} min read`}</span>
       </p>
       <h1>{post.title}</h1>
+      {post.excerpt && <p class="post-deck">{post.excerpt}</p>}
     </div>
   </header>
 
-  <article class="section post">
+  <article class="section post" data-article>
     <div class="wrap post__grid">
       <div class="post__body">
         {
@@ -50,6 +54,7 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
       </div>
       <aside class="post__aside">
         <a class="link-arrow back" href={routes.news[lang]}><Icon name="arrow" class="flip" />{s.backToNews}</a>
+        <div class="post-toc" data-toc></div>
         <p class="share-title">{s.share}</p>
         <ul class="share">
           <li>
@@ -60,6 +65,11 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
           </li>
           <li>
             <a href={`mailto:?subject=${encodeURIComponent(post.title)}&body=${encodeURIComponent(url)}`} aria-label="Email"><Icon name="mail" /></a>
+          </li>
+          <li>
+            <button class="share-copy" type="button" data-copy-link={url} aria-label={lang === 'vi' ? 'Sao chép liên kết' : 'Copy link'}>
+              <Icon name="copy" />
+            </button>
           </li>
         </ul>
       </aside>
@@ -86,14 +96,27 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
 
 <style>
   .post-head {
-    background: var(--night);
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 64px 64px,
+      radial-gradient(circle at 90% 0%, rgba(64, 106, 179, 0.35), transparent 44%),
+      var(--night);
     color: #fff;
-    padding: calc(var(--header-h) + 3rem) 0 3rem;
+    padding: calc(var(--header-h) + 4rem) 0 3.5rem;
+    border-bottom: 3px solid var(--sand);
   }
   .post-head h1 {
-    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem);
-    line-height: 1.04;
-    max-width: 24ch;
+    font-size: clamp(2.25rem, 1.3rem + 3vw, 4rem);
+    line-height: 1.02;
+    max-width: 23ch;
+    letter-spacing: -0.01em;
+  }
+  .post-deck {
+    max-width: 58ch;
+    margin: 1.5rem 0 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 1.08rem;
+    line-height: 1.65;
   }
   .post-meta {
     display: flex;
@@ -106,6 +129,10 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
     color: var(--sand);
     font-weight: 600;
   }
+  .read-time {
+    padding-left: 1rem;
+    border-left: 1px solid rgba(231, 207, 127, 0.35);
+  }
   .post__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 220px;
@@ -114,7 +141,7 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
   }
   .post__cover {
     margin: 0 0 2rem;
-    max-width: 72ch;
+    max-width: 58ch;
   }
   .post__cover img {
     border-radius: var(--radius);
@@ -125,6 +152,11 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
     top: calc(var(--header-h) + 2rem);
     display: grid;
     gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .back {
+    min-height: 44px;
   }
   .back :global(.flip) {
     transform: rotate(180deg);
@@ -141,7 +173,8 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
     display: flex;
     gap: 0.5rem;
   }
-  .share a {
+  .share a,
+  .share-copy {
     width: 42px;
     height: 42px;
     display: grid;
@@ -149,14 +182,31 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
     border: 1px solid var(--line);
     border-radius: 50%;
     color: var(--ink);
+    background: none;
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
   }
-  .share a:hover {
+  .share a:hover,
+  .share-copy:hover {
     border-color: var(--blue);
     color: var(--blue);
+  }
+  .share-copy.is-copied {
+    background: var(--night);
+    border-color: var(--night);
+    color: var(--sand);
   }
   .share :global(svg) {
     width: 18px;
     height: 18px;
+  }
+  .post-toc {
+    margin-top: 0.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
   }
   @media (max-width: 900px) {
     .post__grid {
@@ -170,8 +220,30 @@ const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w
       align-items: center;
       justify-content: space-between;
     }
+    .post-toc {
+      display: none;
+    }
     .share-title {
       display: none;
     }
   }
 </style>
+
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  copy?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copyLink ?? location.href);
+      copy.classList.add('is-copied');
+      copy.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+      setTimeout(() => {
+        copy.classList.remove('is-copied');
+        copy.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+      }, 1800);
+    } catch {
+      /* clipboard blocked */
+    }
+  });
+</script>
