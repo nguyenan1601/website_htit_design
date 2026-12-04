@@ -124,6 +124,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       </div>
       <div class="wrap milestones__track">
         <span class="milestones__fill" aria-hidden="true"></span>
+        <span class="milestones__preview" aria-hidden="true"></span>
         <span class="milestones__spark" aria-hidden="true"></span>
         <ol>
           {
@@ -676,6 +677,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     position: relative;
   }
   .milestones__fill,
+  .milestones__preview,
   .milestones__spark {
     position: absolute;
     left: 0;
@@ -683,7 +685,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     z-index: 2;
     pointer-events: none;
   }
-  .milestones__fill {
+  .milestones__fill,
+  .milestones__preview {
     right: 0;
     height: 2px;
     border-radius: 999px;
@@ -691,9 +694,26 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     box-shadow:
       0 0 10px rgba(231, 207, 127, 0.5),
       0 0 26px rgba(231, 207, 127, 0.2);
-    transform: scaleX(0);
     transform-origin: left;
+  }
+  .milestones__fill {
+    transform: scaleX(0);
+    transition: opacity 0.3s var(--ease);
     will-change: transform;
+  }
+  /* hovering a milestone previews the beam up to that dot only */
+  .milestones__preview {
+    transform: scaleX(0);
+    opacity: 0;
+    transition:
+      transform 0.75s var(--ease),
+      opacity 0.35s var(--ease);
+  }
+  .milestones.is-previewing .milestones__fill {
+    opacity: 0;
+  }
+  .milestones.is-previewing .milestones__spark {
+    opacity: 0 !important;
   }
   .milestones__spark {
     top: 1px;
@@ -822,6 +842,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .milestones__spark {
       top: 0;
       left: 1px;
+    }
+    .milestones__preview {
+      display: none;
     }
     .milestones ol {
       grid-template-columns: minmax(0, 1fr);
@@ -1890,7 +1913,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .archive-opening__image {
       animation: none !important;
     }
-    [data-about-archive] .milestones__spark {
+    [data-about-archive] .milestones__spark,
+    [data-about-archive] .milestones__preview {
       opacity: 0 !important;
     }
   }

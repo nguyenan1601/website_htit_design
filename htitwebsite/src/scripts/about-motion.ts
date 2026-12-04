@@ -280,6 +280,7 @@ function initMilestones(archive: HTMLElement) {
   if (!section) return;
 
   const fill = section.querySelector<HTMLElement>('.milestones__fill');
+  const preview = section.querySelector<HTMLElement>('.milestones__preview');
   const spark = section.querySelector<HTMLElement>('.milestones__spark');
   const track = section.querySelector<HTMLElement>('.milestones ol');
   const items = [...section.querySelectorAll<HTMLElement>('[data-milestone-item]')];
@@ -299,6 +300,7 @@ function initMilestones(archive: HTMLElement) {
         fill.style.height = `${span}px`;
       } else {
         fill.style.width = `${span}px`;
+        if (preview) preview.style.width = `${span}px`;
       }
       return span;
     };
@@ -354,6 +356,29 @@ function initMilestones(archive: HTMLElement) {
       },
       { passive: true },
     );
+
+    if (preview && !vertical) {
+      const dotFraction = (item: HTMLElement) => {
+        const rail = track.getBoundingClientRect();
+        return (item.getBoundingClientRect().left + 8 - rail.left) / span;
+      };
+      const showPreview = (item: HTMLElement) => {
+        section.classList.add('is-previewing');
+        preview.style.transform = `scaleX(${dotFraction(item)})`;
+        preview.style.opacity = '1';
+      };
+      const hidePreview = () => {
+        preview.style.opacity = '0';
+        section.classList.remove('is-previewing');
+        paintRail(fillTween?.progress() ?? 0);
+      };
+      for (const item of items) {
+        item.addEventListener('pointerenter', () => showPreview(item));
+        item.addEventListener('pointerleave', hidePreview);
+        item.addEventListener('focusin', () => showPreview(item));
+        item.addEventListener('focusout', hidePreview);
+      }
+    }
   }
 
   section.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((item) => {
