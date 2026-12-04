@@ -57,6 +57,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 >
   <div data-about-archive>
     <h1 class="sr-only">{a.title}</h1>
+    <span class="archive-shift" aria-hidden="true"></span>
 
     <section
       class="archive-opening"
@@ -333,6 +334,66 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   /* ---------------------------------------------------------------- archive opening */
   .wave-word {
     display: inline-block;
+  }
+  /* a sand scan sweeping the viewport when the archive index jumps sections */
+  .archive-shift {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-100%);
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(231, 207, 127, 0.06) 34%,
+      rgba(231, 207, 127, 0.42) 50%,
+      rgba(231, 207, 127, 0.06) 66%,
+      transparent 100%
+    );
+  }
+  .archive-shift.is-on {
+    animation: archive-shift 0.9s linear both;
+  }
+  .archive-shift.is-up.is-on {
+    animation-name: archive-shift-up;
+  }
+  @keyframes archive-shift {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.85;
+    }
+    88% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+  @keyframes archive-shift-up {
+    0% {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.85;
+    }
+    88% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .archive-shift {
+      display: none;
+    }
   }
   .archive-opening {
     position: relative;

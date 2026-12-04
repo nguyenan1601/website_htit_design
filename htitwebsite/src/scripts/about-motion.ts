@@ -62,6 +62,17 @@ function initArchiveIndex(archive: HTMLElement) {
     const lenis = getLenis();
     const offset = headerH() + index.offsetHeight + 12;
     const top = target.getBoundingClientRect().top + scrollY - offset;
+
+    if (!reducedMotion) {
+      const beam = archive.querySelector<HTMLElement>('.archive-shift');
+      if (beam) {
+        beam.classList.toggle('is-up', top < scrollY);
+        beam.classList.remove('is-on');
+        void beam.offsetWidth;
+        beam.classList.add('is-on');
+      }
+    }
+
     if (lenis) lenis.scrollTo(top);
     else scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
     history.replaceState(null, '', link.hash);
