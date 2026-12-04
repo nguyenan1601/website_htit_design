@@ -160,8 +160,8 @@ function waveReveal(el: HTMLElement, immediate = false, baseDelay = 0) {
     const order = row % 2 === 0 ? x : 1 - x;
     tl.to(
       word,
-      { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out', clearProps: 'transform,opacity' },
-      baseDelay + row * 0.18 + order * 0.5,
+      { y: 0, opacity: 1, duration: 0.85, ease: 'expo.out', clearProps: 'transform,opacity' },
+      baseDelay + row * 0.24 + order * 0.65,
     );
   });
 
@@ -174,7 +174,7 @@ function initTextWaves(archive: HTMLElement) {
     const opening = !!el.closest('[data-about-opening]');
     // content already on screen at boot keeps its natural paint; only the opening arrives
     if (!opening && el.getBoundingClientRect().top < innerHeight * 0.96) return;
-    waveReveal(el, opening, el.id === 'about-opening-title' ? 0.1 : opening ? 0.5 : 0);
+    waveReveal(el, opening, el.id === 'about-opening-title' ? 0.12 : opening ? 0.6 : 0);
   });
 }
 
