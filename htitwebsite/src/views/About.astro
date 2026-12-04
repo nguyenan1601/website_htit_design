@@ -1442,7 +1442,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .org__mgrs li::before,
     .org__team li,
     .org__team li::before,
-    .org__team li::after {
+    .org__team li::after,
+    .org__lead,
+    .org__staff,
+    .org__wires,
+    .org__orbit {
       transition: none;
     }
   }
@@ -1676,6 +1680,23 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     :global(.org__wire.is-active) {
       stroke: var(--sand-deep);
       filter: drop-shadow(0 0 6px rgba(184, 145, 47, 0.5));
+    }
+    /* a division picked (the motion layer marks .is-focus on hover, focus or
+       pin): everything else on the map recedes with it */
+    .org__lead,
+    .org__staff,
+    .org__orbit {
+      transition: opacity 0.35s var(--ease);
+    }
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__lead,
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__staff,
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__orbit {
+      opacity: 0.35;
+    }
+    /* the wires svg carries an inline opacity from the motion layer, so fade
+       them by stroke: only the picked division's own wire keeps its light */
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) :global(.org__wire:not(.is-active)) {
+      stroke: rgba(4, 23, 58, 0.1);
     }
   }
   /* on wider screens the ring opens up a little */
