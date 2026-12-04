@@ -299,6 +299,7 @@ function initMilestones(archive: HTMLElement) {
       for (const item of items) {
         const dot = (item.getBoundingClientRect().top + 18 - rail.top) / span;
         item.classList.toggle('is-lit', progress >= dot - 0.003);
+        item.classList.remove('is-dim');
       }
     };
     measure();
@@ -348,15 +349,17 @@ function initMilestones(archive: HTMLElement) {
     const showPreview = (item: HTMLElement) => {
       preview.style.transform = `scaleX(${dotFraction(item)})`;
       preview.style.opacity = '1';
-    };
-    const hidePreview = () => {
-      preview.style.opacity = '0';
+      /* the picked run stays lit after the pointer leaves: the last hovered
+         milestone is the remembered state */
+      const index = items.indexOf(item);
+      items.forEach((el, k) => {
+        el.classList.toggle('is-lit', k <= index);
+        el.classList.toggle('is-dim', k > index);
+      });
     };
     for (const item of items) {
       item.addEventListener('pointerenter', () => showPreview(item));
-      item.addEventListener('pointerleave', hidePreview);
       item.addEventListener('focusin', () => showPreview(item));
-      item.addEventListener('focusout', hidePreview);
     }
   }
 

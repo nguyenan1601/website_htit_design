@@ -764,6 +764,22 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 0 6px rgba(231, 207, 127, 0.14),
       0 0 18px rgba(231, 207, 127, 0.55);
   }
+  /* the last picked milestone keeps its light after the pointer leaves
+     (desktop hover memory, and the scroll beam on phones) */
+  .ms.is-lit::before {
+    background: var(--sand);
+    box-shadow:
+      0 0 0 6px rgba(231, 207, 127, 0.16),
+      0 0 20px rgba(231, 207, 127, 0.75);
+  }
+  .ms.is-lit .ms__date {
+    text-shadow: 0 0 24px rgba(231, 207, 127, 0.45);
+  }
+  /* the remembered run keeps the later milestones stepped back */
+  .ms.is-dim {
+    opacity: 0.38;
+    filter: saturate(0.4);
+  }
   .ms__date {
     display: block;
     font-family: var(--font-display);
@@ -826,15 +842,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         0 0 26px rgba(231, 207, 127, 0.2);
       transform: scaleY(0);
       transform-origin: top center;
-    }
-    .ms.is-lit::before {
-      background: var(--sand);
-      box-shadow:
-        0 0 0 6px rgba(231, 207, 127, 0.16),
-        0 0 20px rgba(231, 207, 127, 0.75);
-    }
-    .ms.is-lit .ms__date {
-      text-shadow: 0 0 24px rgba(231, 207, 127, 0.45);
     }
     .milestones ol {
       grid-template-columns: minmax(0, 1fr);
