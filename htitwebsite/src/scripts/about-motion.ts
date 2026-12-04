@@ -136,6 +136,109 @@ function initMilestones(archive: HTMLElement) {
   });
 }
 
+/* ------------------------------------------------------------------ structure, gateway, logistics, commitment */
+function initStructure(archive: HTMLElement) {
+  const root = archive.querySelector<HTMLElement>('[data-org-chart]');
+  if (!root) return;
+  const groups = [
+    [...root.querySelectorAll<HTMLElement>('[data-org-exec]')],
+    [...root.querySelectorAll<HTMLElement>('[data-org-aide]')],
+    [...root.querySelectorAll<HTMLElement>('[data-org-division]')],
+  ];
+  groups.forEach((els, gi) => {
+    if (!els.length) return;
+    gsap.fromTo(
+      els,
+      { y: 18, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.6,
+        delay: gi * 0.08,
+        stagger: 0.06,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: root, start: 'top 78%', once: true },
+      },
+    );
+  });
+}
+
+function initGatewayAndLogistics(archive: HTMLElement) {
+  const gateway = archive.querySelector<HTMLElement>('[data-gateway]');
+  if (gateway) {
+    const head = gateway.querySelectorAll<HTMLElement>('h2, p');
+    if (head.length) revealBlock(gateway.querySelector<HTMLElement>('.gw > div') ?? head[0], 'top 84%');
+    const plate = gateway.querySelector<HTMLElement>('[data-reveal-plate]');
+    if (plate) {
+      gsap.fromTo(
+        plate,
+        { clipPath: 'inset(0 100% 0 0)' },
+        {
+          clipPath: 'inset(0 0% 0 0)',
+          duration: 1.1,
+          ease: 'expo.out',
+          clearProps: 'clipPath',
+          scrollTrigger: { trigger: plate, start: 'top 82%', once: true },
+        },
+      );
+    }
+    const map = gateway.querySelector<HTMLElement>('figure img');
+    if (map) {
+      gsap.fromTo(
+        map,
+        { yPercent: -4, scale: 1.06 },
+        {
+          yPercent: 4,
+          scale: 1.06,
+          ease: 'none',
+          scrollTrigger: { trigger: map.closest('figure') ?? map, start: 'top bottom', end: 'bottom top', scrub: true },
+        },
+      );
+    }
+  }
+
+  const logistics = archive.querySelector<HTMLElement>('[data-logistics]');
+  const grid = logistics?.querySelectorAll<HTMLElement>('[data-image-grid] img');
+  if (grid?.length) {
+    gsap.fromTo(
+      grid,
+      { y: 26, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+      {
+        y: 0,
+        opacity: 1,
+        clipPath: 'inset(0 0 0% 0)',
+        duration: 0.8,
+        stagger: 0.12,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity,clipPath',
+        scrollTrigger: { trigger: grid[0], start: 'top 88%', once: true },
+      },
+    );
+  }
+}
+
+function initCommitment(archive: HTMLElement) {
+  const section = archive.querySelector<HTMLElement>('[data-commitment]');
+  if (!section) return;
+  const items = section.querySelectorAll<HTMLElement>('[data-commitment-list] > li');
+  const targets: HTMLElement[] = [...section.querySelectorAll<HTMLElement>(':scope > .wrap > .commit__lead > h2, :scope > .wrap > .commit__lead > .commit__actions'), ...items];
+  if (!targets.length) return;
+  gsap.fromTo(
+    targets,
+    { y: 26, opacity: 0 },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 0.72,
+      stagger: 0.08,
+      ease: 'expo.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: section, start: 'top 78%', once: true },
+    },
+  );
+}
+
 /* ------------------------------------------------------------------ boot */
 export function initAboutMotion() {
   const archive = document.querySelector<HTMLElement>('[data-about-archive]');
@@ -149,4 +252,7 @@ export function initAboutMotion() {
   initArchiveIndex(archive);
   initVision(archive);
   initMilestones(archive);
+  initStructure(archive);
+  initGatewayAndLogistics(archive);
+  initCommitment(archive);
 }

@@ -34,6 +34,11 @@ const checkRoute = async (path) => {
       }).length,
       overflow: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth ?? 0) > document.documentElement.clientWidth,
       obsolete: document.querySelectorAll('[data-dossier], [data-ds-jump], [data-ds-next]').length,
+      orgDivisions: document.querySelectorAll('[data-org-chart] [data-org-division]').length,
+      gatewayCaption: document.querySelector('[data-gateway] figcaption')?.textContent?.trim() ?? '',
+      logisticsCta: document.querySelector('[data-logistics] a.link-arrow')?.getAttribute('href') ?? '',
+      hotline: document.querySelector('[data-commitment] a[href^="tel:"]')?.getAttribute('href') ?? '',
+      pledges: document.querySelectorAll('[data-commitment-list] > li').length,
     }), sections);
 
     if (!state.archive) errors.push(`${path}: missing [data-about-archive]`);
@@ -44,6 +49,11 @@ const checkRoute = async (path) => {
     if (state.hiddenVisible) errors.push(`${path}: ${state.hiddenVisible} [hidden] element(s) are visible`);
     if (state.overflow) errors.push(`${path}: horizontal overflow`);
     if (state.obsolete) errors.push(`${path}: ${state.obsolete} obsolete About selector element(s)`);
+    if (state.orgDivisions < 1) errors.push(`${path}: no organization divisions`);
+    if (!state.gatewayCaption) errors.push(`${path}: missing gateway caption`);
+    if (!state.logisticsCta) errors.push(`${path}: missing logistics CTA`);
+    if (!state.hotline.startsWith('tel:')) errors.push(`${path}: missing hotline tel link`);
+    if (state.pledges !== 3) errors.push(`${path}: expected 3 pledge items, found ${state.pledges}`);
 
     const before = await page.evaluate(() => window.scrollY);
     await page.click('[data-subnav="tam-nhin"]');
