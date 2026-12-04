@@ -351,6 +351,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
   }
 
+  /* the sticky archive index already numbers the sections, so drop the sheet counter */
+  .section::after {
+    content: none;
+  }
+
   /* ---------------------------------------------------------------- archive opening */
   .wave-word {
     display: inline-block;
