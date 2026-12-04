@@ -1704,6 +1704,50 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   @media (max-width: 900px) {
     .commit__inner {
       grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+      padding-block: 2.5rem 2.75rem;
+    }
+    .commit h2 {
+      font-size: clamp(2rem, 1.5rem + 2vw, 2.7rem);
+      line-height: 1.02;
+      max-width: 18ch;
+    }
+    .commit__actions {
+      margin-top: 1.25rem;
+      gap: 0.8rem 1.2rem;
+    }
+    .commit .btn--sand {
+      padding: 0.68rem 1.1rem;
+      font-size: 0.95rem;
+    }
+    .commit__call {
+      gap: 0.6rem;
+      font-size: 1rem;
+    }
+    .commit__call-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+    .commit__call-icon :global(svg) {
+      width: 1rem;
+      height: 1rem;
+    }
+    .commit__list li {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      column-gap: 0.8rem;
+      padding: 0.8rem 0 0.9rem;
+    }
+    .commit__num {
+      padding-top: 0.3rem;
+      font-size: 0.72rem;
+    }
+    .commit__list strong {
+      font-size: 1.45rem;
+    }
+    .commit__list p {
+      margin-top: 0.22rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
     }
   }
   @media (prefers-reduced-motion: reduce) {
