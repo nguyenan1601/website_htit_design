@@ -56,6 +56,9 @@ function initArchiveIndex(archive: HTMLElement) {
     const target = document.getElementById(link.dataset.subnav ?? '');
     if (!target) return;
     e.preventDefault();
+    // Lenis installs its own window click handler for hash links; without this it
+    // re-scrolls to the bare anchor and overrides our header + subnav offset.
+    e.stopPropagation();
     const lenis = getLenis();
     const offset = headerH() + index.offsetHeight + 12;
     const top = target.getBoundingClientRect().top + scrollY - offset;
