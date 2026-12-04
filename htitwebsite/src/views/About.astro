@@ -688,7 +688,12 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   /* narrower screens: the track turns vertical, one milestone under the other */
   @media (max-width: 900px) {
     .milestones__fill {
-      display: none;
+      display: block;
+      right: auto;
+      width: 2px;
+      height: 100%;
+      transform: scaleY(0);
+      transform-origin: top center;
     }
     .milestones ol {
       grid-template-columns: minmax(0, 1fr);

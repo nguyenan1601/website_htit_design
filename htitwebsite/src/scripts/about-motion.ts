@@ -199,8 +199,23 @@ function initMilestones(archive: HTMLElement) {
   if (!section) return;
 
   const fill = section.querySelector<HTMLElement>('.milestones__fill');
-  if (fill) {
-    gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.5 } });
+  const track = section.querySelector<HTMLElement>('.milestones ol');
+  if (fill && track) {
+    if (matchMedia('(max-width: 900px)').matches) {
+      // vertical rail: the fill reaches each dot as that dot crosses the reading line
+      gsap.fromTo(
+        fill,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          transformOrigin: 'top center',
+          ease: 'none',
+          scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.5 },
+        },
+      );
+    } else {
+      gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.5 } });
+    }
   }
 
   section.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((item) => {
