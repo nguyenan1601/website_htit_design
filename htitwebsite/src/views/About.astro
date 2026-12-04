@@ -1623,31 +1623,39 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   /* on wider screens the ring opens up a little */
   @media (min-width: 1280px) {
     .org {
-      --orbit-tilt: 36deg;
-      --orbit-tilt-neg: -36deg;
+      --orbit-tilt: 34deg;
+      --orbit-tilt-neg: -34deg;
+      height: 1060px;
+    }
+    .org__orbit--in {
+      width: 28rem;
+      height: 28rem;
     }
     .org__orbit--out {
-      width: 58.75rem;
-      height: 58.75rem;
+      width: 53.75rem;
+      height: 53.75rem;
+    }
+    .org__div {
+      width: clamp(210px, 17.5vw, 255px);
     }
     .org__div:nth-child(1) {
-      top: calc(50% - 470px);
+      top: calc(50% - 430px);
     }
     .org__div:nth-child(2) {
-      left: calc(50% + 447px);
-      top: calc(50% - 145px);
+      left: calc(50% + 409px);
+      top: calc(50% - 133px);
     }
     .org__div:nth-child(3) {
-      left: calc(50% + 276px);
-      top: calc(50% + 380px);
+      left: calc(50% + 253px);
+      top: calc(50% + 348px);
     }
     .org__div:nth-child(4) {
-      left: calc(50% - 276px);
-      top: calc(50% + 380px);
+      left: calc(50% - 253px);
+      top: calc(50% + 348px);
     }
     .org__div:nth-child(5) {
-      left: calc(50% - 447px);
-      top: calc(50% - 145px);
+      left: calc(50% - 409px);
+      top: calc(50% - 133px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
