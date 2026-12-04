@@ -53,13 +53,10 @@ const total = services.length;
     <div class="wrap journey__inner">
       <div class="journey__meta">
         <span>{lang === 'vi' ? 'Hành trình container' : 'Container journey'}</span>
-        <strong data-journey-label>01 · {s.groups.maritime}</strong>
+        <strong data-journey-label>{s.groups.maritime}</strong>
       </div>
       <div class="journey__track">
-        <span class="journey__line" aria-hidden="true"><span data-journey-fill></span></span>
-        <span class="journey__marker" aria-hidden="true" data-journey-marker>
-          <Icon name="container" />
-        </span>
+        <span class="journey__line" aria-hidden="true" data-journey-line><span data-journey-fill></span></span>
         {
           groups.map((g, i) => (
             <a class="journey__stop" href={`#${g}`} data-journey-stop={i}>
@@ -166,11 +163,11 @@ const total = services.length;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: 0.01em;
+    font-family: var(--font-body);
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
     color: var(--night);
   }
   .journey__track {
@@ -198,25 +195,6 @@ const total = services.length;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.55s var(--ease-out);
-  }
-  .journey__marker {
-    position: absolute;
-    top: 4px;
-    left: 0;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 23px;
-    height: 23px;
-    border-radius: 3px;
-    background: var(--night);
-    color: var(--sand);
-    box-shadow: 0 6px 12px -5px rgba(4, 23, 58, 0.6);
-    transition: transform 0.55s var(--ease-out);
-  }
-  .journey__marker :global(svg) {
-    width: 14px;
-    height: 14px;
   }
   .journey__stop {
     position: relative;
@@ -303,8 +281,7 @@ const total = services.length;
       flex: 0 0 auto;
       min-width: 146px;
     }
-    .journey__line,
-    .journey__marker {
+    .journey__line {
       display: none;
     }
   }
@@ -533,7 +510,6 @@ const total = services.length;
   @media (prefers-reduced-motion: reduce) {
     .svc,
     .svc__img img,
-    .journey__marker,
     .journey__line span,
     .svc__edge {
       transition: none;
@@ -550,35 +526,52 @@ const total = services.length;
   const sections = stops.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean) as HTMLElement[];
   const label = document.querySelector<HTMLElement>('[data-journey-label]');
   const fill = document.querySelector<HTMLElement>('[data-journey-fill]');
-  const marker = document.querySelector<HTMLElement>('[data-journey-marker]');
+  const line = document.querySelector<HTMLElement>('[data-journey-line]');
   let current = -1;
 
-  const placeMarker = (i: number) => {
-    if (!marker || !stops[i]) return;
+  /* dot centres on the rail, so the line and its fill stop exactly on a stop */
+  const dotX = (i: number) => {
     const stop = stops[i];
-    const num = stop.querySelector<HTMLElement>('.journey__num');
-    const x = stop.offsetLeft + (num?.offsetLeft ?? 5) + (num?.offsetWidth ?? 22) / 2 - marker.offsetWidth / 2;
-    marker.style.transform = `translateX(${x}px)`;
-    if (fill) fill.style.transform = `scaleX(${stops.length > 1 ? i / (stops.length - 1) : 0})`;
+    const num = stop?.querySelector<HTMLElement>('.journey__num');
+    return (stop?.offsetLeft ?? 0) + (num?.offsetLeft ?? 5) + (num?.offsetWidth ?? 22) / 2;
+  };
+  const layoutRail = () => {
+    if (!line || stops.length < 2) return;
+    const from = dotX(0);
+    const to = dotX(stops.length - 1);
+    line.style.left = `${from}px`;
+    line.style.right = 'auto';
+    line.style.width = `${to - from}px`;
+  };
+  const paintRail = (i: number) => {
+    if (!fill || stops.length < 2 || i < 0) return;
+    const from = dotX(0);
+    const to = dotX(stops.length - 1);
+    fill.style.transform = `scaleX(${to > from ? (dotX(i) - from) / (to - from) : 0})`;
   };
 
   const spy = () => {
     if (!nav) return;
-    const line = nav.getBoundingClientRect().bottom + innerHeight * 0.18;
+    const lineBottom = nav.getBoundingClientRect().bottom + innerHeight * 0.18;
     let id = sections[0]?.id ?? '';
     sections.forEach((s) => {
-      if (s.getBoundingClientRect().top <= line) id = s.id;
+      if (s.getBoundingClientRect().top <= lineBottom) id = s.id;
     });
     const i = stops.findIndex((a) => a.hash === `#${id}`);
     if (i === current) return;
     current = i;
     stops.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    placeMarker(i);
-    if (label) label.textContent = `${String(i + 1).padStart(2, '0')} · ${stops[i]?.querySelector('.journey__name')?.textContent ?? ''}`;
+    paintRail(i);
+    if (i >= 0 && label) label.textContent = stops[i]?.querySelector('.journey__name')?.textContent ?? '';
   };
   let raf = 0;
   addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), spy()))), { passive: true });
-  addEventListener('resize', spy);
+  addEventListener('resize', () => {
+    layoutRail();
+    current = -1;
+    spy();
+  });
+  layoutRail();
   spy();
 
 </script>
