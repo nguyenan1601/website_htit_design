@@ -330,7 +330,9 @@ p {
   background: var(--paper);
   color: var(--ink);
   border-radius: 6px;
-  box-shadow: 0 24px 60px -20px rgba(4, 23, 58, 0.45);
+  /* a crisp hairline instead of a drop shadow: the panel sits over busy
+     imagery and must stay readable */
+  border: 1px solid var(--line);
   opacity: 0;
   visibility: hidden;
   transform: translateY(-6px);
@@ -357,6 +359,11 @@ p {
 .menu a:hover {
   background: var(--fog);
   color: var(--blue-strong);
+}
+/* the header's white-label shadow (for transparent headers) must not leak into
+   the white panel: dark text with a dark blur reads as smudge */
+.site-header[data-solid='false'] .menu a {
+  text-shadow: none;
 }
 /* The active item belongs to a light panel, not the dark header bar: reset the
    header's white text + full-width underline and mark it with a light fill. */
