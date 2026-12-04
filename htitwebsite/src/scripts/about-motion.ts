@@ -324,7 +324,7 @@ function initStructure(archive: HTMLElement) {
   let active = -1;
   const setActive = (index: number) => {
     active = index;
-    root.classList.toggle('is-focus', index >= 0);
+    board.classList.toggle('is-focus', index >= 0);
     divisions.forEach((card, i) => card.classList.toggle('is-active', i === index));
     wires.querySelectorAll<SVGLineElement>('.org__wire').forEach((line, i) => line.classList.toggle('is-active', i === index));
   };
@@ -351,12 +351,43 @@ function initStructure(archive: HTMLElement) {
   new ResizeObserver(draw).observe(board);
   gsap.fromTo(wires, { opacity: 0 }, { opacity: 1, duration: 0.9, scrollTrigger: { trigger: root, start: 'top 78%', once: true } });
 
+  const toggles = divisions.map((card) => card.querySelector<HTMLButtonElement>('[data-org-toggle]'));
+  const compact = matchMedia('(max-width: 1100px)');
+  const setOpen = (card: HTMLElement, index: number, open: boolean) => {
+    card.classList.toggle('is-open', open);
+    toggles[index]?.setAttribute('aria-expanded', String(open));
+  };
+  const applyMode = () => {
+    const collapsible = compact.matches;
+    board.classList.toggle('is-collapsible', collapsible);
+    divisions.forEach((card, i) => {
+      setOpen(card, i, !collapsible);
+      if (!collapsible) card.classList.remove('is-pinned');
+    });
+    pinned = -1;
+    setActive(-1);
+  };
+  applyMode();
+  compact.addEventListener('change', applyMode);
+
+  toggles.forEach((toggle, i) => {
+    toggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!board.classList.contains('is-collapsible')) return;
+      setOpen(divisions[i], i, !divisions[i].classList.contains('is-open'));
+    });
+  });
+
   divisions.forEach((card, i) => {
     card.addEventListener('pointerenter', () => setActive(i));
     card.addEventListener('pointerleave', () => setActive(pinned));
     card.addEventListener('focus', () => setActive(i));
     card.addEventListener('blur', () => setActive(pinned));
     card.addEventListener('click', () => {
+      if (board.classList.contains('is-collapsible')) {
+        setOpen(card, i, !card.classList.contains('is-open'));
+        return;
+      }
       pinned = pinned === i ? -1 : i;
       divisions.forEach((c, idx) => c.classList.toggle('is-pinned', idx === pinned));
       setActive(pinned >= 0 ? pinned : i);
@@ -372,6 +403,11 @@ function initStructure(archive: HTMLElement) {
     }
     const index = divisions.indexOf(document.activeElement as HTMLElement);
     if (index < 0) return;
+    if ((e.key === 'Enter' || e.key === ' ') && board.classList.contains('is-collapsible') && e.target === divisions[index]) {
+      e.preventDefault();
+      setOpen(divisions[index], index, !divisions[index].classList.contains('is-open'));
+      return;
+    }
     let next = -1;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (index + 1) % divisions.length;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (index - 1 + divisions.length) % divisions.length;

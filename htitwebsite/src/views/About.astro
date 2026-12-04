@@ -223,24 +223,38 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
                   <span class="org__div-code">D{pad2(i + 1)}</span>
                   <strong class="org__div-title">{d.head}</strong>
                   <span class="org__div-area">{divArea[d.head]?.[lang]}</span>
-                  <span class="org__div-count">
-                    {d.managers.length + d.staff.length} {lang === 'vi' ? 'vị trí' : 'roles'}
-                  </span>
+                  <div class="org__div-meta">
+                    <span class="org__div-count">
+                      {d.managers.length + d.staff.length} {lang === 'vi' ? 'vị trí' : 'roles'}
+                    </span>
+                    <button
+                      class="org__toggle"
+                      type="button"
+                      aria-expanded="true"
+                      aria-controls={`org-roles-${pad2(i + 1)}`}
+                      aria-label={lang === 'vi' ? 'Mở hoặc đóng danh sách vị trí' : 'Toggle role list'}
+                      data-org-toggle
+                    >
+                      <span class="org__toggle-mark" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-                {d.managers.length > 0 && (
-                  <ul class="org__mgrs">
-                    {d.managers.map((m) => (
-                      <li>{m}</li>
-                    ))}
-                  </ul>
-                )}
-                {d.staff.length > 0 && (
-                  <ul class="org__team">
-                    {d.staff.map((m) => (
-                      <li>{m}</li>
-                    ))}
-                  </ul>
-                )}
+                <div class="org__roles" id={`org-roles-${pad2(i + 1)}`}>
+                  {d.managers.length > 0 && (
+                    <ul class="org__mgrs">
+                      {d.managers.map((m) => (
+                        <li>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {d.staff.length > 0 && (
+                    <ul class="org__team">
+                      {d.staff.map((m) => (
+                        <li>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </li>
             ))
           }
@@ -1122,12 +1136,46 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     letter-spacing: 0.16em;
     color: rgba(231, 207, 127, 0.75);
   }
-  .org__div-count {
+  .org__div-meta {
     grid-area: count;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-self: end;
+  }
+  .org__div-count {
     font: 600 0.7rem/1 var(--font-body);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.45);
+  }
+  .org__toggle {
+    display: none;
+    width: 1.45rem;
+    height: 1.45rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(231, 207, 127, 0.35);
+    border-radius: 50%;
+    background: rgba(231, 207, 127, 0.08);
+    color: var(--sand);
+    cursor: pointer;
+  }
+  .org.is-collapsible .org__toggle {
+    display: grid;
+  }
+  .org__toggle-mark {
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-top: -2px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: 45deg;
+    transition: rotate 0.3s var(--ease);
+  }
+  .org__div.is-open .org__toggle-mark {
+    margin-top: 2px;
+    rotate: 225deg;
   }
   .org__div-title {
     grid-area: title;
@@ -1198,6 +1246,23 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     top: 0.66em;
     bottom: -0.6rem;
     border-left: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  @media (max-width: 1100px) {
+    .org.is-collapsible .org__roles {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition:
+        max-height 0.45s var(--ease),
+        opacity 0.3s var(--ease);
+    }
+    .org.is-collapsible .org__div.is-open .org__roles {
+      max-height: 40rem;
+      opacity: 1;
+    }
+    .org.is-collapsible .org__divs:has(.org__div:is(:hover, :focus-visible)) .org__div:not(:hover, :focus-visible) {
+      opacity: 1;
+    }
   }
 
   /* one division picked: it lights up with its line, the others step back */
