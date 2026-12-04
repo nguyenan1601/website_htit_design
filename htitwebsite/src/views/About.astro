@@ -56,6 +56,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   transparentHeader={true}
 >
   <div data-about-archive>
+    <h1 class="sr-only">{a.title}</h1>
+
     <section
       class="archive-opening"
       id="about-opening"
@@ -78,8 +80,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       </div>
     </section>
 
-    <h1 class="sr-only">{a.title}</h1>
-
     <nav class="subnav" aria-label={a.title} data-archive-index>
       <div class="wrap subnav__row">
         {
@@ -98,7 +98,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   <section class="section" id="gioi-thieu">
     <div class="wrap profile">
       <h2>{a.profileTitle}</h2>
-      <div class="profile__body">
+      <div class="profile__body" data-reveal-copy>
         {a.profile.map((p) => <p>{p}</p>)}
       </div>
     </div>
@@ -302,22 +302,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
 <script>
   import { gsap, reducedMotion } from '../scripts/smooth';
+  import { initAboutMotion } from '../scripts/about-motion';
 
-  /* ---------------------------------------------------------------- subnav spy */
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-subnav]')];
-  const secs = links.map((l) => document.getElementById(l.dataset.subnav!)).filter(Boolean) as HTMLElement[];
-  let current = '';
-  const spy = () => {
-    const line = innerHeight * 0.3;
-    let id = secs[0]?.id ?? '';
-    for (const s of secs) if (s.getBoundingClientRect().top <= line) id = s.id;
-    if (id === current) return;
-    current = id;
-    links.forEach((l) => (l.dataset.subnav === id ? l.setAttribute('aria-current', 'location') : l.removeAttribute('aria-current')));
-  };
-  let raf = 0;
-  addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), spy()))), { passive: true });
-  spy();
+  initAboutMotion();
 
   /* ---------------------------------------------------------------- milestone survey line */
   const fill = document.querySelector<HTMLElement>('.milestones__fill');
@@ -352,7 +339,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   /* ---------------------------------------------------------------- section tabs */
   .subnav {
     position: sticky;
-    margin-top: var(--header-h);
     top: var(--header-h);
     z-index: 40;
     background: var(--paper);
@@ -663,6 +649,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: var(--night);
     color: #fff;
+  }
+  .vm__img {
+    overflow: clip;
   }
   .vm__img img {
     width: 100%;
