@@ -67,6 +67,8 @@ export function initReveals() {
   // [data-motion] sections run their own GSAP timelines; a CSS reveal here would fight them
   // (GSAP records the 0 baseline and animates the aside back to 0).
   document.querySelectorAll('main section:not([data-hero]):not([data-motion]):not(.page-hero):not([data-milestones])').forEach((sec) => {
+    // the About archive runs its own reveal module; two owners double-animate the same nodes
+    if (sec.closest('[data-about-archive]')) return;
     collect(sec.querySelector(':scope > .wrap') ?? sec);
   });
   document.querySelectorAll<HTMLElement>('.site-footer .footer-top > *').forEach((el) => targets.push(el));
