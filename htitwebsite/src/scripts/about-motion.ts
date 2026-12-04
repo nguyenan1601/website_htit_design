@@ -280,23 +280,51 @@ function initMilestones(archive: HTMLElement) {
   if (!section) return;
 
   const fill = section.querySelector<HTMLElement>('.milestones__fill');
+  const preview = section.querySelector<HTMLElement>('.milestones__preview');
+  const spark = section.querySelector<HTMLElement>('.milestones__spark');
   const track = section.querySelector<HTMLElement>('.milestones ol');
   const items = [...section.querySelectorAll<HTMLElement>('[data-milestone-item]')];
   if (fill && track) {
     const vertical = matchMedia('(max-width: 900px)').matches;
+    const last = items[items.length - 1];
     let fillTween: ReturnType<typeof gsap.fromTo> | undefined;
+    let span = 1;
+    let previewing = false;
+
+    // the beam ends on the last dot, not past the end of the track
+    const measure = () => {
+      const rail = track.getBoundingClientRect();
+      const end = last ? (vertical ? last.getBoundingClientRect().top + 18 - rail.top : last.getBoundingClientRect().left + 8 - rail.left) : rail.width;
+      span = Math.max(1, end);
+      if (vertical) {
+        fill.style.width = '2px';
+        fill.style.height = `${span}px`;
+      } else {
+        fill.style.width = `${span}px`;
+        if (preview) preview.style.width = `${span}px`;
+      }
+      return span;
+    };
 
     // a dot lights when the visible fill head passes its centre along the rail
-    const lightDots = (progress: number) => {
+    const paintRail = (progress: number) => {
       const rail = track.getBoundingClientRect();
       const start = vertical ? rail.top : rail.left;
-      const size = Math.max(1, vertical ? rail.height : rail.width);
       for (const item of items) {
         const rect = item.getBoundingClientRect();
-        const dot = ((vertical ? rect.top + 18 : rect.left + 8) - start) / size;
+        const dot = ((vertical ? rect.top + 18 : rect.left + 8) - start) / span;
         item.classList.toggle('is-lit', progress >= dot - 0.003);
       }
+      if (spark) {
+        const distance = progress * span;
+        spark.style.transform = vertical
+          ? `translate3d(0, ${distance}px, 0)`
+          : `translate3d(${distance}px, 0, 0)`;
+        spark.style.opacity = !previewing && progress > 0.003 ? '1' : '0';
+      }
     };
+
+    measure();
 
     fillTween = vertical
       ? gsap.fromTo(
@@ -306,8 +334,8 @@ function initMilestones(archive: HTMLElement) {
             scaleY: 1,
             transformOrigin: 'top center',
             ease: 'none',
-            onUpdate: () => fillTween && lightDots(fillTween.progress()),
-            scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.5 },
+            onUpdate: () => fillTween && paintRail(fillTween.progress()),
+            scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.8 },
           },
         )
       : gsap.fromTo(
@@ -316,10 +344,43 @@ function initMilestones(archive: HTMLElement) {
           {
             scaleX: 1,
             ease: 'none',
-            onUpdate: () => fillTween && lightDots(fillTween.progress()),
-            scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.5 },
+            onUpdate: () => fillTween && paintRail(fillTween.progress()),
+            scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.8 },
           },
         );
+
+    addEventListener(
+      'resize',
+      () => {
+        measure();
+        paintRail(fillTween?.progress() ?? 0);
+      },
+      { passive: true },
+    );
+
+    if (preview && !vertical) {
+      const dotFraction = (item: HTMLElement) => {
+        const rail = track.getBoundingClientRect();
+        return (item.getBoundingClientRect().left + 8 - rail.left) / span;
+      };
+      const showPreview = (item: HTMLElement) => {
+        previewing = true;
+        preview.style.transform = `scaleX(${dotFraction(item)})`;
+        preview.style.opacity = '1';
+        if (spark) spark.style.opacity = '0';
+      };
+      const hidePreview = () => {
+        previewing = false;
+        preview.style.opacity = '0';
+        paintRail(fillTween?.progress() ?? 0);
+      };
+      for (const item of items) {
+        item.addEventListener('pointerenter', () => showPreview(item));
+        item.addEventListener('pointerleave', hidePreview);
+        item.addEventListener('focusin', () => showPreview(item));
+        item.addEventListener('focusout', hidePreview);
+      }
+    }
   }
 
   section.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((item) => {
