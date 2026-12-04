@@ -296,11 +296,10 @@ function initMilestones(archive: HTMLElement) {
 function initStructure(archive: HTMLElement) {
   const root = archive.querySelector<HTMLElement>('[data-org-chart]');
   if (!root) return;
-  const groups = [
-    [...root.querySelectorAll<HTMLElement>('[data-org-exec]')],
-    [...root.querySelectorAll<HTMLElement>('[data-org-aide]')],
-    [...root.querySelectorAll<HTMLElement>('[data-org-division]')],
-  ];
+  const divisions = [...root.querySelectorAll<HTMLElement>('[data-org-division]')];
+  const board = root.querySelector<HTMLElement>('.org');
+  const wires = root.querySelector<SVGSVGElement>('.org__wires');
+  const groups = [[...root.querySelectorAll<HTMLElement>('[data-org-exec]')], [...root.querySelectorAll<HTMLElement>('[data-org-aide]')], divisions];
   groups.forEach((els, gi) => {
     if (!els.length) return;
     gsap.fromTo(
@@ -317,6 +316,78 @@ function initStructure(archive: HTMLElement) {
         scrollTrigger: { trigger: root, start: 'top 78%', once: true },
       },
     );
+  });
+
+  if (!wires || !board || !divisions.length) return;
+
+  let pinned = -1;
+  let active = -1;
+  const setActive = (index: number) => {
+    active = index;
+    root.classList.toggle('is-focus', index >= 0);
+    divisions.forEach((card, i) => card.classList.toggle('is-active', i === index));
+    wires.querySelectorAll<SVGLineElement>('.org__wire').forEach((line, i) => line.classList.toggle('is-active', i === index));
+  };
+
+  const draw = () => {
+    const box = board.getBoundingClientRect();
+    wires.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    wires.replaceChildren(
+      ...divisions.map((card) => {
+        const rect = card.getBoundingClientRect();
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', String(box.width / 2));
+        line.setAttribute('y1', String(box.height / 2));
+        line.setAttribute('x2', String(rect.left - box.left + rect.width / 2));
+        line.setAttribute('y2', String(rect.top - box.top + rect.height / 2));
+        line.setAttribute('class', 'org__wire');
+        return line;
+      }),
+    );
+    setActive(active);
+  };
+
+  draw();
+  new ResizeObserver(draw).observe(board);
+  gsap.fromTo(wires, { opacity: 0 }, { opacity: 1, duration: 0.9, scrollTrigger: { trigger: root, start: 'top 78%', once: true } });
+
+  divisions.forEach((card, i) => {
+    card.addEventListener('pointerenter', () => setActive(i));
+    card.addEventListener('pointerleave', () => setActive(pinned));
+    card.addEventListener('focus', () => setActive(i));
+    card.addEventListener('blur', () => setActive(pinned));
+    card.addEventListener('click', () => {
+      pinned = pinned === i ? -1 : i;
+      divisions.forEach((c, idx) => c.classList.toggle('is-pinned', idx === pinned));
+      setActive(pinned >= 0 ? pinned : i);
+    });
+  });
+
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      pinned = -1;
+      divisions.forEach((c) => c.classList.remove('is-pinned'));
+      setActive(-1);
+      return;
+    }
+    const index = divisions.indexOf(document.activeElement as HTMLElement);
+    if (index < 0) return;
+    let next = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (index + 1) % divisions.length;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (index - 1 + divisions.length) % divisions.length;
+    if (e.key === 'Home') next = 0;
+    if (e.key === 'End') next = divisions.length - 1;
+    if (next >= 0) {
+      e.preventDefault();
+      divisions[next].focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (pinned < 0 || (e.target as HTMLElement).closest('[data-org-division]')) return;
+    pinned = -1;
+    divisions.forEach((c) => c.classList.remove('is-pinned'));
+    setActive(-1);
   });
 }
 
