@@ -1375,8 +1375,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       max-height: 40rem;
       opacity: 1;
     }
-    .org.is-collapsible .org__divs:has(.org__div:is(:hover, :focus-visible)) .org__div:not(:hover, :focus-visible) {
-      opacity: 1;
+    /* touch keeps the calm accordion: no dimming while a card is open */
+    @media (hover: none) {
+      .org.is-collapsible .org__divs:has(.org__div:is(:hover, :focus-visible)) .org__div:not(:hover, :focus-visible) {
+        opacity: 1;
+      }
     }
   }
 
@@ -1432,6 +1435,44 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .org__team li:hover::before,
   .org__team li:hover::after {
     border-color: rgba(184, 145, 47, 0.55);
+  }
+  /* hover-driven focus works at every width; touch keeps the calm accordion */
+  @media (hover: hover) {
+    .org.is-focus .org__div:not(.is-active) {
+      opacity: 0.42;
+    }
+    .org__aide,
+    .org__orbit {
+      transition: opacity 0.35s var(--ease);
+    }
+    .org__lead .org__exec,
+    .org__staff::before,
+    .org__exec + .org__exec::before {
+      transition:
+        border-color 0.35s var(--ease),
+        background-color 0.35s var(--ease),
+        box-shadow 0.35s var(--ease);
+    }
+    /* a division picked: the route CEO -> Deputy -> wire -> division stays
+       lit, the rest of the map recedes */
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__aide,
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__orbit {
+      opacity: 0.35;
+    }
+    /* the trunk of the route glows gold, like the picked division's wire */
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__exec + .org__exec::before,
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__staff::before {
+      background: var(--sand-deep);
+      box-shadow: 0 0 8px rgba(184, 145, 47, 0.5);
+    }
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__exec:not(.org__exec--ceo) {
+      border-color: rgba(184, 145, 47, 0.55);
+    }
+    /* the wires svg carries an inline opacity from the motion layer, so fade
+       them by stroke: only the picked division's own wire keeps its light */
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) :global(.org__wire:not(.is-active)) {
+      stroke: rgba(4, 23, 58, 0.1);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .org__div,
@@ -1681,39 +1722,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     :global(.org__wire.is-active) {
       stroke: var(--sand-deep);
       filter: drop-shadow(0 0 6px rgba(184, 145, 47, 0.5));
-    }
-    /* a division picked (the motion layer marks .is-focus on hover, focus or
-       pin): the route CEO -> Deputy -> wire -> division stays lit, the rest
-       of the map recedes */
-    .org__aide,
-    .org__orbit {
-      transition: opacity 0.35s var(--ease);
-    }
-    .org__lead .org__exec,
-    .org__staff::before,
-    .org__exec + .org__exec::before {
-      transition:
-        border-color 0.35s var(--ease),
-        background-color 0.35s var(--ease),
-        box-shadow 0.35s var(--ease);
-    }
-    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__aide,
-    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__orbit {
-      opacity: 0.35;
-    }
-    /* the trunk of the route glows gold, like the picked division's wire */
-    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__exec + .org__exec::before,
-    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__staff::before {
-      background: var(--sand-deep);
-      box-shadow: 0 0 8px rgba(184, 145, 47, 0.5);
-    }
-    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) .org__exec:not(.org__exec--ceo) {
-      border-color: rgba(184, 145, 47, 0.55);
-    }
-    /* the wires svg carries an inline opacity from the motion layer, so fade
-       them by stroke: only the picked division's own wire keeps its light */
-    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) :global(.org__wire:not(.is-active)) {
-      stroke: rgba(4, 23, 58, 0.1);
     }
   }
   /* on wider screens the ring opens up a little */
