@@ -124,7 +124,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       </div>
       <div class="wrap milestones__track">
         <span class="milestones__fill" aria-hidden="true"></span>
-        <span class="milestones__preview" aria-hidden="true"></span>
         <span class="milestones__spark" aria-hidden="true"></span>
         <ol>
           {
@@ -677,36 +676,26 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     position: relative;
   }
   .milestones__fill,
-  .milestones__preview {
+  .milestones__spark {
     position: absolute;
     left: 0;
     top: 0;
     z-index: 2;
+    pointer-events: none;
+  }
+  .milestones__fill {
+    right: 0;
     height: 2px;
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(231, 207, 127, 0.18), var(--sand) 48%, #fff6d6);
     box-shadow:
       0 0 10px rgba(231, 207, 127, 0.5),
       0 0 26px rgba(231, 207, 127, 0.2);
-    transform-origin: left;
-    pointer-events: none;
-  }
-  .milestones__fill {
-    right: 0;
     transform: scaleX(0);
+    transform-origin: left;
     will-change: transform;
   }
-  /* hovering a milestone previews the beam up to its dot */
-  .milestones__preview {
-    transform: scaleX(0);
-    opacity: 0;
-    transition:
-      transform 0.75s var(--ease),
-      opacity 0.35s var(--ease);
-  }
   .milestones__spark {
-    position: absolute;
-    left: 0;
     top: 1px;
     width: 9px;
     height: 9px;
@@ -717,7 +706,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 10px 3px rgba(231, 207, 127, 0.5),
       0 0 24px 8px rgba(231, 207, 127, 0.18);
     opacity: 0;
-    pointer-events: none;
     z-index: 4;
     transition: opacity 0.3s var(--ease);
     will-change: transform;
@@ -757,7 +745,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       box-shadow 0.35s var(--ease),
       transform 0.35s var(--ease);
   }
-  /* picking a milestone lifts it while every date stays fully legible */
+  /* one milestone picked: its dot lights while the rest step back */
+  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:not(:hover, :focus-visible) {
+    opacity: 0.38;
+    filter: saturate(0.4);
+  }
   .ms:is(:hover, :focus-visible) {
     transform: translateY(-10px);
   }
@@ -767,13 +759,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 0 6px rgba(231, 207, 127, 0.18),
       0 0 18px rgba(231, 207, 127, 0.7);
     transform: translateY(10px) scale(1.15);
-  }
-  /* everything up to the picked milestone stays bright */
-  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:has(~ .ms:is(:hover, :focus-visible))::before {
-    background: var(--sand);
-    box-shadow:
-      0 0 0 6px rgba(231, 207, 127, 0.14),
-      0 0 18px rgba(231, 207, 127, 0.55);
   }
   /* the progress rail has reached this milestone's dot */
   .ms.is-lit::before {
@@ -833,9 +818,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       height: 100%;
       transform: scaleY(0);
       transform-origin: top center;
-    }
-    .milestones__preview {
-      display: none;
     }
     .milestones__spark {
       top: 0;
@@ -1908,8 +1890,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .archive-opening__image {
       animation: none !important;
     }
-    [data-about-archive] .milestones__spark,
-    [data-about-archive] .milestones__preview {
+    [data-about-archive] .milestones__spark {
       opacity: 0 !important;
     }
   }

@@ -280,7 +280,6 @@ function initMilestones(archive: HTMLElement) {
   if (!section) return;
 
   const fill = section.querySelector<HTMLElement>('.milestones__fill');
-  const preview = section.querySelector<HTMLElement>('.milestones__preview');
   const spark = section.querySelector<HTMLElement>('.milestones__spark');
   const track = section.querySelector<HTMLElement>('.milestones ol');
   const items = [...section.querySelectorAll<HTMLElement>('[data-milestone-item]')];
@@ -289,7 +288,6 @@ function initMilestones(archive: HTMLElement) {
     const last = items[items.length - 1];
     let fillTween: ReturnType<typeof gsap.fromTo> | undefined;
     let span = 1;
-    let previewing = false;
 
     // the beam ends on the last dot, not past the end of the track
     const measure = () => {
@@ -301,7 +299,6 @@ function initMilestones(archive: HTMLElement) {
         fill.style.height = `${span}px`;
       } else {
         fill.style.width = `${span}px`;
-        if (preview) preview.style.width = `${span}px`;
       }
       return span;
     };
@@ -320,7 +317,7 @@ function initMilestones(archive: HTMLElement) {
         spark.style.transform = vertical
           ? `translate3d(0, ${distance}px, 0)`
           : `translate3d(${distance}px, 0, 0)`;
-        spark.style.opacity = !previewing && progress > 0.003 ? '1' : '0';
+        spark.style.opacity = progress > 0.003 ? '1' : '0';
       }
     };
 
@@ -357,30 +354,6 @@ function initMilestones(archive: HTMLElement) {
       },
       { passive: true },
     );
-
-    if (preview && !vertical) {
-      const dotFraction = (item: HTMLElement) => {
-        const rail = track.getBoundingClientRect();
-        return (item.getBoundingClientRect().left + 8 - rail.left) / span;
-      };
-      const showPreview = (item: HTMLElement) => {
-        previewing = true;
-        preview.style.transform = `scaleX(${dotFraction(item)})`;
-        preview.style.opacity = '1';
-        if (spark) spark.style.opacity = '0';
-      };
-      const hidePreview = () => {
-        previewing = false;
-        preview.style.opacity = '0';
-        paintRail(fillTween?.progress() ?? 0);
-      };
-      for (const item of items) {
-        item.addEventListener('pointerenter', () => showPreview(item));
-        item.addEventListener('pointerleave', hidePreview);
-        item.addEventListener('focusin', () => showPreview(item));
-        item.addEventListener('focusout', hidePreview);
-      }
-    }
   }
 
   section.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((item) => {
