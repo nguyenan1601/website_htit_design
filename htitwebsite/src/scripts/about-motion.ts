@@ -445,13 +445,14 @@ function initStructure(archive: HTMLElement) {
   };
 
   const draw = () => {
-    const box = board.getBoundingClientRect();
-    wires.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    /* offset sizes ignore the fit transform, so the wire space matches the
+       card coordinates (offsetLeft/offsetTop) at any scale */
+    wires.setAttribute('viewBox', `0 0 ${board.offsetWidth} ${board.offsetHeight}`);
     wires.replaceChildren(
       ...divisions.map((card) => {
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', String(box.width / 2));
-        line.setAttribute('y1', String(box.height / 2));
+        line.setAttribute('x1', String(board.offsetWidth / 2));
+        line.setAttribute('y1', String(board.offsetHeight / 2));
         /* layout offsets stay put while the orbit animation turns the board */
         line.setAttribute('x2', String(card.offsetLeft));
         line.setAttribute('y2', String(card.offsetTop));
@@ -462,7 +463,25 @@ function initStructure(archive: HTMLElement) {
     setActive(active);
   };
 
+  /* keep the whole map inside one frame: on short viewports the board keeps
+     its design height and is scaled down to what the screen leaves under the
+     fixed header */
+  const wide = matchMedia('(min-width: 1101px)');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const fitBoard = () => {
+    if (!wide.matches) {
+      board.style.removeProperty('--org-fit');
+      return;
+    }
+    const design = board.offsetHeight;
+    const avail = innerHeight - (header?.offsetHeight ?? 72) - 24;
+    board.style.setProperty('--org-fit', Math.min(1, avail / design).toFixed(3));
+  };
+
   draw();
+  fitBoard();
+  addEventListener('resize', fitBoard, { passive: true });
+  wide.addEventListener('change', fitBoard);
   new ResizeObserver(draw).observe(board);
   gsap.fromTo(wires, { opacity: 0 }, { opacity: 1, duration: 0.9, scrollTrigger: { trigger: root, start: 'top 78%', once: true } });
 

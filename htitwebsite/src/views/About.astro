@@ -1537,7 +1537,12 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .org {
       --orbit-tilt: 27deg;
       --orbit-tilt-neg: -27deg;
-      height: 1150px;
+      --org-design: 1150px;
+      height: var(--org-design);
+      /* the motion layer shrinks the whole map to fit one frame on short viewports */
+      transform: scale(var(--org-fit, 1));
+      transform-origin: 50% 0;
+      margin-bottom: calc((var(--org-fit, 1) - 1) * var(--org-design));
       padding: clamp(2.75rem, 4vw, 3.75rem) clamp(1rem, 2.6vw, 2.5rem);
       overflow: hidden;
       overflow: clip;
@@ -1729,7 +1734,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .org {
       --orbit-tilt: 34deg;
       --orbit-tilt-neg: -34deg;
-      height: 1060px;
+      --org-design: 1060px;
     }
     .org__orbit--in {
       width: 28rem;
