@@ -794,21 +794,37 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   }
 
   .vm {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: var(--night);
     color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .vm::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.52) 0%, rgba(4, 23, 58, 0.3) 34%, rgba(4, 23, 58, 0.86) 62%, rgba(4, 23, 58, 0.96) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.24), rgba(4, 23, 58, 0.44));
   }
   .vm__img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
     overflow: clip;
   }
   .vm__img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    max-height: 820px;
   }
   .vm__text {
+    position: relative;
+    grid-column: 2;
     display: grid;
     align-content: center;
     gap: 3rem;
@@ -827,8 +843,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .vm {
       grid-template-columns: 1fr;
     }
-    .vm__img img {
-      max-height: 360px;
+    .vm__text {
+      grid-column: 1;
+    }
+    .vm::after {
+      background: linear-gradient(180deg, rgba(4, 23, 58, 0.62) 0%, rgba(4, 23, 58, 0.86) 38%, rgba(4, 23, 58, 0.96) 100%);
     }
   }
 
