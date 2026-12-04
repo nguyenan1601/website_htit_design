@@ -137,7 +137,7 @@ function splitWords(el: HTMLElement) {
   return words;
 }
 
-/** Reveal words along a serpentine (S) wave: each line runs opposite the one above. */
+/** Reveal words left-to-right on every line, cascading down the block. */
 function waveReveal(el: HTMLElement, immediate = false, baseDelay = 0) {
   const words = splitWords(el);
   if (!words.length) return;
@@ -157,11 +157,10 @@ function waveReveal(el: HTMLElement, immediate = false, baseDelay = 0) {
       row = tops.length - 1;
     }
     const x = (rect.left - left) / width;
-    const order = row % 2 === 0 ? x : 1 - x;
     tl.to(
       word,
       { y: 0, opacity: 1, duration: 0.85, ease: 'expo.out', clearProps: 'transform,opacity' },
-      baseDelay + row * 0.24 + order * 0.65,
+      baseDelay + row * 0.24 + x * 0.65,
     );
   });
 
