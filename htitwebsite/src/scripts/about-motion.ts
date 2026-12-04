@@ -279,105 +279,41 @@ function initMilestones(archive: HTMLElement) {
   const section = archive.querySelector<HTMLElement>('[data-milestones]');
   if (!section) return;
 
-  const fill = section.querySelector<HTMLElement>('.milestones__fill');
   const preview = section.querySelector<HTMLElement>('.milestones__preview');
-  const spark = section.querySelector<HTMLElement>('.milestones__spark');
   const track = section.querySelector<HTMLElement>('.milestones ol');
   const items = [...section.querySelectorAll<HTMLElement>('[data-milestone-item]')];
-  if (fill && track) {
-    const vertical = matchMedia('(max-width: 900px)').matches;
+  /* hover (or keyboard focus) is the only driver: the beam sweeps to the
+     pointed dot and the track never fills from scrolling */
+  if (preview && track && !matchMedia('(max-width: 900px)').matches) {
     const last = items[items.length - 1];
-    let fillTween: ReturnType<typeof gsap.fromTo> | undefined;
     let span = 1;
 
     // the beam ends on the last dot, not past the end of the track
     const measure = () => {
       const rail = track.getBoundingClientRect();
-      const end = last ? (vertical ? last.getBoundingClientRect().top + 18 - rail.top : last.getBoundingClientRect().left + 8 - rail.left) : rail.width;
+      const end = last ? last.getBoundingClientRect().left + 8 - rail.left : rail.width;
       span = Math.max(1, end);
-      if (vertical) {
-        fill.style.width = '2px';
-        fill.style.height = `${span}px`;
-      } else {
-        fill.style.width = `${span}px`;
-        if (preview) preview.style.width = `${span}px`;
-      }
-      return span;
+      preview.style.width = `${span}px`;
     };
-
-    // a dot lights when the visible fill head passes its centre along the rail
-    const paintRail = (progress: number) => {
-      const rail = track.getBoundingClientRect();
-      const start = vertical ? rail.top : rail.left;
-      for (const item of items) {
-        const rect = item.getBoundingClientRect();
-        const dot = ((vertical ? rect.top + 18 : rect.left + 8) - start) / span;
-        item.classList.toggle('is-lit', progress >= dot - 0.003);
-      }
-      if (spark) {
-        const distance = progress * span;
-        spark.style.transform = vertical
-          ? `translate3d(0, ${distance}px, 0)`
-          : `translate3d(${distance}px, 0, 0)`;
-        spark.style.opacity = progress > 0.003 ? '1' : '0';
-      }
-    };
-
     measure();
+    addEventListener('resize', measure, { passive: true });
 
-    fillTween = vertical
-      ? gsap.fromTo(
-          fill,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            transformOrigin: 'top center',
-            ease: 'none',
-            onUpdate: () => fillTween && paintRail(fillTween.progress()),
-            scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.8 },
-          },
-        )
-      : gsap.fromTo(
-          fill,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: 'none',
-            onUpdate: () => fillTween && paintRail(fillTween.progress()),
-            scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.8 },
-          },
-        );
-
-    addEventListener(
-      'resize',
-      () => {
-        measure();
-        paintRail(fillTween?.progress() ?? 0);
-      },
-      { passive: true },
-    );
-
-    if (preview && !vertical) {
-      const dotFraction = (item: HTMLElement) => {
-        const rail = track.getBoundingClientRect();
-        return (item.getBoundingClientRect().left + 8 - rail.left) / span;
-      };
-      const showPreview = (item: HTMLElement) => {
-        section.classList.add('is-previewing');
-        preview.style.transform = `scaleX(${dotFraction(item)})`;
-        preview.style.opacity = '1';
-      };
-      const hidePreview = () => {
-        preview.style.opacity = '0';
-        section.classList.remove('is-previewing');
-        paintRail(fillTween?.progress() ?? 0);
-      };
-      for (const item of items) {
-        item.addEventListener('pointerenter', () => showPreview(item));
-        item.addEventListener('pointerleave', hidePreview);
-        item.addEventListener('focusin', () => showPreview(item));
-        item.addEventListener('focusout', hidePreview);
-      }
+    const dotFraction = (item: HTMLElement) => {
+      const rail = track.getBoundingClientRect();
+      return (item.getBoundingClientRect().left + 8 - rail.left) / span;
+    };
+    const showPreview = (item: HTMLElement) => {
+      preview.style.transform = `scaleX(${dotFraction(item)})`;
+      preview.style.opacity = '1';
+    };
+    const hidePreview = () => {
+      preview.style.opacity = '0';
+    };
+    for (const item of items) {
+      item.addEventListener('pointerenter', () => showPreview(item));
+      item.addEventListener('pointerleave', hidePreview);
+      item.addEventListener('focusin', () => showPreview(item));
+      item.addEventListener('focusout', hidePreview);
     }
   }
 
@@ -641,8 +577,6 @@ export function initAboutMotion() {
   if (!archive) return;
   if (reducedMotion) {
     archive.classList.add('motion-reduced');
-    archive.querySelectorAll<HTMLElement>('.milestones__fill').forEach((el) => (el.style.transform = 'scaleX(1)'));
-    archive.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((el) => el.classList.add('is-lit'));
     return;
   }
   initOpening(archive);

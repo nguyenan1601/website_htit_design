@@ -123,9 +123,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         <h2 id="ms-title">{a.milestonesTitle}</h2>
       </div>
       <div class="wrap milestones__track">
-        <span class="milestones__fill" aria-hidden="true"></span>
         <span class="milestones__preview" aria-hidden="true"></span>
-        <span class="milestones__spark" aria-hidden="true"></span>
         <ol>
           {
             a.milestones.map((m) => (
@@ -676,17 +674,12 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .milestones__track {
     position: relative;
   }
-  .milestones__fill,
-  .milestones__preview,
-  .milestones__spark {
+  .milestones__preview {
     position: absolute;
     left: 0;
     top: 0;
     z-index: 2;
     pointer-events: none;
-  }
-  .milestones__fill,
-  .milestones__preview {
     right: 0;
     height: 2px;
     border-radius: 999px;
@@ -696,11 +689,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 26px rgba(231, 207, 127, 0.2);
     transform-origin: left;
   }
-  .milestones__fill {
-    transform: scaleX(0);
-    transition: opacity 0.3s var(--ease);
-    will-change: transform;
-  }
   /* hovering a milestone previews the beam up to that dot only */
   .milestones__preview {
     transform: scaleX(0);
@@ -708,27 +696,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     transition:
       transform 0.75s var(--ease),
       opacity 0.35s var(--ease);
-  }
-  .milestones.is-previewing .milestones__fill {
-    opacity: 0;
-  }
-  .milestones.is-previewing .milestones__spark {
-    opacity: 0 !important;
-  }
-  .milestones__spark {
-    top: 1px;
-    width: 9px;
-    height: 9px;
-    margin: -4.5px 0 0 -4.5px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #fffdf2 0 30%, #f7e4a2 55%, rgba(231, 207, 127, 0) 72%);
-    box-shadow:
-      0 0 10px 3px rgba(231, 207, 127, 0.5),
-      0 0 24px 8px rgba(231, 207, 127, 0.18);
-    opacity: 0;
-    z-index: 4;
-    transition: opacity 0.3s var(--ease);
-    will-change: transform;
   }
   .milestones ol {
     list-style: none;
@@ -792,16 +759,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 0 6px rgba(231, 207, 127, 0.14),
       0 0 18px rgba(231, 207, 127, 0.55);
   }
-  /* the progress rail has reached this milestone's dot */
-  .ms.is-lit::before {
-    background: var(--sand);
-    box-shadow:
-      0 0 0 6px rgba(231, 207, 127, 0.16),
-      0 0 20px rgba(231, 207, 127, 0.75);
-  }
-  .ms.is-lit .ms__date {
-    text-shadow: 0 0 24px rgba(231, 207, 127, 0.45);
-  }
   .ms__date {
     display: block;
     font-family: var(--font-display);
@@ -843,18 +800,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   }
   /* narrower screens: the track turns vertical, one milestone under the other */
   @media (max-width: 900px) {
-    .milestones__fill {
-      display: block;
-      right: auto;
-      width: 2px;
-      height: 100%;
-      transform: scaleY(0);
-      transform-origin: top center;
-    }
-    .milestones__spark {
-      top: 0;
-      left: 1px;
-    }
     .milestones__preview {
       display: none;
     }
@@ -2043,7 +1988,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     [data-about-archive] [data-reveal-copy],
     [data-about-archive] [data-reveal-plate],
     [data-about-archive] [data-image-grid] img,
-    [data-about-archive] .milestones__fill,
     [data-about-archive] [data-org-chart] > * {
       animation: none !important;
       transform: none !important;
@@ -2053,7 +1997,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .archive-opening__image {
       animation: none !important;
     }
-    [data-about-archive] .milestones__spark,
     [data-about-archive] .milestones__preview {
       opacity: 0 !important;
     }
