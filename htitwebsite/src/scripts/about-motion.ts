@@ -351,20 +351,24 @@ function initStructure(archive: HTMLElement) {
   const divisions = [...root.querySelectorAll<HTMLElement>('[data-org-division]')];
   const board = root.querySelector<HTMLElement>('.org');
   const wires = root.querySelector<SVGSVGElement>('.org__wires');
-  const groups = [[...root.querySelectorAll<HTMLElement>('[data-org-exec]')], [...root.querySelectorAll<HTMLElement>('[data-org-aide]')], divisions];
-  groups.forEach((els, gi) => {
+  const groups: Array<[HTMLElement[], boolean]> = [
+    [[...root.querySelectorAll<HTMLElement>('[data-org-exec]')], true],
+    [[...root.querySelectorAll<HTMLElement>('[data-org-aide]')], true],
+    [divisions, false],
+  ];
+  groups.forEach(([els, move], gi) => {
     if (!els.length) return;
     gsap.fromTo(
       els,
-      { y: 18, opacity: 0 },
+      move ? { y: 18, opacity: 0 } : { opacity: 0 },
       {
-        y: 0,
+        ...(move ? { y: 0 } : {}),
         opacity: 1,
         duration: 0.6,
         delay: gi * 0.08,
         stagger: 0.06,
         ease: 'expo.out',
-        clearProps: 'transform,opacity',
+        clearProps: move ? 'transform,opacity' : 'opacity',
         scrollTrigger: { trigger: root, start: 'top 78%', once: true },
       },
     );
