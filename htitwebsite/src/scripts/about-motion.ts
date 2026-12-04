@@ -83,7 +83,7 @@ function revealBlock(el: HTMLElement, start = 'top 82%') {
 }
 
 function initVision(archive: HTMLElement) {
-  const targets = archive.querySelectorAll<HTMLElement>('[data-reveal-copy], .section-head h2, .section-head p, .values li, .fig');
+  const targets = archive.querySelectorAll<HTMLElement>('[data-reveal-copy], .section-head h2, .section-head p, .values li');
   targets.forEach((el) => {
     // content already on screen at boot keeps its natural paint; only animate it from below
     if (el.getBoundingClientRect().top < innerHeight * 0.96) return;
@@ -104,15 +104,49 @@ function initVision(archive: HTMLElement) {
   });
 }
 
+/* ------------------------------------------------------------------ milestones + figures */
+function initMilestones(archive: HTMLElement) {
+  const section = archive.querySelector<HTMLElement>('[data-milestones]');
+  if (!section) return;
+
+  const fill = section.querySelector<HTMLElement>('.milestones__fill');
+  if (fill) {
+    gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.5 } });
+  }
+
+  section.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((item) => {
+    if (item.getBoundingClientRect().top < innerHeight * 0.96) return;
+    gsap.fromTo(
+      item,
+      { y: 38, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.7,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: item, start: 'top 88%', once: true },
+      },
+    );
+  });
+
+  archive.querySelectorAll<HTMLElement>('[data-figure]').forEach((fig) => {
+    if (fig.getBoundingClientRect().top < innerHeight * 0.96) return;
+    revealBlock(fig, 'top 90%');
+  });
+}
+
 /* ------------------------------------------------------------------ boot */
 export function initAboutMotion() {
   const archive = document.querySelector<HTMLElement>('[data-about-archive]');
   if (!archive) return;
   if (reducedMotion) {
     archive.classList.add('motion-reduced');
+    archive.querySelectorAll<HTMLElement>('.milestones__fill').forEach((el) => (el.style.transform = 'scaleX(1)'));
     return;
   }
   initOpening(archive);
   initArchiveIndex(archive);
   initVision(archive);
+  initMilestones(archive);
 }

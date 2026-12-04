@@ -301,27 +301,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 </Base>
 
 <script>
-  import { gsap, reducedMotion } from '../scripts/smooth';
   import { initAboutMotion } from '../scripts/about-motion';
 
   initAboutMotion();
-
-  /* ---------------------------------------------------------------- milestone survey line */
-  const fill = document.querySelector<HTMLElement>('.milestones__fill');
-  const track = document.querySelector<HTMLElement>('.milestones__track');
-  if (fill && track) {
-    if (reducedMotion) fill.style.transform = 'scaleX(1)';
-    else
-      gsap.fromTo(
-        fill,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 58%', scrub: 0.4 },
-        },
-      );
-  }
 </script>
 
 <style>
