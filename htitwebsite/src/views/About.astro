@@ -220,7 +220,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         <ul class="org__divs">
           {
             orgChart.divisions.map((d, i) => (
-              <li class="org__div" tabindex="0" data-org-division>
+              <li class="org__div" tabindex="0" data-org-division data-spotlight>
                 <div class="org__div-head">
                   <span class="org__div-code">D{pad2(i + 1)}</span>
                   <strong class="org__div-title">{d.head}</strong>
@@ -1055,15 +1055,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .org__wires {
     display: none;
   }
-  #bo-may .org::before {
-    content: 'ORG / HTIT · REV. 2026';
-    position: absolute;
-    top: 1rem;
-    left: 1.25rem;
-    font: 700 0.6rem/1 var(--font-body);
-    letter-spacing: 0.18em;
-    color: rgba(4, 23, 58, 0.5);
-  }
 
   /* ---- leaders */
   .org__lead {
@@ -1195,7 +1186,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     padding-bottom: 1.15rem;
     border: 1px solid rgba(4, 23, 58, 0.13);
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.92);
+    /* the pointer lamp (route-motion sets --mx/--my); at rest it hangs under
+       the top edge, as if warmed by the bus above */
+    background:
+      radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(231, 207, 127, 0.2), transparent 65%),
+      rgba(255, 255, 255, 0.92);
     box-shadow: 0 20px 38px -34px rgba(4, 23, 58, 0.35);
     outline: none;
     transition:
@@ -1226,7 +1221,12 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     left: -0.5rem;
     right: -0.5rem;
     height: var(--lw);
+    /* data-spotlight's generic overlay also lives on ::after; keep the cable lit */
+    opacity: 1;
     background: rgba(4, 23, 58, 0.22);
+    transition:
+      background-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
   }
   .org__div:first-child::after {
     left: 50%;
@@ -1385,7 +1385,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     opacity: 0.42;
   }
   .org__div:is(:hover, :focus-visible) {
-    background: #fff;
+    background-color: #fff;
     border-color: rgba(184, 145, 47, 0.55);
     box-shadow:
       0 24px 44px -30px rgba(4, 23, 58, 0.5),
@@ -1394,6 +1394,57 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .org__div:is(:hover, :focus-visible)::before {
     background: var(--sand-deep);
     box-shadow: 0 0 10px rgba(184, 145, 47, 0.55);
+  }
+  /* the bus stretch to this division warms with it */
+  .org__div:is(:hover, :focus-visible)::after {
+    background: var(--sand-deep);
+    box-shadow: 0 0 8px rgba(184, 145, 47, 0.5);
+  }
+  /* the count is a status light: grey at rest, gold while the card is awake */
+  .org__div-count {
+    transition: color 0.35s var(--ease);
+  }
+  .org__div:is(:hover, :focus-visible) .org__div-count {
+    color: var(--sand-deep);
+  }
+  /* rows answer for themselves: names darken, the manager diamond turns */
+  .org__mgrs li,
+  .org__team li {
+    transition: color 0.25s var(--ease);
+  }
+  .org__mgrs li:hover {
+    color: #7a5f1c;
+  }
+  .org__team li:hover {
+    color: var(--night);
+  }
+  .org__mgrs li::before {
+    transition: rotate 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  .org__mgrs li:hover::before {
+    rotate: 135deg;
+    box-shadow: 0 0 8px rgba(184, 145, 47, 0.8);
+  }
+  .org__team li::before,
+  .org__team li::after {
+    transition: border-color 0.25s var(--ease);
+  }
+  .org__team li:hover::before,
+  .org__team li:hover::after {
+    border-color: rgba(184, 145, 47, 0.55);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .org__div,
+    .org__div::before,
+    .org__div::after,
+    .org__div-count,
+    .org__mgrs li,
+    .org__mgrs li::before,
+    .org__team li,
+    .org__team li::before,
+    .org__team li::after {
+      transition: none;
+    }
   }
 
   /* fewer columns: the divisions sit under one rule instead of individual drops */
@@ -1571,7 +1622,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       position: absolute;
       width: clamp(220px, 18.5vw, 275px);
       transform: translate(-50%, -50%) rotateX(var(--orbit-tilt-neg));
-      background: rgba(255, 255, 255, 0.94);
+      background-color: rgba(255, 255, 255, 0.94);
       box-shadow: 0 22px 44px -34px rgba(4, 23, 58, 0.4);
       transition:
         opacity 0.35s var(--ease),
@@ -1605,7 +1656,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
     .org__div.is-active {
       transform: translate(-50%, calc(-50% - 8px)) rotateX(var(--orbit-tilt-neg));
-      background: #fff;
+      background-color: #fff;
       border-color: rgba(184, 145, 47, 0.6);
       box-shadow:
         0 30px 54px -28px rgba(4, 23, 58, 0.55),
