@@ -2,6 +2,9 @@ import { gsap, ScrollTrigger, reducedMotion, getLenis } from './smooth';
 
 const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72;
 
+const shiftVariants = ['rise', 'iris', 'split', 'slide'] as const;
+type ShiftVariant = (typeof shiftVariants)[number];
+
 /* ------------------------------------------------------------------ opening */
 function initOpening(archive: HTMLElement) {
   const opening = archive.querySelector<HTMLElement>('[data-about-opening]');
@@ -40,6 +43,7 @@ function initArchiveIndex(archive: HTMLElement) {
   const panelNum = panel?.querySelector<HTMLElement>('.archive-shift__num');
   const panelLabel = panel?.querySelector<HTMLElement>('.archive-shift__label');
   let shift: gsap.core.Timeline | null = null;
+  let lastVariant: ShiftVariant | null = null;
 
   const commit = (top: number, hash: string) => {
     const lenis = getLenis();
@@ -84,17 +88,46 @@ function initArchiveIndex(archive: HTMLElement) {
 
     panelNum.textContent = link.querySelector('.subnav__num')?.textContent?.trim() ?? '';
     panelLabel.textContent = link.querySelector('.subnav__full')?.textContent?.trim() ?? '';
+
     const down = top > scrollY;
-    const enterClip = down ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
-    const exitClip = down ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)';
+    const pool = shiftVariants.filter((v) => v !== lastVariant);
+    const variant = pool[Math.floor(Math.random() * pool.length)];
+    lastVariant = variant;
+    panel.classList.remove(...shiftVariants.map((v) => `archive-shift--${v}`));
+    panel.classList.add(`archive-shift--${variant}`);
+
     shift?.kill();
-    gsap.set(panel, { clipPath: enterClip, autoAlpha: 1 });
-    shift = gsap
-      .timeline()
-      .to(panel, { clipPath: 'inset(0% 0 0 0)', duration: 0.48, ease: 'power3.inOut' })
-      .add(() => commit(top, link.hash))
-      .to(panel, { clipPath: exitClip, duration: 0.52, ease: 'power3.inOut' }, '+=0.14')
-      .set(panel, { autoAlpha: 0 });
+    const scrollCommit = () => commit(top, link.hash);
+    shift = gsap.timeline();
+
+    if (variant === 'iris') {
+      gsap.set(panel, { autoAlpha: 1, yPercent: 0, clipPath: 'circle(0% at 50% 50%)' });
+      shift
+        .to(panel, { clipPath: 'circle(75% at 50% 50%)', duration: 0.52, ease: 'power3.inOut' })
+        .add(scrollCommit)
+        .to(panel, { clipPath: 'circle(0% at 50% 50%)', duration: 0.52, ease: 'power3.inOut' }, '+=0.14');
+    } else if (variant === 'split') {
+      gsap.set(panel, { autoAlpha: 1, yPercent: 0, clipPath: 'inset(50% 0 50% 0)' });
+      shift
+        .to(panel, { clipPath: 'inset(0% 0 0% 0)', duration: 0.48, ease: 'power3.inOut' })
+        .add(scrollCommit)
+        .to(panel, { clipPath: 'inset(50% 0 50% 0)', duration: 0.5, ease: 'power3.inOut' }, '+=0.14');
+    } else if (variant === 'slide') {
+      gsap.set(panel, { autoAlpha: 1, clipPath: 'inset(0% 0 0% 0)', yPercent: down ? 100 : -100 });
+      shift
+        .to(panel, { yPercent: 0, duration: 0.52, ease: 'power3.out' })
+        .add(scrollCommit)
+        .to(panel, { yPercent: down ? -100 : 100, duration: 0.52, ease: 'power3.in' }, '+=0.14');
+    } else {
+      const enterClip = down ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
+      const exitClip = down ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)';
+      gsap.set(panel, { autoAlpha: 1, yPercent: 0, clipPath: enterClip });
+      shift
+        .to(panel, { clipPath: 'inset(0% 0 0 0)', duration: 0.48, ease: 'power3.inOut' })
+        .add(scrollCommit)
+        .to(panel, { clipPath: exitClip, duration: 0.52, ease: 'power3.inOut' }, '+=0.14');
+    }
+    shift.set(panel, { autoAlpha: 0 });
   });
 }
 
