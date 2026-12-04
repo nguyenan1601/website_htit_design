@@ -647,6 +647,16 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .ms:is(:hover, :focus-visible)::after {
     transform: translateY(10px) scaleX(1);
   }
+  /* the progress rail has reached this milestone's dot */
+  .ms.is-lit::before {
+    background: var(--sand);
+    box-shadow:
+      0 0 0 6px rgba(231, 207, 127, 0.16),
+      0 0 20px rgba(231, 207, 127, 0.75);
+  }
+  .ms.is-lit .ms__date {
+    text-shadow: 0 0 24px rgba(231, 207, 127, 0.45);
+  }
   .ms__date {
     display: block;
     font-family: var(--font-display);

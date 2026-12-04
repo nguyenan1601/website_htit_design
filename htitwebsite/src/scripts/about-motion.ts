@@ -200,22 +200,45 @@ function initMilestones(archive: HTMLElement) {
 
   const fill = section.querySelector<HTMLElement>('.milestones__fill');
   const track = section.querySelector<HTMLElement>('.milestones ol');
+  const items = [...section.querySelectorAll<HTMLElement>('[data-milestone-item]')];
   if (fill && track) {
-    if (matchMedia('(max-width: 900px)').matches) {
-      // vertical rail: the fill reaches each dot as that dot crosses the reading line
-      gsap.fromTo(
-        fill,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          transformOrigin: 'top center',
-          ease: 'none',
-          scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.5 },
-        },
-      );
-    } else {
-      gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.5 } });
-    }
+    const vertical = matchMedia('(max-width: 900px)').matches;
+    let fillTween: ReturnType<typeof gsap.fromTo> | undefined;
+
+    // a dot lights when the visible fill head passes its centre along the rail
+    const lightDots = (progress: number) => {
+      const rail = track.getBoundingClientRect();
+      const start = vertical ? rail.top : rail.left;
+      const size = Math.max(1, vertical ? rail.height : rail.width);
+      for (const item of items) {
+        const rect = item.getBoundingClientRect();
+        const dot = ((vertical ? rect.top + 18 : rect.left + 8) - start) / size;
+        item.classList.toggle('is-lit', progress >= dot - 0.003);
+      }
+    };
+
+    fillTween = vertical
+      ? gsap.fromTo(
+          fill,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            transformOrigin: 'top center',
+            ease: 'none',
+            onUpdate: () => fillTween && lightDots(fillTween.progress()),
+            scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.5 },
+          },
+        )
+      : gsap.fromTo(
+          fill,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            onUpdate: () => fillTween && lightDots(fillTween.progress()),
+            scrollTrigger: { trigger: section, start: 'top 78%', end: 'bottom 64%', scrub: 0.5 },
+          },
+        );
   }
 
   section.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((item) => {
@@ -347,6 +370,7 @@ export function initAboutMotion() {
   if (reducedMotion) {
     archive.classList.add('motion-reduced');
     archive.querySelectorAll<HTMLElement>('.milestones__fill').forEach((el) => (el.style.transform = 'scaleX(1)'));
+    archive.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((el) => el.classList.add('is-lit'));
     return;
   }
   initOpening(archive);
