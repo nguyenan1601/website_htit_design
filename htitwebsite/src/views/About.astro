@@ -958,11 +958,50 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
   }
 
+  /* structure reads as a celestial chart on the paper page */
+  #bo-may {
+    background:
+      radial-gradient(circle, rgba(4, 23, 58, 0.26) 1px, transparent 1.4px) 0 0 / 110px 110px,
+      radial-gradient(circle, rgba(4, 23, 58, 0.12) 1px, transparent 1.4px) 36px 58px / 160px 160px,
+      radial-gradient(circle, rgba(184, 145, 47, 0.6) 1.3px, transparent 1.7px) 18px 96px / 210px 210px,
+      var(--paper);
+  }
+  #bo-may::before {
+    background-image: none;
+  }
+  #bo-may::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 7% 24%, rgba(184, 145, 47, 0.85) 0 2px, transparent 3px),
+      radial-gradient(circle at 93% 62%, rgba(184, 145, 47, 0.7) 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 76% 9%, rgba(4, 23, 58, 0.4) 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 22% 82%, rgba(4, 23, 58, 0.32) 0 1.4px, transparent 2.4px);
+    animation: star-pulse 7s ease-in-out infinite alternate;
+  }
+  @keyframes star-pulse {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #bo-may::after {
+      animation: none;
+      opacity: 0.8;
+    }
+  }
+
   /* org chart: a night-blue board with champagne lines. One spine runs from the CEO through the
      Deputy CEO, picks up the two staff roles on either side, and lands on the bus that feeds the five
      divisions. Hovering (or focusing) a division lifts it and its line; the others step back. */
   .org {
-    --link: rgba(231, 207, 127, 0.55);
+    --link: rgba(4, 23, 58, 0.26);
     --lw: 1.5px;
     --v-lead: 1.75rem; /* between the two leaders and down to the staff row */
     --v-bus: 1.4rem; /* from the bus down into each division */
@@ -970,13 +1009,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     position: relative;
     padding: clamp(2.75rem, 4vw, 3.75rem) clamp(1rem, 2.6vw, 2.5rem) clamp(1.75rem, 3vw, 2.75rem);
     border-radius: 10px;
-    color: #fff;
-    background:
-      linear-gradient(rgba(91, 141, 239, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, rgba(91, 141, 239, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
-      radial-gradient(90% 60% at 50% 0%, rgba(64, 106, 179, 0.35), transparent 70%),
-      linear-gradient(180deg, var(--night-2), var(--night));
-    box-shadow: 0 30px 60px -36px rgba(4, 23, 58, 0.7);
+    color: var(--night);
+    background: transparent;
   }
   .org__orbit,
   .org__wires {
@@ -989,7 +1023,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     left: 1.25rem;
     font: 700 0.6rem/1 var(--font-body);
     letter-spacing: 0.18em;
-    color: rgba(231, 207, 127, 0.7);
+    color: rgba(4, 23, 58, 0.5);
   }
 
   /* ---- leaders */
@@ -1003,9 +1037,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     z-index: 1;
     min-width: 15rem;
     padding: 0.8rem 1.75rem 0.9rem;
-    border: 1px solid var(--link);
+    border: 1px solid rgba(4, 23, 58, 0.16);
     border-radius: 8px;
-    background: rgba(11, 40, 86, 0.9);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 16px 32px -28px rgba(4, 23, 58, 0.4);
     text-align: center;
   }
   .org__exec + .org__exec::before {
@@ -1016,7 +1051,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     height: var(--v-lead);
     width: var(--lw);
     translate: -50% 0;
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__exec-role {
     display: block;
@@ -1024,7 +1059,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     font: 600 0.7rem/1.2 var(--font-body);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(231, 207, 127, 0.85);
+    color: var(--steel);
   }
   .org__exec strong {
     display: block;
@@ -1064,19 +1099,19 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     bottom: calc(-1 * (2.6rem - var(--v-bus)));
     width: var(--lw);
     translate: -50% 0;
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__aide {
     position: relative;
     z-index: 1;
     padding: 0.7rem 1.2rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(4, 23, 58, 0.18);
     border-radius: 999px;
-    background: #0d2a5a;
+    background: rgba(255, 255, 255, 0.92);
     font-size: 0.9rem;
     font-weight: 600;
     text-align: center;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--night);
   }
   .org__aide::after {
     content: '';
@@ -1084,7 +1119,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     top: 50%;
     width: calc(var(--staff-gap) / 2);
     height: var(--lw);
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__aide:first-child::after {
     left: 100%;
@@ -1119,9 +1154,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .org__div {
     position: relative;
     padding-bottom: 1.15rem;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(4, 23, 58, 0.13);
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.035);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 20px 38px -34px rgba(4, 23, 58, 0.35);
     outline: none;
     transition:
       opacity 0.35s var(--ease),
@@ -1138,7 +1174,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     height: var(--v-bus);
     width: var(--lw);
     translate: -50% 0;
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
     transition:
       background-color 0.35s var(--ease),
       box-shadow 0.35s var(--ease);
@@ -1151,7 +1187,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     left: -0.5rem;
     right: -0.5rem;
     height: var(--lw);
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__div:first-child::after {
     left: 50%;
@@ -1168,13 +1204,13 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       'area area';
     row-gap: 0.2rem;
     padding: 0.9rem 1.05rem 0.95rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(4, 23, 58, 0.08);
   }
   .org__div-code {
     grid-area: code;
     font: 700 0.7rem/1 var(--font-body);
     letter-spacing: 0.16em;
-    color: rgba(231, 207, 127, 0.75);
+    color: var(--sand-deep);
   }
   .org__div-meta {
     grid-area: count;
@@ -1187,7 +1223,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     font: 600 0.7rem/1 var(--font-body);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(4, 23, 58, 0.48);
   }
   .org__toggle {
     display: none;
@@ -1195,10 +1231,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     height: 1.45rem;
     place-items: center;
     padding: 0;
-    border: 1px solid rgba(231, 207, 127, 0.35);
+    border: 1px solid rgba(4, 23, 58, 0.2);
     border-radius: 50%;
-    background: rgba(231, 207, 127, 0.08);
-    color: var(--sand);
+    background: rgba(231, 207, 127, 0.18);
+    color: #7a5f1c;
     cursor: pointer;
   }
   .org.is-collapsible .org__toggle {
@@ -1229,7 +1265,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     grid-area: area;
     font-size: 0.8rem;
     font-weight: 600;
-    color: rgba(231, 207, 127, 0.88);
+    color: #7a5f1c;
   }
   .org__mgrs,
   .org__team {
@@ -1254,7 +1290,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     width: 6px;
     height: 6px;
     rotate: 45deg;
-    background: var(--sand);
+    background: var(--sand-deep);
   }
   /* specialists hang off a small tree under the managers */
   .org__team {
@@ -1266,7 +1302,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     font-size: 0.83rem;
     font-weight: 500;
     line-height: 1.3;
-    color: rgba(206, 220, 243, 0.88);
+    color: rgba(4, 23, 58, 0.68);
   }
   .org__team li::before {
     content: '';
@@ -1275,8 +1311,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     top: -0.6rem;
     width: 0.65rem;
     height: calc(0.6rem + 0.66em);
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    border-left: 1px solid rgba(4, 23, 58, 0.28);
+    border-bottom: 1px solid rgba(4, 23, 58, 0.28);
     border-bottom-left-radius: 4px;
   }
   .org__team li:not(:last-child)::after {
@@ -1285,7 +1321,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     left: 0;
     top: 0.66em;
     bottom: -0.6rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    border-left: 1px solid rgba(4, 23, 58, 0.28);
   }
   @media (max-width: 1100px) {
     .org.is-collapsible .org__roles {
@@ -1310,15 +1346,15 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     opacity: 0.42;
   }
   .org__div:is(:hover, :focus-visible) {
-    background: rgba(255, 255, 255, 0.075);
-    border-color: rgba(231, 207, 127, 0.45);
+    background: #fff;
+    border-color: rgba(184, 145, 47, 0.55);
     box-shadow:
-      0 24px 44px -26px rgba(0, 0, 0, 0.85),
-      0 0 0 1px rgba(231, 207, 127, 0.2);
+      0 24px 44px -30px rgba(4, 23, 58, 0.5),
+      0 0 0 1px rgba(184, 145, 47, 0.22);
   }
   .org__div:is(:hover, :focus-visible)::before {
-    background: var(--sand);
-    box-shadow: 0 0 10px rgba(231, 207, 127, 0.9);
+    background: var(--sand-deep);
+    box-shadow: 0 0 10px rgba(184, 145, 47, 0.55);
   }
 
   /* fewer columns: the divisions sit under one rule instead of individual drops */
@@ -1372,7 +1408,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       left: 50%;
       top: 50%;
       translate: -50% -50%;
-      border: 1px solid rgba(231, 207, 127, 0.13);
+      border: 1px solid rgba(4, 23, 58, 0.14);
       border-radius: 50%;
       pointer-events: none;
     }
@@ -1383,7 +1419,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .org__orbit--out {
       width: 44rem;
       height: 44rem;
-      border-color: rgba(231, 207, 127, 0.09);
+      border-color: rgba(184, 145, 47, 0.26);
       border-style: dashed;
       animation: org-orbit 90s linear infinite;
     }
@@ -1446,52 +1482,53 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
     .org__div {
       position: absolute;
-      width: clamp(230px, 19vw, 285px);
-      translate: -50% -50%;
-      background: linear-gradient(180deg, rgba(13, 42, 90, 0.97), rgba(8, 33, 71, 0.97));
+      width: clamp(220px, 18.5vw, 275px);
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 22px 44px -34px rgba(4, 23, 58, 0.4);
       transition:
         opacity 0.35s var(--ease),
         background-color 0.35s var(--ease),
         border-color 0.35s var(--ease),
         box-shadow 0.35s var(--ease),
-        translate 0.35s var(--ease);
+        transform 0.35s var(--ease);
     }
     .org__div:nth-child(1) {
       left: 50%;
       top: 18%;
     }
     .org__div:nth-child(2) {
-      left: 89%;
+      left: 86%;
       top: 31%;
     }
     .org__div:nth-child(3) {
-      left: 83%;
+      left: 81%;
       top: 81%;
     }
     .org__div:nth-child(4) {
-      left: 17%;
+      left: 19%;
       top: 81%;
     }
     .org__div:nth-child(5) {
-      left: 11%;
+      left: 14%;
       top: 31%;
     }
     .org.is-focus .org__div:not(.is-active) {
       opacity: 0.34;
     }
     .org__div.is-active {
-      translate: -50% calc(-50% - 8px);
-      background: linear-gradient(180deg, rgba(20, 53, 103, 0.98), rgba(11, 40, 86, 0.98));
-      border-color: rgba(231, 207, 127, 0.5);
+      transform: translate(-50%, calc(-50% - 8px));
+      background: #fff;
+      border-color: rgba(184, 145, 47, 0.6);
       box-shadow:
-        0 26px 48px -26px rgba(0, 0, 0, 0.9),
-        0 0 0 1px rgba(231, 207, 127, 0.22);
+        0 30px 54px -28px rgba(4, 23, 58, 0.55),
+        0 0 0 1px rgba(184, 145, 47, 0.26);
     }
     .org__div.is-pinned {
-      border-color: rgba(231, 207, 127, 0.7);
+      border-color: rgba(184, 145, 47, 0.8);
     }
     :global(.org__wire) {
-      stroke: rgba(231, 207, 127, 0.38);
+      stroke: rgba(4, 23, 58, 0.32);
       stroke-width: 1.25;
       vector-effect: non-scaling-stroke;
       transition:
@@ -1499,8 +1536,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         filter 0.3s var(--ease);
     }
     :global(.org__wire.is-active) {
-      stroke: var(--sand);
-      filter: drop-shadow(0 0 6px rgba(231, 207, 127, 0.8));
+      stroke: var(--sand-deep);
+      filter: drop-shadow(0 0 6px rgba(184, 145, 47, 0.5));
     }
   }
   @media (prefers-reduced-motion: reduce) {
