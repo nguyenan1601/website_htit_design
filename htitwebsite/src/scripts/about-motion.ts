@@ -1,4 +1,4 @@
-import { gsap, reducedMotion, getLenis } from './smooth';
+import { gsap, ScrollTrigger, reducedMotion, getLenis } from './smooth';
 
 const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72;
 
@@ -7,7 +7,7 @@ function initOpening(archive: HTMLElement) {
   const opening = archive.querySelector<HTMLElement>('[data-about-opening]');
   if (!opening) return;
   const media = opening.querySelector<HTMLElement>('.archive-opening__image');
-  const copy = opening.querySelectorAll<HTMLElement>('.archive-kicker, #about-opening-title, .archive-opening__lead, .archive-opening__stamp');
+  const copy = opening.querySelectorAll<HTMLElement>('.archive-kicker, .archive-opening__stamp');
 
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   if (media) tl.fromTo(media, { scale: 1.08 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 0);
@@ -85,14 +85,100 @@ function revealBlock(el: HTMLElement, start = 'top 82%') {
   );
 }
 
-function initVision(archive: HTMLElement) {
-  const targets = archive.querySelectorAll<HTMLElement>('[data-reveal-copy], .section-head h2, .section-head p, .values li');
-  targets.forEach((el) => {
-    // content already on screen at boot keeps its natural paint; only animate it from below
-    if (el.getBoundingClientRect().top < innerHeight * 0.96) return;
-    revealBlock(el);
+/* ------------------------------------------------------------------ S-wave text */
+const waveTargets = [
+  '.archive-opening h2',
+  '.archive-opening__lead',
+  '.profile h2',
+  '.profile__body p',
+  '.section-head > h2',
+  '.section-head > p',
+  '.journey',
+  '.milestones__head h2',
+  '.vm__text h2',
+  '.vm__text p',
+  '.values h3',
+  '.values p',
+  '.gw h2',
+  '.gw p',
+  '.logi__text h2',
+  '.logi__text h3',
+  '.logi__text p',
+  '.commit__lead h2',
+  '.commit__list strong',
+  '.commit__list p',
+].join(',');
+
+function splitWords(el: HTMLElement) {
+  if (el.dataset.wave) return [];
+  el.dataset.wave = 'on';
+  const words: HTMLElement[] = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+
+  for (const node of nodes) {
+    if (!node.textContent?.trim()) continue;
+    const frag = document.createDocumentFragment();
+    for (const part of node.textContent.split(/(\s+)/)) {
+      if (!part) continue;
+      if (!part.trim()) {
+        frag.append(part);
+        continue;
+      }
+      const word = document.createElement('span');
+      word.className = 'wave-word';
+      word.textContent = part;
+      frag.append(word);
+      words.push(word);
+    }
+    node.replaceWith(frag);
+  }
+  return words;
+}
+
+/** Reveal words along a serpentine (S) wave: each line runs opposite the one above. */
+function waveReveal(el: HTMLElement, immediate = false, baseDelay = 0) {
+  const words = splitWords(el);
+  if (!words.length) return;
+
+  const rects = words.map((w) => w.getBoundingClientRect());
+  const left = Math.min(...rects.map((r) => r.left));
+  const width = Math.max(1, Math.max(...rects.map((r) => r.right)) - left);
+  const tops: number[] = [];
+  gsap.set(words, { y: 24, opacity: 0 });
+
+  const tl = gsap.timeline({ paused: !immediate });
+  words.forEach((word, i) => {
+    const rect = rects[i];
+    let row = tops.findIndex((top) => Math.abs(top - rect.top) < 8);
+    if (row < 0) {
+      tops.push(rect.top);
+      row = tops.length - 1;
+    }
+    const x = (rect.left - left) / width;
+    const order = row % 2 === 0 ? x : 1 - x;
+    tl.to(
+      word,
+      { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out', clearProps: 'transform,opacity' },
+      baseDelay + row * 0.18 + order * 0.5,
+    );
   });
 
+  if (immediate) return;
+  ScrollTrigger.create({ trigger: el, start: 'top 86%', once: true, onEnter: () => tl.play() });
+}
+
+function initTextWaves(archive: HTMLElement) {
+  archive.querySelectorAll<HTMLElement>(waveTargets).forEach((el) => {
+    const opening = !!el.closest('[data-about-opening]');
+    // content already on screen at boot keeps its natural paint; only the opening arrives
+    if (!opening && el.getBoundingClientRect().top < innerHeight * 0.96) return;
+    waveReveal(el, opening, el.id === 'about-opening-title' ? 0.1 : opening ? 0.5 : 0);
+  });
+}
+
+function initVision(archive: HTMLElement) {
   archive.querySelectorAll<HTMLElement>('[data-image-drift] img').forEach((img) => {
     gsap.fromTo(
       img,
@@ -170,8 +256,6 @@ function initStructure(archive: HTMLElement) {
 function initGatewayAndLogistics(archive: HTMLElement) {
   const gateway = archive.querySelector<HTMLElement>('[data-gateway]');
   if (gateway) {
-    const head = gateway.querySelectorAll<HTMLElement>('h2, p');
-    if (head.length) revealBlock(gateway.querySelector<HTMLElement>('.gw > div') ?? head[0], 'top 84%');
     const plate = gateway.querySelector<HTMLElement>('[data-reveal-plate]');
     if (plate) {
       gsap.fromTo(
@@ -224,16 +308,15 @@ function initGatewayAndLogistics(archive: HTMLElement) {
 function initCommitment(archive: HTMLElement) {
   const section = archive.querySelector<HTMLElement>('[data-commitment]');
   if (!section) return;
-  const items = section.querySelectorAll<HTMLElement>('[data-commitment-list] > li');
-  const targets: HTMLElement[] = [...section.querySelectorAll<HTMLElement>(':scope > .wrap > .commit__lead > h2, :scope > .wrap > .commit__lead > .commit__actions'), ...items];
+  const targets = section.querySelectorAll<HTMLElement>('.commit__actions > *');
   if (!targets.length) return;
   gsap.fromTo(
     targets,
-    { y: 26, opacity: 0 },
+    { y: 20, opacity: 0 },
     {
       y: 0,
       opacity: 1,
-      duration: 0.72,
+      duration: 0.6,
       stagger: 0.08,
       ease: 'expo.out',
       clearProps: 'transform,opacity',
@@ -253,6 +336,7 @@ export function initAboutMotion() {
   }
   initOpening(archive);
   initArchiveIndex(archive);
+  initTextWaves(archive);
   initVision(archive);
   initMilestones(archive);
   initStructure(archive);
