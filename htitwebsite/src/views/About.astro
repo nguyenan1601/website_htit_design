@@ -808,8 +808,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(90deg, rgba(4, 23, 58, 0.52) 0%, rgba(4, 23, 58, 0.3) 34%, rgba(4, 23, 58, 0.86) 62%, rgba(4, 23, 58, 0.96) 100%),
-      linear-gradient(180deg, rgba(4, 23, 58, 0.24), rgba(4, 23, 58, 0.44));
+      linear-gradient(90deg, rgba(4, 23, 58, 0.38) 0%, rgba(4, 23, 58, 0.16) 40%, rgba(4, 23, 58, 0.68) 64%, rgba(4, 23, 58, 0.84) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.12), rgba(4, 23, 58, 0.3));
   }
   .vm__img {
     position: absolute;
@@ -836,8 +836,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     margin-bottom: 1rem;
   }
   .vm p {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.92);
     max-width: 58ch;
+    text-shadow: 0 1px 16px rgba(4, 23, 58, 0.55);
   }
   @media (max-width: 860px) {
     .vm {
@@ -847,7 +848,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       grid-column: 1;
     }
     .vm::after {
-      background: linear-gradient(180deg, rgba(4, 23, 58, 0.62) 0%, rgba(4, 23, 58, 0.86) 38%, rgba(4, 23, 58, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(4, 23, 58, 0.42) 0%, rgba(4, 23, 58, 0.66) 40%, rgba(4, 23, 58, 0.88) 100%);
     }
   }
 
