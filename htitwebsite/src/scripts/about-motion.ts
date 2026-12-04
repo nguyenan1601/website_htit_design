@@ -329,14 +329,12 @@ function initMilestones(archive: HTMLElement) {
   /* desktop: hover (or keyboard focus) is the only driver, the track never
      fills from scrolling */
   if (preview && track && !vertical) {
-    const last = items[items.length - 1];
     let span = 1;
 
-    // the beam ends on the last dot, not past the end of the track
+    // the beam spans the whole rail; the last milestone fills it end to end
     const measure = () => {
       const rail = track.getBoundingClientRect();
-      const end = last ? last.getBoundingClientRect().left + 8 - rail.left : rail.width;
-      span = Math.max(1, end);
+      span = Math.max(1, rail.width);
       preview.style.width = `${span}px`;
     };
     measure();
@@ -347,11 +345,13 @@ function initMilestones(archive: HTMLElement) {
       return (item.getBoundingClientRect().left + 8 - rail.left) / span;
     };
     const showPreview = (item: HTMLElement) => {
-      preview.style.transform = `scaleX(${dotFraction(item)})`;
+      const index = items.indexOf(item);
+      /* the final stop completes the rail: every pixel of the bar lights up */
+      const fraction = index === items.length - 1 ? 1 : dotFraction(item);
+      preview.style.transform = `scaleX(${fraction})`;
       preview.style.opacity = '1';
       /* the picked run stays lit after the pointer leaves: the last hovered
          milestone is the remembered state */
-      const index = items.indexOf(item);
       items.forEach((el, k) => {
         el.classList.toggle('is-lit', k <= index);
         el.classList.toggle('is-dim', k > index);
