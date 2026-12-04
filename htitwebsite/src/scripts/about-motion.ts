@@ -189,8 +189,6 @@ const waveTargets = [
   '.logi__text h3',
   '.logi__text p',
   '.commit__lead h2',
-  '.commit__list strong',
-  '.commit__list p',
 ].join(',');
 
 function splitWords(el: HTMLElement) {
@@ -536,7 +534,9 @@ function initGatewayAndLogistics(archive: HTMLElement) {
 function initCommitment(archive: HTMLElement) {
   const section = archive.querySelector<HTMLElement>('[data-commitment]');
   if (!section) return;
-  const targets = section.querySelectorAll<HTMLElement>('.commit__actions > *');
+  const items = section.querySelectorAll<HTMLElement>('.commit__list > li');
+  const actions = section.querySelectorAll<HTMLElement>('.commit__actions > *');
+  const targets: HTMLElement[] = [...items, ...actions];
   if (!targets.length) return;
   gsap.fromTo(
     targets,
@@ -544,7 +544,7 @@ function initCommitment(archive: HTMLElement) {
     {
       y: 0,
       opacity: 1,
-      duration: 0.6,
+      duration: 0.65,
       stagger: 0.08,
       ease: 'expo.out',
       clearProps: 'transform,opacity',
