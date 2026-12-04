@@ -89,6 +89,7 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
       <!-- Sự hợp tác HTIT × TIL: hai đối tác xoáy vào lõi năng lượng rồi bùng nổ thành HTIT -->
       <div class="preloader__fx" aria-hidden="true">
         <div class="preloader__stars"></div>
+        <div class="preloader__comet"></div>
         <div class="preloader__sweep"></div>
         <div class="preloader__grid"></div>
         <div class="preloader__bezel"></div>
@@ -196,11 +197,14 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
     <FloatingContact lang={lang} />
     <script>
       import { initSmooth, initHeroParallax, initReveals } from '../scripts/smooth';
-      import { initRouteMotion } from '../scripts/route-motion';
+      import { initRouteMotion, initSpotlights } from '../scripts/route-motion';
       initSmooth();
       initHeroParallax();
       initReveals();
       initRouteMotion();
+      // pointer lamp works on any page that opts in with [data-spotlight],
+      // independent of the hero-gated route instrumentation
+      initSpotlights();
     </script>
     <script is:inline>
       (() => {

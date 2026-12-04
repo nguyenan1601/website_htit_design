@@ -309,11 +309,6 @@ p {
 .nav .is-current > .nav-trigger {
   color: #fff;
 }
-.nav [aria-current='page'],
-.nav .is-current > .nav-trigger {
-  box-shadow: inset 0 -2px 0 var(--sand);
-  border-radius: 0;
-}
 .nav-trigger svg {
   width: 0.85em;
   height: 0.85em;
@@ -2202,6 +2197,22 @@ html.is-preloading {
   overflow: hidden;
   pointer-events: none;
 }
+/* the deep-sky wash: three faint pools of light (blue high, champagne low,
+   a cool glow behind the jewel) breathing slowly, so the sky reads as
+   atmosphere and depth, not a flat curtain */
+.preloader__fx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 42% at 22% 16%, rgba(91, 141, 239, 0.1), transparent 70%),
+    radial-gradient(48% 40% at 80% 80%, rgba(231, 207, 127, 0.07), transparent 70%),
+    radial-gradient(36% 30% at 52% 46%, rgba(91, 141, 239, 0.06), transparent 70%);
+  animation: pre-nebula 11s ease-in-out -3s infinite alternate;
+}
+/* three star layers breathe out of phase, so the field shimmers instead of
+   pulsing in unison; the glints themselves ride the stars' ::after and the
+   comet's pseudos, staggered into a ripple of flashes */
 .preloader__stars {
   position: absolute;
   inset: 0;
@@ -2214,8 +2225,107 @@ html.is-preloading {
     radial-gradient(1.3px 1.3px at 22% 55%, rgba(255, 255, 255, 0.45), transparent 100%),
     radial-gradient(1.5px 1.5px at 64% 88%, rgba(255, 255, 255, 0.5), transparent 100%),
     radial-gradient(1.2px 1.2px at 92% 34%, rgba(255, 255, 255, 0.5), transparent 100%),
-    radial-gradient(1.1px 1.1px at 8% 82%, rgba(255, 255, 255, 0.4), transparent 100%);
-  animation: pre-twinkle 3.4s ease-in-out infinite alternate;
+    radial-gradient(1.1px 1.1px at 8% 82%, rgba(255, 255, 255, 0.4), transparent 100%),
+    radial-gradient(1px 1px at 47% 6%, rgba(255, 255, 255, 0.35), transparent 100%),
+    radial-gradient(1px 1px at 96% 84%, rgba(255, 255, 255, 0.35), transparent 100%),
+    radial-gradient(0.9px 0.9px at 4% 10%, rgba(255, 255, 255, 0.3), transparent 100%);
+  animation:
+    pre-twinkle 2.7s ease-in-out -0.6s infinite alternate,
+    pre-drift 12s linear infinite;
+}
+/* the warm layer: champagne and ice-blue tints keep the field from reading flat */
+.preloader__stars::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1.4px 1.4px at 46% 12%, rgba(246, 220, 156, 0.55), transparent 100%),
+    radial-gradient(1.2px 1.2px at 82% 26%, rgba(246, 220, 156, 0.5), transparent 100%),
+    radial-gradient(1.3px 1.3px at 30% 90%, rgba(246, 220, 156, 0.5), transparent 100%),
+    radial-gradient(1.1px 1.1px at 60% 52%, rgba(255, 255, 255, 0.45), transparent 100%),
+    radial-gradient(1.1px 1.1px at 90% 74%, rgba(255, 255, 255, 0.4), transparent 100%),
+    radial-gradient(1.1px 1.1px at 18% 36%, rgba(170, 199, 255, 0.45), transparent 100%),
+    radial-gradient(1.1px 1.1px at 50% 68%, rgba(170, 199, 255, 0.4), transparent 100%),
+    radial-gradient(1px 1px at 4% 60%, rgba(255, 255, 255, 0.35), transparent 100%),
+    radial-gradient(0.7px 0.7px at 27% 32%, rgba(255, 255, 255, 0.28), transparent 100%),
+    radial-gradient(0.6px 0.6px at 66% 8%, rgba(255, 255, 255, 0.22), transparent 100%),
+    radial-gradient(0.7px 0.7px at 44% 94%, rgba(170, 199, 255, 0.3), transparent 100%),
+    radial-gradient(0.6px 0.6px at 94% 20%, rgba(255, 255, 255, 0.2), transparent 100%),
+    radial-gradient(0.7px 0.7px at 6% 72%, rgba(246, 220, 156, 0.3), transparent 100%),
+    radial-gradient(0.6px 0.6px at 36% 6%, rgba(255, 255, 255, 0.24), transparent 100%),
+    radial-gradient(0.7px 0.7px at 62% 34%, rgba(255, 255, 255, 0.26), transparent 100%),
+    radial-gradient(0.6px 0.6px at 84% 90%, rgba(170, 199, 255, 0.26), transparent 100%),
+    radial-gradient(0.7px 0.7px at 24% 48%, rgba(255, 255, 255, 0.2), transparent 100%),
+    radial-gradient(0.6px 0.6px at 52% 24%, rgba(246, 220, 156, 0.24), transparent 100%),
+    radial-gradient(0.7px 0.7px at 72% 52%, rgba(255, 255, 255, 0.18), transparent 100%),
+    radial-gradient(0.6px 0.6px at 14% 8%, rgba(255, 255, 255, 0.22), transparent 100%);
+  animation: pre-twinkle-warm 3.8s ease-in-out -1.9s infinite alternate;
+}
+/* the glints: diffraction sparks over the brightest stars — the big ones get
+   the full eight-point treatment (cross + faint X), the small ones a plain
+   cross. The calc offsets re-centre each ray tile on its star, because %
+   positions resolve against the container minus the tile. */
+.preloader__stars::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, rgba(246, 220, 156, 0.9), transparent) calc(86% + 9.4px) 62% / 26px 1.4px no-repeat,
+    linear-gradient(transparent, rgba(246, 220, 156, 0.9), transparent) 86% calc(62% + 3.1px) / 1.4px 26px no-repeat,
+    linear-gradient(45deg, transparent 47.5%, rgba(246, 220, 156, 0.65) 50%, transparent 52.5%) calc(86% + 9.4px) calc(62% + 3.1px) / 26px 26px no-repeat,
+    linear-gradient(135deg, transparent 47.5%, rgba(246, 220, 156, 0.65) 50%, transparent 52.5%) calc(86% + 9.4px) calc(62% + 3.1px) / 26px 26px no-repeat,
+    radial-gradient(1.8px 1.8px at 86% 62%, rgba(255, 251, 234, 0.95), transparent 100%),
+    linear-gradient(90deg, transparent, rgba(190, 214, 255, 0.85), transparent) calc(12% - 8.4px) 22% / 22px 1.2px no-repeat,
+    linear-gradient(transparent, rgba(190, 214, 255, 0.85), transparent) 12% calc(22% - 6.2px) / 1.2px 22px no-repeat,
+    radial-gradient(1.6px 1.6px at 12% 22%, rgba(235, 243, 255, 0.95), transparent 100%);
+  animation: pre-sparkle 4.4s ease-in-out infinite;
+}
+/* the comet: a single streak across the upper sky while the gauge still
+   sweeps — a bright head with a tail fading behind it. It flies once,
+   eased-out, then the sky keeps it */
+.preloader__comet {
+  position: absolute;
+  top: 16%;
+  left: 0;
+  width: 130px;
+  height: 8px;
+  rotate: 12deg;
+  background:
+    radial-gradient(4px 4px at calc(100% - 2px) 50%, rgba(255, 255, 255, 0.95) 0 1.3px, rgba(190, 214, 255, 0.45) 2.6px, transparent 4.4px),
+    linear-gradient(90deg, transparent, rgba(200, 222, 255, 0.05) 30%, rgba(200, 222, 255, 0.5) 82%, rgba(235, 243, 255, 0.85)) 0 50% / 100% 1.4px no-repeat;
+  animation: pre-comet-fly 6.5s linear forwards;
+}
+/* glint wave two and three, delayed so flashes ripple across the sky
+   instead of popping together */
+.preloader__comet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent) calc(68% + 3.6px) 18% / 20px 1.2px no-repeat,
+    linear-gradient(transparent, rgba(255, 255, 255, 0.9), transparent) 68% calc(18% - 6.4px) / 1.2px 20px no-repeat,
+    linear-gradient(45deg, transparent 47%, rgba(255, 255, 255, 0.55) 50%, transparent 53%) calc(68% + 3.6px) calc(18% - 6.4px) / 20px 20px no-repeat,
+    linear-gradient(135deg, transparent 47%, rgba(255, 255, 255, 0.55) 50%, transparent 53%) calc(68% + 3.6px) calc(18% - 6.4px) / 20px 20px no-repeat,
+    radial-gradient(1.5px 1.5px at 68% 18%, rgba(255, 255, 255, 0.95), transparent 100%),
+    linear-gradient(90deg, transparent, rgba(246, 220, 156, 0.85), transparent) calc(38% - 1.9px) 88% / 16px 1.1px no-repeat,
+    linear-gradient(transparent, rgba(246, 220, 156, 0.85), transparent) 38% calc(88% + 6.1px) / 1.1px 16px no-repeat,
+    radial-gradient(1.2px 1.2px at 38% 88%, rgba(255, 251, 234, 0.9), transparent 100%);
+  animation: pre-sparkle 4.4s ease-in-out -1.5s infinite;
+}
+.preloader__comet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, rgba(190, 214, 255, 0.85), transparent) calc(8% - 7.6px) 46% / 18px 1.2px no-repeat,
+    linear-gradient(transparent, rgba(190, 214, 255, 0.85), transparent) 8% calc(46% - 0.7px) / 1.2px 18px no-repeat,
+    radial-gradient(1.3px 1.3px at 8% 46%, rgba(235, 243, 255, 0.9), transparent 100%),
+    linear-gradient(90deg, transparent, rgba(246, 220, 156, 0.9), transparent) calc(78% + 6.7px) 86% / 24px 1.3px no-repeat,
+    linear-gradient(transparent, rgba(246, 220, 156, 0.9), transparent) 78% calc(86% + 8.6px) / 1.3px 24px no-repeat,
+    linear-gradient(45deg, transparent 47.5%, rgba(246, 220, 156, 0.6) 50%, transparent 52.5%) calc(78% + 6.7px) calc(86% + 8.6px) / 24px 24px no-repeat,
+    linear-gradient(135deg, transparent 47.5%, rgba(246, 220, 156, 0.6) 50%, transparent 52.5%) calc(78% + 6.7px) calc(86% + 8.6px) / 24px 24px no-repeat,
+    radial-gradient(1.6px 1.6px at 78% 86%, rgba(255, 251, 234, 0.95), transparent 100%);
+  animation: pre-sparkle 4.4s ease-in-out -3s infinite;
 }
 /* Charge gauge as a watch movement: a champagne comet with a bead at its head
    sweeps a hairline track twice and settles at twelve, inside a ticked bezel.
@@ -2709,6 +2819,70 @@ html.is-preloading {
     opacity: 0.85;
   }
 }
+@keyframes pre-twinkle-warm {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+/* a barely-there parallax creep, so the sky feels hung in space, not painted on */
+@keyframes pre-drift {
+  to {
+    translate: -14px 10px;
+  }
+}
+/* the glint: a double flash (bright - dim - bright - gone) like light catching a facet */
+@keyframes pre-sparkle {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.12;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+/* the comet's single pass: hold offscreen, cross the upper sky decelerating
+   slightly, gone before the partners merge */
+@keyframes pre-comet-fly {
+  0%,
+  35% {
+    translate: -24vw -6vw;
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.9;
+    animation-timing-function: cubic-bezier(0.25, 0.55, 0.45, 0.95);
+  }
+  55% {
+    translate: 112vw 24vw;
+    opacity: 0.9;
+  }
+  58%,
+  100% {
+    translate: 112vw 24vw;
+    opacity: 0;
+  }
+}
+@keyframes pre-nebula {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes pre-orbit {
   from {
     rotate: -90deg;
@@ -3060,6 +3234,7 @@ html.is-preloading {
   }
   .preloader__duo,
   .preloader__stars,
+  .preloader__comet,
   .preloader__gauge,
   .preloader__bezel,
   .preloader__sweep,
@@ -3150,10 +3325,16 @@ html {
 .page-progress {
   position: fixed;
   inset: var(--header-h) 0 auto;
-  z-index: 101;
+  /* Under the header's stacking context so an open dropdown panel covers the beam. */
+  z-index: 99;
   height: 2px;
   pointer-events: none;
   background: rgba(231, 207, 127, 0.12);
+}
+/* Over a transparent header the track reads as a stray underline across the
+   hero; the beam alone is enough until the solid bar takes over. */
+body:has(.site-header[data-solid='false']) .page-progress {
+  background: none;
 }
 .page-progress__bar {
   display: block;
@@ -3486,7 +3667,7 @@ html {
 .read-progress {
   position: fixed;
   inset: var(--header-h) 0 auto;
-  z-index: 101;
+  z-index: 99;
   height: 2px;
   background: rgba(4, 23, 58, 0.06);
   pointer-events: none;

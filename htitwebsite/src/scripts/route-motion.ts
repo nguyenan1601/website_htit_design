@@ -232,7 +232,7 @@ function initCounters() {
 }
 
 /* ------------------------------------------------------------------ pointer surfaces */
-function initSpotlights() {
+export function initSpotlights() {
   if (reducedMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   for (const el of document.querySelectorAll<HTMLElement>('[data-spotlight]')) {
     el.addEventListener(
@@ -346,7 +346,6 @@ export function initRouteMotion() {
   initRouteRail();
   initHeadingReveals();
   initCounters();
-  initSpotlights();
   initMagnetic();
   initReadingTools();
 }
