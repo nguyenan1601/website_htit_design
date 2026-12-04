@@ -780,6 +780,13 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 18px rgba(231, 207, 127, 0.7);
     transform: translateY(10px) scale(1.15);
   }
+  /* every dot the preview beam has passed stays lit */
+  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:has(~ .ms:is(:hover, :focus-visible))::before {
+    background: var(--sand);
+    box-shadow:
+      0 0 0 6px rgba(231, 207, 127, 0.14),
+      0 0 18px rgba(231, 207, 127, 0.55);
+  }
   /* the progress rail has reached this milestone's dot */
   .ms.is-lit::before {
     background: var(--sand);
