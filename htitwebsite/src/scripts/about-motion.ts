@@ -91,9 +91,9 @@ function initArchiveIndex(archive: HTMLElement) {
     gsap.set(panel, { clipPath: enterClip, autoAlpha: 1 });
     shift = gsap
       .timeline()
-      .to(panel, { clipPath: 'inset(0% 0 0 0)', duration: 0.34, ease: 'power3.inOut' })
+      .to(panel, { clipPath: 'inset(0% 0 0 0)', duration: 0.48, ease: 'power3.inOut' })
       .add(() => commit(top, link.hash))
-      .to(panel, { clipPath: exitClip, duration: 0.42, ease: 'power3.inOut' }, '+=0.1')
+      .to(panel, { clipPath: exitClip, duration: 0.52, ease: 'power3.inOut' }, '+=0.14')
       .set(panel, { autoAlpha: 0 });
   });
 }
