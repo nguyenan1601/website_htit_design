@@ -1431,6 +1431,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   /* ---- wide screens: a radial port-control ring around the leadership hub */
   @media (min-width: 1101px) {
     .org {
+      --orbit-tilt: 27deg;
+      --orbit-tilt-neg: -27deg;
       height: 1150px;
       padding: clamp(2.75rem, 4vw, 3.75rem) clamp(1rem, 2.6vw, 2.5rem);
       overflow: hidden;
@@ -1445,21 +1447,26 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       border: 1px solid rgba(4, 23, 58, 0.14);
       border-radius: 50%;
       pointer-events: none;
+      transform: rotateX(var(--orbit-tilt));
+      transform-origin: 50% 50%;
     }
     .org__orbit--in {
       width: 30rem;
       height: 30rem;
     }
     .org__orbit--out {
-      width: 50.5rem;
-      height: 50.5rem;
+      width: 50.625rem;
+      height: 50.625rem;
       border-color: rgba(184, 145, 47, 0.26);
       border-style: dashed;
       animation: org-orbit 110s linear infinite;
     }
     @keyframes org-orbit {
+      from {
+        transform: rotateX(var(--orbit-tilt)) rotateZ(0deg);
+      }
       to {
-        rotate: 360deg;
+        transform: rotateX(var(--orbit-tilt)) rotateZ(360deg);
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1487,16 +1494,16 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .org__staff {
       position: absolute;
       left: 50%;
-      top: calc(50% + 9.5rem - 10px);
+      top: calc(50% + 9.5rem - 50px);
       translate: -50% 0;
       z-index: 3;
       grid-template-columns: repeat(2, max-content);
-      column-gap: 0.4rem;
+      column-gap: 0.3rem;
       margin: 0;
     }
     .org__aide {
-      padding: 0.6rem 0.9rem;
-      font-size: 0.85rem;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.8rem;
     }
     .org__staff::before {
       top: -1.4rem;
@@ -1512,26 +1519,33 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       display: block;
       margin: 0;
       z-index: 1;
+      transform: rotateX(var(--orbit-tilt));
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
       animation: org-drift 110s linear infinite;
     }
     .org__wires {
       animation: org-drift 110s linear infinite;
+      transform: rotateX(var(--orbit-tilt));
       transform-origin: 50% 50%;
     }
     .org__div {
       animation: org-counter 110s linear infinite;
     }
     @keyframes org-drift {
+      from {
+        transform: rotateX(var(--orbit-tilt)) rotateZ(0deg);
+      }
       to {
-        transform: rotate(360deg);
+        transform: rotateX(var(--orbit-tilt)) rotateZ(360deg);
       }
     }
     @keyframes org-counter {
       from {
-        transform: translate(-50%, -50%) rotate(0deg);
+        transform: translate(-50%, -50%) rotateZ(0deg) rotateX(var(--orbit-tilt-neg));
       }
       to {
-        transform: translate(-50%, -50%) rotate(-360deg);
+        transform: translate(-50%, -50%) rotateZ(-360deg) rotateX(var(--orbit-tilt-neg));
       }
     }
     /* pause under the cursor, while a division is focused, or while one is pinned */
@@ -1549,7 +1563,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .org__div {
       position: absolute;
       width: clamp(220px, 18.5vw, 275px);
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%) rotateX(var(--orbit-tilt-neg));
       background: rgba(255, 255, 255, 0.94);
       box-shadow: 0 22px 44px -34px rgba(4, 23, 58, 0.4);
       transition:
@@ -1561,29 +1575,29 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
     .org__div:nth-child(1) {
       left: 50%;
-      top: calc(50% - 404px);
+      top: calc(50% - 405px);
     }
     .org__div:nth-child(2) {
-      left: calc(50% + 384px);
+      left: calc(50% + 385px);
       top: calc(50% - 125px);
     }
     .org__div:nth-child(3) {
       left: calc(50% + 238px);
-      top: calc(50% + 327px);
+      top: calc(50% + 328px);
     }
     .org__div:nth-child(4) {
       left: calc(50% - 238px);
-      top: calc(50% + 327px);
+      top: calc(50% + 328px);
     }
     .org__div:nth-child(5) {
-      left: calc(50% - 384px);
+      left: calc(50% - 385px);
       top: calc(50% - 125px);
     }
     .org.is-focus .org__div:not(.is-active) {
       opacity: 0.34;
     }
     .org__div.is-active {
-      transform: translate(-50%, calc(-50% - 8px));
+      transform: translate(-50%, calc(-50% - 8px)) rotateX(var(--orbit-tilt-neg));
       background: #fff;
       border-color: rgba(184, 145, 47, 0.6);
       box-shadow:
@@ -1608,28 +1622,32 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   }
   /* on wider screens the ring opens up a little */
   @media (min-width: 1280px) {
+    .org {
+      --orbit-tilt: 36deg;
+      --orbit-tilt-neg: -36deg;
+    }
     .org__orbit--out {
-      width: 55rem;
-      height: 55rem;
+      width: 58.75rem;
+      height: 58.75rem;
     }
     .org__div:nth-child(1) {
-      top: calc(50% - 440px);
+      top: calc(50% - 470px);
     }
     .org__div:nth-child(2) {
-      left: calc(50% + 418px);
-      top: calc(50% - 136px);
+      left: calc(50% + 447px);
+      top: calc(50% - 145px);
     }
     .org__div:nth-child(3) {
-      left: calc(50% + 259px);
-      top: calc(50% + 356px);
+      left: calc(50% + 276px);
+      top: calc(50% + 380px);
     }
     .org__div:nth-child(4) {
-      left: calc(50% - 259px);
-      top: calc(50% + 356px);
+      left: calc(50% - 276px);
+      top: calc(50% + 380px);
     }
     .org__div:nth-child(5) {
-      left: calc(50% - 418px);
-      top: calc(50% - 136px);
+      left: calc(50% - 447px);
+      top: calc(50% - 145px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
