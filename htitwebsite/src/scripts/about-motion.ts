@@ -43,7 +43,7 @@ function initArchiveIndex(archive: HTMLElement) {
   const panelNum = panel?.querySelector<HTMLElement>('.archive-shift__num');
   const panelLabel = panel?.querySelector<HTMLElement>('.archive-shift__label');
   let shift: gsap.core.Timeline | null = null;
-  let lastVariant: ShiftVariant | null = null;
+  let recent: ShiftVariant[] = [];
 
   const commit = (top: number, hash: string) => {
     const lenis = getLenis();
@@ -90,9 +90,9 @@ function initArchiveIndex(archive: HTMLElement) {
     panelLabel.textContent = link.querySelector('.subnav__full')?.textContent?.trim() ?? '';
 
     const down = top > scrollY;
-    const pool = shiftVariants.filter((v) => v !== lastVariant);
+    const pool = shiftVariants.filter((v) => !recent.includes(v));
     const variant = pool[Math.floor(Math.random() * pool.length)];
-    lastVariant = variant;
+    recent = [...recent, variant].slice(-2);
     panel.classList.remove(...shiftVariants.map((v) => `archive-shift--${v}`));
     panel.classList.add(`archive-shift--${variant}`);
 
