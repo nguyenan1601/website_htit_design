@@ -298,7 +298,7 @@ function initMilestones(archive: HTMLElement) {
       const rail = track.getBoundingClientRect();
       for (const item of items) {
         const dot = (item.getBoundingClientRect().top + 18 - rail.top) / span;
-        item.classList.toggle('is-lit', progress >= dot - 0.003);
+        item.classList.toggle('is-lit', item === items[0] || progress >= dot - 0.003);
         item.classList.remove('is-dim');
       }
     };
@@ -361,6 +361,8 @@ function initMilestones(archive: HTMLElement) {
       item.addEventListener('pointerenter', () => showPreview(item));
       item.addEventListener('focusin', () => showPreview(item));
     }
+    /* the page opens on the first milestone instead of a blank track */
+    if (items.length) showPreview(items[0]);
   }
 
   section.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((item) => {
@@ -623,6 +625,10 @@ export function initAboutMotion() {
   if (!archive) return;
   if (reducedMotion) {
     archive.classList.add('motion-reduced');
+    archive.querySelectorAll<HTMLElement>('[data-milestone-item]').forEach((el, i) => {
+      el.classList.toggle('is-lit', i === 0);
+      el.classList.toggle('is-dim', i > 0);
+    });
     return;
   }
   initOpening(archive);
