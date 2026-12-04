@@ -279,12 +279,55 @@ function initMilestones(archive: HTMLElement) {
   const section = archive.querySelector<HTMLElement>('[data-milestones]');
   if (!section) return;
 
+  const fill = section.querySelector<HTMLElement>('.milestones__fill');
   const preview = section.querySelector<HTMLElement>('.milestones__preview');
   const track = section.querySelector<HTMLElement>('.milestones ol');
   const items = [...section.querySelectorAll<HTMLElement>('[data-milestone-item]')];
-  /* hover (or keyboard focus) is the only driver: the beam sweeps to the
-     pointed dot and the track never fills from scrolling */
-  if (preview && track && !matchMedia('(max-width: 900px)').matches) {
+  const vertical = matchMedia('(max-width: 900px)').matches;
+
+  /* phones have no hover: the vertical beam lights as far as the page is scrolled */
+  if (fill && track && vertical) {
+    const last = items[items.length - 1];
+    let span = 1;
+    const measure = () => {
+      const rail = track.getBoundingClientRect();
+      span = Math.max(1, last ? last.getBoundingClientRect().top + 18 - rail.top : rail.height);
+      fill.style.height = `${span}px`;
+    };
+    const paint = (progress: number) => {
+      const rail = track.getBoundingClientRect();
+      for (const item of items) {
+        const dot = (item.getBoundingClientRect().top + 18 - rail.top) / span;
+        item.classList.toggle('is-lit', progress >= dot - 0.003);
+      }
+    };
+    measure();
+    paint(0);
+    let tween: ReturnType<typeof gsap.fromTo> | undefined;
+    tween = gsap.fromTo(
+      fill,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        transformOrigin: 'top center',
+        ease: 'none',
+        onUpdate: () => tween && paint(tween.progress()),
+        scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.8 },
+      },
+    );
+    addEventListener(
+      'resize',
+      () => {
+        measure();
+        paint(tween?.progress() ?? 0);
+      },
+      { passive: true },
+    );
+  }
+
+  /* desktop: hover (or keyboard focus) is the only driver, the track never
+     fills from scrolling */
+  if (preview && track && !vertical) {
     const last = items[items.length - 1];
     let span = 1;
 

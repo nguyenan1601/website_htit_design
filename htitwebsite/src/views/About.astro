@@ -123,6 +123,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         <h2 id="ms-title">{a.milestonesTitle}</h2>
       </div>
       <div class="wrap milestones__track">
+        <span class="milestones__fill" aria-hidden="true"></span>
         <span class="milestones__preview" aria-hidden="true"></span>
         <ol>
           {
@@ -689,6 +690,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 26px rgba(231, 207, 127, 0.2);
     transform-origin: left;
   }
+  /* the scroll beam exists on phones only; desktop is hover-driven */
+  .milestones__fill {
+    display: none;
+  }
   /* hovering a milestone previews the beam up to that dot only */
   .milestones__preview {
     transform: scaleX(0);
@@ -803,6 +808,34 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .milestones__preview {
       display: none;
     }
+    /* no hover on touch: the beam lights as far as the page is scrolled */
+    .milestones__fill {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      right: auto;
+      width: 2px;
+      height: 100%;
+      border-radius: 999px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(231, 207, 127, 0.18), var(--sand) 48%, #fff6d6);
+      box-shadow:
+        0 0 10px rgba(231, 207, 127, 0.5),
+        0 0 26px rgba(231, 207, 127, 0.2);
+      transform: scaleY(0);
+      transform-origin: top center;
+    }
+    .ms.is-lit::before {
+      background: var(--sand);
+      box-shadow:
+        0 0 0 6px rgba(231, 207, 127, 0.16),
+        0 0 20px rgba(231, 207, 127, 0.75);
+    }
+    .ms.is-lit .ms__date {
+      text-shadow: 0 0 24px rgba(231, 207, 127, 0.45);
+    }
     .milestones ol {
       grid-template-columns: minmax(0, 1fr);
       gap: 2.5rem;
@@ -831,6 +864,16 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
     .ms:is(:hover, :focus-visible) {
       transform: none;
+    }
+  }
+  /* reduced motion on phones: the track reads as fully lit, no scroll beam */
+  @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    .milestones__fill {
+      transform: scaleY(1);
+    }
+    .ms::before {
+      background: var(--sand);
+      box-shadow: 0 0 0 6px rgba(231, 207, 127, 0.16);
     }
   }
 
