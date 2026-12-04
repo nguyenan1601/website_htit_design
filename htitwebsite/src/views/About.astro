@@ -765,10 +765,15 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       box-shadow 0.35s var(--ease),
       transform 0.35s var(--ease);
   }
-  /* one milestone picked: its dot lights while the rest step back */
-  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:not(:hover, :focus-visible) {
+  /* one milestone picked: the ones already passed stay lit with it, the later
+     ones step back (hovering the third leaves 1..3 bright, dims 4) */
+  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:is(:hover, :focus-visible) ~ .ms {
     opacity: 0.38;
     filter: saturate(0.4);
+  }
+  /* the passed milestones glow faintly, so the "lit so far" run reads at a glance */
+  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:has(~ .ms:is(:hover, :focus-visible)) .ms__date {
+    text-shadow: 0 0 18px rgba(231, 207, 127, 0.35);
   }
   .ms:is(:hover, :focus-visible) {
     transform: translateY(-10px);
