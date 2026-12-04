@@ -412,18 +412,22 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     border-radius: 50%;
     pointer-events: none;
   }
-  .archive-shift--split {
-    background: linear-gradient(
-      180deg,
-      var(--night) 0 49.85%,
-      rgba(231, 207, 127, 0.4) 49.85% 50.15%,
-      var(--night) 50.15%
-    );
-  }
   .archive-shift--slide {
     background:
       repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 90px),
       var(--night);
+  }
+  .archive-shift--diagonal {
+    background:
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 90px),
+      var(--night);
+  }
+  .archive-shift--stamp::before {
+    content: '';
+    position: absolute;
+    inset: 4vmin;
+    border: 1px solid rgba(231, 207, 127, 0.2);
+    pointer-events: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .archive-shift {

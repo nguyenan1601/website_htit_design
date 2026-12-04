@@ -2,7 +2,7 @@ import { gsap, ScrollTrigger, reducedMotion, getLenis } from './smooth';
 
 const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72;
 
-const shiftVariants = ['rise', 'iris', 'split', 'slide'] as const;
+const shiftVariants = ['rise', 'iris', 'slide', 'diagonal', 'stamp'] as const;
 type ShiftVariant = (typeof shiftVariants)[number];
 
 /* ------------------------------------------------------------------ opening */
@@ -98,34 +98,55 @@ function initArchiveIndex(archive: HTMLElement) {
 
     shift?.kill();
     const scrollCommit = () => commit(top, link.hash);
+    const content = [panelNum, panelLabel];
+    gsap.set(content, { clearProps: 'transform,opacity' });
     shift = gsap.timeline();
 
     if (variant === 'iris') {
       gsap.set(panel, { autoAlpha: 1, yPercent: 0, clipPath: 'circle(0% at 50% 50%)' });
+      gsap.set(content, { y: 18, autoAlpha: 0 });
       shift
-        .to(panel, { clipPath: 'circle(75% at 50% 50%)', duration: 0.52, ease: 'power3.inOut' })
+        .to(panel, { clipPath: 'circle(75% at 50% 50%)', duration: 0.55, ease: 'expo.inOut' })
+        .to(content, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'expo.out' }, 0.08)
         .add(scrollCommit)
-        .to(panel, { clipPath: 'circle(0% at 50% 50%)', duration: 0.52, ease: 'power3.inOut' }, '+=0.14');
-    } else if (variant === 'split') {
-      gsap.set(panel, { autoAlpha: 1, yPercent: 0, clipPath: 'inset(50% 0 50% 0)' });
-      shift
-        .to(panel, { clipPath: 'inset(0% 0 0% 0)', duration: 0.48, ease: 'power3.inOut' })
-        .add(scrollCommit)
-        .to(panel, { clipPath: 'inset(50% 0 50% 0)', duration: 0.5, ease: 'power3.inOut' }, '+=0.14');
+        .to(panel, { clipPath: 'circle(0% at 50% 50%)', duration: 0.55, ease: 'expo.inOut' }, '+=0.14');
     } else if (variant === 'slide') {
       gsap.set(panel, { autoAlpha: 1, clipPath: 'inset(0% 0 0% 0)', yPercent: down ? 100 : -100 });
+      gsap.set(content, { y: 22, autoAlpha: 0 });
       shift
-        .to(panel, { yPercent: 0, duration: 0.52, ease: 'power3.out' })
+        .to(panel, { yPercent: 0, duration: 0.55, ease: 'expo.out' })
+        .to(content, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'expo.out' }, 0.1)
         .add(scrollCommit)
-        .to(panel, { yPercent: down ? -100 : 100, duration: 0.52, ease: 'power3.in' }, '+=0.14');
+        .to(panel, { yPercent: down ? -100 : 100, duration: 0.55, ease: 'expo.in' }, '+=0.14');
+    } else if (variant === 'diagonal') {
+      const from = down ? 'polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%)' : 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)';
+      const to = down ? 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)' : 'polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%)';
+      gsap.set(panel, { autoAlpha: 1, yPercent: 0, clipPath: from });
+      gsap.set(content, { y: 18, autoAlpha: 0 });
+      shift
+        .to(panel, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: 0.55, ease: 'expo.inOut' })
+        .to(content, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'expo.out' }, 0.1)
+        .add(scrollCommit)
+        .to(panel, { clipPath: to, duration: 0.55, ease: 'expo.inOut' }, '+=0.14');
+    } else if (variant === 'stamp') {
+      gsap.set(panel, { autoAlpha: 0, yPercent: 0, clipPath: 'inset(0% 0 0% 0)' });
+      gsap.set([panelNum, panelLabel], { scale: 1.22, autoAlpha: 0 });
+      shift
+        .to(panel, { autoAlpha: 1, duration: 0.24, ease: 'power2.out' })
+        .to([panelNum, panelLabel], { scale: 1, autoAlpha: 1, duration: 0.55, ease: 'expo.out' }, 0.06)
+        .add(scrollCommit)
+        .to([panelNum, panelLabel], { scale: 0.94, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, '+=0.32')
+        .to(panel, { autoAlpha: 0, duration: 0.32, ease: 'power2.in' }, '<');
     } else {
       const enterClip = down ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
       const exitClip = down ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)';
       gsap.set(panel, { autoAlpha: 1, yPercent: 0, clipPath: enterClip });
+      gsap.set(content, { y: 18, autoAlpha: 0 });
       shift
-        .to(panel, { clipPath: 'inset(0% 0 0 0)', duration: 0.48, ease: 'power3.inOut' })
+        .to(panel, { clipPath: 'inset(0% 0 0 0)', duration: 0.55, ease: 'expo.inOut' })
+        .to(content, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'expo.out' }, 0.1)
         .add(scrollCommit)
-        .to(panel, { clipPath: exitClip, duration: 0.52, ease: 'power3.inOut' }, '+=0.14');
+        .to(panel, { clipPath: exitClip, duration: 0.55, ease: 'expo.inOut' }, '+=0.14');
     }
     shift.set(panel, { autoAlpha: 0 });
   });
