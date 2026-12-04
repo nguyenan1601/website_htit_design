@@ -1104,7 +1104,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .org__aide {
     position: relative;
     z-index: 1;
-    padding: 0.7rem 1.2rem;
+    padding: 0.7rem 1rem;
     border: 1px solid rgba(4, 23, 58, 0.18);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.92);
@@ -1399,8 +1399,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   /* ---- wide screens: a radial port-control ring around the leadership hub */
   @media (min-width: 1101px) {
     .org {
-      height: 860px;
+      height: 1150px;
       padding: clamp(2.75rem, 4vw, 3.75rem) clamp(1rem, 2.6vw, 2.5rem);
+      overflow: hidden;
+      overflow: clip;
     }
     .org__orbit {
       display: block;
@@ -1417,11 +1419,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       height: 30rem;
     }
     .org__orbit--out {
-      width: 44rem;
-      height: 44rem;
+      width: 50.5rem;
+      height: 50.5rem;
       border-color: rgba(184, 145, 47, 0.26);
       border-style: dashed;
-      animation: org-orbit 90s linear infinite;
+      animation: org-orbit 110s linear infinite;
     }
     @keyframes org-orbit {
       to {
@@ -1453,12 +1455,16 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     .org__staff {
       position: absolute;
       left: 50%;
-      top: calc(50% + 9.5rem);
+      top: calc(50% + 9.5rem - 10px);
       translate: -50% 0;
       z-index: 3;
       grid-template-columns: repeat(2, max-content);
-      column-gap: 0.75rem;
+      column-gap: 0.4rem;
       margin: 0;
+    }
+    .org__aide {
+      padding: 0.6rem 0.9rem;
+      font-size: 0.85rem;
     }
     .org__staff::before {
       top: -1.4rem;
@@ -1474,6 +1480,34 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       display: block;
       margin: 0;
       z-index: 1;
+      animation: org-drift 110s linear infinite;
+    }
+    .org__wires {
+      animation: org-drift 110s linear infinite;
+      transform-origin: 50% 50%;
+    }
+    .org__div {
+      animation: org-counter 110s linear infinite;
+    }
+    @keyframes org-drift {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes org-counter {
+      from {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+      to {
+        transform: translate(-50%, -50%) rotate(-360deg);
+      }
+    }
+    /* pause under the cursor, while a division is focused, or while one is pinned */
+    .org:is(:hover, :focus-within, .is-focus) .org__divs,
+    .org:is(:hover, :focus-within, .is-focus) .org__wires,
+    .org:is(:hover, :focus-within, .is-focus) .org__div,
+    .org:is(:hover, :focus-within, .is-focus) .org__orbit--out {
+      animation-play-state: paused;
     }
     .org__divs::before,
     .org__div::before,
@@ -1495,23 +1529,23 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
     .org__div:nth-child(1) {
       left: 50%;
-      top: 18%;
+      top: calc(50% - 404px);
     }
     .org__div:nth-child(2) {
-      left: 86%;
-      top: 31%;
+      left: calc(50% + 384px);
+      top: calc(50% - 125px);
     }
     .org__div:nth-child(3) {
-      left: 81%;
-      top: 81%;
+      left: calc(50% + 238px);
+      top: calc(50% + 327px);
     }
     .org__div:nth-child(4) {
-      left: 19%;
-      top: 81%;
+      left: calc(50% - 238px);
+      top: calc(50% + 327px);
     }
     .org__div:nth-child(5) {
-      left: 14%;
-      top: 31%;
+      left: calc(50% - 384px);
+      top: calc(50% - 125px);
     }
     .org.is-focus .org__div:not(.is-active) {
       opacity: 0.34;
@@ -1540,10 +1574,41 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       filter: drop-shadow(0 0 6px rgba(184, 145, 47, 0.5));
     }
   }
+  /* on wider screens the ring opens up a little */
+  @media (min-width: 1280px) {
+    .org__orbit--out {
+      width: 55rem;
+      height: 55rem;
+    }
+    .org__div:nth-child(1) {
+      top: calc(50% - 440px);
+    }
+    .org__div:nth-child(2) {
+      left: calc(50% + 418px);
+      top: calc(50% - 136px);
+    }
+    .org__div:nth-child(3) {
+      left: calc(50% + 259px);
+      top: calc(50% + 356px);
+    }
+    .org__div:nth-child(4) {
+      left: calc(50% - 259px);
+      top: calc(50% + 356px);
+    }
+    .org__div:nth-child(5) {
+      left: calc(50% - 418px);
+      top: calc(50% - 136px);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .org__div,
     .org__div::before {
       transition: none;
+    }
+    .org__divs,
+    .org__wires,
+    .org__div {
+      animation: none;
     }
   }
 

@@ -390,12 +390,12 @@ function initStructure(archive: HTMLElement) {
     wires.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
     wires.replaceChildren(
       ...divisions.map((card) => {
-        const rect = card.getBoundingClientRect();
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', String(box.width / 2));
         line.setAttribute('y1', String(box.height / 2));
-        line.setAttribute('x2', String(rect.left - box.left + rect.width / 2));
-        line.setAttribute('y2', String(rect.top - box.top + rect.height / 2));
+        /* layout offsets stay put while the orbit animation turns the board */
+        line.setAttribute('x2', String(card.offsetLeft));
+        line.setAttribute('y2', String(card.offsetTop));
         line.setAttribute('class', 'org__wire');
         return line;
       }),
