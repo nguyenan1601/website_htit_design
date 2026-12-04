@@ -77,27 +77,23 @@ const galleryShown = await page.locator('[data-group="hinh-anh"]').isVisible();
 const videoHidden = await page.locator('[data-group="video"]').isHidden();
 out.library = { galleryShown, videoHidden };
 
-// --- about dossier stage (wheel step, index jump, edge release)
+// --- cinematic About archive contract
 await go('/gioi-thieu/');
-await page.mouse.move(700, 450);
-await page.mouse.wheel(0, 120);
-await page.waitForTimeout(1050);
-const aboutStep = await page.evaluate(() => ({
-  sel: document.querySelector('[data-dossier]')?.getAttribute('data-sel'),
-  scrollY: Math.round(window.scrollY),
-  title: document.querySelector('.ds-block:not([hidden]) .ds-title')?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 40),
-}));
-await page.click('[data-ds-jump="4"]');
-await page.waitForTimeout(1000);
-const aboutJump = await page.locator('[data-dossier]').getAttribute('data-sel');
-await page.click('[data-ds-next]');
-await page.waitForTimeout(600);
-const aboutNext = await page.locator('[data-dossier]').getAttribute('data-sel');
-await page.mouse.move(700, 450);
-await page.mouse.wheel(0, 520);
-await page.waitForTimeout(1100);
-const aboutRelease = await page.evaluate(() => Math.round(window.scrollY));
-out.about = { aboutStep, aboutJump, aboutNext, aboutRelease };
+const aboutSections = ['gioi-thieu', 'hanh-trinh', 'tam-nhin', 'su-menh', 'bo-may', 'vi-tri', 'logistics', 'cam-ket'];
+out.about = await page.evaluate((sections) => ({
+  archive: !!document.querySelector('[data-about-archive]'),
+  opening: !!document.querySelector('[data-about-opening]'),
+  sections: Object.fromEntries(sections.map((id) => [id, !!document.getElementById(id)])),
+  obsolete: document.querySelectorAll('[data-dossier], [data-ds-jump], [data-ds-next]').length,
+}), aboutSections);
+const aboutContractErrors = [];
+if (!out.about.archive) aboutContractErrors.push('about: missing [data-about-archive]');
+if (!out.about.opening) aboutContractErrors.push('about: missing [data-about-opening]');
+for (const [id, present] of Object.entries(out.about.sections)) {
+  if (!present) aboutContractErrors.push(`about: missing #${id}`);
+}
+if (out.about.obsolete) aboutContractErrors.push(`about: found ${out.about.obsolete} obsolete About selector element(s)`);
+errors.push(...aboutContractErrors);
 
 // --- post toc + reading progress
 await go('/thu-moi-bay-to-quan-tam-goi-cung-cap-dich-vu-bao-hiem-cho-hoat-dong-cua-htit-nam-2027/');
@@ -108,3 +104,4 @@ out.post = { tocLinks, progress };
 out.errors = errors.slice(0, 20);
 console.log(JSON.stringify(out, null, 2));
 await browser.close();
+if (aboutContractErrors.length) process.exitCode = 1;

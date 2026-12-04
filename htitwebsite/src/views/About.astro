@@ -53,28 +53,56 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   title={a.title}
   altHref={routes.about[lang === 'vi' ? 'en' : 'vi']}
   description={a.profile[0]}
+  transparentHeader={true}
 >
-  <h1 class="sr-only">{a.title}</h1>
-
-  <nav class="subnav" aria-label={a.title}>
-    <div class="wrap subnav__row">
-      {
-        ['gioi-thieu', 'tam-nhin', 'bo-may'].map((id, i) => (
-          <a class="chip" href={`#${id}`} data-subnav={id}>
-            <span class="subnav__num">{pad2(i + 1)}</span>
-            <span class="subnav__full">{a.tabs[i]}</span>
-            <span class="subnav__short" aria-hidden="true">{tabShort[i]}</span>
-          </a>
-        ))
-      }
+  <div data-about-archive>
+    <h1 class="sr-only">{a.title}</h1>
+    <div class="archive-shift" aria-hidden="true">
+      <span class="archive-shift__num"></span>
+      <span class="archive-shift__label"></span>
     </div>
-  </nav>
+
+    <section
+      class="archive-opening"
+      id="about-opening"
+      data-about-opening
+      data-hero
+      data-header-hold
+      aria-labelledby="about-opening-title"
+    >
+      <div class="archive-opening__media" aria-hidden="true">
+        <div class="archive-opening__image" />
+        <span class="archive-opening__beam" />
+      </div>
+      <div class="wrap archive-opening__inner">
+        <p class="archive-kicker">01 · {lang === 'vi' ? 'Hồ sơ cảng' : 'Port archive'}</p>
+        <h2 id="about-opening-title">
+          <span>{a.title}</span><em>{lang === 'vi' ? 'Một hành trình được xây bằng nước sâu' : 'A story built in deep water'}</em>
+        </h2>
+        <p class="archive-opening__lead">{a.profile[0]}</p>
+        <span class="archive-opening__stamp" aria-hidden="true">HTIT / 2026</span>
+      </div>
+    </section>
+
+    <nav class="subnav" aria-label={a.title} data-archive-index>
+      <div class="wrap subnav__row">
+        {
+          ['gioi-thieu', 'tam-nhin', 'bo-may'].map((id, i) => (
+            <a class="chip" href={`#${id}`} data-subnav={id}>
+              <span class="subnav__num">{pad2(i + 1)}</span>
+              <span class="subnav__full">{a.tabs[i]}</span>
+              <span class="subnav__short" aria-hidden="true">{tabShort[i]}</span>
+            </a>
+          ))
+        }
+      </div>
+    </nav>
 
   <!-- profile -->
   <section class="section" id="gioi-thieu">
     <div class="wrap profile">
       <h2>{a.profileTitle}</h2>
-      <div class="profile__body">
+      <div class="profile__body" data-reveal-copy>
         {a.profile.map((p) => <p>{p}</p>)}
       </div>
     </div>
@@ -82,17 +110,26 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
   <!-- milestones: a real sequence, drawn as one dated track held in the middle of the page;
        the milestone under the pointer (or keyboard focus) lifts while the others step back -->
-  <section class="milestones" id="hanh-trinh" aria-labelledby="ms-title" data-milestones data-rail={a.milestonesTitle}>
+  <section
+    class="milestones"
+    id="hanh-trinh"
+    aria-labelledby="ms-title"
+    data-milestones
+    data-archive-section="milestones"
+    data-rail={a.milestonesTitle}
+  >
     <div class="milestones__pin">
       <div class="wrap milestones__head">
         <h2 id="ms-title">{a.milestonesTitle}</h2>
       </div>
       <div class="wrap milestones__track">
         <span class="milestones__fill" aria-hidden="true"></span>
+        <span class="milestones__preview" aria-hidden="true"></span>
+        <span class="milestones__spark" aria-hidden="true"></span>
         <ol>
           {
             a.milestones.map((m) => (
-              <li class="ms" tabindex="0">
+              <li class="ms" tabindex="0" data-milestone-item>
                 <time class="ms__date">{m.date}</time>
                 <div class="ms__img">
                   <Img src={m.img} alt="" sizes="(max-width: 760px) 85vw, 320px" />
@@ -107,7 +144,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   </section>
 
   <!-- vision + figures -->
-  <section class="section section--fog" id="tam-nhin">
+  <section class="section section--fog" id="tam-nhin" data-vision-panel data-archive-section="vision">
     <div class="wrap">
       <div class="section-head section-head--split">
         <h2>{a.visionTitle}</h2>
@@ -117,7 +154,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       <dl class="figs">
         {
           figs.map((f) => (
-            <div class="fig">
+            <div class="fig" data-figure>
               <div class="quay-rule" aria-hidden="true" />
               <dt>{a.figureLabels[f.k]}</dt>
               <dd class="figure-num">
@@ -143,8 +180,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   </section>
 
   <section class="vm" id="su-menh" data-rail={a.visionLabel}>
-    <div class="vm__img"><Img src="/images/about/img-about-company-bottom.jpg" alt="" sizes="(max-width: 900px) 100vw, 50vw" /></div>
-    <div class="vm__text">
+    <div class="vm__img" data-image-drift><Img src="/images/about/img-about-company-berth.jpg" alt="" sizes="100vw" /></div>
+    <div class="vm__text" data-reveal-copy>
       <div>
         <h2>{a.visionLabel}</h2>
         <p>{a.vision}</p>
@@ -157,17 +194,20 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   </section>
 
   <!-- org chart, rebuilt as HTML from the old image -->
-  <section class="section" id="bo-may" aria-labelledby="org-title">
+  <section class="section" id="bo-may" aria-labelledby="org-title" data-org-chart data-archive-section="structure">
     <div class="wrap">
       <div class="section-head">
         <h2 id="org-title">{a.structureTitle}</h2>
       </div>
       <div class="org" role="group" aria-label={a.orgAlt}>
+        <span class="org__orbit org__orbit--in" aria-hidden="true"></span>
+        <span class="org__orbit org__orbit--out" aria-hidden="true"></span>
+        <svg class="org__wires" aria-hidden="true"></svg>
         <!-- leadership: one spine from the CEO down to the five divisions -->
         <div class="org__lead">
           {
             orgChart.top.map((r, i) => (
-              <div class:list={['org__exec', i === 0 && 'org__exec--ceo']}>
+              <div class:list={['org__exec', i === 0 && 'org__exec--ceo']} data-org-exec>
                 <span class="org__exec-role">{leadTitle[i]}</span>
                 <strong>{r}</strong>
               </div>
@@ -175,34 +215,48 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
           }
         </div>
         <div class="org__staff">
-          {orgChart.staff.map((r) => <div class="org__aide">{r}</div>)}
+          {orgChart.staff.map((r) => <div class="org__aide" data-org-aide>{r}</div>)}
         </div>
         <ul class="org__divs">
           {
             orgChart.divisions.map((d, i) => (
-              <li class="org__div" tabindex="0" data-spotlight>
+              <li class="org__div" tabindex="0" data-org-division>
                 <div class="org__div-head">
                   <span class="org__div-code">D{pad2(i + 1)}</span>
                   <strong class="org__div-title">{d.head}</strong>
                   <span class="org__div-area">{divArea[d.head]?.[lang]}</span>
-                  <span class="org__div-count">
-                    {d.managers.length + d.staff.length} {lang === 'vi' ? 'vị trí' : 'roles'}
-                  </span>
+                  <div class="org__div-meta">
+                    <span class="org__div-count">
+                      {d.managers.length + d.staff.length} {lang === 'vi' ? 'vị trí' : 'roles'}
+                    </span>
+                    <button
+                      class="org__toggle"
+                      type="button"
+                      aria-expanded="true"
+                      aria-controls={`org-roles-${pad2(i + 1)}`}
+                      aria-label={lang === 'vi' ? 'Mở hoặc đóng danh sách vị trí' : 'Toggle role list'}
+                      data-org-toggle
+                    >
+                      <span class="org__toggle-mark" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-                {d.managers.length > 0 && (
-                  <ul class="org__mgrs">
-                    {d.managers.map((m) => (
-                      <li>{m}</li>
-                    ))}
-                  </ul>
-                )}
-                {d.staff.length > 0 && (
-                  <ul class="org__team">
-                    {d.staff.map((m) => (
-                      <li>{m}</li>
-                    ))}
-                  </ul>
-                )}
+                <div class="org__roles" id={`org-roles-${pad2(i + 1)}`}>
+                  {d.managers.length > 0 && (
+                    <ul class="org__mgrs">
+                      {d.managers.map((m) => (
+                        <li>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {d.staff.length > 0 && (
+                    <ul class="org__team">
+                      {d.staff.map((m) => (
+                        <li>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </li>
             ))
           }
@@ -212,13 +266,13 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   </section>
 
   <!-- gateway location -->
-  <section class="section section--night" id="vi-tri" data-rail={a.gatewayTitle}>
+  <section class="section section--night" id="vi-tri" data-rail={a.gatewayTitle} data-gateway data-archive-section="gateway">
     <div class="wrap gw">
       <div>
         <h2>{a.gatewayTitle}</h2>
         <p>{a.gateway}</p>
       </div>
-      <figure>
+      <figure data-reveal-plate>
         <Img src="/images/about/img_about-featured.png" alt={a.locationLabel} sizes="(max-width: 900px) 100vw, 60vw" />
         <figcaption>{a.locationLabel}</figcaption>
       </figure>
@@ -226,22 +280,22 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   </section>
 
   <!-- logistics -->
-  <section class="section" id="logistics" data-rail={a.logisticsLabel}>
+  <section class="section" id="logistics" data-rail={a.logisticsLabel} data-logistics data-archive-section="logistics">
     <div class="wrap logi">
-      <div class="logi__text">
+      <div class="logi__text" data-reveal-copy>
         <h2>{a.logisticsHeadline}</h2>
         <h3>{a.logisticsLabel}</h3>
         <p>{a.logistics}</p>
         <a class="link-arrow" href={routes.services[lang]}>{a.allServices}<Icon name="arrow" /></a>
       </div>
-      <div class="logi__imgs">
+      <div class="logi__imgs" data-image-grid>
         <Img src="/images/about/img_logictic2.jpg" alt="" sizes="(max-width: 900px) 50vw, 25vw" />
         <Img src="/images/about/img_logictic3.jpg" alt="" sizes="(max-width: 900px) 50vw, 25vw" />
       </div>
     </div>
   </section>
 
-  <section class="commit" id="cam-ket" aria-labelledby="commit-title" data-rail={a.commitment}>
+  <section class="commit" id="cam-ket" aria-labelledby="commit-title" data-rail={a.commitment} data-commitment data-archive-section="commitment">
     <div class="wrap commit__inner">
       <div class="commit__lead">
         <h2 id="commit-title">{a.commitment}</h2>
@@ -253,7 +307,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
           </a>
         </div>
       </div>
-      <ol class="commit__list">
+      <ol class="commit__list" data-commitment-list>
         {
           pledge.items.map(([k, d], i) => (
             <li>
@@ -266,43 +320,13 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       </ol>
     </div>
   </section>
+  </div>
 </Base>
 
 <script>
-  import { gsap, reducedMotion } from '../scripts/smooth';
+  import { initAboutMotion } from '../scripts/about-motion';
 
-  /* ---------------------------------------------------------------- subnav spy */
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-subnav]')];
-  const secs = links.map((l) => document.getElementById(l.dataset.subnav!)).filter(Boolean) as HTMLElement[];
-  let current = '';
-  const spy = () => {
-    const line = innerHeight * 0.3;
-    let id = secs[0]?.id ?? '';
-    for (const s of secs) if (s.getBoundingClientRect().top <= line) id = s.id;
-    if (id === current) return;
-    current = id;
-    links.forEach((l) => (l.dataset.subnav === id ? l.setAttribute('aria-current', 'location') : l.removeAttribute('aria-current')));
-  };
-  let raf = 0;
-  addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), spy()))), { passive: true });
-  spy();
-
-  /* ---------------------------------------------------------------- milestone survey line */
-  const fill = document.querySelector<HTMLElement>('.milestones__fill');
-  const track = document.querySelector<HTMLElement>('.milestones__track');
-  if (fill && track) {
-    if (reducedMotion) fill.style.transform = 'scaleX(1)';
-    else
-      gsap.fromTo(
-        fill,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 58%', scrub: 0.4 },
-        },
-      );
-  }
+  initAboutMotion();
 </script>
 
 <style>
@@ -314,13 +338,248 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   #vi-tri,
   #logistics,
   #cam-ket {
-    scroll-margin-top: 68px;
+    scroll-margin-top: calc(var(--header-h) + 68px);
+  }
+  @media (max-width: 760px) {
+    #gioi-thieu,
+    #hanh-trinh,
+    #tam-nhin,
+    #su-menh,
+    #bo-may,
+    #vi-tri,
+    #logistics,
+    #cam-ket {
+      scroll-margin-top: calc(var(--header-h) + 100px);
+    }
+  }
+
+  /* the sticky archive index already numbers the sections, so drop the sheet counter */
+  .section::after {
+    content: none;
+  }
+
+  /* ---------------------------------------------------------------- archive opening */
+  .wave-word {
+    display: inline-block;
+  }
+  /* a navy shutter with the section number, shown while the archive index jumps */
+  .archive-shift {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    background:
+      radial-gradient(60% 55% at 50% 42%, rgba(20, 53, 103, 0.7), transparent 72%),
+      var(--night);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .archive-shift__num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(5rem, 16vw, 11rem);
+    line-height: 0.85;
+    color: var(--sand);
+  }
+  .archive-shift__label {
+    max-width: 24ch;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .archive-shift__label::before {
+    content: '';
+    display: block;
+    width: 4rem;
+    height: 1px;
+    margin: 0 auto 1rem;
+    background: rgba(231, 207, 127, 0.55);
+  }
+  .archive-shift--iris {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(20, 53, 103, 0.85) 0 30vmin, transparent 30vmin),
+      var(--night);
+  }
+  .archive-shift--iris::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 62vmin;
+    height: 62vmin;
+    translate: -50% -50%;
+    border: 1px dashed rgba(231, 207, 127, 0.2);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .archive-shift--slide {
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 90px),
+      var(--night);
+  }
+  .archive-shift--diagonal {
+    background:
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 90px),
+      var(--night);
+  }
+  .archive-shift--stamp::before {
+    content: '';
+    position: absolute;
+    inset: 4vmin;
+    border: 1px solid rgba(231, 207, 127, 0.2);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .archive-shift {
+      display: none;
+    }
+  }
+  .archive-opening {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(560px, 86svh, 900px);
+    padding: calc(var(--header-h) + clamp(3rem, 6vh, 5rem)) 0 clamp(3.25rem, 7vh, 5.5rem);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--night);
+    color: #fff;
+  }
+  .archive-opening__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+  }
+  .archive-opening__image {
+    position: absolute;
+    inset: -7% 0;
+    background: url('/images/banner-slider2.jpg') center 42% / cover no-repeat;
+  }
+  .archive-opening__media::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 96px 96px;
+    mask-image: linear-gradient(90deg, #000, transparent 72%);
+    pointer-events: none;
+  }
+  .archive-opening__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.95) 0%, rgba(4, 23, 58, 0.74) 44%, rgba(4, 23, 58, 0.12) 82%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.5) 0%, rgba(4, 23, 58, 0.12) 38%, rgba(4, 23, 58, 0.92) 100%);
+  }
+  .archive-opening__beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--sand) 0 10rem, rgba(231, 207, 127, 0.25) 10rem 36%, transparent 76%);
+  }
+  .archive-opening__inner {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: clamp(1rem, 2.4vh, 1.6rem);
+  }
+  .archive-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+  .archive-kicker::before {
+    content: '';
+    width: 2.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .archive-opening h2 {
+    margin: 0;
+    font-size: clamp(3.6rem, 1.6rem + 7.2vw, 8.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+  }
+  .archive-opening h2 span {
+    display: block;
+    max-width: 17ch;
+  }
+  .archive-opening h2 em {
+    display: block;
+    max-width: 34ch;
+    margin-top: clamp(1rem, 2.2vh, 1.5rem);
+    font-family: var(--font-body);
+    font-style: normal;
+    font-weight: 500;
+    font-size: clamp(1.05rem, 0.85rem + 0.9vw, 1.55rem);
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--sand);
+  }
+  .archive-opening__lead {
+    max-width: 58ch;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: clamp(1rem, 0.94rem + 0.2vw, 1.1rem);
+    line-height: 1.65;
+  }
+  .archive-opening__stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: clamp(0.5rem, 1.5vh, 1rem);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .archive-opening__stamp::before {
+    content: '';
+    width: 3.5rem;
+    height: 1px;
+    background: rgba(231, 207, 127, 0.7);
+  }
+  @media (max-width: 720px) {
+    .archive-opening {
+      min-height: 74svh;
+      padding-top: calc(var(--header-h) + 3.25rem);
+    }
+    .archive-opening h2 {
+      font-size: clamp(3rem, 15vw, 4.4rem);
+    }
+    .archive-opening__lead {
+      font-size: 0.98rem;
+    }
+    .archive-opening__media::after {
+      background:
+        linear-gradient(180deg, rgba(4, 23, 58, 0.62) 0%, rgba(4, 23, 58, 0.38) 34%, rgba(4, 23, 58, 0.95) 100%);
+    }
   }
 
   /* ---------------------------------------------------------------- section tabs */
   .subnav {
     position: sticky;
-    margin-top: var(--header-h);
     top: var(--header-h);
     z-index: 40;
     background: var(--paper);
@@ -417,17 +676,59 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .milestones__track {
     position: relative;
   }
-  .milestones__fill {
+  .milestones__fill,
+  .milestones__preview,
+  .milestones__spark {
     position: absolute;
     left: 0;
-    right: 0;
     top: 0;
     z-index: 2;
+    pointer-events: none;
+  }
+  .milestones__fill,
+  .milestones__preview {
+    right: 0;
     height: 2px;
-    background: linear-gradient(90deg, var(--sand-deep), var(--sand));
-    box-shadow: 0 0 14px rgba(231, 207, 127, 0.6);
-    transform: scaleX(0);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(231, 207, 127, 0.18), var(--sand) 48%, #fff6d6);
+    box-shadow:
+      0 0 10px rgba(231, 207, 127, 0.5),
+      0 0 26px rgba(231, 207, 127, 0.2);
     transform-origin: left;
+  }
+  .milestones__fill {
+    transform: scaleX(0);
+    transition: opacity 0.3s var(--ease);
+    will-change: transform;
+  }
+  /* hovering a milestone previews the beam up to that dot only */
+  .milestones__preview {
+    transform: scaleX(0);
+    opacity: 0;
+    transition:
+      transform 0.75s var(--ease),
+      opacity 0.35s var(--ease);
+  }
+  .milestones.is-previewing .milestones__fill {
+    opacity: 0;
+  }
+  .milestones.is-previewing .milestones__spark {
+    opacity: 0 !important;
+  }
+  .milestones__spark {
+    top: 1px;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffdf2 0 30%, #f7e4a2 55%, rgba(231, 207, 127, 0) 72%);
+    box-shadow:
+      0 0 10px 3px rgba(231, 207, 127, 0.5),
+      0 0 24px 8px rgba(231, 207, 127, 0.18);
+    opacity: 0;
+    z-index: 4;
+    transition: opacity 0.3s var(--ease);
+    will-change: transform;
   }
   .milestones ol {
     list-style: none;
@@ -440,6 +741,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   }
   .ms {
     position: relative;
+    z-index: 3;
     padding: 1.75rem 0 0;
     outline: none;
     transition:
@@ -463,21 +765,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       box-shadow 0.35s var(--ease),
       transform 0.35s var(--ease);
   }
-  /* the stretch of track this milestone owns lights up when it is picked */
-  .ms::after {
-    content: '';
-    position: absolute;
-    top: -2px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--sand);
-    box-shadow: 0 0 14px rgba(231, 207, 127, 0.6);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.5s var(--ease);
-  }
-  /* one milestone picked: it lifts and glows, the rest step back */
+  /* one milestone picked: its dot lights while the rest step back */
   .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:not(:hover, :focus-visible) {
     opacity: 0.38;
     filter: saturate(0.4);
@@ -492,8 +780,22 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       0 0 18px rgba(231, 207, 127, 0.7);
     transform: translateY(10px) scale(1.15);
   }
-  .ms:is(:hover, :focus-visible)::after {
-    transform: translateY(10px) scaleX(1);
+  /* every dot the preview beam has passed stays lit */
+  .milestones ol:has(.ms:is(:hover, :focus-visible)) .ms:has(~ .ms:is(:hover, :focus-visible))::before {
+    background: var(--sand);
+    box-shadow:
+      0 0 0 6px rgba(231, 207, 127, 0.14),
+      0 0 18px rgba(231, 207, 127, 0.55);
+  }
+  /* the progress rail has reached this milestone's dot */
+  .ms.is-lit::before {
+    background: var(--sand);
+    box-shadow:
+      0 0 0 6px rgba(231, 207, 127, 0.16),
+      0 0 20px rgba(231, 207, 127, 0.75);
+  }
+  .ms.is-lit .ms__date {
+    text-shadow: 0 0 24px rgba(231, 207, 127, 0.45);
   }
   .ms__date {
     display: block;
@@ -504,6 +806,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     color: var(--sand);
     font-variant-numeric: tabular-nums;
     margin-bottom: 1.25rem;
+    transition: text-shadow 0.45s var(--ease);
   }
   .ms__img {
     aspect-ratio: 3 / 2;
@@ -536,6 +839,18 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   /* narrower screens: the track turns vertical, one milestone under the other */
   @media (max-width: 900px) {
     .milestones__fill {
+      display: block;
+      right: auto;
+      width: 2px;
+      height: 100%;
+      transform: scaleY(0);
+      transform-origin: top center;
+    }
+    .milestones__spark {
+      top: 0;
+      left: 1px;
+    }
+    .milestones__preview {
       display: none;
     }
     .milestones ol {
@@ -552,9 +867,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       top: 0.6rem;
       left: calc(-1.75rem - 9px);
     }
-    .ms::after {
-      display: none;
-    }
     .ms:is(:hover, :focus-visible),
     .ms:is(:hover, :focus-visible)::before {
       transform: none;
@@ -563,7 +875,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   @media (prefers-reduced-motion: reduce) {
     .ms,
     .ms::before,
-    .ms::after,
+    .ms__date,
     .ms__img img {
       transition: none;
     }
@@ -627,18 +939,37 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   }
 
   .vm {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: var(--night);
     color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .vm::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.38) 0%, rgba(4, 23, 58, 0.16) 40%, rgba(4, 23, 58, 0.68) 64%, rgba(4, 23, 58, 0.84) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.12), rgba(4, 23, 58, 0.3));
+  }
+  .vm__img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: clip;
   }
   .vm__img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    max-height: 820px;
   }
   .vm__text {
+    position: relative;
+    grid-column: 2;
     display: grid;
     align-content: center;
     gap: 3rem;
@@ -650,15 +981,58 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     margin-bottom: 1rem;
   }
   .vm p {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.92);
     max-width: 58ch;
+    text-shadow: 0 1px 16px rgba(4, 23, 58, 0.55);
   }
   @media (max-width: 860px) {
     .vm {
       grid-template-columns: 1fr;
     }
-    .vm__img img {
-      max-height: 360px;
+    .vm__text {
+      grid-column: 1;
+    }
+    .vm::after {
+      background: linear-gradient(180deg, rgba(4, 23, 58, 0.42) 0%, rgba(4, 23, 58, 0.66) 40%, rgba(4, 23, 58, 0.88) 100%);
+    }
+  }
+
+  /* structure reads as a celestial chart on the paper page */
+  #bo-may {
+    background:
+      radial-gradient(circle, rgba(4, 23, 58, 0.26) 1px, transparent 1.4px) 0 0 / 110px 110px,
+      radial-gradient(circle, rgba(4, 23, 58, 0.12) 1px, transparent 1.4px) 36px 58px / 160px 160px,
+      radial-gradient(circle, rgba(184, 145, 47, 0.6) 1.3px, transparent 1.7px) 18px 96px / 210px 210px,
+      radial-gradient(120% 90% at 50% 12%, #fbfaf5 0%, #f5f2e9 62%, #efebdf 100%);
+  }
+  #bo-may::before {
+    background-image: none;
+  }
+  #bo-may::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 7% 24%, rgba(184, 145, 47, 0.85) 0 2px, transparent 3px),
+      radial-gradient(circle at 93% 62%, rgba(184, 145, 47, 0.7) 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 76% 9%, rgba(4, 23, 58, 0.4) 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 22% 82%, rgba(4, 23, 58, 0.32) 0 1.4px, transparent 2.4px);
+    animation: star-pulse 7s ease-in-out infinite alternate;
+  }
+  @keyframes star-pulse {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #bo-may::after {
+      animation: none;
+      opacity: 0.8;
     }
   }
 
@@ -666,7 +1040,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
      Deputy CEO, picks up the two staff roles on either side, and lands on the bus that feeds the five
      divisions. Hovering (or focusing) a division lifts it and its line; the others step back. */
   .org {
-    --link: rgba(231, 207, 127, 0.55);
+    --link: rgba(4, 23, 58, 0.26);
     --lw: 1.5px;
     --v-lead: 1.75rem; /* between the two leaders and down to the staff row */
     --v-bus: 1.4rem; /* from the bus down into each division */
@@ -674,13 +1048,12 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     position: relative;
     padding: clamp(2.75rem, 4vw, 3.75rem) clamp(1rem, 2.6vw, 2.5rem) clamp(1.75rem, 3vw, 2.75rem);
     border-radius: 10px;
-    color: #fff;
-    background:
-      linear-gradient(rgba(91, 141, 239, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, rgba(91, 141, 239, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
-      radial-gradient(90% 60% at 50% 0%, rgba(64, 106, 179, 0.35), transparent 70%),
-      linear-gradient(180deg, var(--night-2), var(--night));
-    box-shadow: 0 30px 60px -36px rgba(4, 23, 58, 0.7);
+    color: var(--night);
+    background: transparent;
+  }
+  .org__orbit,
+  .org__wires {
+    display: none;
   }
   #bo-may .org::before {
     content: 'ORG / HTIT · REV. 2026';
@@ -689,7 +1062,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     left: 1.25rem;
     font: 700 0.6rem/1 var(--font-body);
     letter-spacing: 0.18em;
-    color: rgba(231, 207, 127, 0.7);
+    color: rgba(4, 23, 58, 0.5);
   }
 
   /* ---- leaders */
@@ -703,9 +1076,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     z-index: 1;
     min-width: 15rem;
     padding: 0.8rem 1.75rem 0.9rem;
-    border: 1px solid var(--link);
+    border: 1px solid rgba(4, 23, 58, 0.16);
     border-radius: 8px;
-    background: rgba(11, 40, 86, 0.9);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 16px 32px -28px rgba(4, 23, 58, 0.4);
     text-align: center;
   }
   .org__exec + .org__exec::before {
@@ -716,7 +1090,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     height: var(--v-lead);
     width: var(--lw);
     translate: -50% 0;
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__exec-role {
     display: block;
@@ -724,7 +1098,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     font: 600 0.7rem/1.2 var(--font-body);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(231, 207, 127, 0.85);
+    color: var(--steel);
   }
   .org__exec strong {
     display: block;
@@ -764,19 +1138,19 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     bottom: calc(-1 * (2.6rem - var(--v-bus)));
     width: var(--lw);
     translate: -50% 0;
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__aide {
     position: relative;
     z-index: 1;
-    padding: 0.7rem 1.2rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(4, 23, 58, 0.18);
     border-radius: 999px;
-    background: #0d2a5a;
+    background: rgba(255, 255, 255, 0.92);
     font-size: 0.9rem;
     font-weight: 600;
     text-align: center;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--night);
   }
   .org__aide::after {
     content: '';
@@ -784,7 +1158,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     top: 50%;
     width: calc(var(--staff-gap) / 2);
     height: var(--lw);
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__aide:first-child::after {
     left: 100%;
@@ -819,13 +1193,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .org__div {
     position: relative;
     padding-bottom: 1.15rem;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(4, 23, 58, 0.13);
     border-radius: 8px;
-    /* the lamp follows the pointer (route-motion sets --mx/--my); at rest it
-       hangs at the top, as if spilled down the drop line from the bus */
-    background:
-      radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(231, 207, 127, 0.12), transparent 65%),
-      rgba(255, 255, 255, 0.035);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 20px 38px -34px rgba(4, 23, 58, 0.35);
     outline: none;
     transition:
       opacity 0.35s var(--ease),
@@ -842,7 +1213,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     height: var(--v-bus);
     width: var(--lw);
     translate: -50% 0;
-    background: var(--link);
+    background: rgba(4, 23, 58, 0.22);
     transition:
       background-color 0.35s var(--ease),
       box-shadow 0.35s var(--ease);
@@ -855,13 +1226,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     left: -0.5rem;
     right: -0.5rem;
     height: var(--lw);
-    /* the focusable card carries data-spotlight, whose generic overlay lives on
-       ::after too; keep the cable fully lit whatever that overlay does */
-    opacity: 1;
-    background: var(--link);
-    transition:
-      background-color 0.35s var(--ease),
-      box-shadow 0.35s var(--ease);
+    background: rgba(4, 23, 58, 0.22);
   }
   .org__div:first-child::after {
     left: 50%;
@@ -878,20 +1243,54 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       'area area';
     row-gap: 0.2rem;
     padding: 0.9rem 1.05rem 0.95rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(4, 23, 58, 0.08);
   }
   .org__div-code {
     grid-area: code;
     font: 700 0.7rem/1 var(--font-body);
     letter-spacing: 0.16em;
-    color: rgba(231, 207, 127, 0.75);
+    color: var(--sand-deep);
+  }
+  .org__div-meta {
+    grid-area: count;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-self: end;
   }
   .org__div-count {
-    grid-area: count;
     font: 600 0.7rem/1 var(--font-body);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(4, 23, 58, 0.48);
+  }
+  .org__toggle {
+    display: none;
+    width: 1.45rem;
+    height: 1.45rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(4, 23, 58, 0.2);
+    border-radius: 50%;
+    background: rgba(231, 207, 127, 0.18);
+    color: #7a5f1c;
+    cursor: pointer;
+  }
+  .org.is-collapsible .org__toggle {
+    display: grid;
+  }
+  .org__toggle-mark {
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-top: -2px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: 45deg;
+    transition: rotate 0.3s var(--ease);
+  }
+  .org__div.is-open .org__toggle-mark {
+    margin-top: 2px;
+    rotate: 225deg;
   }
   .org__div-title {
     grid-area: title;
@@ -905,7 +1304,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     grid-area: area;
     font-size: 0.8rem;
     font-weight: 600;
-    color: rgba(231, 207, 127, 0.88);
+    color: #7a5f1c;
   }
   .org__mgrs,
   .org__team {
@@ -930,7 +1329,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     width: 6px;
     height: 6px;
     rotate: 45deg;
-    background: var(--sand);
+    background: var(--sand-deep);
   }
   /* specialists hang off a small tree under the managers */
   .org__team {
@@ -942,7 +1341,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     font-size: 0.83rem;
     font-weight: 500;
     line-height: 1.3;
-    color: rgba(206, 220, 243, 0.88);
+    color: rgba(4, 23, 58, 0.68);
   }
   .org__team li::before {
     content: '';
@@ -951,8 +1350,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     top: -0.6rem;
     width: 0.65rem;
     height: calc(0.6rem + 0.66em);
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    border-left: 1px solid rgba(4, 23, 58, 0.28);
+    border-bottom: 1px solid rgba(4, 23, 58, 0.28);
     border-bottom-left-radius: 4px;
   }
   .org__team li:not(:last-child)::after {
@@ -961,7 +1360,24 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     left: 0;
     top: 0.66em;
     bottom: -0.6rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    border-left: 1px solid rgba(4, 23, 58, 0.28);
+  }
+  @media (max-width: 1100px) {
+    .org.is-collapsible .org__roles {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition:
+        max-height 0.45s var(--ease),
+        opacity 0.3s var(--ease);
+    }
+    .org.is-collapsible .org__div.is-open .org__roles {
+      max-height: 40rem;
+      opacity: 1;
+    }
+    .org.is-collapsible .org__divs:has(.org__div:is(:hover, :focus-visible)) .org__div:not(:hover, :focus-visible) {
+      opacity: 1;
+    }
   }
 
   /* one division picked: it lights up with its line, the others step back */
@@ -969,51 +1385,15 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     opacity: 0.42;
   }
   .org__div:is(:hover, :focus-visible) {
-    background-color: rgba(255, 255, 255, 0.075);
-    border-color: rgba(231, 207, 127, 0.45);
+    background: #fff;
+    border-color: rgba(184, 145, 47, 0.55);
     box-shadow:
-      0 24px 44px -26px rgba(0, 0, 0, 0.85),
-      0 0 0 1px rgba(231, 207, 127, 0.2);
+      0 24px 44px -30px rgba(4, 23, 58, 0.5),
+      0 0 0 1px rgba(184, 145, 47, 0.22);
   }
   .org__div:is(:hover, :focus-visible)::before {
-    background: var(--sand);
-    box-shadow: 0 0 10px rgba(231, 207, 127, 0.9);
-  }
-  /* the bus stretch to this division warms too, so the eye reads a live cable */
-  .org__div:is(:hover, :focus-visible)::after {
-    background: rgba(231, 207, 127, 0.9);
-    box-shadow: 0 0 8px rgba(231, 207, 127, 0.55);
-  }
-  /* the count is a status light: grey at rest, gold while the card is awake */
-  .org__div-count {
-    transition: color 0.35s var(--ease);
-  }
-  .org__div:is(:hover, :focus-visible) .org__div-count {
-    color: var(--sand);
-  }
-  /* rows answer for themselves: names brighten, the manager diamond turns */
-  .org__mgrs li,
-  .org__team li {
-    transition: color 0.25s var(--ease);
-  }
-  .org__mgrs li:hover,
-  .org__team li:hover {
-    color: #fff;
-  }
-  .org__mgrs li::before {
-    transition: rotate 0.3s var(--ease), box-shadow 0.3s var(--ease);
-  }
-  .org__mgrs li:hover::before {
-    rotate: 135deg;
-    box-shadow: 0 0 8px rgba(231, 207, 127, 0.8);
-  }
-  .org__team li::before,
-  .org__team li::after {
-    transition: border-color 0.25s var(--ease);
-  }
-  .org__team li:hover::before,
-  .org__team li:hover::after {
-    border-color: rgba(231, 207, 127, 0.6);
+    background: var(--sand-deep);
+    box-shadow: 0 0 10px rgba(184, 145, 47, 0.55);
   }
 
   /* fewer columns: the divisions sit under one rule instead of individual drops */
@@ -1054,17 +1434,246 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       grid-template-columns: minmax(0, 1fr);
     }
   }
+
+  /* ---- wide screens: a radial port-control ring around the leadership hub */
+  @media (min-width: 1101px) {
+    .org {
+      --orbit-tilt: 27deg;
+      --orbit-tilt-neg: -27deg;
+      height: 1150px;
+      padding: clamp(2.75rem, 4vw, 3.75rem) clamp(1rem, 2.6vw, 2.5rem);
+      overflow: hidden;
+      overflow: clip;
+    }
+    .org__orbit {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      border: 1px solid rgba(4, 23, 58, 0.14);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: rotateX(var(--orbit-tilt));
+      transform-origin: 50% 50%;
+    }
+    .org__orbit--in {
+      width: 30rem;
+      height: 30rem;
+    }
+    .org__orbit--out {
+      width: 50.625rem;
+      height: 50.625rem;
+      border-color: rgba(184, 145, 47, 0.26);
+      border-style: dashed;
+      animation: org-orbit 110s linear infinite;
+    }
+    @keyframes org-orbit {
+      from {
+        transform: rotateX(var(--orbit-tilt)) rotateZ(0deg);
+      }
+      to {
+        transform: rotateX(var(--orbit-tilt)) rotateZ(360deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .org__orbit--out {
+        animation: none;
+      }
+    }
+    .org__wires {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .org__lead {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      z-index: 2;
+    }
+    .org__staff {
+      position: absolute;
+      left: 50%;
+      top: calc(50% + 9.5rem - 50px);
+      translate: -50% 0;
+      z-index: 3;
+      grid-template-columns: repeat(2, max-content);
+      column-gap: 0.3rem;
+      margin: 0;
+    }
+    .org__aide {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.8rem;
+    }
+    .org__staff::before {
+      top: -1.4rem;
+      bottom: auto;
+      height: 1.4rem;
+    }
+    .org__aide::after {
+      display: none;
+    }
+    .org__divs {
+      position: absolute;
+      inset: 0;
+      display: block;
+      margin: 0;
+      z-index: 1;
+      transform: rotateX(var(--orbit-tilt));
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
+      animation: org-drift 110s linear infinite;
+    }
+    .org__wires {
+      animation: org-drift 110s linear infinite;
+      transform: rotateX(var(--orbit-tilt));
+      transform-origin: 50% 50%;
+    }
+    .org__div {
+      animation: org-counter 110s linear infinite;
+    }
+    @keyframes org-drift {
+      from {
+        transform: rotateX(var(--orbit-tilt)) rotateZ(0deg);
+      }
+      to {
+        transform: rotateX(var(--orbit-tilt)) rotateZ(360deg);
+      }
+    }
+    @keyframes org-counter {
+      from {
+        transform: translate(-50%, -50%) rotateZ(0deg) rotateX(var(--orbit-tilt-neg));
+      }
+      to {
+        transform: translate(-50%, -50%) rotateZ(-360deg) rotateX(var(--orbit-tilt-neg));
+      }
+    }
+    /* pause under the cursor, while a division is focused, or while one is pinned */
+    .org:is(:hover, :focus-within, .is-focus) .org__divs,
+    .org:is(:hover, :focus-within, .is-focus) .org__wires,
+    .org:is(:hover, :focus-within, .is-focus) .org__div,
+    .org:is(:hover, :focus-within, .is-focus) .org__orbit--out {
+      animation-play-state: paused;
+    }
+    .org__divs::before,
+    .org__div::before,
+    .org__div::after {
+      display: none;
+    }
+    .org__div {
+      position: absolute;
+      width: clamp(220px, 18.5vw, 275px);
+      transform: translate(-50%, -50%) rotateX(var(--orbit-tilt-neg));
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 22px 44px -34px rgba(4, 23, 58, 0.4);
+      transition:
+        opacity 0.35s var(--ease),
+        background-color 0.35s var(--ease),
+        border-color 0.35s var(--ease),
+        box-shadow 0.35s var(--ease),
+        transform 0.35s var(--ease);
+    }
+    .org__div:nth-child(1) {
+      left: 50%;
+      top: calc(50% - 405px);
+    }
+    .org__div:nth-child(2) {
+      left: calc(50% + 385px);
+      top: calc(50% - 125px);
+    }
+    .org__div:nth-child(3) {
+      left: calc(50% + 238px);
+      top: calc(50% + 328px);
+    }
+    .org__div:nth-child(4) {
+      left: calc(50% - 238px);
+      top: calc(50% + 328px);
+    }
+    .org__div:nth-child(5) {
+      left: calc(50% - 385px);
+      top: calc(50% - 125px);
+    }
+    .org.is-focus .org__div:not(.is-active) {
+      opacity: 0.34;
+    }
+    .org__div.is-active {
+      transform: translate(-50%, calc(-50% - 8px)) rotateX(var(--orbit-tilt-neg));
+      background: #fff;
+      border-color: rgba(184, 145, 47, 0.6);
+      box-shadow:
+        0 30px 54px -28px rgba(4, 23, 58, 0.55),
+        0 0 0 1px rgba(184, 145, 47, 0.26);
+    }
+    .org__div.is-pinned {
+      border-color: rgba(184, 145, 47, 0.8);
+    }
+    :global(.org__wire) {
+      stroke: rgba(4, 23, 58, 0.32);
+      stroke-width: 1.25;
+      vector-effect: non-scaling-stroke;
+      transition:
+        stroke 0.3s var(--ease),
+        filter 0.3s var(--ease);
+    }
+    :global(.org__wire.is-active) {
+      stroke: var(--sand-deep);
+      filter: drop-shadow(0 0 6px rgba(184, 145, 47, 0.5));
+    }
+  }
+  /* on wider screens the ring opens up a little */
+  @media (min-width: 1280px) {
+    .org {
+      --orbit-tilt: 34deg;
+      --orbit-tilt-neg: -34deg;
+      height: 1060px;
+    }
+    .org__orbit--in {
+      width: 28rem;
+      height: 28rem;
+    }
+    .org__orbit--out {
+      width: 53.75rem;
+      height: 53.75rem;
+    }
+    .org__div {
+      width: clamp(210px, 17.5vw, 255px);
+    }
+    .org__div:nth-child(1) {
+      top: calc(50% - 430px);
+    }
+    .org__div:nth-child(2) {
+      left: calc(50% + 409px);
+      top: calc(50% - 133px);
+    }
+    .org__div:nth-child(3) {
+      left: calc(50% + 253px);
+      top: calc(50% + 348px);
+    }
+    .org__div:nth-child(4) {
+      left: calc(50% - 253px);
+      top: calc(50% + 348px);
+    }
+    .org__div:nth-child(5) {
+      left: calc(50% - 409px);
+      top: calc(50% - 133px);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .org__div,
-    .org__div::before,
-    .org__div::after,
-    .org__div-count,
-    .org__mgrs li,
-    .org__mgrs li::before,
-    .org__team li,
-    .org__team li::before,
-    .org__team li::after {
+    .org__div::before {
       transition: none;
+    }
+    .org__divs,
+    .org__wires,
+    .org__div {
+      animation: none;
     }
   }
 
@@ -1268,11 +1877,78 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   @media (max-width: 900px) {
     .commit__inner {
       grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+      padding-block: 2.5rem 2.75rem;
+    }
+    .commit h2 {
+      font-size: clamp(2rem, 1.5rem + 2vw, 2.7rem);
+      line-height: 1.02;
+      max-width: 18ch;
+    }
+    .commit__actions {
+      margin-top: 1.25rem;
+      gap: 0.8rem 1.2rem;
+    }
+    .commit .btn--sand {
+      padding: 0.68rem 1.1rem;
+      font-size: 0.95rem;
+    }
+    .commit__call {
+      gap: 0.6rem;
+      font-size: 1rem;
+    }
+    .commit__call-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+    .commit__call-icon :global(svg) {
+      width: 1rem;
+      height: 1rem;
+    }
+    .commit__list li {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      column-gap: 0.8rem;
+      padding: 0.8rem 0 0.9rem;
+    }
+    .commit__num {
+      padding-top: 0.3rem;
+      font-size: 0.72rem;
+    }
+    .commit__list strong {
+      font-size: 1.45rem;
+    }
+    .commit__list p {
+      margin-top: 0.22rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .commit__list li {
       transition: none;
+    }
+  }
+
+  /* About motion is skipped entirely under reduced motion; this also neutralises
+     any inline transform/clip-path left by an interrupted timeline. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-about-archive] [data-image-drift] img,
+    [data-about-archive] [data-reveal-copy],
+    [data-about-archive] [data-reveal-plate],
+    [data-about-archive] [data-image-grid] img,
+    [data-about-archive] .milestones__fill,
+    [data-about-archive] [data-org-chart] > * {
+      animation: none !important;
+      transform: none !important;
+      clip-path: none !important;
+      opacity: 1 !important;
+    }
+    .archive-opening__image {
+      animation: none !important;
+    }
+    [data-about-archive] .milestones__spark,
+    [data-about-archive] .milestones__preview {
+      opacity: 0 !important;
     }
   }
 </style>

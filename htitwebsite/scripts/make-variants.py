@@ -11,6 +11,7 @@ Existing variants are kept; delete them to regenerate.
 """
 import json
 import os
+import re
 import sys
 
 from PIL import Image
@@ -29,7 +30,7 @@ def main():
     made = 0
     for dirpath, _, files in os.walk(PUBLIC):
         for f in files:
-            if '.w' in f and f.endswith('.webp') and f.split('.w')[-1].split('.')[0].isdigit():
+            if re.search(r'\.w\d+\.webp$', f):
                 continue  # a variant
             if not f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
                 continue
