@@ -36,6 +36,18 @@ function initArchiveIndex(archive: HTMLElement) {
     .filter((el): el is HTMLElement => !!el);
   if (!links.length || !sections.length) return;
 
+  const panel = archive.querySelector<HTMLElement>('.archive-shift');
+  const panelNum = panel?.querySelector<HTMLElement>('.archive-shift__num');
+  const panelLabel = panel?.querySelector<HTMLElement>('.archive-shift__label');
+  let shift: gsap.core.Timeline | null = null;
+
+  const commit = (top: number, hash: string) => {
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+    else scrollTo({ top });
+    history.replaceState(null, '', hash);
+  };
+
   const setActive = () => {
     const line = innerHeight * 0.3;
     let active = sections[0]?.id ?? '';
@@ -63,19 +75,26 @@ function initArchiveIndex(archive: HTMLElement) {
     const offset = headerH() + index.offsetHeight + 12;
     const top = target.getBoundingClientRect().top + scrollY - offset;
 
-    if (!reducedMotion) {
-      const beam = archive.querySelector<HTMLElement>('.archive-shift');
-      if (beam) {
-        beam.classList.toggle('is-up', top < scrollY);
-        beam.classList.remove('is-on');
-        void beam.offsetWidth;
-        beam.classList.add('is-on');
-      }
+    if (!panel || !panelNum || !panelLabel) {
+      if (lenis) lenis.scrollTo(top);
+      else scrollTo({ top, behavior: 'smooth' });
+      history.replaceState(null, '', link.hash);
+      return;
     }
 
-    if (lenis) lenis.scrollTo(top);
-    else scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
-    history.replaceState(null, '', link.hash);
+    panelNum.textContent = link.querySelector('.subnav__num')?.textContent?.trim() ?? '';
+    panelLabel.textContent = link.querySelector('.subnav__full')?.textContent?.trim() ?? '';
+    const down = top > scrollY;
+    const enterClip = down ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
+    const exitClip = down ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)';
+    shift?.kill();
+    gsap.set(panel, { clipPath: enterClip, autoAlpha: 1 });
+    shift = gsap
+      .timeline()
+      .to(panel, { clipPath: 'inset(0% 0 0 0)', duration: 0.34, ease: 'power3.inOut' })
+      .add(() => commit(top, link.hash))
+      .to(panel, { clipPath: exitClip, duration: 0.42, ease: 'power3.inOut' }, '+=0.1')
+      .set(panel, { autoAlpha: 0 });
   });
 }
 

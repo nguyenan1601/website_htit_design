@@ -57,7 +57,10 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 >
   <div data-about-archive>
     <h1 class="sr-only">{a.title}</h1>
-    <span class="archive-shift" aria-hidden="true"></span>
+    <div class="archive-shift" aria-hidden="true">
+      <span class="archive-shift__num"></span>
+      <span class="archive-shift__label"></span>
+    </div>
 
     <section
       class="archive-opening"
@@ -335,60 +338,45 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .wave-word {
     display: inline-block;
   }
-  /* a sand scan sweeping the viewport when the archive index jumps sections */
+  /* a navy shutter with the section number, shown while the archive index jumps */
   .archive-shift {
     position: fixed;
     inset: 0;
-    z-index: 30;
-    pointer-events: none;
+    z-index: 120;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    background:
+      radial-gradient(60% 55% at 50% 42%, rgba(20, 53, 103, 0.7), transparent 72%),
+      var(--night);
     opacity: 0;
-    transform: translateY(-100%);
-    background: linear-gradient(
-      180deg,
-      transparent 0%,
-      rgba(231, 207, 127, 0.06) 34%,
-      rgba(231, 207, 127, 0.42) 50%,
-      rgba(231, 207, 127, 0.06) 66%,
-      transparent 100%
-    );
+    visibility: hidden;
+    pointer-events: none;
   }
-  .archive-shift.is-on {
-    animation: archive-shift 0.9s linear both;
+  .archive-shift__num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(5rem, 16vw, 11rem);
+    line-height: 0.85;
+    color: var(--sand);
   }
-  .archive-shift.is-up.is-on {
-    animation-name: archive-shift-up;
+  .archive-shift__label {
+    max-width: 24ch;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.72);
   }
-  @keyframes archive-shift {
-    0% {
-      transform: translateY(-100%);
-      opacity: 0;
-    }
-    12% {
-      opacity: 0.85;
-    }
-    88% {
-      opacity: 0.85;
-    }
-    100% {
-      transform: translateY(100%);
-      opacity: 0;
-    }
-  }
-  @keyframes archive-shift-up {
-    0% {
-      transform: translateY(100%);
-      opacity: 0;
-    }
-    12% {
-      opacity: 0.85;
-    }
-    88% {
-      opacity: 0.85;
-    }
-    100% {
-      transform: translateY(-100%);
-      opacity: 0;
-    }
+  .archive-shift__label::before {
+    content: '';
+    display: block;
+    width: 4rem;
+    height: 1px;
+    margin: 0 auto 1rem;
+    background: rgba(231, 207, 127, 0.55);
   }
   @media (prefers-reduced-motion: reduce) {
     .archive-shift {
