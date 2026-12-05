@@ -1,10 +1,15 @@
 ---
+/**
+ * A single story, staged like the About opening: the story's photograph full-bleed under the
+ * headline, then a quiet reading column between a share rail and the contents, a full-bleed
+ * "next story" band, and three related stories laid out like the news spread.
+ */
 import Img from '../components/Img.astro';
+import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import NewsCard from '../components/NewsCard.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { formatDate, postKind, postsFor, stripHtml, type Post } from '../lib/data';
+import { formatDate, postKind, postTone, postUrl, postsFor, stripHtml, type Post } from '../lib/data';
 
 interface Props {
   post: Post;
@@ -12,51 +17,61 @@ interface Props {
 const { post } = Astro.props;
 const lang = post.lang as Lang;
 const s = t(lang);
-const related = postsFor(lang)
-  .filter((p) => p.id !== post.id)
-  .slice(0, 3);
+const vi = lang === 'vi';
+const all = [...postsFor(lang)].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+const at = all.findIndex((p) => p.id === post.id);
+const next = all.length > 1 ? all[(at + 1) % all.length] : undefined;
+const related = all.filter((p) => p.id !== post.id && p.id !== next?.id).slice(0, 3);
 const url = new URL(Astro.url.pathname, Astro.site).toString();
 const desc = post.excerpt || stripHtml(post.content).slice(0, 180);
-// the image is only repeated as a hero if the post body does not already open with it
+/* invitations and notices are usually a scanned letter, which reads badly as a backdrop:
+   those open on a photograph of the terminal instead, picked steadily per story */
+const PORT_PHOTOS = ['/images/neodau.jpg', '/images/about/img-about-company-berth.jpg', '/images/daochuyencontainer.jpg', '/images/laidattau.jpg', '/images/buocdaytau.jpg'];
+const portPhoto = (p: Post) => PORT_PHOTOS[[...String(p.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % PORT_PHOTOS.length];
+const backdrop = (p: Post) => (p.image && postTone(p) === 'news' ? p.image : portPhoto(p));
+const tone = postTone(post);
+const heroImage = backdrop(post);
+// the photo is only repeated inside the story if neither the opening nor the body already shows it
 const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w+$/, '')) : true;
+const showCover = Boolean(post.image) && !bodyHasImage && heroImage !== post.image;
+// WordPress excerpts are often just the opening paragraph cut short: only print one that adds something
+const plain = stripHtml(post.content).replace(/\s+/g, ' ').trim();
+const excerptHead = (post.excerpt ?? '').replace(/[….\s]+$/u, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+const showDeck = excerptHead.length > 0 && !plain.startsWith(excerptHead);
 const words = stripHtml(post.content).split(/\s+/).filter(Boolean).length;
-const minutes = Math.max(1, Math.round(words / 190));
+const WORDS_PER_MINUTE = 190;
+const minutes = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+const L = vi
+  ? { read: `${minutes} phút đọc`, next: 'Bài tiếp theo', more: 'Tin liên quan', all: 'Tất cả tin tức', copyLink: 'Sao chép liên kết', copied: 'Đã chép liên kết', share: 'Chia sẻ' }
+  : { read: `${minutes} min read`, next: 'Next story', more: 'Related stories', all: 'All news', copyLink: 'Copy link', copied: 'Link copied', share: 'Share' };
 ---
 
-<Base lang={lang} title={post.title} description={desc} image={post.image ?? undefined} altHref={routes.news[lang === 'vi' ? 'en' : 'vi']} type="article">
-  <header class="post-head" data-hero data-article>
-    <div class="wrap">
+<Base lang={lang} title={post.title} description={desc} image={post.image ?? undefined} altHref={routes.news[vi ? 'en' : 'vi']} type="article" transparentHeader={true}>
+  <header class="post-head ps-hero" data-hero data-header-hold data-article>
+    <div class="ps-hero__media" aria-hidden="true">
+      <Img src={heroImage} alt="" loading="eager" fetchpriority="high" sizes="100vw" data-nr-parallax />
+    </div>
+    <div class="wrap ps-hero__inner">
       <ol class="crumbs">
         <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
         <li><a href={routes.news[lang]}>{s.nav.news}</a></li>
       </ol>
-      <p class="post-meta">
-        <span class="kind">{postKind(post, lang)}</span>
-        <time datetime={post.date}>{formatDate(post.date, lang)}</time>
-        <span class="read-time">{lang === 'vi' ? `${minutes} phút đọc` : `${minutes} min read`}</span>
-      </p>
+      <p class="ps-tag" data-tone={tone}>{postKind(post, lang)}</p>
       <h1>{post.title}</h1>
-      {post.excerpt && <p class="post-deck">{post.excerpt}</p>}
+      <p class="ps-meta">
+        <time datetime={post.date}>{formatDate(post.date, lang)}</time>
+        <span>{L.read}</span>
+        <span>HTIT</span>
+      </p>
     </div>
   </header>
 
-  <article class="section post" data-article>
-    <div class="wrap post__grid">
-      <div class="post__body">
-        {
-          post.image && !bodyHasImage && (
-            <figure class="post__cover">
-              <Img src={post.image} alt="" loading="eager" fetchpriority="high" sizes="(max-width: 960px) 100vw, 960px" />
-            </figure>
-          )
-        }
-        <div class="prose" set:html={post.content} />
-      </div>
-      <aside class="post__aside">
-        <a class="link-arrow back" href={routes.news[lang]}><Icon name="arrow" class="flip" />{s.backToNews}</a>
-        <div class="post-toc" data-toc></div>
-        <p class="share-title">{s.share}</p>
-        <ul class="share">
+  <article class="ps-article" data-article>
+    <div class="wrap ps-grid">
+      <aside class="ps-rail" aria-label={L.share}>
+        <a class="ps-back" href={routes.news[lang]} aria-label={s.backToNews}><Icon name="arrow" /></a>
+        <span class="ps-rail__label" aria-hidden="true">{L.share}</span>
+        <ul>
           <li>
             <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
           </li>
@@ -67,183 +82,548 @@ const minutes = Math.max(1, Math.round(words / 190));
             <a href={`mailto:?subject=${encodeURIComponent(post.title)}&body=${encodeURIComponent(url)}`} aria-label="Email"><Icon name="mail" /></a>
           </li>
           <li>
-            <button class="share-copy" type="button" data-copy-link={url} aria-label={lang === 'vi' ? 'Sao chép liên kết' : 'Copy link'}>
-              <Icon name="copy" />
-            </button>
+            <button class="ps-copy" type="button" data-copy-link={url} data-copied={L.copied} aria-label={L.copyLink}><Icon name="copy" /></button>
           </li>
         </ul>
       </aside>
+
+      <div class="ps-main">
+        {showDeck && <p class="ps-deck">{post.excerpt}</p>}
+        {
+          showCover && post.image && (
+            <figure class="ps-cover" data-nr-unveil>
+              <Img src={post.image} alt="" sizes="(max-width: 900px) 100vw, 760px" />
+            </figure>
+          )
+        }
+        <div class="prose ps-prose" set:html={post.content} />
+      </div>
+
+      <div class="ps-toc">
+        <div class="post-toc" data-toc></div>
+      </div>
     </div>
   </article>
 
   {
+    next && (
+      <a class="ps-next" href={postUrl(next)}>
+        <span class="ps-next__media" aria-hidden="true">
+          <Img src={backdrop(next)} alt="" sizes="100vw" />
+        </span>
+        <span class="wrap ps-next__inner">
+          <span class="ps-next__label">{L.next}</span>
+          <span class="ps-tag ps-tag--plain" data-tone={postTone(next)}>
+            {postKind(next, lang)} · {formatDate(next.date, lang)}
+          </span>
+          <strong class="ps-next__title">{next.title}</strong>
+          <span class="ps-next__go" aria-hidden="true">
+            <Icon name="arrow" />
+          </span>
+        </span>
+      </a>
+    )
+  }
+
+  {
     related.length > 0 && (
-      <section class="section section--fog">
+      <section class="ps-more" data-motion data-nr-reveal aria-labelledby="ps-more-title">
         <div class="wrap">
-          <div class="section-head">
-            <h2>{s.relatedNews}</h2>
-          </div>
-          <div class="news-grid">
+          <header class="ps-more__head" data-nr-item>
+            <h2 id="ps-more-title">{L.more}</h2>
+            <a class="ps-more__all" href={routes.news[lang]}>
+              {L.all}
+              <Icon name="arrow" />
+            </a>
+          </header>
+          <ul class="ps-more__grid">
             {related.map((p) => (
-              <NewsCard post={p} lang={lang} />
+              <li data-nr-item>
+                <a class="ps-story" href={postUrl(p)}>
+                  <span class="ps-story__img">{p.image && <Img src={p.image} alt="" sizes="(max-width: 900px) 100vw, 400px" />}</span>
+                  <span class="ps-tag ps-tag--ink" data-tone={postTone(p)}>
+                    {postKind(p, lang)} · {formatDate(p.date, lang)}
+                  </span>
+                  <strong>{p.title}</strong>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
     )
   }
+
+  <ContactDock
+    lang={lang}
+    kicker={vi ? 'Kết nối với HTIT' : 'Talk to HTIT'}
+    title={vi ? 'Có câu hỏi về hoạt động của cảng?' : 'Questions about terminal operations?'}
+    accent={vi ? 'hoạt động của cảng' : 'terminal operations'}
+    lead={vi
+      ? 'Liên hệ HTIT để được giải đáp về lịch tàu, dịch vụ và các thông báo mới nhất.'
+      : 'Contact HTIT about vessel schedules, services and the latest notices.'}
+    image="/images/buocdaytau.jpg"
+  />
 </Base>
 
 <style>
-  .post-head {
-    background:
-      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 64px 64px,
-      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 64px 64px,
-      radial-gradient(circle at 90% 0%, rgba(64, 106, 179, 0.35), transparent 44%),
-      var(--night);
-    color: #fff;
-    padding: calc(var(--header-h) + 4rem) 0 3.5rem;
-    border-bottom: 3px solid var(--sand);
+  /* ---------------------------------------------------------------- tag */
+  .ps-tag {
+    --tone: var(--sand);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--tone);
   }
-  .post-head h1 {
-    font-size: clamp(2.25rem, 1.3rem + 3vw, 4rem);
-    line-height: 1.02;
-    max-width: 23ch;
-    letter-spacing: -0.01em;
+  .ps-tag::before {
+    content: '';
+    width: 1.5rem;
+    height: 2px;
+    background: currentColor;
   }
-  .post-deck {
-    max-width: 58ch;
-    margin: 1.5rem 0 0;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 1.08rem;
-    line-height: 1.65;
+  .ps-tag--ink {
+    --tone: var(--blue-strong);
   }
-  .post-meta {
+  .ps-tag--ink[data-tone='invite'] {
+    --tone: var(--sand-deep);
+  }
+
+  /* ---------------------------------------------------------------- opening */
+  .ps-hero {
+    position: relative;
+    isolation: isolate;
     display: flex;
-    gap: 1rem;
-    font-size: 0.92rem;
-    color: rgba(255, 255, 255, 0.72);
-    margin-bottom: 1rem;
+    align-items: flex-end;
+    min-height: clamp(600px, 92svh, 920px);
+    overflow: hidden;
+    color: #fff;
+    background: var(--night);
   }
-  .post-meta .kind {
-    color: var(--sand);
-    font-weight: 600;
+  .ps-hero__media {
+    position: absolute;
+    inset: -8% 0 0;
+    z-index: -1;
   }
-  .read-time {
-    padding-left: 1rem;
-    border-left: 1px solid rgba(231, 207, 127, 0.35);
+  .ps-hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: ps-settle 2.4s var(--ease-out) both;
   }
-  .post__grid {
+  .ps-hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.95) 0%, rgba(4, 23, 58, 0.78) 50%, rgba(4, 23, 58, 0.35) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.6) 0%, transparent 30%, rgba(4, 23, 58, 0.96) 100%);
+  }
+  @keyframes ps-settle {
+    from {
+      scale: 1.12;
+    }
+  }
+  .ps-hero__inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px;
-    gap: 3rem;
+    justify-items: start;
+    padding-top: calc(var(--header-h) + 4rem);
+    padding-bottom: clamp(3rem, 7vh, 5rem);
+  }
+  .ps-hero .crumbs {
+    margin-bottom: clamp(1.5rem, 5vh, 3rem);
+  }
+  .ps-hero h1 {
+    max-width: 22ch;
+    margin: 1rem 0 0;
+    font-size: clamp(2.6rem, 1.2rem + 4.2vw, 5.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.005em;
+    color: #fff;
+    text-wrap: balance;
+  }
+  .ps-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: clamp(1.75rem, 4vh, 2.5rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .ps-meta time {
+    color: var(--sand);
+  }
+
+  /* ---------------------------------------------------------------- reading */
+  .ps-article {
+    padding: clamp(4rem, 8vw, 7rem) 0;
+  }
+  .ps-grid {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 240px;
+    gap: clamp(2rem, 5vw, 5rem);
     align-items: start;
   }
-  .post__cover {
-    margin: 0 0 2rem;
-    max-width: 58ch;
-  }
-  .post__cover img {
-    border-radius: var(--radius);
-    width: 100%;
-  }
-  .post__aside {
+  .ps-rail {
     position: sticky;
     top: calc(var(--header-h) + 2rem);
     display: grid;
-    gap: 0.75rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
+    justify-items: center;
+    gap: 0.9rem;
   }
-  .back {
-    min-height: 44px;
-  }
-  .back :global(.flip) {
-    transform: rotate(180deg);
-  }
-  .share-title {
-    margin: 1.25rem 0 0;
-    font-size: 0.88rem;
-    color: var(--steel);
-  }
-  .share {
+  .ps-rail ul {
+    display: grid;
+    gap: 0.6rem;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    gap: 0.5rem;
   }
-  .share a,
-  .share-copy {
-    width: 42px;
-    height: 42px;
+  .ps-rail__label {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    padding-block: 0.5rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .ps-back,
+  .ps-rail a,
+  .ps-copy {
     display: grid;
     place-items: center;
+    width: 46px;
+    height: 46px;
     border: 1px solid var(--line);
     border-radius: 50%;
-    color: var(--ink);
-    background: none;
+    background: #fff;
+    color: var(--night);
     cursor: pointer;
     transition:
-      border-color 0.2s var(--ease),
-      color 0.2s var(--ease),
-      background-color 0.2s var(--ease);
+      background 0.25s var(--ease),
+      border-color 0.25s var(--ease),
+      color 0.25s var(--ease);
   }
-  .share a:hover,
-  .share-copy:hover {
-    border-color: var(--blue);
-    color: var(--blue);
-  }
-  .share-copy.is-copied {
+  .ps-rail .ps-back {
+    margin-bottom: 0.5rem;
     background: var(--night);
     border-color: var(--night);
     color: var(--sand);
   }
-  .share :global(svg) {
+  .ps-back :global(svg) {
+    /* the arrow icon points forward; turn it back */
+    scale: -1 1;
+  }
+  .ps-rail a:hover,
+  .ps-copy:hover {
+    background: var(--night);
+    border-color: var(--night);
+    color: var(--sand);
+  }
+  .ps-copy.is-copied {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--night);
+  }
+  .ps-rail :global(svg) {
     width: 18px;
     height: 18px;
   }
-  .post-toc {
-    margin-top: 0.5rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--line);
+
+  .ps-main {
+    min-width: 0;
   }
-  @media (max-width: 900px) {
-    .post__grid {
-      grid-template-columns: 1fr;
+  .ps-deck {
+    max-width: 40ch;
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--night);
+    text-wrap: pretty;
+  }
+  .ps-cover {
+    margin: 0 0 2.5rem;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .ps-cover :global(img) {
+    width: 100%;
+  }
+  .ps-prose {
+    max-width: 66ch;
+  }
+  .ps-prose :global(h2) {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--night);
+  }
+  .ps-prose :global(img) {
+    border-radius: 4px;
+  }
+  .ps-toc {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+
+  /* ---------------------------------------------------------------- next story */
+  .ps-next {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(420px, 60vh, 560px);
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    background: var(--night);
+  }
+  .ps-next__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .ps-next__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1.4s var(--ease-out);
+  }
+  .ps-next:hover .ps-next__media :global(img) {
+    scale: 1.06;
+  }
+  .ps-next__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(4, 23, 58, 0.94) 0%, rgba(4, 23, 58, 0.6) 55%, rgba(4, 23, 58, 0.3) 100%);
+    transition: opacity 0.5s var(--ease);
+  }
+  .ps-next:hover .ps-next__media::after {
+    opacity: 0.85;
+  }
+  .ps-next__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.9rem 2rem;
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+  .ps-next__label {
+    grid-column: 1 / -1;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .ps-tag--plain {
+    grid-column: 1;
+  }
+  .ps-next__title {
+    grid-column: 1;
+    max-width: 28ch;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.1rem + 2.8vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .ps-next__go {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    border: 1px solid rgba(231, 207, 127, 0.55);
+    border-radius: 50%;
+    color: var(--sand);
+    transition:
+      background 0.35s var(--ease),
+      color 0.35s var(--ease),
+      rotate 0.5s var(--ease-out);
+  }
+  .ps-next:hover .ps-next__go {
+    background: var(--sand);
+    color: var(--night);
+    rotate: -45deg;
+  }
+  .ps-next__go :global(svg) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  /* ---------------------------------------------------------------- related */
+  .ps-more {
+    padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+  }
+  .ps-more__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ps-more__head h2 {
+    margin: 0;
+    font-size: clamp(2.4rem, 1.4rem + 3vw, 4rem);
+    line-height: 1.05;
+    color: var(--night);
+  }
+  .ps-more__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--blue-strong);
+    text-decoration: none;
+  }
+  .ps-more__all :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transition: translate 0.3s var(--ease-out);
+  }
+  .ps-more__all:hover :global(svg) {
+    translate: 4px 0;
+  }
+  .ps-more__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ps-story {
+    display: grid;
+    gap: 0.85rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .ps-story__img {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 0.35rem;
+    border-radius: 4px;
+    background: var(--fog);
+  }
+  .ps-story__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1.1s var(--ease-out);
+  }
+  .ps-story:hover .ps-story__img :global(img) {
+    scale: 1.05;
+  }
+  .ps-story strong {
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.45;
+    transition: color 0.2s var(--ease);
+  }
+  .ps-story:hover strong {
+    color: var(--blue-strong);
+  }
+
+  @media (max-width: 1100px) {
+    .ps-grid {
+      grid-template-columns: 64px minmax(0, 1fr);
     }
-    .post__aside {
+    .ps-toc {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .ps-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .ps-rail {
       position: static;
-      order: -1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      gap: 0.6rem;
+      order: 2;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
     }
-    .post-toc {
-      display: none;
+    .ps-rail ul {
+      display: flex;
     }
-    .share-title {
-      display: none;
+    .ps-rail__label {
+      writing-mode: horizontal-tb;
+      rotate: none;
+      margin-left: auto;
+      order: -1;
+      width: 100%;
+    }
+    .ps-back {
+      margin: 0 auto 0 0;
+    }
+    .ps-next__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ps-next__go {
+      grid-column: 1;
+      grid-row: auto;
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+    .ps-more__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ps-hero__media :global(img) {
+      animation: none;
     }
   }
 </style>
 
 <script>
+  import { initNewsroomMotion } from '../scripts/newsroom-motion';
+
+  initNewsroomMotion();
+
+  const ICON_CHECK =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+  const COPIED_MS = 1800;
   const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  const original = copy?.innerHTML ?? '';
+  const label = copy?.getAttribute('aria-label') ?? '';
   copy?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(copy.dataset.copyLink ?? location.href);
       copy.classList.add('is-copied');
-      copy.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
-      setTimeout(() => {
+      copy.innerHTML = ICON_CHECK;
+      copy.setAttribute('aria-label', copy.dataset.copied ?? label);
+      window.setTimeout(() => {
         copy.classList.remove('is-copied');
-        copy.innerHTML =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
-      }, 1800);
+        copy.innerHTML = original;
+        copy.setAttribute('aria-label', label);
+      }, COPIED_MS);
     } catch {
-      /* clipboard blocked */
+      /* clipboard blocked: the address bar still has the link */
     }
   });
 </script>

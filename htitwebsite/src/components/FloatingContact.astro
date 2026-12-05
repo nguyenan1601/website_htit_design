@@ -1,4 +1,10 @@
 ---
+/**
+ * Floating quick-contact: the sand button in the corner slides a white capsule of round channel
+ * marks out to its left (Zalo, both hotlines, Facebook, email). A night bubble above the capsule
+ * reads "quick contact · on duty 24/7" and, while a mark is pointed at or focused, names that
+ * channel and its number or address instead. The button turns into a close mark while it is open.
+ */
 import Icon from './Icon.astro';
 import BrandIcon from './BrandIcon.astro';
 import { contact, t, type Lang } from '../i18n/ui';
@@ -7,18 +13,50 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = t(lang);
+const vi = lang === 'vi';
+const L = {
+  duty: vi ? 'Trực 24/7' : 'On duty 24/7',
+};
+const rows = [
+  { href: contact.zalo, ext: true, mark: 'zalo', label: s.callZalo, value: '0823 612 958' },
+  { href: `tel:${contact.hotlineOps.tel}`, mark: 'phone', label: s.hotlineOps, value: contact.hotlineOps.display, tag: '24/7' },
+  { href: `tel:${contact.hotlineCommercial.tel}`, mark: 'phone', label: s.hotlineCommercial, value: contact.hotlineCommercial.display },
+  { href: contact.facebook, ext: true, mark: 'facebook', label: 'Facebook', value: 'HTIT Port' },
+  { href: `mailto:${contact.email}`, mark: 'gmail', label: 'Email', value: contact.email },
+] as const;
 ---
 
 <div class="fab" data-open="false">
-  <div class="fab__panel" id="fab-panel">
-    <a href={contact.zalo} target="_blank" rel="noopener"><span class="fab__mark"><BrandIcon name="zalo" /></span><span>{s.callZalo}<small>0823 612 958</small></span></a>
-    <a href={`tel:${contact.hotlineOps.tel}`}><span class="fab__mark fab__mark--phone"><BrandIcon name="phone" /></span><span>{s.hotlineOps}<small>{contact.hotlineOps.display}</small></span></a>
-    <a href={`tel:${contact.hotlineCommercial.tel}`}><span class="fab__mark fab__mark--phone"><BrandIcon name="phone" /></span><span>{s.hotlineCommercial}<small>{contact.hotlineCommercial.display}</small></span></a>
-    <a href={contact.facebook} target="_blank" rel="noopener"><span class="fab__mark"><BrandIcon name="facebook" /></span><span>Facebook<small>HTIT Port</small></span></a>
-    <a href={`mailto:${contact.email}`}><span class="fab__mark fab__mark--mail"><BrandIcon name="gmail" /></span><span>Email<small>{contact.email}</small></span></a>
+  <div class="fab__panel" id="fab-panel" role="group" aria-label={s.floatingContact}>
+    <p class="fab__cap fab__cap--idle" aria-hidden="true">
+      <strong>{s.floatingContact}</strong>
+      <small><i></i>{L.duty}</small>
+    </p>
+    <ul class="fab__list">
+      {
+        rows.map((r, i) => (
+          <li style={`--i:${rows.length - 1 - i}`}>
+            <a href={r.href} {...('ext' in r && r.ext ? { target: '_blank', rel: 'noopener' } : {})}>
+              <span class:list={['fab__mark', `fab__mark--${r.mark}`]} aria-hidden="true">
+                <BrandIcon name={r.mark} />
+              </span>
+              <span class="fab__cap">
+                <small>
+                  {r.label}
+                  {'tag' in r && r.tag && <em>{r.tag}</em>}
+                </small>
+                <strong>{r.value}</strong>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
   <button class="fab__toggle" type="button" aria-expanded="false" aria-controls="fab-panel">
-    <Icon name="headset" /><span class="sr-only">{s.floatingContact}</span>
+    <span class="fab__icon fab__icon--open" aria-hidden="true"><Icon name="headset" /></span>
+    <span class="fab__icon fab__icon--close" aria-hidden="true"><Icon name="close" /></span>
+    <span class="sr-only">{s.floatingContact}</span>
   </button>
 </div>
 

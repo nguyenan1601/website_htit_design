@@ -1,0 +1,229 @@
+---
+/**
+ * The closing contact hand-off used across the site, kept to one slim bar that straddles the seam
+ * into the footer: a short page-specific headline on the left, then the direct lines (ops hotline,
+ * commercial hotline, email) side by side and one primary action. On narrow screens the lines
+ * stack under the headline.
+ */
+import Icon from './Icon.astro';
+import { contact, routes, t, type Lang } from '../i18n/ui';
+
+interface Action {
+  href: string;
+  label: string;
+}
+interface Props {
+  lang: Lang;
+  kicker: string;
+  title: string;
+  /** part of the title picked out in sand; must appear in `title` */
+  accent?: string;
+  /** kept for the pages that pass it; the slim bar has no room for a paragraph */
+  lead?: string;
+  /** primary button; defaults to the contact page */
+  action?: Action;
+  /** colour of the section above, so the bar's upper half continues it */
+  above?: string;
+  /** kept for the pages that pass it; the slim bar carries no photo */
+  image?: string;
+  id?: string;
+}
+const { lang, kicker, title, accent, action, above, id = 'contact-dock' } = Astro.props;
+const s = t(lang);
+const primary = action ?? { href: routes.contact[lang], label: s.contactNow };
+const at = accent ? title.indexOf(accent) : -1;
+const parts = at < 0 || !accent ? null : [title.slice(0, at), accent, title.slice(at + accent.length)];
+const titleId = `${id}-title`;
+const lines = [
+  { href: `tel:${contact.hotlineOps.tel}`, label: s.hotlineOps, value: contact.hotlineOps.display, icon: 'phone' as const },
+  { href: `tel:${contact.hotlineCommercial.tel}`, label: s.hotlineCommercial, value: contact.hotlineCommercial.display, icon: 'phone' as const },
+  { href: `mailto:${contact.email}`, label: 'Email', value: contact.email, icon: 'mail' as const },
+];
+---
+
+<section class="cdock" id={id} aria-labelledby={titleId} style={above ? `--cdock-above:${above}` : undefined}>
+  <div class="wrap">
+    <div class="cdock__bar nbar">
+      <div class="cdock__head">
+        <p class="cdock__kicker nbar__kicker">{kicker}</p>
+        <h2 class="cdock__title" id={titleId}>
+          {parts ? <>{parts[0]}<em>{parts[1]}</em>{parts[2]}</> : title}
+        </h2>
+      </div>
+      <ul class="cdock__lines">
+        {
+          lines.map((ln) => (
+            <li>
+              <a class="cdock__line nbar__link" href={ln.href}>
+                <small>
+                  <Icon name={ln.icon} />
+                  {ln.label}
+                </small>
+                <strong>{ln.value}</strong>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="cdock__btn nbar__btn" href={primary.href}>
+        <span>{primary.label}</span>
+        <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cdock {
+    position: relative;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem);
+    /* the lower half matches the top of the footer, so the bar straddles the seam */
+    background: linear-gradient(180deg, var(--cdock-above, transparent) 0 50%, #04173a 50% 100%);
+  }
+  .cdock__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.75rem);
+    padding: clamp(1.4rem, 2.4vw, 2rem) clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 4px;
+    color: #fff;
+  }
+
+  .cdock__kicker {
+    margin: 0 0 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+  .cdock__title {
+    max-width: 24ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.15rem + 1.1vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .cdock__title em {
+    font-style: normal;
+    color: var(--sand);
+  }
+
+  /* the three lines side by side, split by hairlines */
+  .cdock__lines {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cdock__lines li + li {
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .cdock__line {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.2rem clamp(0.9rem, 1.6vw, 1.5rem);
+    color: #fff;
+    text-decoration: none;
+  }
+  .cdock__lines li:first-child .cdock__line {
+    padding-left: 0;
+  }
+  .cdock__line small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .cdock__line small :global(svg) {
+    width: 0.8rem;
+    height: 0.8rem;
+    color: var(--sand);
+  }
+  .cdock__line strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1rem + 0.45vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color 0.25s var(--ease);
+  }
+  .cdock__line:focus-visible {
+    outline: 2px solid var(--sand);
+    outline-offset: 4px;
+  }
+
+  .cdock__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.3rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--night);
+    background: var(--sand);
+    text-decoration: none;
+    transition: background-color 0.25s var(--ease);
+  }
+  .cdock__btn :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .cdock__btn:hover {
+    background: #f0dc98;
+  }
+  .cdock__btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* headline on its own row, lines and button beneath */
+  @media (max-width: 1180px) {
+    .cdock__bar {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .cdock__head {
+      grid-column: 1 / -1;
+    }
+    .cdock__title {
+      max-width: none;
+    }
+  }
+  /* phones: the lines stack, the button runs full width */
+  @media (max-width: 720px) {
+    .cdock__bar {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .cdock__lines {
+      flex-direction: column;
+    }
+    .cdock__lines li + li {
+      border-left: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .cdock__line,
+    .cdock__lines li:first-child .cdock__line {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      padding: 0.75rem 0;
+    }
+    .cdock__line strong {
+      font-size: 1.25rem;
+    }
+    .cdock__btn {
+      justify-content: center;
+    }
+  }
+</style>

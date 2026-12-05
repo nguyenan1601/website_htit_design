@@ -1895,22 +1895,147 @@ main {
   }
 }
 
+/* ---------------------------------------------------------------- night bar
+   The slim closing bar (ContactDock, About commitment): a deep night surface with a blue glow in
+   the far corner, a fine hatch fading in from the right, survey corner ticks, and a sand edge
+   along the top that a glint runs across now and then. */
+.nbar {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 140% at 100% 0%, rgba(64, 106, 179, 0.42), transparent 62%),
+    radial-gradient(40% 90% at 0% 100%, rgba(231, 207, 127, 0.07), transparent 70%),
+    linear-gradient(120deg, #0e2f63 0%, #0b2856 45%, #061f48 100%);
+  box-shadow:
+    inset 0 2px 0 var(--sand),
+    0 40px 70px -45px rgba(4, 23, 58, 0.85);
+}
+/* hatch on the right, and an L-shaped tick in each lower corner */
+.nbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--sand), var(--sand)) left 12px bottom 12px / 14px 1px no-repeat,
+    linear-gradient(var(--sand), var(--sand)) left 12px bottom 12px / 1px 14px no-repeat,
+    linear-gradient(var(--sand), var(--sand)) right 12px bottom 12px / 14px 1px no-repeat,
+    linear-gradient(var(--sand), var(--sand)) right 12px bottom 12px / 1px 14px no-repeat,
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 11px);
+  mask-image:
+    linear-gradient(#000, #000) left bottom / 40px 40px no-repeat,
+    linear-gradient(#000, #000) right bottom / 40px 40px no-repeat,
+    linear-gradient(90deg, transparent 45%, #000 100%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+/* the glint along the sand edge */
+.nbar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff7d6, transparent);
+  translate: -100% 0;
+  animation: nbar-glint 6s var(--ease) 1s infinite;
+  pointer-events: none;
+}
+@keyframes nbar-glint {
+  0% {
+    translate: -100% 0;
+  }
+  35%,
+  100% {
+    translate: 560% 0;
+  }
+}
+/* kicker with a short sand lead-in and a live dot */
+.nbar__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.nbar__kicker::before {
+  content: '';
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+}
+.nbar__kicker::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: nbar-blink 2.4s ease-in-out infinite;
+}
+@keyframes nbar-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+/* a direct line: the value underlines in sand, the icon fills */
+.nbar__link strong {
+  background: linear-gradient(var(--sand), var(--sand)) 0 100% / 0 1px no-repeat;
+  padding-bottom: 0.2rem;
+  transition:
+    color 0.25s var(--ease),
+    background-size 0.4s var(--ease-out);
+}
+.nbar__link:is(:hover, :focus-visible) strong {
+  color: var(--sand);
+  background-size: 100% 1px;
+}
+/* the sand button: a sheen crosses it and the arrow nudges on hover */
+.nbar__btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 24px -12px rgba(231, 207, 127, 0.65);
+}
+.nbar__btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  translate: -120% 0;
+  transition: translate 0.7s var(--ease-out);
+}
+.nbar__btn:hover::after {
+  translate: 120% 0;
+}
+.nbar__btn svg {
+  transition: translate 0.3s var(--ease-out);
+}
+.nbar__btn:hover svg {
+  translate: 4px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nbar::after,
+  .nbar__kicker::after {
+    animation: none;
+  }
+  .nbar__btn::after {
+    display: none;
+  }
+}
+
 /* ---------------------------------------------------------------- floating contact */
 .fab {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 90;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.5rem;
   /* the closed panel still has a box; let touches fall through to the page */
   pointer-events: none;
-}
-.fab {
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  transition: transform 0.35s var(--ease), opacity 0.35s var(--ease);
+  transition:
+    transform 0.35s var(--ease),
+    opacity 0.35s var(--ease);
 }
 /* on a desktop it steps aside while the reader scrolls down; on phones and tablets it always stays
    in reach under the thumb */
@@ -1921,69 +2046,179 @@ main {
     pointer-events: none;
   }
 }
+
+/* the sand button, with a ring that ripples out while it is closed */
 .fab__toggle {
-  width: 56px;
-  height: 56px;
+  position: relative;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--sand);
-  color: var(--night);
+  width: 58px;
+  height: 58px;
   border: 0;
+  border-radius: 50%;
+  color: var(--night);
+  background: var(--sand);
+  box-shadow: 0 12px 30px -8px rgba(4, 23, 58, 0.55);
   cursor: pointer;
-  box-shadow: 0 10px 30px -8px rgba(4, 23, 58, 0.5);
   pointer-events: auto;
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease),
+    scale 0.3s var(--ease-out);
 }
-.fab__toggle svg {
+.fab__toggle::before,
+.fab__toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--sand);
+  border-radius: 50%;
+  opacity: 0;
+  animation: fab-ripple 2.8s var(--ease-out) infinite;
+  pointer-events: none;
+}
+.fab__toggle::after {
+  animation-delay: 1.4s;
+}
+@keyframes fab-ripple {
+  0% {
+    scale: 1;
+    opacity: 0.6;
+  }
+  100% {
+    scale: 1.75;
+    opacity: 0;
+  }
+}
+.fab__toggle:hover {
+  scale: 1.06;
+}
+.fab__toggle:focus-visible {
+  outline: 2px solid var(--night);
+  outline-offset: 3px;
+}
+.fab__icon {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 0.25s var(--ease),
+    rotate 0.4s var(--ease-out),
+    scale 0.4s var(--ease-out);
+}
+.fab__icon svg {
   width: 24px;
   height: 24px;
 }
-.fab__panel {
-  display: grid;
-  gap: 0.4rem;
-  padding: 0.6rem;
-  background: var(--paper);
-  border-radius: 8px;
-  box-shadow: 0 20px 50px -18px rgba(4, 23, 58, 0.5);
+.fab__icon--close {
   opacity: 0;
+  rotate: -90deg;
+  scale: 0.6;
+}
+.fab[data-open='true'] .fab__toggle {
+  color: var(--sand);
+  background: var(--night);
+  /* a sand ring keeps it visible over the night footer */
+  box-shadow:
+    0 0 0 1.5px var(--sand),
+    0 12px 30px -8px rgba(4, 23, 58, 0.55);
+}
+.fab[data-open='true'] .fab__toggle::before,
+.fab[data-open='true'] .fab__toggle::after {
+  animation: none;
+}
+.fab[data-open='true'] .fab__icon--open {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.6;
+}
+.fab[data-open='true'] .fab__icon--close {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+}
+
+/* the capsule of marks, sliding out to the left of the button */
+.fab__panel {
+  position: relative;
   visibility: hidden;
-  transform: translateY(8px) scale(0.98);
-  transform-origin: bottom right;
-  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0.2s;
+  transition: visibility 0s linear 0.4s;
 }
 .fab[data-open='true'] .fab__panel {
-  opacity: 1;
   visibility: visible;
-  transform: none;
   pointer-events: auto;
+  transition-delay: 0s;
 }
-.fab__panel a {
+.fab__list {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: var(--radius);
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+}
+/* the white capsule is drawn behind the marks and wipes in from the right, so the bubbles above
+   it are never clipped */
+.fab__list::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(4, 23, 58, 0.06),
+    0 18px 40px -16px rgba(4, 23, 58, 0.5);
+  clip-path: inset(-40px -40px -40px 100% round 999px);
+  transition: clip-path 0.35s var(--ease);
+}
+.fab[data-open='true'] .fab__list::before {
+  clip-path: inset(-40px -40px -40px -40px round 999px);
+  transition: clip-path 0.5s var(--ease-out);
+}
+.fab__list li {
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 0.2s var(--ease),
+    scale 0.25s var(--ease);
+}
+.fab[data-open='true'] .fab__list li {
+  opacity: 1;
+  /* none, not 1: a scaled item would become the bubble's containing block */
+  scale: none;
+  transition:
+    opacity 0.3s var(--ease) calc(0.08s + var(--i) * 0.05s),
+    scale 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) calc(0.08s + var(--i) * 0.05s);
+}
+.fab__list a {
+  display: block;
+  border-radius: 50%;
   text-decoration: none;
-  color: var(--ink);
-  font-size: 0.92rem;
-  line-height: 1.3;
 }
-.fab__panel a:hover {
-  background: var(--fog);
+.fab__list a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
-/* every row leads with the real mark (Zalo, Facebook, Gmail, a ringing handset) on a round white
-   button, as on the port's existing contact bar */
+/* each mark: the real Zalo, Facebook, Gmail or handset logo on a soft round tile */
 .fab__mark {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
+  background: var(--fog);
+  transition:
+    background-color 0.2s var(--ease),
+    translate 0.3s var(--ease-out);
+}
+.fab__list a:is(:hover, :focus-visible) .fab__mark {
   background: #fff;
   box-shadow:
-    0 0 0 1px rgba(4, 23, 58, 0.08),
-    0 4px 12px -4px rgba(4, 23, 58, 0.28);
+    0 0 0 2px var(--sand),
+    0 8px 16px -8px rgba(4, 23, 58, 0.5);
+  translate: 0 -3px;
 }
 .fab__mark svg {
   width: 24px;
@@ -1996,14 +2231,250 @@ main {
   width: 20px;
   height: 20px;
 }
-.fab__mark--mail svg {
+.fab__mark--gmail svg {
   width: 22px;
   height: 22px;
 }
-.fab__panel small {
-  display: block;
-  color: var(--steel);
-  font-size: 0.78rem;
+
+/* the bubble above the capsule: idle text by default, the pointed channel while one is pointed */
+.fab__cap {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.55rem 0.85rem 0.6rem;
+  border-radius: 10px;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--night);
+  box-shadow:
+    inset 0 2px 0 var(--sand),
+    0 14px 30px -14px rgba(4, 23, 58, 0.6);
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.2s var(--ease),
+    translate 0.25s var(--ease-out);
+  pointer-events: none;
+}
+/* a small tail pointing down at the capsule */
+.fab__cap::after {
+  content: '';
+  position: absolute;
+  right: 1.6rem;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--night);
+  rotate: 45deg;
+}
+.fab__cap small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+.fab__cap strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.fab__cap em {
+  padding: 0.05rem 0.3rem;
+  border-radius: 3px;
+  font-size: 0.56rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--night);
+  background: var(--sand);
+}
+.fab__cap--idle small i {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3ecf7a;
+}
+.fab__cap--idle small i::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: rgba(62, 207, 122, 0.4);
+  animation: fab-live 1.8s ease-out infinite;
+}
+@keyframes fab-live {
+  from {
+    scale: 0.6;
+    opacity: 1;
+  }
+  to {
+    scale: 1.8;
+    opacity: 0;
+  }
+}
+.fab[data-open='true'] .fab__panel:not(:has(a:is(:hover, :focus-visible))) .fab__cap--idle,
+.fab[data-open='true'] .fab__list a:is(:hover, :focus-visible) .fab__cap {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.12s;
+}
+.fab[data-open='true'] .fab__list a:is(:hover, :focus-visible) .fab__cap {
+  transition-delay: 0s;
+}
+/* touch screens and phones: no hover to read the bubbles, so the dial becomes a sheet above the
+   button with every channel spelled out on its own row */
+@media (hover: none), (max-width: 720px) {
+  .fab::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: rgba(4, 23, 58, 0.4);
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+    pointer-events: none;
+  }
+  .fab[data-open='true']::before {
+    opacity: 1;
+  }
+  .fab__panel {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 58px + 0.75rem);
+    max-width: 420px;
+    margin-left: auto;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow:
+      inset 0 3px 0 var(--sand),
+      0 24px 50px -16px rgba(4, 23, 58, 0.55);
+    opacity: 0;
+    translate: 0 16px;
+    transition:
+      opacity 0.25s var(--ease),
+      translate 0.35s var(--ease-out),
+      visibility 0s linear 0.35s;
+  }
+  .fab[data-open='true'] .fab__panel {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.25s var(--ease),
+      translate 0.4s var(--ease-out),
+      visibility 0s;
+  }
+  /* the idle bubble turns into the sheet's header */
+  .fab__cap,
+  .fab__cap--idle,
+  .fab[data-open='true'] .fab__panel:not(:has(a:is(:hover, :focus-visible))) .fab__cap--idle,
+  .fab[data-open='true'] .fab__list a:is(:hover, :focus-visible) .fab__cap {
+    position: static;
+    border-radius: 0;
+    color: var(--night);
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    translate: none;
+    white-space: normal;
+  }
+  .fab__cap::after {
+    display: none;
+  }
+  .fab__list .fab__cap {
+    padding: 0;
+  }
+  .fab__cap--idle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.1rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .fab__cap--idle strong {
+    font-size: 1.2rem;
+  }
+  .fab__cap--idle small {
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 600;
+    color: #1f7a47;
+    background: #e8f6ee;
+  }
+  .fab__list {
+    flex-direction: column;
+    gap: 0;
+    padding: 0.35rem;
+  }
+  .fab__list::before {
+    display: none;
+  }
+  .fab__list li {
+    scale: none;
+    translate: 0 8px;
+    transition:
+      opacity 0.2s var(--ease),
+      translate 0.3s var(--ease);
+  }
+  .fab[data-open='true'] .fab__list li {
+    translate: 0 0;
+    transition:
+      opacity 0.3s var(--ease) calc(0.06s + (4 - var(--i)) * 0.04s),
+      translate 0.4s var(--ease-out) calc(0.06s + (4 - var(--i)) * 0.04s);
+  }
+  .fab__list a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+  }
+  .fab__list a:active {
+    background: var(--fog);
+  }
+  .fab__list li + li a {
+    box-shadow: inset 0 1px 0 var(--line);
+  }
+  .fab__list a:is(:hover, :focus-visible) .fab__mark {
+    translate: none;
+  }
+  .fab__mark {
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(4, 23, 58, 0.08),
+      0 4px 12px -4px rgba(4, 23, 58, 0.28);
+  }
+  .fab__cap small {
+    color: var(--steel);
+  }
+  .fab__cap strong {
+    color: var(--night);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fab__toggle::before,
+  .fab__toggle::after,
+  .fab__cap--idle small i::after {
+    animation: none;
+  }
+  .fab__list::before,
+  .fab[data-open='true'] .fab__list::before,
+  .fab__list li,
+  .fab[data-open='true'] .fab__list li {
+    clip-path: none;
+    scale: none;
+    transition: opacity 0.2s linear;
+  }
 }
 
 /* ---------------------------------------------------------------- lightbox / video dialog */
@@ -2335,7 +2806,7 @@ html.is-preloading {
   animation: pre-sparkle 4.4s ease-in-out -3s infinite;
 }
 /* Charge gauge as a watch movement: a champagne comet with a bead at its head
-   sweeps a hairline track twice and settles at twelve, inside a ticked bezel.
+   goes once round a hairline track at an even pace, inside a ticked bezel.
    It turns (rotate) rather than repaints, and opens out as the partners merge. */
 .preloader__gauge,
 .preloader__bezel {
@@ -2355,7 +2826,12 @@ html.is-preloading {
   content: '';
   position: absolute;
   border-radius: 50%;
-  animation: pre-orbit 3.1s cubic-bezier(0.45, 0.05, 0.2, 1) 0.15s both;
+  /* a single even turn from the first frame: no delay, no easing, nothing to speed up or
+     settle. It lasts as long as the gauge is shown, so it comes round to twelve as the gauge
+     fades out (pre-bezel, 3.5s). The layer is promoted up front so the first turning frame
+     never waits on a raster. */
+  will-change: transform;
+  animation: pre-spin 3.3s linear both;
 }
 /* track + comet tail on one ring: the track is uniform, so turning it is invisible */
 .preloader__gauge::before {
@@ -2888,14 +3364,6 @@ html.is-preloading {
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes pre-orbit {
-  from {
-    rotate: -90deg;
-  }
-  to {
-    rotate: 720deg;
   }
 }
 @keyframes pre-tag {
@@ -3763,4 +4231,24 @@ figure[data-reveal] {
     width: 22px;
     height: 22px;
   }
+}
+
+/* newsroom: the photo that trails the cursor over a news index (scripts/newsroom-motion.ts) */
+.nr-float {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 300px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  pointer-events: none;
+  box-shadow: 0 30px 60px -30px rgba(4, 23, 58, 0.6);
+  visibility: hidden;
+}
+.nr-float img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

@@ -350,3 +350,25 @@ export const servicePage = {
     next: 'Next service',
   },
 };
+
+/** Where each service stage happens and what it covers; shared by the services list and detail pages. */
+export const serviceStages = {
+  vi: {
+    zone: { maritime: 'Trên luồng và vùng nước', wharf: 'Tại cầu bến', yard: 'Trong bãi', gate: 'Tại cổng cảng' },
+    lead: {
+      maritime: 'Tàu được dẫn luồng, lai dắt và neo đậu an toàn trước khi chạm cầu bến.',
+      wharf: 'Cẩu bờ và đội công nhân đưa container qua mạn tàu, đúng nhịp tàu chạy.',
+      yard: 'Bãi xếp dỡ, đóng rút và các nghiệp vụ gia tăng giữ hàng luôn trong tầm kiểm soát.',
+      gate: 'Cổng thông minh, cân và thủ tục phương tiện — container rời cảng không chờ giấy tờ.',
+    },
+  },
+  en: {
+    zone: { maritime: 'In the fairway', wharf: 'At the quay', yard: 'In the yard', gate: 'At the gate' },
+    lead: {
+      maritime: 'Pilotage, towage and safe anchorage before the vessel touches the quay.',
+      wharf: 'Quay cranes and gangs move the container across the ship’s rail, in step with the vessel.',
+      yard: 'Storage, stuffing and value-added work keep every box under control on the yard.',
+      gate: 'Smart gate, weighing and vehicle clearance — boxes leave without waiting on paper.',
+    },
+  },
+};

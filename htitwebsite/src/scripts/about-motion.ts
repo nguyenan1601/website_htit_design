@@ -287,6 +287,7 @@ function initMilestones(archive: HTMLElement) {
 
   /* phones have no hover: the vertical beam lights as far as the page is scrolled */
   if (fill && track && vertical) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const last = items[items.length - 1];
     let span = 1;
     const measure = () => {
@@ -294,34 +295,39 @@ function initMilestones(archive: HTMLElement) {
       span = Math.max(1, last ? last.getBoundingClientRect().top + 18 - rail.top : rail.height);
       fill.style.height = `${span}px`;
     };
-    const paint = (progress: number) => {
-      const rail = track.getBoundingClientRect();
+    // a milestone lights once the drawn beam has actually reached its dot
+    const paint = () => {
+      // re-measured each frame: images and fonts landing late stretch the rail
+      measure();
+      const tip = fill.getBoundingClientRect().bottom;
       for (const item of items) {
-        const dot = (item.getBoundingClientRect().top + 18 - rail.top) / span;
-        item.classList.toggle('is-lit', item === items[0] || progress >= dot - 0.003);
-        item.classList.remove('is-dim');
+        const lit = item === items[0] || tip >= item.getBoundingClientRect().top + 18 - 2;
+        item.classList.toggle('is-lit', lit);
+        // the milestones the beam has not reached yet wait in the dark
+        item.classList.toggle('is-dim', !lit && !reduced);
       }
     };
-    measure();
-    paint(0);
-    let tween: ReturnType<typeof gsap.fromTo> | undefined;
-    tween = gsap.fromTo(
+    paint();
+    gsap.fromTo(
       fill,
       { scaleY: 0 },
       {
         scaleY: 1,
         transformOrigin: 'top center',
         ease: 'none',
-        onUpdate: () => tween && paint(tween.progress()),
-        scrollTrigger: { trigger: track, start: 'top 72%', end: 'bottom 72%', scrub: 0.8 },
+        onUpdate: paint,
+        scrollTrigger: {
+          trigger: track,
+          start: 'top 72%',
+          end: 'bottom 72%',
+          scrub: 0.8,
+          onRefresh: paint,
+        },
       },
     );
     addEventListener(
       'resize',
-      () => {
-        measure();
-        paint(tween?.progress() ?? 0);
-      },
+      paint,
       { passive: true },
     );
   }
@@ -425,23 +431,41 @@ function initStructure(archive: HTMLElement) {
     active = index;
     board.classList.toggle('is-focus', index >= 0);
     divisions.forEach((card, i) => card.classList.toggle('is-active', i === index));
-    wires.querySelectorAll<SVGLineElement>('.org__wire').forEach((line, i) => line.classList.toggle('is-active', i === index));
+    wires.querySelectorAll<SVGGElement>('.org__link').forEach((link, i) => link.classList.toggle('is-active', i === index));
   };
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const innerOrbit = root.querySelector<HTMLElement>('.org__orbit--in');
+  const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+    return el;
+  };
+
+  /* each division hangs on a "link": a faint wire, a light pulse that runs
+     from the hub outward, and a star where the wire crosses the inner ring */
   const draw = () => {
     /* offset sizes ignore the fit transform, so the wire space matches the
        card coordinates (offsetLeft/offsetTop) at any scale */
+    const cx = board.offsetWidth / 2;
+    const cy = board.offsetHeight / 2;
+    const ring = (innerOrbit?.offsetWidth ?? 0) / 2;
     wires.setAttribute('viewBox', `0 0 ${board.offsetWidth} ${board.offsetHeight}`);
     wires.replaceChildren(
-      ...divisions.map((card) => {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', String(board.offsetWidth / 2));
-        line.setAttribute('y1', String(board.offsetHeight / 2));
+      ...divisions.map((card, i) => {
         /* layout offsets stay put while the orbit animation turns the board */
-        line.setAttribute('x2', String(card.offsetLeft));
-        line.setAttribute('y2', String(card.offsetTop));
-        line.setAttribute('class', 'org__wire');
-        return line;
+        const ends = { x1: cx, y1: cy, x2: card.offsetLeft, y2: card.offsetTop };
+        const link = svgEl('g', { class: 'org__link' });
+        link.append(
+          svgEl('line', { ...ends, class: 'org__wire' }),
+          svgEl('line', { ...ends, class: 'org__pulse', pathLength: 100, style: `animation-delay:${(-i * 0.9).toFixed(1)}s` }),
+        );
+        const dist = Math.hypot(ends.x2 - cx, ends.y2 - cy);
+        if (ring > 0 && dist > ring) {
+          const t = ring / dist;
+          link.append(svgEl('circle', { class: 'org__node', cx: cx + (ends.x2 - cx) * t, cy: cy + (ends.y2 - cy) * t, r: 3.5 }));
+        }
+        return link;
       }),
     );
     setActive(active);
@@ -562,14 +586,13 @@ function initGatewayAndLogistics(archive: HTMLElement) {
         },
       );
     }
-    const map = gateway.querySelector<HTMLElement>('figure img');
+    const map = gateway.querySelector<HTMLElement>('[data-map-stage]');
     if (map) {
       gsap.fromTo(
         map,
-        { yPercent: -4, scale: 1.06 },
+        { yPercent: -3 },
         {
-          yPercent: 4,
-          scale: 1.06,
+          yPercent: 3,
           ease: 'none',
           scrollTrigger: { trigger: map.closest('figure') ?? map, start: 'top bottom', end: 'bottom top', scrub: true },
         },
@@ -619,6 +642,95 @@ function initCommitment(archive: HTMLElement) {
   );
 }
 
+/* ------------------------------------------------------------------ extra flourishes */
+const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* the harbour photo leans toward the cursor, and the copy lifts away as the hero scrolls off */
+function initHeroDepth(archive: HTMLElement) {
+  const opening = archive.querySelector<HTMLElement>('[data-about-opening]');
+  const image = opening?.querySelector<HTMLElement>('.archive-opening__image');
+  const inner = opening?.querySelector<HTMLElement>('.archive-opening__inner');
+  if (!opening) return;
+  if (inner) {
+    gsap.to(inner, {
+      yPercent: -14,
+      opacity: 0.15,
+      ease: 'none',
+      scrollTrigger: { trigger: opening, start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
+  if (!image || !finePointer()) return;
+  const HERO_SHIFT = 18;
+  opening.addEventListener('pointermove', (e) => {
+    const r = opening.getBoundingClientRect();
+    const nx = gsap.utils.clamp(-0.5, 0.5, (e.clientX - r.left) / r.width - 0.5);
+    const ny = gsap.utils.clamp(-0.5, 0.5, (e.clientY - r.top) / r.height - 0.5);
+    /* x/y compose with the intro scale and the scroll yPercent in GSAP's one transform */
+    gsap.to(image, { x: -nx * HERO_SHIFT, y: -ny * HERO_SHIFT, duration: 1.2, ease: 'power3.out', overwrite: 'auto' });
+  });
+  opening.addEventListener('pointerleave', () => {
+    gsap.to(image, { x: 0, y: 0, duration: 1.4, ease: 'power3.out', overwrite: 'auto' });
+  });
+}
+
+/* a gold reading line under the section tabs */
+function initReadingProgress(archive: HTMLElement) {
+  const index = archive.querySelector<HTMLElement>('[data-archive-index]');
+  if (!index) return;
+  ScrollTrigger.create({
+    trigger: archive,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => index.style.setProperty('--progress', self.progress.toFixed(4)),
+  });
+}
+
+/* the core values draw their rules in, one after another */
+function initValues(archive: HTMLElement) {
+  const values = archive.querySelector<HTMLElement>('.values');
+  if (!values) return;
+  ScrollTrigger.create({ trigger: values, start: 'top 85%', once: true, onEnter: () => values.classList.add('is-in') });
+}
+
+/* the two logistics photos slide past each other at different depths */
+function initLogisticsDepth(archive: HTMLElement) {
+  const imgs = archive.querySelectorAll<HTMLElement>('[data-image-grid] img');
+  const depths = [36, -36];
+  imgs.forEach((img, i) => {
+    const d = depths[i % depths.length];
+    gsap.fromTo(
+      img,
+      { '--py': `${d}px` },
+      {
+        '--py': `${-d}px`,
+        ease: 'none',
+        scrollTrigger: { trigger: img.closest('[data-image-grid]') ?? img, start: 'top bottom', end: 'bottom top', scrub: true },
+      },
+    );
+  });
+}
+
+/* the commitment actions lean toward the cursor */
+function initMagnetic(archive: HTMLElement) {
+  if (!finePointer()) return;
+  const PULL = 0.3;
+  archive.querySelectorAll<HTMLElement>('.commit__btn').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      gsap.to(el, {
+        x: (e.clientX - (r.left + r.width / 2)) * PULL,
+        y: (e.clientY - (r.top + r.height / 2)) * PULL,
+        duration: 0.4,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    });
+    el.addEventListener('pointerleave', () => {
+      gsap.to(el, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' });
+    });
+  });
+}
+
 /* ------------------------------------------------------------------ boot */
 export function initAboutMotion() {
   const archive = document.querySelector<HTMLElement>('[data-about-archive]');
@@ -639,4 +751,9 @@ export function initAboutMotion() {
   initStructure(archive);
   initGatewayAndLogistics(archive);
   initCommitment(archive);
+  initHeroDepth(archive);
+  initReadingProgress(archive);
+  initValues(archive);
+  initLogisticsDepth(archive);
+  initMagnetic(archive);
 }

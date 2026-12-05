@@ -1,349 +1,961 @@
 ---
+/**
+ * News index, set like the About opening: a full-bleed photograph with the page title in display
+ * type and the newest story teased across its foot. Then a magazine spread of the next three
+ * stories, and the full index as large rows whose photo trails the cursor (desktop).
+ * Section chips and accent-folding search filter the index; "show more" opens ten at a time.
+ */
+import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-import NewsCard from '../components/NewsCard.astro';
+import Img from '../components/Img.astro';
 import Icon from '../components/Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { formatDate, postKind, postsFor } from '../lib/data';
+import { formatDate, postKind, postTone, postUrl, postsFor } from '../lib/data';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const s = t(lang);
-const list = postsFor(lang);
+const vi = lang === 'vi';
+const list = [...postsFor(lang)].sort((a, b) => +new Date(b.date) - +new Date(a.date));
 const kinds = [...new Set(list.map((p) => postKind(p, lang)))];
-const title = lang === 'vi' ? 'Tin tức & Sự kiện' : 'News & Events';
-const lead =
-  lang === 'vi'
-    ? 'Tin hoạt động, thông báo khách hàng và thư mời quan tâm của Cảng HTIT.'
-    : 'Terminal news, customer notices and invitations for expression of interest from HTIT.';
-const latest = [...list].sort((a, b) => +new Date(b.date) - +new Date(a.date))[0];
+const title = vi ? 'Tin tức & Sự kiện' : 'News & Events';
+const lead = vi
+  ? 'Tin hoạt động, thông báo khách hàng và thư mời quan tâm của Cảng HTIT.'
+  : 'Terminal news, customer notices and invitations for expression of interest from HTIT.';
+const HERO = '/images/neodau.jpg';
+const SPREAD = 3;
+const [newest, ...rest] = list;
+const spread = rest.slice(0, SPREAD);
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const enMonth = new Intl.DateTimeFormat('en-GB', { month: 'short' });
+/** "Thg 11 · 2026" / "Nov · 2026" under the big day number */
+const monthYear = (iso: string) => {
+  const d = new Date(iso);
+  return `${vi ? `Thg ${d.getMonth() + 1}` : enMonth.format(d)} · ${d.getFullYear()}`;
+};
+const L = vi
+  ? {
+      kicker: 'Bản tin cảng',
+      sub: 'Câu chuyện từ Lạch Huyện',
+      newest: 'Mới nhất',
+      read: 'Đọc bài',
+      spread: 'Đáng chú ý',
+      index: 'Tất cả bài viết',
+      all: 'Tất cả',
+      search: 'Tìm theo tiêu đề, thông báo…',
+      searchLabel: 'Tìm tin tức',
+      sections: 'Chuyên mục',
+      results: 'bài',
+      more: 'Xem thêm',
+      empty: 'Không có tin phù hợp',
+      emptyHint: 'Thử một từ khoá ngắn hơn hoặc chọn chuyên mục khác.',
+      reset: 'Xoá bộ lọc',
+    }
+  : {
+      kicker: 'Terminal dispatch',
+      sub: 'Stories from Lach Huyen',
+      newest: 'Latest',
+      read: 'Read story',
+      spread: 'Worth a read',
+      index: 'All stories',
+      all: 'All',
+      search: 'Search headlines, notices…',
+      searchLabel: 'Search news',
+      sections: 'Sections',
+      results: 'stories',
+      more: 'Show more',
+      empty: 'No matching stories',
+      emptyHint: 'Try a shorter keyword or another section.',
+      reset: 'Clear filters',
+    };
 ---
 
-<Base lang={lang} title={title} altHref={routes.news[lang === 'vi' ? 'en' : 'vi']} description={lead}>
-  <PageHero
-    lang={lang}
-    title={title}
-    lead={lead}
-    image="/images/banner-slider2.jpg"
-    crumbs={[{ label: s.nav.news }]}
-    meta={[
-      lang === 'vi' ? `${list.length} câu chuyện` : `${list.length} stories`,
-      latest ? `${lang === 'vi' ? 'Cập nhật' : 'Updated'} ${formatDate(latest.date, lang)}` : '',
-      lang === 'vi' ? 'Newsroom HTIT' : 'HTIT newsroom',
-    ].filter(Boolean)}
-  />
-  <section class="section news-index">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <div>
-          <p class="section-kicker">HTIT · Newsroom</p>
-          <h2>{lang === 'vi' ? 'Dòng tin từ cảng' : 'Stories from the terminal'}</h2>
-        </div>
-        <p>{lang === 'vi' ? 'Cập nhật vận hành, hoạt động cộng đồng và những thông tin quan trọng dành cho khách hàng.' : 'Operational updates, community stories and essential information for our customers.'}</p>
-      </div>
-
-      <div class="console news-console" data-console>
-        <label class="console__field" for="news-search">
-          <span class="sr-only">{lang === 'vi' ? 'Tìm tin tức' : 'Search news'}</span>
-          <Icon name="search" />
-          <input
-            id="news-search"
-            type="search"
-            autocomplete="off"
-            placeholder={lang === 'vi' ? 'Tìm theo tiêu đề, thông báo, thư mời…' : 'Search headlines, notices, invitations…'}
-            data-search
-          />
-          <kbd aria-hidden="true">/</kbd>
-        </label>
-        <span class="console__result" data-result role="status" aria-live="polite">
-          <strong>{list.length}</strong>
-          {lang === 'vi' ? 'kết quả' : 'results'}
-        </span>
-      </div>
-
-      {
-        kinds.length > 1 && (
-          <div class="chip-row news-chips" role="group" aria-label={lang === 'vi' ? 'Lọc theo loại tin' : 'Filter by type'} data-filter>
-            <button class="chip" type="button" aria-pressed="true" data-kind="">
-              {lang === 'vi' ? 'Tất cả' : 'All'} ({list.length})
-            </button>
-            {kinds.map((k) => (
-              <button class="chip" type="button" aria-pressed="false" data-kind={k}>
-                {k} ({list.filter((p) => postKind(p, lang) === k).length})
-              </button>
-            ))}
-          </div>
-        )
-      }
-      <p class="filter-empty" data-empty hidden>
-        <strong>{lang === 'vi' ? 'Không có tin phù hợp' : 'No matching stories'}</strong>
-        {lang === 'vi' ? 'Thử một từ khoá ngắn hơn hoặc bỏ bộ lọc loại tin.' : 'Try a shorter keyword or clear the type filter.'}
-      </p>
-      <div class="news-grid" data-list>
-        {
-          list.map((p, i) => (
-            <div class:list={['news-item', i === 0 && 'news-item--lead']} data-kind={postKind(p, lang)} data-search={`${p.title} ${p.excerpt ?? ''}`} hidden={i >= 10}>
-              <NewsCard post={p} lang={lang} headingLevel="h2" />
-            </div>
-          ))
-        }
-      </div>
-      <nav
-        class="chip-row pager"
-        data-pager
-        data-prev={lang === 'vi' ? 'Trang trước' : 'Previous page'}
-        data-next={lang === 'vi' ? 'Trang sau' : 'Next page'}
-        aria-label={lang === 'vi' ? 'Phân trang tin tức' : 'News pagination'}
-        hidden
-      />
+<Base lang={lang} title={title} altHref={routes.news[vi ? 'en' : 'vi']} description={lead} transparentHeader={true}>
+  <!-- opening: the terminal from the air, the title, the newest story at its foot -->
+  <section class="nw-hero" data-hero data-header-hold data-motion aria-labelledby="nw-title">
+    <div class="nw-hero__media" aria-hidden="true">
+      <Img src={HERO} alt="" loading="eager" fetchpriority="high" sizes="100vw" data-nr-parallax />
+    </div>
+    <div class="wrap nw-hero__inner">
+      <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
+        <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+        <li><span aria-current="page">{s.nav.news}</span></li>
+      </ol>
+      <p class="nw-kicker">{L.kicker}</p>
+      <h1 id="nw-title"><span class="nw-mask"><span>{title}</span></span></h1>
+      <p class="nw-sub">{L.sub}</p>
+      <p class="nw-lead">{lead}</p>
     </div>
   </section>
+
+  {
+    newest && (
+      <a class="nw-latest" href={postUrl(newest)}>
+        <span class="wrap nw-latest__row">
+          <span class="nw-latest__flag">{L.newest}</span>
+          <span class="nw-latest__text">
+            <span class="nw-tag nw-tag--dark" data-tone={postTone(newest)}>
+              {postKind(newest, lang)} · {formatDate(newest.date, lang)}
+            </span>
+            <strong>{newest.title}</strong>
+          </span>
+          <span class="nw-latest__go" aria-hidden="true">
+            <Icon name="arrow" />
+          </span>
+        </span>
+      </a>
+    )
+  }
+
+  <!-- the spread: three stories laid out like a magazine page -->
+  {
+    spread.length > 0 && (
+      <section class="nw-spread" data-motion data-nr-reveal aria-labelledby="nw-spread-title">
+        <div class="wrap">
+          <header class="nw-head" data-nr-item>
+            <span class="nw-head__no">01</span>
+            <h2 id="nw-spread-title">{L.spread}</h2>
+          </header>
+          <div class="nw-spread__grid">
+            {spread.map((p, i) => (
+              <a class:list={['nw-story', i === 0 && 'nw-story--big']} href={postUrl(p)} data-nr-item>
+                <span class="nw-story__img" data-nr-unveil>
+                  {p.image && <Img src={p.image} alt="" sizes={i === 0 ? '(max-width: 900px) 100vw, 58vw' : '(max-width: 900px) 100vw, 36vw'} />}
+                </span>
+                <span class="nw-tag" data-tone={postTone(p)}>
+                  {postKind(p, lang)} · {formatDate(p.date, lang)}
+                </span>
+                <strong class="nw-story__title">{p.title}</strong>
+                {i === 0 && p.excerpt && <span class="nw-story__excerpt">{p.excerpt}</span>}
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- the index: every story, filterable -->
+  <section class="nw-index" data-motion aria-labelledby="nw-index-title">
+    <div class="wrap">
+      <header class="nw-head nw-head--index">
+        <span class="nw-head__no">02</span>
+        <h2 id="nw-index-title">{L.index}</h2>
+        <p class="nw-count" data-result role="status" aria-live="polite"><strong>{list.length}</strong> {L.results}</p>
+      </header>
+
+      <div class="nw-tools">
+        {
+          kinds.length > 1 && (
+            <div class="nw-chips" role="group" aria-label={L.sections} data-filter>
+              <button type="button" aria-pressed="true" data-kind="">
+                {L.all}
+                <sup>{list.length}</sup>
+              </button>
+              {kinds.map((k) => (
+                <button type="button" aria-pressed="false" data-kind={k}>
+                  {k}
+                  <sup>{list.filter((p) => postKind(p, lang) === k).length}</sup>
+                </button>
+              ))}
+            </div>
+          )
+        }
+        <label class="nw-search" for="news-search">
+          <span class="sr-only">{L.searchLabel}</span>
+          <Icon name="search" />
+          <input id="news-search" type="search" autocomplete="off" placeholder={L.search} data-search />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+
+      <div class="nw-empty" data-empty hidden>
+        <strong>{L.empty}</strong>
+        <span>{L.emptyHint}</span>
+        <button type="button" data-reset>{L.reset}</button>
+      </div>
+
+      <ol class="nw-rows" data-list data-nr-hover>
+        {
+          list.map((p) => (
+            <li data-kind={postKind(p, lang)} data-search={`${p.title} ${p.excerpt ?? ''}`}>
+              <a class="nw-row" href={postUrl(p)} data-nr-row data-img={p.image ?? undefined}>
+                <time class="nw-row__date" datetime={p.date}>
+                  <strong>{pad2(new Date(p.date).getDate())}</strong>
+                  <span>{monthYear(p.date)}</span>
+                </time>
+                <span class="nw-row__text">
+                  <span class="nw-tag" data-tone={postTone(p)}>{postKind(p, lang)}</span>
+                  <span class="nw-row__title">{p.title}</span>
+                </span>
+                <span class="nw-row__thumb" aria-hidden="true">
+                  {p.image && <Img src={p.image} alt="" sizes="120px" />}
+                </span>
+                <span class="nw-row__go" aria-hidden="true">
+                  <Icon name="arrow" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="nw-more" data-more-wrap hidden>
+        <button type="button" data-more>
+          <span>{L.more}</span>
+          <span class="nw-more__left" data-more-left></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <ContactDock
+    lang={lang}
+    kicker={vi ? 'Kết nối với HTIT' : 'Talk to HTIT'}
+    title={vi ? 'Có câu hỏi về hoạt động của cảng?' : 'Questions about terminal operations?'}
+    accent={vi ? 'hoạt động của cảng' : 'terminal operations'}
+    lead={vi
+      ? 'Liên hệ HTIT để được giải đáp về lịch tàu, dịch vụ và các thông báo mới nhất.'
+      : 'Contact HTIT about vessel schedules, services and the latest notices.'}
+    image="/images/buocdaytau.jpg"
+  />
 </Base>
 
 <style>
-  .news-index .news-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* ---------------------------------------------------------------- tag */
+  .nw-tag {
+    --tone: var(--blue-strong);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tone);
   }
-  .news-console {
-    margin-bottom: 1.1rem;
+  .nw-tag::before {
+    content: '';
+    width: 1.4rem;
+    height: 2px;
+    background: currentColor;
   }
-  .news-chips {
-    margin-bottom: 2.5rem;
+  .nw-tag[data-tone='invite'] {
+    --tone: var(--sand-deep);
   }
-  .filter-empty {
-    margin: 0 0 2rem;
+  .nw-tag[data-tone='notice'] {
+    --tone: var(--blue);
   }
-  .news-item--lead {
-    grid-column: 1 / -1;
+  .nw-tag--dark {
+    --tone: var(--sand) !important;
+  }
+
+  /* ---------------------------------------------------------------- opening */
+  .nw-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(600px, calc(100svh - 96px), 900px);
+    overflow: hidden;
+    color: #fff;
+    background: var(--night);
+  }
+  .nw-hero__media {
+    position: absolute;
+    inset: -8% 0 0;
+    z-index: -1;
+  }
+  .nw-hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: nw-settle 2.4s var(--ease-out) both;
+  }
+  .nw-hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.92) 0%, rgba(4, 23, 58, 0.6) 45%, rgba(4, 23, 58, 0.15) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.6) 0%, transparent 28%, transparent 55%, rgba(4, 23, 58, 0.95) 100%);
+  }
+  @keyframes nw-settle {
+    from {
+      scale: 1.12;
+    }
+  }
+  @keyframes nw-fade {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+  }
+  @keyframes nw-rise {
+    from {
+      translate: 0 105%;
+    }
+  }
+  .nw-hero__inner {
+    padding-top: calc(var(--header-h) + 4rem);
+    padding-bottom: clamp(2.5rem, 6vh, 4rem);
+  }
+  .nw-hero .crumbs {
+    margin-bottom: clamp(1.5rem, 5vh, 3rem);
+  }
+  .nw-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sand);
+    animation: nw-fade 0.9s var(--ease-out) 0.1s both;
+  }
+  .nw-kicker::before {
+    content: '';
+    width: 2.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .nw-hero h1 {
+    margin: 0;
+    font-size: clamp(3.6rem, 1rem + 9vw, 10rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .nw-mask {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.2em 0.05em 0.04em;
+    margin: -0.2em -0.05em -0.04em;
+    vertical-align: bottom;
+  }
+  .nw-mask > span {
+    display: inline-block;
+    animation: nw-rise 1.2s var(--ease-out) 0.2s both;
+  }
+  .nw-sub {
+    margin: 0.9rem 0 0;
+    font-size: clamp(1.25rem, 0.9rem + 1vw, 1.75rem);
+    font-weight: 600;
+    color: var(--sand);
+    animation: nw-fade 1s var(--ease-out) 0.5s both;
+  }
+  .nw-lead {
+    max-width: 46ch;
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.75);
+    animation: nw-fade 1s var(--ease-out) 0.65s both;
+  }
+
+  /* the newest story, a night strip right under the photo */
+  .nw-latest {
+    display: block;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--night);
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.3s var(--ease);
+  }
+  .nw-latest:hover {
+    background: var(--night-2);
+  }
+  .nw-latest__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.4rem;
+  }
+  .nw-latest__flag {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--sand);
+    color: var(--night);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .nw-latest__text {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .nw-latest strong {
+    overflow: hidden;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nw-latest__go {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid rgba(231, 207, 127, 0.5);
+    border-radius: 50%;
+    color: var(--sand);
+    transition:
+      background 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .nw-latest:hover .nw-latest__go {
+    background: var(--sand);
+    color: var(--night);
+  }
+  .nw-latest__go :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  /* ---------------------------------------------------------------- section heads */
+  .nw-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .nw-head__no {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--sand-deep);
+  }
+  .nw-head h2 {
+    margin: 0;
+    font-size: clamp(2.4rem, 1.4rem + 3vw, 4.2rem);
+    line-height: 1.05;
+    color: var(--night);
+  }
+  .nw-head--index {
     margin-bottom: 1.5rem;
   }
-  .news-item--lead :global(.news-card) {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
-    grid-template-rows: auto auto 1fr;
-    gap: 1.2rem 3rem;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 100% 0%, rgba(64, 106, 179, 0.36), transparent 55%),
-      var(--night);
-    color: #fff;
-    border-radius: 8px;
-    transition: box-shadow 0.3s var(--ease);
+  .nw-count {
+    margin: 0 0 0 auto;
+    font-size: 0.9rem;
+    color: var(--steel);
   }
-  .news-item--lead :global(.news-card:hover) {
-    box-shadow: 0 24px 52px -30px rgba(4, 23, 58, 0.28);
-  }
-  .news-item--lead :global(.news-card__img) {
-    grid-row: 1 / 4;
-    grid-column: 1;
-    min-height: 360px;
-    aspect-ratio: auto;
-    border: 0;
-    border-radius: 0;
-  }
-  .news-item--lead :global(.news-card__meta) {
-    grid-area: 1 / 2;
-    align-self: end;
-    padding: 2.5rem 2.5rem 0 0;
-  }
-  .news-item--lead :global(.news-card__meta .kind) {
-    color: var(--sand);
-  }
-  .news-item--lead :global(.news-card__meta time) {
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .news-item--lead :global(.news-card h2) {
-    grid-area: 2 / 2;
-    padding-right: 2.5rem;
+  .nw-count strong {
     font-family: var(--font-display);
-    font-size: clamp(1.8rem, 2.3vw, 2.6rem);
+    font-size: 1.6rem;
+    color: var(--night);
+  }
+
+  /* ---------------------------------------------------------------- spread */
+  .nw-spread {
+    padding: clamp(4.5rem, 9vw, 8rem) 0 clamp(3rem, 6vw, 5rem);
+    background: var(--paper);
+  }
+  .nw-spread__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .nw-story {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nw-story--big {
+    grid-row: 1 / 3;
+  }
+  .nw-story__img {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 0.4rem;
+    border-radius: 4px;
+    background: var(--fog);
+  }
+  .nw-story--big .nw-story__img {
+    aspect-ratio: 4 / 3;
+  }
+  .nw-story__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1.1s var(--ease-out);
+  }
+  .nw-story:hover .nw-story__img :global(img) {
+    scale: 1.05;
+  }
+  .nw-story__title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.45;
+    transition: color 0.2s var(--ease);
+  }
+  .nw-story--big .nw-story__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 1.2rem + 1.8vw, 2.8rem);
     font-weight: 800;
-    line-height: 1.08;
+    line-height: 1.1;
   }
-  .news-item--lead :global(.news-card p) {
-    grid-area: 3 / 2;
-    align-self: start;
-    padding: 0 2.5rem 2.5rem 0;
-    color: rgba(255, 255, 255, 0.72);
-    -webkit-line-clamp: 4;
+  .nw-story:hover .nw-story__title {
+    color: var(--blue-strong);
   }
-  .news-item--lead :global(.news-card:hover h2) {
+  .nw-story__excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 60ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--steel);
+  }
+
+  /* ---------------------------------------------------------------- index */
+  .nw-index {
+    padding: clamp(3rem, 6vw, 5rem) 0 clamp(5rem, 9vw, 8rem);
+    background: var(--paper);
+  }
+  .nw-tools {
+    position: sticky;
+    top: calc(var(--header-h) + 0.5rem);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 0;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+  }
+  .nw-chips {
+    display: flex;
+    gap: 1.75rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nw-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .nw-chips button {
+    position: relative;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--steel);
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+  .nw-chips button::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 2px;
+    background: var(--sand-deep);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .nw-chips button:hover,
+  .nw-chips button[aria-pressed='true'] {
+    color: var(--night);
+  }
+  .nw-chips button[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+  .nw-chips sup {
+    margin-left: 0.2rem;
+    font-size: 0.68rem;
+    color: var(--sand-deep);
+  }
+  .nw-search {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 0 1 340px;
+    min-height: 44px;
+    border-bottom: 1.5px solid var(--line);
+    color: var(--steel);
+    transition: border-color 0.2s var(--ease);
+  }
+  .nw-search:focus-within {
+    border-color: var(--night);
+  }
+  .nw-search :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+  }
+  .nw-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .nw-search input:focus {
+    outline: none;
+  }
+  .nw-search kbd {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.72rem;
+  }
+  .nw-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    padding: 3rem 0;
+    border-top: 1px solid var(--line);
+    color: var(--steel);
+  }
+  .nw-empty[hidden] {
+    display: none;
+  }
+  .nw-empty strong {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--night);
+  }
+  .nw-empty button {
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    color: var(--blue-strong);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .nw-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--night);
+  }
+  .nw-rows > li[hidden] {
+    display: none;
+  }
+  .nw-row {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* a fog wash rises behind the row on hover */
+  .nw-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -1);
+    z-index: -1;
+    background: var(--fog);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .nw-row:hover::before {
+    transform: scaleY(1);
+  }
+  .nw-row__date {
+    display: grid;
+    line-height: 1;
+  }
+  .nw-row__date strong {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--night);
+  }
+  .nw-row__date span {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--steel);
+  }
+  .nw-row__text {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .nw-row__title {
+    max-width: 62ch;
+    font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.45;
+    transition:
+      color 0.2s var(--ease),
+      translate 0.45s var(--ease-out);
+  }
+  .nw-row:hover .nw-row__title {
+    color: var(--blue-strong);
+    translate: 8px 0;
+  }
+  .nw-row__thumb {
+    display: none;
+  }
+  .nw-row__go {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--night);
+    transition:
+      background 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      rotate 0.45s var(--ease-out);
+  }
+  .nw-row:hover .nw-row__go {
+    background: var(--night);
+    border-color: var(--night);
     color: var(--sand);
+    rotate: -45deg;
   }
-  @media (min-width: 601px) {
-    .news-index .news-item:not(.news-item--lead) :global(.news-card) {
-      height: 100%;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--line);
-    }
-    /* only two stories: give them the row instead of leaving a third column empty */
-    .news-index .news-grid.is-sparse {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .nw-row__go :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
   }
-  @media (max-width: 1100px) {
-    .news-index .news-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .news-item--lead :global(.news-card) {
-      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-      gap: 1rem 2rem;
-    }
-    .news-item--lead :global(.news-card__meta) {
-      padding: 2rem 2rem 0 0;
-    }
-    .news-item--lead :global(.news-card h2) {
-      padding-right: 2rem;
-    }
-    .news-item--lead :global(.news-card p) {
-      padding: 0 2rem 2rem 0;
-    }
+  .nw-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
   }
-  @media (max-width: 600px) {
-    .news-index .news-grid {
+  .nw-more[hidden] {
+    display: none;
+  }
+  .nw-more button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.6rem 0.75rem 0.6rem 1.75rem;
+    border: 1px solid var(--night);
+    border-radius: 999px;
+    background: none;
+    color: var(--night);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .nw-more button:hover {
+    background: var(--night);
+    color: #fff;
+  }
+  .nw-more__left {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: var(--sand);
+    color: var(--night);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 900px) {
+    .nw-spread__grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .news-item--lead {
-      margin-bottom: 2rem;
-    }
-    .news-item--lead :global(.news-card) {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: none;
-      gap: 0.8rem;
-      padding: 0 0 1.5rem;
-    }
-    .news-item--lead :global(.news-card__img) {
-      grid-area: auto;
+    .nw-story--big {
       grid-row: auto;
-      aspect-ratio: 16 / 10;
-      min-height: 0;
-      margin-bottom: 0.5rem;
     }
-    .news-item--lead :global(.news-card__meta),
-    .news-item--lead :global(.news-card h2),
-    .news-item--lead :global(.news-card p) {
-      grid-area: auto;
-      padding: 0 1rem;
+  }
+  @media (max-width: 760px) {
+    .nw-hero {
+      min-height: 620px;
     }
-    .news-item--lead :global(.news-card h2) {
-      font-size: 1.75rem;
+    .nw-latest__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem 1rem;
     }
-    .news-item--lead :global(.news-card p) {
-      -webkit-line-clamp: 3;
+    .nw-latest__flag {
+      justify-self: start;
+      grid-column: 1 / -1;
+    }
+    .nw-latest strong {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      white-space: normal;
+      font-size: 1rem;
+    }
+    .nw-head {
+      flex-wrap: wrap;
+    }
+    .nw-search {
+      flex: 1 1 100%;
+    }
+    .nw-row {
+      grid-template-columns: minmax(0, 1fr) 84px;
+      gap: 0.6rem 1rem;
+      padding: 1.25rem 0;
+    }
+    .nw-row__date {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .nw-row__date strong {
+      font-size: 1.5rem;
+    }
+    .nw-row__date span {
+      margin: 0;
+    }
+    .nw-row__thumb {
+      display: block;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--fog);
+    }
+    .nw-row__thumb :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .nw-row__go {
+      display: none;
+    }
+    .nw-row__title {
+      font-size: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nw-hero__media :global(img),
+    .nw-mask > span,
+    .nw-kicker,
+    .nw-sub,
+    .nw-lead {
+      animation: none;
     }
   }
 </style>
 
 <script>
   import { gsap, reducedMotion } from '../scripts/smooth';
+  import { initNewsroomMotion } from '../scripts/newsroom-motion';
 
-  const SIZE = 9;
+  initNewsroomMotion();
+
+  const STEP = 10;
   const bar = document.querySelector<HTMLElement>('[data-filter]');
-  const pager = document.querySelector<HTMLElement>('[data-pager]');
-  const list = document.querySelector<HTMLElement>('[data-list]');
   const search = document.querySelector<HTMLInputElement>('[data-search]');
   const count = document.querySelector<HTMLElement>('[data-result] strong');
   const empty = document.querySelector<HTMLElement>('[data-empty]');
-  const allItems = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
-  const lead = allItems.find((it) => it.classList.contains('news-item--lead'));
-  const items = allItems.filter((it) => it !== lead);
+  const moreWrap = document.querySelector<HTMLElement>('[data-more-wrap]');
+  const more = document.querySelector<HTMLButtonElement>('[data-more]');
+  const moreLeft = document.querySelector<HTMLElement>('[data-more-left]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-reset]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
   let kind = '';
-  let page = 1;
+  let shown = STEP;
 
   const fold = (v: string) =>
     v
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[̀-ͯ]/g, '')
       .replace(/đ/g, 'd')
       .toLowerCase();
 
-  const button = (label: string, to: number, name: string, active = false, off = false) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip';
-    b.textContent = label;
-    b.dataset.page = String(to);
-    b.disabled = off;
-    b.setAttribute('aria-label', name);
-    if (active) b.setAttribute('aria-current', 'page');
-    return b;
-  };
+  const isMatch = (it: HTMLElement, q: string) => (!kind || it.dataset.kind === kind) && (!q || fold(it.dataset.search ?? '').includes(q));
 
-  const isMatch = (it: HTMLElement, q: string) =>
-    (!kind || it.dataset.kind === kind) && (!q || fold(it.dataset.search ?? '').includes(q));
-
-  const render = (animate = false) => {
+  /** animate: 'all' re-plays every visible row (a new filter), 'new' only the rows just opened */
+  const render = (animate: 'none' | 'all' | 'new' = 'none') => {
     const q = fold(search?.value.trim() ?? '');
-    const matched = allItems.filter((it) => isMatch(it, q));
-    const shown = items.filter((it) => isMatch(it, q));
-    const pages = Math.max(1, Math.ceil(shown.length / SIZE));
-    page = Math.min(Math.max(1, page), pages);
+    const pool = items.filter((it) => isMatch(it, q));
+    const visible = pool.slice(0, shown);
+    const before = new Set(items.filter((it) => !it.hidden));
+    items.forEach((it) => (it.hidden = !visible.includes(it)));
 
-    allItems.forEach((it) => (it.hidden = true));
-    const leadVisible = !!lead && page === 1 && isMatch(lead, q);
-    if (lead && leadVisible) lead.hidden = false;
-    const visible = shown.slice((page - 1) * SIZE, page * SIZE);
-    visible.forEach((it) => (it.hidden = false));
+    if (count) count.textContent = String(pool.length);
+    if (empty) empty.hidden = pool.length > 0;
+    const left = pool.length - visible.length;
+    if (moreWrap) moreWrap.hidden = left <= 0;
+    if (moreLeft) moreLeft.textContent = `+${left}`;
 
-    if (count) count.textContent = String(matched.length);
-    empty && (empty.hidden = matched.length > 0);
-    list?.classList.toggle('is-sparse', matched.length === 2);
-
-    if (animate && !reducedMotion) {
-      const targets = [leadVisible ? lead : null, ...visible].filter(Boolean) as HTMLElement[];
-      if (targets.length) {
-        gsap.killTweensOf(targets);
-        gsap.fromTo(
-          targets,
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.55, stagger: 0.045, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
-        );
-      }
+    const arriving = animate === 'all' ? visible : animate === 'new' ? visible.filter((it) => !before.has(it)) : [];
+    if (!reducedMotion && arriving.length) {
+      gsap.fromTo(
+        arriving,
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.6, stagger: 0.04, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+      );
     }
-
-    if (!pager) return;
-    pager.hidden = pages < 2;
-    if (pager.hidden) return;
-    const prev = pager.dataset.prev ?? '';
-    const next = pager.dataset.next ?? '';
-    pager.replaceChildren(
-      button('‹', page - 1, prev, false, page === 1),
-      ...Array.from({ length: pages }, (_, i) => button(String(i + 1), i + 1, `${i + 1}`, i + 1 === page)),
-      button('›', page + 1, next, false, page === pages),
-    );
   };
 
-  pager?.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-page]');
-    if (!b || b.disabled) return;
-    page = Number(b.dataset.page);
-    render(true);
-    const top = (list?.getBoundingClientRect().top ?? 0) + scrollY - 120;
-    scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
-  });
+  const setKind = (value: string) => {
+    kind = value;
+    bar?.querySelectorAll<HTMLButtonElement>('button').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.kind ?? '') === value)));
+  };
 
   bar?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
     if (!b) return;
-    bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    kind = b.dataset.kind ?? '';
-    page = 1;
-    render(true);
+    setKind(b.dataset.kind ?? '');
+    shown = STEP;
+    render('all');
   });
 
   search?.addEventListener('input', () => {
-    page = 1;
-    render(true);
+    shown = STEP;
+    render('all');
   });
 
-  // "/" jumps to the newsroom search from anywhere on the page
+  more?.addEventListener('click', () => {
+    shown += STEP;
+    render('new');
+  });
+
+  reset?.addEventListener('click', () => {
+    setKind('');
+    if (search) search.value = '';
+    shown = STEP;
+    render('all');
+    search?.focus();
+  });
+
+  // "/" jumps to the search from anywhere on the page
   document.addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-    const t = e.target as HTMLElement | null;
-    if (t && (t.closest('input, textarea, select, [contenteditable]'))) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     search?.focus();
   });

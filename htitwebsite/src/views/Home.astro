@@ -1,5 +1,6 @@
 ﻿---
 import Img from '../components/Img.astro';
+import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import NewsCard from '../components/NewsCard.astro';
@@ -324,6 +325,17 @@ const stops = vi ? ['Luồng tàu', 'Cầu bến', 'Sà lan', 'Bãi', 'Cổng'] 
       </div>
     </div>
   </section>
+  <ContactDock
+    lang={lang}
+    kicker={vi ? 'Bắt đầu cùng HTIT' : 'Start with HTIT'}
+    title={vi ? 'Đưa chuyến hàng tiếp theo qua cảng HTIT' : "Bring your next call through HTIT"}
+    accent={vi ? 'qua cảng HTIT' : 'through HTIT'}
+    lead={vi
+      ? 'Đội khai thác và thương vụ sẵn sàng lên phương án, báo giá và đồng hành cùng lô hàng của bạn từ cầu bến đến cổng.'
+      : 'Our operations and commercial teams are ready to plan, quote and follow your cargo from the quay to the gate.'}
+    image="/images/banner-slider1.jpg"
+    above="var(--fog)"
+  />
 </Base>
 
 <style>

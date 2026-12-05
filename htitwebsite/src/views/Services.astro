@@ -1,10 +1,15 @@
 ---
+/**
+ * Services: a night "port manifest". A sticky viewer on the left shows the service under the
+ * pointer (or the one passing the middle of the screen); the right column lists every service
+ * as large type, grouped by the four stages of a container's journey through the terminal.
+ */
 import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { servicePage } from '../i18n/content';
+import ServiceCta from '../components/ServiceCta.astro';
+import { servicePage, serviceStages } from '../i18n/content';
 import { groups, services, serviceUrl } from '../lib/data';
 
 interface Props {
@@ -13,565 +18,964 @@ interface Props {
 const { lang } = Astro.props;
 const s = t(lang);
 const sp = servicePage[lang];
-const zone = {
-  vi: { maritime: 'Trên luồng và vùng nước', wharf: 'Tại cầu bến', yard: 'Trong bãi', gate: 'Tại cổng cảng' },
-  en: { maritime: 'In the fairway', wharf: 'At the quay', yard: 'In the yard', gate: 'At the gate' },
-}[lang];
-const zoneLead = {
-  vi: {
-    maritime: 'Tàu được dẫn luồng, lai dắt và neo đậu an toàn trước khi chạm cầu bến.',
-    wharf: 'Cẩu bờ và đội công nhân đưa container qua mạn tàu, đúng nhịp tàu chạy.',
-    yard: 'Bãi xếp dỡ, đóng rút và các nghiệp vụ gia tăng giữ hàng luôn trong tầm kiểm soát.',
-    gate: 'Cổng thông minh, cân và thủ tục phương tiện — container rời cảng không chờ giấy tờ.',
-  },
-  en: {
-    maritime: 'Pilotage, towage and safe anchorage before the vessel touches the quay.',
-    wharf: 'Quay cranes and gangs move the container across the ship’s rail, in step with the vessel.',
-    yard: 'Storage, stuffing and value-added work keep every box under control on the yard.',
-    gate: 'Smart gate, weighing and vehicle clearance — boxes leave without waiting on paper.',
-  },
-}[lang];
-const counts = Object.fromEntries(groups.map((g) => [g, services.filter((x) => x.group === g).length]));
-const total = services.length;
+const vi = lang === 'vi';
+const zone = serviceStages[lang].zone;
+const zoneLead = serviceStages[lang].lead;
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const unit = vi ? 'dịch vụ' : 'services';
+
+/* one flat, ordered list so the viewer and the index share a single numbering */
+const stages = groups.map((g, gi) => ({
+  id: g,
+  num: pad2(gi + 1),
+  items: services.filter((x) => x.group === g),
+}));
+const flat = stages.flatMap((st) =>
+  st.items.map((x, xi) => ({ x, stage: st, code: `${st.num}.${pad2(xi + 1)}` })),
+);
+const total = flat.length;
+const titleWords = sp.title.split(' ');
+
+/* the journey schematic in the opening: one route, four stops (viewBox 600 x 400).
+   Labels sit above a stop where the line leaves it level; the last one, reached from above,
+   hangs below its stop instead. */
+const ROUTE = 'M70 110 C 140 110, 160 190, 230 190 S 320 270, 390 270 S 470 350, 530 350';
+const LABEL_RISE = 44;
+const LABEL_DROP = 30;
+const mapStops = [
+  { x: 70, y: 110, anchor: 'start', below: false },
+  { x: 230, y: 190, anchor: 'start', below: false },
+  { x: 390, y: 270, anchor: 'start', below: false },
+  { x: 530, y: 350, anchor: 'end', below: true },
+].map((p, i) => ({
+  ...p,
+  lx: p.anchor === 'end' ? p.x - 6 : p.x + 10,
+  ly: p.below ? p.y + LABEL_DROP : p.y - LABEL_RISE,
+  stage: stages[i],
+}));
 ---
 
-<Base lang={lang} title={sp.title} altHref={routes.services[lang === 'vi' ? 'en' : 'vi']} description={sp.lead}>
-  <PageHero
-    lang={lang}
-    title={sp.title}
-    lead={sp.lead}
-    image="/images/docontainer.jpg"
-    crumbs={[{ label: sp.title }]}
-    meta={[
-      lang === 'vi' ? `${total} dịch vụ` : `${total} services`,
-      lang === 'vi' ? '04 chặng hành trình' : '04 journey stages',
-      lang === 'vi' ? 'Thông tin cảng 24/7' : 'Port information 24/7',
-    ]}
-  />
-
-  <nav class="journey" aria-label={lang === 'vi' ? 'Các chặng hành trình container' : 'Container journey stages'} data-journey>
-    <div class="wrap journey__inner">
-      <div class="journey__meta">
-        <span>{lang === 'vi' ? 'Hành trình container' : 'Container journey'}</span>
-        <strong data-journey-label>{s.groups.maritime}</strong>
+<Base lang={lang} title={sp.title} altHref={routes.services[vi ? 'en' : 'vi']} description={sp.lead} transparentHeader={true}>
+  <div class="svx" data-services>
+    <!-- opening -->
+    <section class="svx-hero" data-hero data-header-hold data-motion aria-labelledby="page-title">
+      <div class="svx-hero__media" aria-hidden="true">
+        <Img src="/images/docontainer.jpg" alt="" loading="eager" fetchpriority="high" sizes="100vw" />
       </div>
-      <div class="journey__track">
-        <span class="journey__line" aria-hidden="true" data-journey-line><span data-journey-fill></span></span>
-        {
-          groups.map((g, i) => (
-            <a class="journey__stop" href={`#${g}`} data-journey-stop={i}>
-              <span class="journey__num">{String(i + 1).padStart(2, '0')}</span>
-              <span class="journey__name">{s.groups[g]}</span>
-              <span class="journey__count">
-                {counts[g]} {lang === 'vi' ? 'dịch vụ' : 'services'}
-              </span>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </nav>
+      <div class="wrap svx-hero__inner">
+        <div class="svx-hero__copy">
+          <ol class="svx-crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
+            <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+            <li><span aria-current="page">{sp.title}</span></li>
+          </ol>
+          <p class="svx-kicker">{vi ? 'Danh mục dịch vụ cảng' : 'Terminal service manifest'}</p>
+          <h1 id="page-title">
+            {titleWords.map((w, i) => (
+              <Fragment>
+                {i > 0 && ' '}
+                <span class="svx-w"><span style={`--i:${i}`}>{w}</span></span>
+              </Fragment>
+            ))}
+          </h1>
+          <p class="svx-hero__lead">{sp.lead}</p>
+          <dl class="svx-facts">
+            <div>
+              <dt>{unit}</dt>
+              <dd>{pad2(total)}</dd>
+            </div>
+            <div>
+              <dt>{vi ? 'chặng hành trình' : 'journey stages'}</dt>
+              <dd>{pad2(stages.length)}</dd>
+            </div>
+            <div>
+              <dt>{vi ? 'khai thác liên tục' : 'continuous operation'}</dt>
+              <dd>24/7</dd>
+            </div>
+          </dl>
+        </div>
 
-  <div class="zones">
-    {
-      groups.map((g, gi) => (
-        <section class="zone section" id={g} aria-labelledby={`z-${g}`} data-rail={s.groups[g]}>
-          <div class="wrap zone__grid">
-            <header class="zone__head">
-              <p class="zone__step">
-                <span>{String(gi + 1).padStart(2, '0')}</span>
-                {zone[g]}
-              </p>
-              <h2 id={`z-${g}`}>{s.groups[g]}</h2>
-              <p class="zone__lead">{zoneLead[g]}</p>
-              <div class="zone__meter" aria-hidden="true">
-                <span style={`--w:${(counts[g] / total) * 100}%`} />
-              </div>
-              <p class="zone__count">
-                <strong>{counts[g]}</strong>
-                {lang === 'vi' ? ' dịch vụ trong chặng này' : ' services on this stage'}
-              </p>
-            </header>
-            <ul class="zone__list">
-              {services
-                .filter((x) => x.group === g)
-                .map((x, xi) => (
-                  <li>
-                    <a
-                      class="svc"
-                      href={serviceUrl(x, lang)}
-                      data-spotlight
-                    >
-                      <div class="svc__img">
-                        <Img src={x.image} alt="" sizes="(max-width: 760px) 120px, (max-width: 1100px) 30vw, 260px" />
-                      </div>
-                      <div class="svc__body">
-                        <span class="svc__index" aria-hidden="true">
-                          {String(gi + 1).padStart(2, '0')}.{String(xi + 1).padStart(2, '0')}
-                        </span>
-                        <h3>{x.title[lang]}</h3>
-                        <p>{x.body[lang][0]}</p>
-                        <span class="link-arrow">
-                          {s.readMore}
-                          <Icon name="arrow" />
-                        </span>
-                      </div>
-                      <span class="svc__edge" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-            </ul>
+        <!-- the journey schematic: fairway, quay, yard, gate; each stop jumps to its stage -->
+        <figure class="svx-map" aria-labelledby="svx-map-title">
+          <figcaption id="svx-map-title" class="svx-map__title">
+            <span>{vi ? 'Hành trình container' : 'Container journey'}</span>
+            <span>{vi ? 'Lạch Huyện · Hải Phòng' : 'Lach Huyen · Hai Phong'}</span>
+          </figcaption>
+          <svg class="svx-map__svg" viewBox="0 0 600 400" role="group" aria-label={vi ? 'Bốn chặng dịch vụ' : 'Four service stages'}>
+            <!-- scenery: open water, the quay with cranes, yard blocks, the gate -->
+            <g class="svx-map__scene" aria-hidden="true">
+              <path d="M16 176 q 10 -7 20 0 t 20 0 t 20 0" />
+              <path d="M34 196 q 10 -7 20 0 t 20 0 t 20 0" />
+              <path d="M96 236 q 10 -7 20 0 t 20 0" />
+              <path d="M186 232 H 296" class="svx-map__quay" />
+              <path d="M204 232 l 8 -18 l 8 18 M240 232 l 8 -18 l 8 18 M276 232 l 8 -18 l 8 18" />
+              <g class="svx-map__yard">
+                <rect x="322" y="306" width="24" height="13" />
+                <rect x="352" y="306" width="24" height="13" />
+                <rect x="382" y="306" width="24" height="13" />
+                <rect x="322" y="325" width="24" height="13" />
+                <rect x="352" y="325" width="24" height="13" />
+              </g>
+              <path d="M562 326 v 48 M586 326 v 48 M556 338 h 38" />
+            </g>
+            <!-- the route: a vessel arrives from open water, the box leaves through the gate -->
+            <path class="svx-map__route svx-map__route--ghost" d="M0 66 C 30 76, 44 110, 70 110" aria-hidden="true" />
+            <path class="svx-map__route svx-map__route--ghost" d="M530 350 L 600 350" aria-hidden="true" />
+            <path id="svx-route" class="svx-map__route" d={ROUTE} pathLength="1" aria-hidden="true" />
+            <rect class="svx-map__box" x="-9" y="-5" width="18" height="10" rx="1.5" aria-hidden="true">
+              <animateMotion dur="11s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+                <mpath href="#svx-route" />
+              </animateMotion>
+            </rect>
+            {
+              mapStops.map((p, i) => (
+                <a href={`#${p.stage.id}`} class="svx-map__stop" style={`--i:${i}`}>
+                  <circle class="svx-map__halo" cx={p.x} cy={p.y} r="20" />
+                  <circle class="svx-map__dot" cx={p.x} cy={p.y} r="13" />
+                  <text class="svx-map__num" x={p.x} y={p.y + 4.5} text-anchor="middle">
+                    {p.stage.num}
+                  </text>
+                  <text class="svx-map__name" x={p.lx} y={p.ly} text-anchor={p.anchor}>
+                    {s.groups[p.stage.id]}
+                  </text>
+                  <text class="svx-map__count" x={p.lx} y={p.ly + 18} text-anchor={p.anchor}>
+                    {pad2(p.stage.items.length)} {unit}
+                  </text>
+                </a>
+              ))
+            }
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <!-- the manifest -->
+    <section class="svx-board" data-motion aria-label={sp.list}>
+      <div class="wrap svx-board__grid">
+        <aside class="svx-viewer" aria-hidden="true" data-viewer>
+          <div class="svx-viewer__frame">
+            {
+              flat.map(({ x }, i) => (
+                <figure class:list={['svx-viewer__shot', i === 0 && 'is-active']} data-shot={i}>
+                  <Img src={x.image} alt="" sizes="(max-width: 900px) 1px, 45vw" />
+                </figure>
+              ))
+            }
+            <span class="svx-viewer__stage" data-viewer-stage>{zone[stages[0].id]}</span>
           </div>
-        </section>
-      ))
-    }
+          <div class="svx-viewer__caption">
+            <div class="svx-viewer__row">
+              <span class="svx-viewer__code" data-viewer-code>{flat[0].code}</span>
+              <span class="svx-viewer__count"><span data-viewer-n>01</span> / {pad2(total)}</span>
+            </div>
+            <strong class="svx-viewer__title" data-viewer-title>{flat[0].x.title[lang]}</strong>
+            <span class="svx-viewer__bar"><span data-viewer-bar style={`--p:${1 / total}`}></span></span>
+          </div>
+        </aside>
+
+        <div class="svx-index" data-index>
+          {
+            stages.map((st) => (
+              <section class="svx-stage" id={st.id} aria-labelledby={`st-${st.id}`}>
+                <header class="svx-stage__head">
+                  <span class="svx-stage__num" aria-hidden="true" data-stage-num>
+                    {st.num}
+                  </span>
+                  <p class="svx-stage__zone">
+                    {zone[st.id]} · {pad2(st.items.length)} {unit}
+                  </p>
+                  <h2 id={`st-${st.id}`}>{s.groups[st.id]}</h2>
+                  <p class="svx-stage__lead">{zoneLead[st.id]}</p>
+                </header>
+                <ol class="svx-rows">
+                  {st.items.map((x) => {
+                    const i = flat.findIndex((f) => f.x === x);
+                    const f = flat[i];
+                    return (
+                      <li>
+                        <a
+                          class="svx-row"
+                          href={serviceUrl(x, lang)}
+                          data-row={i}
+                          data-code={f.code}
+                          data-stage={zone[st.id]}
+                        >
+                          <span class="svx-row__idx" aria-hidden="true">
+                            {f.code}
+                          </span>
+                          <span class="svx-row__thumb" aria-hidden="true">
+                            <Img src={x.image} alt="" sizes="104px" />
+                          </span>
+                          <span class="svx-row__text">
+                            <span class="svx-row__name">{x.title[lang]}</span>
+                            <span class="svx-row__desc">{x.body[lang][0]}</span>
+                          </span>
+                          <span class="svx-row__go" aria-hidden="true">
+                            <Icon name="arrow" />
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <ServiceCta lang={lang} />
   </div>
 </Base>
 
+<script>
+  import { initServicesMotion } from '../scripts/services-motion';
+
+  initServicesMotion();
+</script>
+
 <style>
-  /* the sticky journey dock replaces the old chip bar: it reads as a track, not a filter */
-  .journey {
-    position: sticky;
-    top: var(--header-h);
-    z-index: 40;
+  .svx {
+    --ink-dim: rgba(255, 255, 255, 0.62);
+    --rule-dark: rgba(255, 255, 255, 0.14);
     background: var(--paper);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 18px 30px -30px rgba(4, 23, 58, 0.5);
-  }
-  .journey__inner {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    padding-block: 0.85rem;
-  }
-  .journey__meta {
-    flex: none;
-    display: grid;
-    gap: 0.15rem;
-    width: 192px;
-    padding-right: 1.5rem;
-    border-right: 1px solid var(--line);
-  }
-  .journey__meta span {
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--steel);
-  }
-  .journey__meta strong {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-family: var(--font-body);
-    font-size: 1.02rem;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0;
-    color: var(--night);
-  }
-  .journey__track {
-    position: relative;
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.35rem;
-    min-width: 0;
-  }
-  .journey__line {
-    position: absolute;
-    left: 1.1rem;
-    right: 1.1rem;
-    top: 15px;
-    height: 1px;
-    background: var(--line);
-    overflow: hidden;
-  }
-  .journey__line span {
-    display: block;
-    height: 100%;
-    width: 100%;
-    background: var(--sand-deep);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.55s var(--ease-out);
-  }
-  .journey__stop {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    gap: 0.1rem;
-    padding: 0.15rem 0.5rem 0.15rem 2rem;
-    text-decoration: none;
-    color: var(--steel);
-    border-radius: var(--radius);
-    min-width: 0;
-  }
-  .journey__num {
-    position: absolute;
-    left: 0.35rem;
-    top: 0.1rem;
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--steel);
-    transition:
-      color 0.3s var(--ease),
-      background-color 0.3s var(--ease),
-      border-color 0.3s var(--ease);
-  }
-  .journey__name {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 0.86rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--ink);
-  }
-  .journey__count {
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    color: var(--steel);
-  }
-  .journey__stop:hover .journey__name,
-  .journey__stop[aria-current='true'] .journey__name {
-    color: var(--blue-strong);
-  }
-  .journey__stop[aria-current='true'] .journey__num {
-    background: var(--night);
-    border-color: var(--night);
-    color: var(--sand);
-  }
-  @media (max-width: 1080px) {
-    .journey__meta {
-      display: none;
-    }
-    .journey__inner {
-      padding-block: 0.7rem;
-    }
-  }
-  @media (max-width: 700px) {
-    .journey__track {
-      display: flex;
-      overflow-x: auto;
-      scrollbar-width: none;
-      gap: 0.4rem;
-      padding-bottom: 0.1rem;
-      padding-right: 1.5rem;
-      scroll-snap-type: x proximity;
-      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent 100%);
-      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2rem), transparent 100%);
-    }
-    .journey__stop {
-      scroll-snap-align: start;
-    }
-    .journey__track::-webkit-scrollbar {
-      display: none;
-    }
-    .journey__stop {
-      flex: 0 0 auto;
-      min-width: 146px;
-    }
-    .journey__line {
-      display: none;
-    }
   }
 
-  .zones {
+  /* ---------------------------------------------------------------- opening */
+  .svx-hero {
     position: relative;
-  }
-  .zone {
-    scroll-margin-top: calc(var(--header-h) + 74px);
-  }
-  .zone:nth-child(even) {
-    background: var(--fog);
-  }
-  .zone__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 2fr);
-    gap: 2rem 4rem;
-  }
-  .zone__head {
-    position: sticky;
-    top: calc(var(--header-h) + 92px);
-    align-self: start;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-  }
-  .zone__step {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1.1rem;
-    color: var(--steel);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    /* fills the whole first screen, so no strip of the page shows under it */
+    min-height: max(660px, 100svh);
+    padding: calc(var(--header-h) + clamp(2.5rem, 6vh, 4.5rem)) 0 clamp(3rem, 7vh, 5rem);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--night);
+    color: #fff;
   }
-  .zone__step::before {
+  /* survey grid: hairlines every sixth of the width, fading out to the right */
+  .svx-hero::before {
     content: '';
-    width: 2rem;
-    height: 2px;
-    background: var(--sand-deep);
-  }
-  .zone__step span {
-    color: var(--blue);
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .zone__head h2 {
-    max-width: 11ch;
-    font-size: var(--step-5);
-  }
-  .zone__lead {
-    margin: 1rem 0 0;
-    max-width: 34ch;
-    color: var(--steel);
-    font-size: 0.92rem;
-    line-height: 1.6;
-  }
-  .zone__meter {
-    position: relative;
-    height: 2px;
-    margin-top: 1.5rem;
-    background: var(--line);
-  }
-  .zone__meter span {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--w);
-    background: var(--sand-deep);
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px calc(100% / 6));
+    mask-image: linear-gradient(90deg, #000 20%, transparent 90%);
+    pointer-events: none;
   }
-  .zone__count {
-    margin: 0.55rem 0 0;
-    font-size: 0.72rem;
-    letter-spacing: 0.03em;
-    color: var(--steel);
+  .svx-hero__media {
+    position: absolute;
+    inset: -6% 0;
+    z-index: -2;
   }
-  .zone__count strong {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: var(--night);
-  }
-  .zone__list {
-    display: grid;
-    gap: 1.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .svc {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(180px, 0.85fr) minmax(0, 2fr);
-    overflow: hidden;
-    min-height: 218px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    text-decoration: none;
-    color: inherit;
-    transition:
-      border-color 0.25s var(--ease),
-      box-shadow 0.25s var(--ease);
-  }
-  .svc:hover {
-    border-color: rgba(64, 106, 179, 0.55);
-    box-shadow: 0 24px 42px -30px rgba(4, 23, 58, 0.55);
-  }
-  .svc__img {
-    min-height: 100%;
-    overflow: hidden;
-    background: var(--night-2);
-  }
-  .svc__img img {
+  .svx-hero__media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.7s var(--ease);
+    opacity: 0.55;
+    animation: svx-settle 2.2s var(--ease-out) both;
   }
-  .svc:hover .svc__img img {
-    transform: scale(1.04);
-  }
-  .svc__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 1.35rem 1.6rem 1.25rem;
-  }
-  .svc__index {
-    margin-bottom: 0.65rem;
-    color: var(--blue);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-  }
-  .svc h3 {
-    margin: 0 0 0.65rem;
-    font-size: var(--step-3);
-  }
-  .svc p {
-    margin-bottom: 1rem;
-    color: var(--steel);
-    font-size: 0.94rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .svc .link-arrow {
-    margin-top: auto;
-    font-size: 0.88rem;
-  }
-  /* the card's sand edge slides along the bottom on hover: a gantry passing over the box */
-  .svc__edge {
+  .svx-hero__media::after {
+    content: '';
     position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 2px;
-    width: 100%;
-    background: linear-gradient(90deg, var(--sand), var(--sand-deep));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.5s var(--ease-out);
+    inset: 0;
+    background:
+      radial-gradient(60% 70% at 78% 55%, rgba(64, 106, 179, 0.28), transparent 70%),
+      linear-gradient(90deg, rgba(4, 23, 58, 0.97) 0%, rgba(4, 23, 58, 0.86) 48%, rgba(4, 23, 58, 0.7) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.6) 0%, transparent 35%, rgba(4, 23, 58, 0.95) 100%);
   }
-  .svc:hover .svc__edge {
-    transform: scaleX(1);
+  @keyframes svx-settle {
+    from {
+      scale: 1.12;
+      opacity: 0;
+    }
+  }
+  @keyframes svx-fade {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+  }
+  .svx-hero__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .svx-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0 0 clamp(1.75rem, 4vh, 2.75rem);
+    padding: 0;
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    animation: svx-fade 0.8s var(--ease-out) 0.1s both;
+  }
+  .svx-crumbs li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    color: rgba(231, 207, 127, 0.6);
+  }
+  .svx-crumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .svx-crumbs a:hover {
+    color: var(--sand);
+  }
+  .svx-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sand);
+    animation: svx-fade 0.8s var(--ease-out) 0.18s both;
+  }
+  .svx-kicker::before {
+    content: '';
+    width: 2.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .svx-hero h1 {
+    margin: 0;
+    font-size: clamp(4.25rem, 1.5rem + 8vw, 9.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.015em;
+    color: #fff;
+  }
+  /* each word rises out of its own mask; the padding keeps Vietnamese marks unclipped */
+  .svx-w {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.14em 0.04em 0.06em;
+    margin: -0.14em -0.04em -0.06em;
+    vertical-align: bottom;
+  }
+  .svx-w > span {
+    display: inline-block;
+    animation: svx-rise 1.15s var(--ease-out) both;
+    animation-delay: calc(0.25s + var(--i) * 0.09s);
+  }
+  @keyframes svx-rise {
+    from {
+      translate: 0 105%;
+    }
+  }
+  .svx-hero__lead {
+    max-width: 44ch;
+    margin: clamp(1.25rem, 3vh, 1.75rem) 0 0;
+    font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.78);
+    animation: svx-fade 1s var(--ease-out) 0.55s both;
+  }
+  .svx-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 0;
+    margin: clamp(2rem, 5vh, 3rem) 0 0;
+    animation: svx-fade 1s var(--ease-out) 0.7s both;
+  }
+  .svx-facts div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.35rem;
+    padding: 0 clamp(1.25rem, 2.5vw, 2.25rem);
+    border-left: 1px solid var(--rule-dark);
+  }
+  .svx-facts div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .svx-facts dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .svx-facts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1.6rem + 1.6vw, 3rem);
+    font-weight: 800;
+    line-height: 0.9;
+    color: var(--sand);
   }
 
+  /* ---- the journey schematic */
+  .svx-map {
+    position: relative;
+    margin: 0;
+    padding: 1.25rem 1.25rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.09) 1px, transparent 1.5px) 0 0 / 22px 22px,
+      linear-gradient(160deg, rgba(20, 53, 103, 0.55), rgba(4, 23, 58, 0.7));
+    backdrop-filter: blur(6px);
+    box-shadow:
+      0 40px 80px -40px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: svx-fade 1.1s var(--ease-out) 0.45s both;
+  }
+  .svx-map__title {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .svx-map__title span:first-child {
+    color: var(--sand);
+  }
+  .svx-map__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-body);
+  }
+  .svx-map__scene {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.22);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+  .svx-map__quay {
+    stroke: rgba(255, 255, 255, 0.4);
+    stroke-width: 5;
+  }
+  .svx-map__yard rect {
+    fill: rgba(255, 255, 255, 0.06);
+  }
+  .svx-map__route {
+    fill: none;
+    stroke: var(--sand);
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(231, 207, 127, 0.55));
+    stroke-dasharray: 1;
+    animation: svx-draw 2.2s var(--ease-out) 0.7s both;
+  }
+  .svx-map__route--ghost {
+    stroke: rgba(231, 207, 127, 0.45);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 6;
+    filter: none;
+    animation: none;
+  }
+  @keyframes svx-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .svx-map__box {
+    fill: var(--sand);
+    stroke: var(--night);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 6px rgba(231, 207, 127, 0.9));
+  }
+  .svx-map__stop {
+    cursor: pointer;
+    outline: none;
+    animation: svx-pop 0.7s var(--ease-out) both;
+    animation-delay: calc(1s + var(--i) * 0.25s);
+  }
+  @keyframes svx-pop {
+    from {
+      opacity: 0;
+    }
+  }
+  .svx-map__halo {
+    fill: rgba(231, 207, 127, 0.12);
+    stroke: rgba(231, 207, 127, 0.35);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      scale 0.4s var(--ease-out),
+      fill 0.3s var(--ease);
+  }
+  .svx-map__dot {
+    fill: var(--night);
+    stroke: var(--sand);
+    stroke-width: 1.5;
+    transition: fill 0.3s var(--ease);
+  }
+  .svx-map__num {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 800;
+    fill: var(--sand);
+    transition: fill 0.3s var(--ease);
+  }
+  .svx-map__name {
+    font-size: 14px;
+    font-weight: 600;
+    fill: #fff;
+    transition: fill 0.3s var(--ease);
+  }
+  .svx-map__count {
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    fill: rgba(255, 255, 255, 0.55);
+  }
+  .svx-map__stop:is(:hover, :focus-visible) .svx-map__halo {
+    scale: 1.35;
+    fill: rgba(231, 207, 127, 0.22);
+  }
+  .svx-map__stop:is(:hover, :focus-visible) .svx-map__dot {
+    fill: var(--sand);
+  }
+  .svx-map__stop:is(:hover, :focus-visible) .svx-map__num {
+    fill: var(--night);
+  }
+  .svx-map__stop:is(:hover, :focus-visible) .svx-map__name {
+    fill: var(--sand);
+  }
+
+  /* ---------------------------------------------------------------- manifest (light sheet) */
+  .svx-board {
+    position: relative;
+    padding: clamp(4.5rem, 9vw, 8rem) 0 clamp(5rem, 10vw, 9rem);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .svx-board__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2.5rem, 5.5vw, 6.5rem);
+    align-items: start;
+  }
+
+  /* the viewer: a framed photo that swaps with a wipe, plus a live caption */
+  .svx-viewer {
+    position: sticky;
+    top: calc(var(--header-h) + 1.75rem);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    height: min(calc(100svh - var(--header-h) - 3.5rem), 720px);
+  }
+  .svx-viewer__frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--night-2);
+    box-shadow: 0 40px 70px -45px rgba(4, 23, 58, 0.55);
+  }
+  /* surveyor's corner marks */
+  .svx-viewer__frame::after {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    z-index: 3;
+    pointer-events: none;
+    --c: var(--sand);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 22px 1.5px,
+      linear-gradient(var(--c), var(--c)) top left / 1.5px 22px,
+      linear-gradient(var(--c), var(--c)) top right / 22px 1.5px,
+      linear-gradient(var(--c), var(--c)) top right / 1.5px 22px,
+      linear-gradient(var(--c), var(--c)) bottom left / 22px 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom left / 1.5px 22px,
+      linear-gradient(var(--c), var(--c)) bottom right / 22px 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom right / 1.5px 22px;
+    background-repeat: no-repeat;
+  }
+  .svx-viewer__shot {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    z-index: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+  .svx-viewer__shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scale: 1.12;
+  }
+  /* the one under it stays fully shown while the new one wipes in on top */
+  .svx-viewer__shot.is-prev {
+    z-index: 1;
+    clip-path: inset(0);
+  }
+  .svx-viewer__shot.is-prev img {
+    scale: 1;
+  }
+  .svx-viewer__shot.is-active {
+    z-index: 2;
+    clip-path: inset(0);
+    transition: clip-path 0.85s var(--ease-page);
+  }
+  .svx-viewer__shot.is-active img {
+    scale: 1;
+    transition: scale 1.4s var(--ease-out);
+  }
+  .svx-viewer__frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(4, 23, 58, 0.4), transparent 28%, transparent 72%, rgba(4, 23, 58, 0.45));
+  }
+  .svx-viewer__stage {
+    position: absolute;
+    left: 2rem;
+    top: 1.9rem;
+    z-index: 3;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid rgba(231, 207, 127, 0.55);
+    border-radius: 999px;
+    background: rgba(4, 23, 58, 0.55);
+    backdrop-filter: blur(6px);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+  .svx-viewer__caption {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .svx-viewer__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .svx-viewer__code {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--sand-deep);
+  }
+  .svx-viewer__count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--steel);
+  }
+  .svx-viewer__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.1rem + 0.9vw, 2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--night);
+  }
+  .svx-viewer__bar {
+    position: relative;
+    height: 2px;
+    margin-top: 0.4rem;
+    background: var(--line);
+  }
+  .svx-viewer__bar span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--sand-deep), var(--sand));
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+    transition: transform 0.7s var(--ease-out);
+  }
+  /* caption text swaps with a quick lift */
+  .svx-viewer__caption.is-swapping :is(.svx-viewer__code, .svx-viewer__title) {
+    animation: svx-swap 0.55s var(--ease-out);
+  }
+  @keyframes svx-swap {
+    from {
+      opacity: 0;
+      translate: 0 0.5em;
+    }
+  }
+
+  /* the index */
+  .svx-stage {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .svx-stage + .svx-stage {
+    margin-top: clamp(4rem, 8vw, 6.5rem);
+  }
+  .svx-stage__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(1.25rem, 2.5vw, 2rem);
+    align-items: center;
+    margin-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+  .svx-stage__num {
+    grid-row: 1 / span 3;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 3rem + 4vw, 7.5rem);
+    font-weight: 800;
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--sand-deep);
+  }
+  .svx-stage__zone {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sand-deep);
+  }
+  .svx-stage h2 {
+    margin: 0.25rem 0 0.4rem;
+    font-size: var(--step-5);
+    color: var(--night);
+  }
+  .svx-stage__lead {
+    max-width: 48ch;
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--steel);
+  }
+  .svx-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .svx-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    column-gap: 1.25rem;
+    align-items: center;
+    padding: 1.4rem 0.25rem 1.5rem 0;
+    border-top: 1px solid var(--line);
+    color: var(--night);
+    text-decoration: none;
+    outline: none;
+    transition: opacity 0.4s var(--ease);
+  }
+  /* a gold rule runs over the top edge of the row being read */
+  .svx-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--sand-deep), var(--sand));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .svx-row__idx {
+    align-self: start;
+    padding-top: 0.7rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: rgba(4, 23, 58, 0.4);
+    transition: color 0.35s var(--ease);
+  }
+  .svx-row__thumb {
+    display: none;
+  }
+  .svx-row__text {
+    display: grid;
+    gap: 0.4rem;
+    transition: translate 0.5s var(--ease-out);
+  }
+  .svx-row__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 1.1rem + 1.3vw, 2.35rem);
+    font-weight: 800;
+    line-height: 1.04;
+    transition: color 0.35s var(--ease);
+  }
+  .svx-row__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-width: 60ch;
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: var(--steel);
+  }
+  .svx-row__go {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--night);
+    rotate: -45deg;
+    transition:
+      rotate 0.45s var(--ease-out),
+      background-color 0.35s var(--ease),
+      border-color 0.35s var(--ease),
+      color 0.35s var(--ease);
+  }
+  .svx-row__go :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .svx-row:is(.is-active, :hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+  .svx-row:is(.is-active, :hover, :focus-visible) .svx-row__idx {
+    color: var(--sand-deep);
+  }
+  .svx-row:is(.is-active, :hover, :focus-visible) .svx-row__name {
+    color: var(--blue-strong);
+  }
+  .svx-row:is(.is-active, :hover, :focus-visible) .svx-row__text {
+    translate: 0.5rem 0;
+  }
+  .svx-row:is(.is-active, :hover, :focus-visible) .svx-row__go {
+    border-color: var(--night);
+  }
+  .svx-row:is(:hover, :focus-visible) .svx-row__go {
+    rotate: 0deg;
+    background: var(--night);
+    color: var(--sand);
+  }
+  .svx-row:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 4px;
+  }
+  /* one row picked: the rest of the manifest steps back */
+  @media (hover: hover) and (pointer: fine) {
+    .svx-index:has(.svx-row:hover) .svx-row:not(:hover) {
+      opacity: 0.4;
+    }
+  }
+
+  /* ---------------------------------------------------------------- smaller screens */
   @media (max-width: 1100px) {
-    .zone__grid {
-      gap: 2rem;
+    .svx-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .svx-map {
+      max-width: 640px;
+    }
+    .svx-board__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    .svx-row__go {
+      display: none;
+    }
+    .svx-row {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
     }
   }
   @media (max-width: 900px) {
-    .zone__grid {
-      grid-template-columns: 1fr;
+    .svx-hero {
+      min-height: auto;
     }
-    .zone__head {
-      position: static;
+    .svx-board__grid {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .zone__head h2 {
-      max-width: none;
+    .svx-viewer {
+      display: none;
     }
-    .zone__lead {
-      max-width: 58ch;
+    .svx-row {
+      grid-template-columns: 104px minmax(0, 1fr);
+      column-gap: 1rem;
+      padding: 1rem 0;
     }
-  }
-  @media (max-width: 600px) {
-    .zone {
-      scroll-margin-top: calc(var(--header-h) + 62px);
+    .svx-row__idx {
+      display: none;
     }
-    .svc {
-      grid-template-columns: 112px minmax(0, 1fr);
-      min-height: 156px;
+    .svx-row__thumb {
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
       border-radius: var(--radius);
     }
-    .svc__body {
-      padding: 0.9rem 0.9rem 0.9rem 1rem;
+    .svx-row__thumb :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
-    .svc__index {
-      display: none;
+    .svx-row__name {
+      font-size: 1.4rem;
     }
-    .svc h3 {
-      margin-bottom: 0.4rem;
-      font-family: var(--font-body);
-      font-size: 1rem;
-      line-height: 1.35;
+    .svx-row__desc {
+      font-size: 0.86rem;
     }
-    .svc p {
-      margin: 0;
-      font-size: 0.83rem;
-      line-height: 1.5;
-      -webkit-line-clamp: 2;
-    }
-    .svc .link-arrow {
-      display: none;
+    .svx-row:is(.is-active, :hover, :focus-visible) .svx-row__text {
+      translate: none;
     }
   }
-  @media (max-width: 380px) {
-    .svc {
-      grid-template-columns: 92px minmax(0, 1fr);
+  @media (max-width: 520px) {
+    .svx-facts div {
+      padding: 0 1rem;
+    }
+    .svx-map {
+      padding: 1rem 0.75rem 0.5rem;
+    }
+    .svx-map__title span:last-child {
+      display: none;
+    }
+    .svx-stage__head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .svx-stage__num {
+      grid-row: auto;
+      font-size: 4rem;
+      margin-bottom: 0.5rem;
+    }
+    .svx-row {
+      grid-template-columns: 84px minmax(0, 1fr);
+    }
+    .svx-row__name {
+      font-size: 1.2rem;
     }
   }
+
   @media (prefers-reduced-motion: reduce) {
-    .svc,
-    .svc__img img,
-    .journey__line span,
-    .svc__edge {
-      transition: none;
+    .svx-hero__media img,
+    .svx-w > span,
+    .svx-crumbs,
+    .svx-kicker,
+    .svx-hero__lead,
+    .svx-facts,
+    .svx-map,
+    .svx-map__route,
+    .svx-map__stop,
+    .svx-viewer__caption.is-swapping :is(.svx-viewer__code, .svx-viewer__title) {
+      animation: none;
     }
-    .svc:hover .svc__img img {
-      transform: none;
+    .svx-map__box {
+      display: none;
+    }
+    .svx-viewer__shot.is-active,
+    .svx-viewer__shot.is-active img,
+    .svx-viewer__bar span,
+    .svx-row,
+    .svx-row::after,
+    .svx-row__text,
+    .svx-row__go,
+    .svx-map__halo {
+      transition: none;
     }
   }
 </style>
-
-<script>
-  const nav = document.querySelector<HTMLElement>('[data-journey]');
-  const stops = [...(nav?.querySelectorAll<HTMLAnchorElement>('[data-journey-stop]') ?? [])];
-  const sections = stops.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean) as HTMLElement[];
-  const label = document.querySelector<HTMLElement>('[data-journey-label]');
-  const fill = document.querySelector<HTMLElement>('[data-journey-fill]');
-  const line = document.querySelector<HTMLElement>('[data-journey-line]');
-  let current = -1;
-
-  /* dot centres on the rail, so the line and its fill stop exactly on a stop */
-  const dotX = (i: number) => {
-    const stop = stops[i];
-    const num = stop?.querySelector<HTMLElement>('.journey__num');
-    return (stop?.offsetLeft ?? 0) + (num?.offsetLeft ?? 5) + (num?.offsetWidth ?? 22) / 2;
-  };
-  const layoutRail = () => {
-    if (!line || stops.length < 2) return;
-    const from = dotX(0);
-    const to = dotX(stops.length - 1);
-    line.style.left = `${from}px`;
-    line.style.right = 'auto';
-    line.style.width = `${to - from}px`;
-  };
-  const paintRail = (i: number) => {
-    if (!fill || stops.length < 2 || i < 0) return;
-    const from = dotX(0);
-    const to = dotX(stops.length - 1);
-    fill.style.transform = `scaleX(${to > from ? (dotX(i) - from) / (to - from) : 0})`;
-  };
-
-  const spy = () => {
-    if (!nav) return;
-    const lineBottom = nav.getBoundingClientRect().bottom + innerHeight * 0.18;
-    let id = sections[0]?.id ?? '';
-    sections.forEach((s) => {
-      if (s.getBoundingClientRect().top <= lineBottom) id = s.id;
-    });
-    const i = stops.findIndex((a) => a.hash === `#${id}`);
-    if (i === current) return;
-    current = i;
-    stops.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    paintRail(i);
-    if (i >= 0 && label) label.textContent = stops[i]?.querySelector('.journey__name')?.textContent ?? '';
-  };
-  let raf = 0;
-  addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), spy()))), { passive: true });
-  addEventListener('resize', () => {
-    layoutRail();
-    current = -1;
-    spy();
-  });
-  layoutRail();
-  spy();
-
-</script>

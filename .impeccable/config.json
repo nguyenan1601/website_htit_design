@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "htitwebsite/src/views/About.astro"
+        ],
+        "createdAt": "2026-12-04T15:41:34.755Z",
+        "reason": "Claude: .commit::after is a full-width quay-edge hazard hatching strip on a full-bleed section, not a side bar on a rounded box"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "htitwebsite/src/views/Services.astro"
+        ],
+        "createdAt": "2026-12-04T16:01:50.839Z",
+        "reason": "Claude: .svx-cta::before is a full-width quay-edge hazard hatching strip on a full-bleed section, same pattern as About commit band, not a side bar on a rounded box"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "htitwebsite/src/components/ServiceCta.astro"
+        ],
+        "createdAt": "2026-12-04T16:32:39.085Z",
+        "reason": "Claude: .svx-cta::before is the full-width quay-edge hazard hatching strip moved here from Services.astro, not a side bar on a rounded box"
+      }
+    ]
+  }
+}

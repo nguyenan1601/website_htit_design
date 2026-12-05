@@ -1,10 +1,18 @@
 ---
+/**
+ * User guides, set as the terminal's operations handbook. A photograph of the gate opens it with the
+ * shelf's size beside the title, a night strip carries the newest guide, and the body reads like a
+ * manual: a sticky contents column on the left (with live counts) and three chapters on the right,
+ * each guide numbered like a manual clause (1.01, 1.02…). Search and the PDF / video switch filter
+ * every chapter at once; chapters with nothing left fold away. Videos open in the shared viewer.
+ */
+import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
+import Img from '../components/Img.astro';
 import Icon from '../components/Icon.astro';
 import Viewer from '../components/Viewer.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { guides, youtubeId } from '../lib/data';
+import { guides, youtubeId, type Guide } from '../lib/data';
 
 interface Props {
   lang: Lang;
@@ -13,179 +21,1067 @@ const { lang } = Astro.props;
 const s = t(lang);
 const vi = lang === 'vi';
 const title = vi ? 'Tài liệu hướng dẫn' : 'User guides';
-const counts = { pdf: guides.filter((g) => g.kind === 'pdf').length, video: guides.filter((g) => g.kind === 'video').length };
-const label = {
-  search: vi ? 'Tìm tài liệu, biểu mẫu hoặc video…' : 'Search a guide, form or video…',
-  results: vi ? 'tài liệu' : 'guides',
-  all: vi ? 'Tất cả' : 'All',
-  pdf: vi ? 'Tài liệu PDF' : 'PDF guides',
-  emptyT: vi ? 'Không tìm thấy tài liệu' : 'No guide matches',
-  emptyB: vi ? 'Thử một từ khoá khác hoặc chọn lại định dạng.' : 'Try a different keyword or reset the format filter.',
+const HERO = '/images/dich-vu-cong.jpg';
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+type ChapterId = 'eport' | 'driver' | 'gate';
+/** which chapter of the handbook a guide belongs to, read from its title */
+const chapterOf = (g: Guide): ChapterId => {
+  const tl = g.title.toLowerCase();
+  if (/tài xế|điều vận|điều xe/.test(tl)) return 'driver';
+  if (/hsse|cổng tự động/.test(tl)) return 'gate';
+  return 'eport';
 };
+const CHAPTERS: { id: ChapterId; name: string; note: string }[] = vi
+  ? [
+      { id: 'eport', name: 'Đăng ký lệnh trên ePort', note: 'Nâng, hạ container, đóng rút, dịch vụ đặc biệt và tách Bill.' },
+      { id: 'driver', name: 'App tài xế & điều vận', note: 'Cài đặt ứng dụng, nhận lệnh và phân xe cho đội vận tải.' },
+      { id: 'gate', name: 'Cổng tự động & an toàn', note: 'Quy trình qua cổng tự động và chương trình đào tạo HSSE.' },
+    ]
+  : [
+      { id: 'eport', name: 'Orders on ePort', note: 'Lift-on, lift-off, stuffing and stripping, special services and bill splitting.' },
+      { id: 'driver', name: 'Driver app & dispatch', note: 'Installing the app, receiving orders and assigning trucks.' },
+      { id: 'gate', name: 'Smart gate & safety', note: 'Passing the automated gate, and the HSSE training programme.' },
+    ];
+const chapters = CHAPTERS.map((c, i) => ({ ...c, no: i + 1, items: guides.filter((g) => chapterOf(g) === c.id) })).filter(
+  (c) => c.items.length > 0,
+);
+const counts = { pdf: guides.filter((g) => g.kind === 'pdf').length, video: guides.filter((g) => g.kind === 'video').length };
+const newest = guides[0];
+const newestYt = newest?.kind === 'video' ? youtubeId(newest.url) : null;
+
+const L = vi
+  ? {
+      kicker: 'Sổ tay khai thác số',
+      sub: 'Từng bước trên ePort, App tài xế và cổng tự động',
+      lead: 'Hướng dẫn đăng ký lệnh nâng/hạ, đóng rút, sử dụng App tài xế và chương trình đào tạo HSSE của Cảng HTIT.',
+      docs: 'tài liệu',
+      latest: 'Mới cập nhật',
+      contents: 'Mục lục',
+      chapter: 'Chương',
+      all: 'Tất cả',
+      format: 'Định dạng',
+      search: 'Tìm tài liệu, biểu mẫu hoặc video…',
+      searchLabel: 'Tìm tài liệu',
+      results: 'tài liệu',
+      empty: 'Không tìm thấy tài liệu',
+      emptyHint: 'Thử một từ khoá khác hoặc chọn lại định dạng.',
+      reset: 'Xoá bộ lọc',
+      help: 'Cần hỗ trợ trực tiếp?',
+      helpNote: 'Gọi hotline khai thác 0822 569 158, 24/7.',
+    }
+  : {
+      kicker: 'Digital operations handbook',
+      sub: 'Step by step on ePort, the driver app and the smart gate',
+      lead: 'How to register lift-on/lift-off and stuffing orders, use the driver app, and follow HSSE training at HTIT.',
+      docs: 'guides',
+      latest: 'Just updated',
+      contents: 'Contents',
+      chapter: 'Chapter',
+      all: 'All',
+      format: 'Format',
+      search: 'Search a guide, form or video…',
+      searchLabel: 'Search guides',
+      results: 'guides',
+      empty: 'No guide matches',
+      emptyHint: 'Try a different keyword or reset the format.',
+      reset: 'Clear filters',
+      help: 'Need a hand right now?',
+      helpNote: 'Call the operations hotline 0822 569 158, 24/7.',
+    };
+const kindLabel = (g: Guide) => (g.kind === 'video' ? 'Video' : 'PDF');
 ---
 
-<Base lang={lang} title={title} altHref={routes.guides[vi ? 'en' : 'vi']}>
-  <PageHero
-    lang={lang}
-    title={title}
-    lead={vi
-      ? 'Hướng dẫn sử dụng ePort, đăng ký lệnh nâng/hạ, đóng rút, App tài xế và chương trình đào tạo HSSE.'
-      : 'How to use ePort, register lift-on/lift-off and stuffing orders, the driver app, and HSSE training.'}
-    image="/images/dich-vu-cong.jpg"
-    crumbs={[{ label: title }]}
-    meta={[`${guides.length} ${vi ? 'tài liệu' : 'guides'}`, `${counts.video} video`, `${counts.pdf} PDF`]}
-  />
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <div>
-          <p class="section-kicker">ePort · HSSE · Smart Gate</p>
-          <h2>{vi ? 'Sổ tay khai thác số' : 'Digital operations handbook'}</h2>
+<Base lang={lang} title={title} description={L.lead} altHref={routes.guides[vi ? 'en' : 'vi']} transparentHeader={true}>
+  <!-- opening: the gate, the title, and the size of the shelf -->
+  <section class="gd-hero" data-hero data-header-hold data-motion aria-labelledby="gd-title">
+    <div class="gd-hero__media" aria-hidden="true">
+      <Img src={HERO} alt="" loading="eager" fetchpriority="high" sizes="100vw" data-nr-parallax />
+    </div>
+    <div class="wrap gd-hero__inner">
+      <div class="gd-hero__copy">
+        <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
+          <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+          <li><span aria-current="page">{title}</span></li>
+        </ol>
+        <p class="gd-kicker">{L.kicker}</p>
+        <h1 id="gd-title"><span class="gd-mask"><span>{title}</span></span></h1>
+        <p class="gd-sub">{L.sub}</p>
+        <p class="gd-lead">{L.lead}</p>
+      </div>
+      <dl class="gd-shelf">
+        <div class="gd-shelf__total">
+          <dt>{L.docs}</dt>
+          <dd>{pad2(guides.length)}</dd>
         </div>
-        <p>{vi ? 'Chọn định dạng phù hợp để xem hướng dẫn chi tiết. Tài liệu mới sẽ được bổ sung tại đây.' : 'Choose a format to view the full guide. New documents will be added here.'}</p>
-      </div>
+        <div>
+          <dt>PDF</dt>
+          <dd>{pad2(counts.pdf)}</dd>
+        </div>
+        <div>
+          <dt>Video</dt>
+          <dd>{pad2(counts.video)}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
 
-      <div class="console guide-console">
-        <label class="console__field" for="guide-search">
-          <span class="sr-only">{vi ? 'Tìm tài liệu' : 'Search guides'}</span>
-          <Icon name="search" />
-          <input id="guide-search" type="search" autocomplete="off" placeholder={label.search} data-search />
-          <kbd aria-hidden="true">/</kbd>
-        </label>
-        <span class="console__result" data-result role="status" aria-live="polite">
-          <strong>{guides.length}</strong>
-          {label.results}
+  {
+    newest && (
+      <a
+        class="gd-latest"
+        href={newest.url}
+        data-video={newestYt ?? undefined}
+        data-title={newestYt ? newest.title : undefined}
+        target={newestYt ? undefined : '_blank'}
+        rel={newestYt ? undefined : 'noopener'}
+      >
+        <span class="wrap gd-latest__row">
+          <span class="gd-latest__flag">{L.latest}</span>
+          <span class="gd-latest__text">
+            <small>
+              {kindLabel(newest)} · {newest.date}
+            </small>
+            <strong>{newest.title}</strong>
+          </span>
+          <span class="gd-latest__go" aria-hidden="true">
+            <Icon name={newestYt ? 'play' : 'arrow-up-right'} />
+          </span>
         </span>
-      </div>
+      </a>
+    )
+  }
 
-      <div class="chip-row guide-chips" role="group" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'} data-filter>
-        <button class="chip" type="button" aria-pressed="true" data-kind="">{label.all} ({guides.length})</button>
-        <button class="chip" type="button" aria-pressed="false" data-kind="pdf">{label.pdf} ({counts.pdf})</button>
-        <button class="chip" type="button" aria-pressed="false" data-kind="video">Video ({counts.video})</button>
-      </div>
-
-      <div class="doc-panel" data-spotlight>
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th scope="col">{vi ? 'Tài liệu' : 'Document'}</th>
-              <th scope="col">{vi ? 'Loại' : 'Type'}</th>
-              <th scope="col">{vi ? 'Ngày' : 'Date'}</th>
-              <th scope="col"><span class="sr-only">{vi ? 'Thao tác' : 'Action'}</span></th>
-            </tr>
-          </thead>
-          <tbody data-list>
+  <!-- the handbook: contents on the left, chapters on the right -->
+  <section class="gd-book" data-motion aria-label={title}>
+    <div class="wrap gd-book__grid">
+      <aside class="gd-toc">
+        <nav class="gd-toc__inner" aria-label={L.contents}>
+          <p class="gd-toc__label">{L.contents}</p>
+          <ol>
             {
-              guides.map((g) => {
-                const yt = g.kind === 'video' ? youtubeId(g.url) : null;
-                return (
-                  <tr data-kind={g.kind} data-search={`${g.title} ${g.kind === 'video' ? 'video' : 'pdf'}`}>
-                    <td class="doc-title">
-                      <span class="doc-ico">
-                        <Icon name={g.kind === 'video' ? 'play' : 'pdf'} />
-                      </span>
-                      {g.title}
-                    </td>
-                    <td data-label={vi ? 'Loại' : 'Type'}>{g.kind === 'video' ? 'Video' : 'PDF'}</td>
-                    <td class="num" data-label={vi ? 'Ngày' : 'Date'}>
-                      {g.date}
-                    </td>
-                    <td class="act">
-                      {yt ? (
-                        <a class="link-arrow" href={g.url} data-video={yt} data-title={g.title}>
-                          {s.watchVideo}
-                          <Icon name="play" />
-                        </a>
-                      ) : (
-                        <a class="link-arrow" href={g.url} target="_blank" rel="noopener">
-                          {s.viewPdf}
-                          <Icon name="arrow-up-right" />
-                        </a>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
+              chapters.map((c) => (
+                <li>
+                  <a href={`#ch-${c.id}`} data-toc-link={c.id}>
+                    <span class="gd-toc__no">{pad2(c.no)}</span>
+                    <span class="gd-toc__name">{c.name}</span>
+                    <span class="gd-toc__count" data-toc-count={c.id}>
+                      {c.items.length}
+                    </span>
+                  </a>
+                </li>
+              ))
             }
-          </tbody>
-        </table>
-        <p class="filter-empty guide-empty" data-empty hidden>
-          <strong>{label.emptyT}</strong>
-          {label.emptyB}
-        </p>
+          </ol>
+          <div class="gd-toc__help">
+            <Icon name="headset" />
+            <p>
+              <strong>{L.help}</strong>
+              {L.helpNote}
+            </p>
+          </div>
+        </nav>
+      </aside>
+
+      <div class="gd-main">
+        <div class="gd-tools">
+          <label class="gd-search" for="guide-search">
+            <span class="sr-only">{L.searchLabel}</span>
+            <Icon name="search" />
+            <input id="guide-search" type="search" autocomplete="off" placeholder={L.search} data-search />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div class="gd-switch" role="group" aria-label={L.format} data-filter>
+            <button type="button" aria-pressed="true" data-kind="">
+              {L.all}
+              <sup>{guides.length}</sup>
+            </button>
+            <button type="button" aria-pressed="false" data-kind="pdf">
+              PDF
+              <sup>{counts.pdf}</sup>
+            </button>
+            <button type="button" aria-pressed="false" data-kind="video">
+              Video
+              <sup>{counts.video}</sup>
+            </button>
+          </div>
+          <p class="gd-count" data-result role="status" aria-live="polite">
+            <strong>{guides.length}</strong> {L.results}
+          </p>
+        </div>
+
+        <div class="gd-empty" data-empty hidden>
+          <strong>{L.empty}</strong>
+          <span>{L.emptyHint}</span>
+          <button type="button" data-reset>{L.reset}</button>
+        </div>
+
+        {
+          chapters.map((c) => (
+            <section class="gd-ch" id={`ch-${c.id}`} data-chapter={c.id} data-nr-reveal aria-labelledby={`ch-${c.id}-title`}>
+              <header class="gd-ch__head" data-nr-item>
+                <span class="gd-ch__no">
+                  {L.chapter} {pad2(c.no)}
+                </span>
+                <h2 id={`ch-${c.id}-title`}>{c.name}</h2>
+                <p>{c.note}</p>
+              </header>
+              <ol class="gd-rows">
+                {c.items.map((g, i) => {
+                  const yt = g.kind === 'video' ? youtubeId(g.url) : null;
+                  return (
+                    <li data-kind={g.kind} data-search={`${g.title} ${kindLabel(g)}`} data-nr-item>
+                      <a
+                        class="gd-row"
+                        href={g.url}
+                        data-video={yt ?? undefined}
+                        data-title={yt ? g.title : undefined}
+                        target={yt ? undefined : '_blank'}
+                        rel={yt ? undefined : 'noopener'}
+                      >
+                        <span class="gd-row__no">
+                          {c.no}.{pad2(i + 1)}
+                        </span>
+                        <span class="gd-row__badge" data-kind={g.kind} aria-hidden="true">
+                          <Icon name={yt ? 'play' : 'pdf'} />
+                        </span>
+                        <span class="gd-row__text">
+                          <span class="gd-row__title">{g.title}</span>
+                          <span class="gd-row__meta">
+                            {kindLabel(g)} · {g.date}
+                          </span>
+                        </span>
+                        <span class="gd-row__act">
+                          <span class="gd-row__label">{yt ? s.watchVideo : s.viewPdf}</span>
+                          <span class="gd-row__go" aria-hidden="true">
+                            <Icon name={yt ? 'play' : 'arrow-up-right'} />
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))
+        }
       </div>
     </div>
   </section>
+
+  <ContactDock
+    lang={lang}
+    kicker={vi ? 'Hướng dẫn' : 'Guides'}
+    title={vi ? 'Chưa tìm thấy hướng dẫn bạn cần?' : "Can't find the guide you need?"}
+    accent={vi ? 'hướng dẫn bạn cần' : 'the guide you need'}
+    lead={vi
+      ? 'Gọi hotline khai thác, đội ngũ HTIT sẽ hướng dẫn bạn từng bước thủ tục.'
+      : 'Call the operations hotline and the HTIT team will walk you through the procedure step by step.'}
+    image="/images/dich-vu-cong.jpg"
+  />
   <Viewer lang={lang} />
 </Base>
 
 <style>
-  .guide-console {
-    margin-bottom: 1rem;
+  /* ---------------------------------------------------------------- opening */
+  .gd-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(600px, calc(100svh - 96px), 880px);
+    overflow: hidden;
+    color: #fff;
+    background: var(--night);
   }
-  .guide-chips {
-    margin-bottom: 1.25rem;
+  .gd-hero__media {
+    position: absolute;
+    inset: -8% 0 0;
+    z-index: -1;
   }
-  .guide-empty {
-    border: 0;
-    border-radius: 0;
+  .gd-hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: gd-settle 2.4s var(--ease-out) both;
+  }
+  .gd-hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.94) 0%, rgba(4, 23, 58, 0.66) 50%, rgba(4, 23, 58, 0.3) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.6) 0%, transparent 30%, transparent 55%, rgba(4, 23, 58, 0.95) 100%);
+  }
+  @keyframes gd-settle {
+    from {
+      scale: 1.12;
+    }
+  }
+  @keyframes gd-fade {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+  }
+  @keyframes gd-rise {
+    from {
+      translate: 0 105%;
+    }
+  }
+  .gd-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 3rem;
+    padding-top: calc(var(--header-h) + 4rem);
+    padding-bottom: clamp(2.5rem, 7vh, 4.5rem);
+  }
+  .gd-hero .crumbs {
+    margin-bottom: clamp(1.5rem, 5vh, 3rem);
+  }
+  .gd-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sand);
+    animation: gd-fade 0.9s var(--ease-out) 0.1s both;
+  }
+  .gd-kicker::before {
+    content: '';
+    width: 2.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .gd-hero h1 {
+    margin: 0;
+    max-width: 12ch;
+    font-size: clamp(3.2rem, 1rem + 6.6vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .gd-mask {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.2em 0.05em 0.04em;
+    margin: -0.2em -0.05em -0.04em;
+    vertical-align: bottom;
+  }
+  .gd-mask > span {
+    display: inline-block;
+    animation: gd-rise 1.2s var(--ease-out) 0.2s both;
+  }
+  .gd-sub {
+    margin: 1rem 0 0;
+    font-size: clamp(1.2rem, 0.9rem + 0.9vw, 1.65rem);
+    font-weight: 600;
+    color: var(--sand);
+    animation: gd-fade 1s var(--ease-out) 0.5s both;
+  }
+  .gd-lead {
+    max-width: 48ch;
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.75);
+    animation: gd-fade 1s var(--ease-out) 0.65s both;
+  }
+  /* the shelf: how much is in the handbook, as a spec block */
+  .gd-shelf {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 280px;
+    margin: 0;
+    border-top: 1px solid rgba(231, 207, 127, 0.5);
+    animation: gd-fade 1.1s var(--ease-out) 0.8s both;
+  }
+  .gd-shelf > div {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .gd-shelf > div + div + div {
+    padding-left: 1.25rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .gd-shelf__total {
+    grid-column: 1 / -1;
+  }
+  .gd-shelf dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .gd-shelf dd {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .gd-shelf__total dd {
+    font-size: 5rem;
+    color: var(--sand);
+  }
+
+  /* the newest guide, a night strip right under the photo */
+  .gd-latest {
+    display: block;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--night);
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.3s var(--ease);
+  }
+  .gd-latest:hover {
+    background: var(--night-2);
+  }
+  .gd-latest__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.4rem;
+  }
+  .gd-latest__flag {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--sand);
+    border-radius: 999px;
+    color: var(--sand);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .gd-latest__text {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+  .gd-latest small {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .gd-latest strong {
+    overflow: hidden;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gd-latest__go {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--sand);
+    color: var(--night);
+    transition: scale 0.35s var(--ease-out);
+  }
+  .gd-latest:hover .gd-latest__go {
+    scale: 1.1;
+  }
+  .gd-latest__go :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: currentColor;
+  }
+
+  /* ---------------------------------------------------------------- the handbook */
+  .gd-book {
+    padding-block: clamp(4rem, 8vw, 7rem);
+    background: var(--paper);
+  }
+  .gd-book__grid {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .gd-toc {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+  .gd-toc__label {
+    margin: 0 0 1rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand-deep);
+  }
+  .gd-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--night);
+  }
+  .gd-toc li {
+    border-bottom: 1px solid var(--line);
+  }
+  .gd-toc a {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 1rem 0;
+    color: var(--steel);
+    text-decoration: none;
+    transition: color 0.25s var(--ease);
+  }
+  /* a sand rule marks the chapter being read */
+  .gd-toc a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--sand-deep);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .gd-toc a:hover,
+  .gd-toc a[aria-current='true'] {
+    color: var(--night);
+  }
+  .gd-toc a[aria-current='true']::before {
+    transform: scaleX(1);
+  }
+  .gd-toc__no {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--sand-deep);
+  }
+  .gd-toc__name {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .gd-toc__count {
+    min-width: 1.9rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--fog);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--night);
+  }
+  .gd-toc__count[data-zero] {
+    opacity: 0.4;
+  }
+  .gd-toc__help {
+    display: flex;
+    gap: 0.85rem;
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border-radius: 6px;
+    background: var(--night);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  .gd-toc__help :global(svg) {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: none;
+    color: var(--sand);
+  }
+  .gd-toc__help p {
     margin: 0;
   }
-  .doc-table tbody tr {
-    transition: background-color 0.2s var(--ease);
+  .gd-toc__help strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: #fff;
   }
-  .doc-table tbody tr:hover {
-    background: rgba(238, 242, 247, 0.6);
+
+  /* tools: search, the format switch, the count */
+  .gd-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .gd-search {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1 1 300px;
+    min-height: 48px;
+    border-bottom: 1.5px solid var(--night);
+    color: var(--steel);
+  }
+  .gd-search:focus-within {
+    border-color: var(--sand-deep);
+  }
+  .gd-search :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+  }
+  .gd-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .gd-search input:focus {
+    outline: none;
+  }
+  .gd-search kbd {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.72rem;
+  }
+  /* a segmented switch: the chosen format fills night */
+  .gd-switch {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--fog);
+  }
+  .gd-switch button {
+    min-height: 40px;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--steel);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .gd-switch button:hover {
+    color: var(--night);
+  }
+  .gd-switch button[aria-pressed='true'] {
+    background: var(--night);
+    color: #fff;
+  }
+  .gd-switch sup {
+    margin-left: 0.2rem;
+    font-size: 0.68rem;
+    color: var(--sand-deep);
+  }
+  .gd-switch button[aria-pressed='true'] sup {
+    color: var(--sand);
+  }
+  .gd-count {
+    margin: 0 0 0 auto;
+    font-size: 0.9rem;
+    color: var(--steel);
+  }
+  .gd-count strong {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--night);
+  }
+  .gd-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    padding: 3rem 0;
+    color: var(--steel);
+  }
+  .gd-empty[hidden] {
+    display: none;
+  }
+  .gd-empty strong {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--night);
+  }
+  .gd-empty button {
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    color: var(--blue-strong);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* chapters */
+  .gd-ch {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .gd-ch[hidden] {
+    display: none;
+  }
+  .gd-ch__head {
+    display: grid;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+  .gd-ch__no {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand-deep);
+  }
+  .gd-ch__head h2 {
+    margin: 0;
+    font-size: clamp(2rem, 1.3rem + 2.2vw, 3.3rem);
+    line-height: 1.05;
+    color: var(--night);
+  }
+  .gd-ch__head p {
+    margin: 0.2rem 0 0;
+    color: var(--steel);
+  }
+  .gd-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--night);
+  }
+  .gd-rows > li[hidden] {
+    display: none;
+  }
+  .gd-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.2rem 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* a sand margin rule slides in at the left, like a reader's finger on the page */
+  .gd-row::before {
+    content: '';
+    position: absolute;
+    left: -1.25rem;
+    top: 0.9rem;
+    bottom: 0.9rem;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--sand-deep);
+    transform: scaleY(0);
+    transition: transform 0.4s var(--ease-out);
+  }
+  .gd-row:hover::before,
+  .gd-row:focus-visible::before {
+    transform: scaleY(1);
+  }
+  .gd-row__no {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--steel);
+    transition: color 0.25s var(--ease);
+  }
+  .gd-row:hover .gd-row__no {
+    color: var(--sand-deep);
+  }
+  .gd-row__badge {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 8px;
+    background: var(--fog);
+    color: var(--blue-strong);
+  }
+  .gd-row__badge[data-kind='video'] {
+    background: var(--night);
+    color: var(--sand);
+  }
+  .gd-row__badge :global(svg) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .gd-row__badge[data-kind='video'] :global(svg) {
+    fill: currentColor;
+  }
+  .gd-row__text {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+  .gd-row__title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.45;
+    transition:
+      color 0.2s var(--ease),
+      translate 0.45s var(--ease-out);
+  }
+  .gd-row:hover .gd-row__title {
+    color: var(--blue-strong);
+    translate: 6px 0;
+  }
+  .gd-row__meta {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--steel);
+  }
+  .gd-row__act {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .gd-row__label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--night);
+    opacity: 0;
+    translate: 8px 0;
+    transition:
+      opacity 0.3s var(--ease),
+      translate 0.4s var(--ease-out);
+  }
+  .gd-row:hover .gd-row__label,
+  .gd-row:focus-visible .gd-row__label {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .gd-row__go {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--night);
+    transition:
+      background 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .gd-row:hover .gd-row__go {
+    background: var(--night);
+    border-color: var(--night);
+    color: var(--sand);
+  }
+  .gd-row__go :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .gd-row[data-video] .gd-row__go :global(svg) {
+    fill: currentColor;
+  }
+
+  /* ---------------------------------------------------------------- smaller screens */
+  @media (max-width: 1100px) {
+    .gd-book__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gd-toc {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .gd-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .gd-shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      min-width: 0;
+    }
+    .gd-shelf__total {
+      grid-column: auto;
+    }
+    .gd-shelf > div + div {
+      padding-left: 1rem;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .gd-shelf__total dd,
+    .gd-shelf dd {
+      font-size: 2.2rem;
+    }
+  }
+  @media (max-width: 760px) {
+    .gd-hero {
+      min-height: 0;
+    }
+    .gd-latest__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem 1rem;
+    }
+    .gd-latest__flag {
+      justify-self: start;
+      grid-column: 1 / -1;
+    }
+    .gd-latest strong {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      white-space: normal;
+      font-size: 1rem;
+    }
+    .gd-tools {
+      gap: 0.85rem;
+    }
+    .gd-search {
+      flex-basis: 100%;
+    }
+    .gd-search kbd {
+      display: none;
+    }
+    .gd-count {
+      margin-left: auto;
+    }
+    .gd-row {
+      grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+      gap: 0.4rem 0.9rem;
+      padding: 1rem 0;
+    }
+    .gd-row__badge {
+      display: none;
+    }
+    .gd-row__no {
+      font-size: 1rem;
+      align-self: start;
+      padding-top: 0.15rem;
+    }
+    .gd-row__title {
+      font-size: 1rem;
+    }
+    .gd-row__label {
+      display: none;
+    }
+    .gd-row::before {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gd-hero__media :global(img),
+    .gd-mask > span,
+    .gd-kicker,
+    .gd-sub,
+    .gd-lead,
+    .gd-shelf {
+      animation: none;
+    }
   }
 </style>
 
 <script>
   import { gsap, reducedMotion } from '../scripts/smooth';
+  import { initNewsroomMotion } from '../scripts/newsroom-motion';
 
-  const bar = document.querySelector<HTMLElement>('[data-filter]')!;
-  const rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-list] > [data-kind]')];
-  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
-  const count = document.querySelector<HTMLElement>('[data-result] strong')!;
-  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  initNewsroomMotion();
+
+  const bar = document.querySelector<HTMLElement>('[data-filter]');
+  const search = document.querySelector<HTMLInputElement>('[data-search]');
+  const count = document.querySelector<HTMLElement>('[data-result] strong');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-reset]');
+  const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
+  const rows = chapters.flatMap((c) => [...c.querySelectorAll<HTMLElement>('li[data-kind]')]);
   let kind = '';
 
   const fold = (v: string) =>
     v
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[̀-ͯ]/g, '')
       .replace(/đ/g, 'd')
       .toLowerCase();
 
+  /** filter every chapter at once; chapters left empty fold away, the contents keep live counts */
   const render = (animate = false) => {
-    const q = fold(search.value.trim());
+    const q = fold(search?.value.trim() ?? '');
     const matched = rows.filter((r) => (!kind || r.dataset.kind === kind) && (!q || fold(r.dataset.search ?? '').includes(q)));
     rows.forEach((r) => (r.hidden = !matched.includes(r)));
-    count.textContent = String(matched.length);
-    empty.hidden = matched.length > 0;
+    chapters.forEach((c) => {
+      const n = matched.filter((r) => c.contains(r)).length;
+      c.hidden = n === 0;
+      const badge = document.querySelector<HTMLElement>(`[data-toc-count="${c.dataset.chapter}"]`);
+      if (badge) {
+        badge.textContent = String(n);
+        badge.toggleAttribute('data-zero', n === 0);
+      }
+    });
+    if (count) count.textContent = String(matched.length);
+    if (empty) empty.hidden = matched.length > 0;
     if (animate && !reducedMotion && matched.length) {
-      gsap.killTweensOf(matched);
       gsap.fromTo(
         matched,
-        { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.45, stagger: 0.035, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.025, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
       );
     }
   };
 
-  bar.addEventListener('click', (e) => {
+  const setKind = (value: string) => {
+    kind = value;
+    bar?.querySelectorAll<HTMLButtonElement>('button').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.kind ?? '') === value)));
+  };
+
+  bar?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
     if (!b) return;
-    bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    kind = b.dataset.kind ?? '';
+    setKind(b.dataset.kind ?? '');
     render(true);
   });
-  search.addEventListener('input', () => render(true));
+  search?.addEventListener('input', () => render(true));
+  reset?.addEventListener('click', () => {
+    setKind('');
+    if (search) search.value = '';
+    render(true);
+    search?.focus();
+  });
+
+  // "/" jumps to the search from anywhere on the page
   document.addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-    const t = e.target as HTMLElement | null;
-    if (t && t.closest('input, textarea, select, [contenteditable]')) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
-    search.focus();
+    search?.focus();
   });
+
+  // the contents marks the chapter being read
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+  const mark = (id: string) => links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.tocLink === id)));
+  if (chapters.length) mark(chapters[0].dataset.chapter ?? '');
+  const spy = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) mark((en.target as HTMLElement).dataset.chapter ?? '');
+      });
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  );
+  chapters.forEach((c) => spy.observe(c));
+
   render();
 </script>

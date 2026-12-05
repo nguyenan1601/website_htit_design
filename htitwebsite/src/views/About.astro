@@ -16,6 +16,7 @@ const tabShort = lang === 'vi' ? ['Giới thiệu', 'Tầm nhìn', 'Bộ máy'] 
 const pledge =
   lang === 'vi'
     ? {
+        kicker: 'Cam kết dịch vụ',
         call: 'Hotline khai thác',
         items: [
           ['An toàn', 'Quy chuẩn HSSE cho mọi ca làm hàng, trên cầu bến và trong bãi.'],
@@ -24,6 +25,7 @@ const pledge =
         ],
       }
     : {
+        kicker: 'Our commitment',
         call: 'Operations hotline',
         items: [
           ['Safe', 'HSSE standards on every shift, on the quay and across the yard.'],
@@ -46,6 +48,16 @@ const figs = [
 ] as const;
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
+const vi = lang === 'vi';
+/* profile card: only facts the page already states */
+const dossier = [
+  { k: vi ? 'Liên doanh' : 'Joint venture', v: vi ? 'Cảng Hải Phòng × TIL (MSC)' : 'Port of Hai Phong × TIL (MSC)' },
+  { k: vi ? 'Thành lập' : 'Incorporated', v: a.milestones[1].date },
+  { k: vi ? 'Vị trí' : 'Location', v: vi ? 'Lạch Huyện, Cát Hải, Hải Phòng' : 'Lach Huyen, Cat Hai, Hai Phong' },
+  { k: vi ? 'Cầu bến chính' : 'Main quay', v: `${figures.quay.value} m` },
+];
+const valueIcons = ['globe', 'eye', 'gauge'] as const;
+const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
 ---
 
 <Base
@@ -101,7 +113,20 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   <!-- profile -->
   <section class="section" id="gioi-thieu">
     <div class="wrap profile">
-      <h2>{a.profileTitle}</h2>
+      <div class="profile__aside">
+        <h2>{a.profileTitle}</h2>
+        <dl class="dossier">
+          <p class="dossier__tag" aria-hidden="true">HTIT · {vi ? 'Hồ sơ' : 'File'} 01</p>
+          {
+            dossier.map((d) => (
+              <div class="dossier__row">
+                <dt>{d.k}</dt>
+                <dd>{d.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
       <div class="profile__body" data-reveal-copy>
         {a.profile.map((p) => <p>{p}</p>)}
       </div>
@@ -167,8 +192,12 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
       <ul class="values">
         {
-          a.values.map((v) => (
+          a.values.map((v, i) => (
             <li>
+              <div class="values__top" aria-hidden="true">
+                <span class="values__icon"><Icon name={valueIcons[i % valueIcons.length]} /></span>
+                <span class="values__num">{pad2(i + 1)}</span>
+              </div>
               <h3>{v.title}</h3>
               <p>{v.text}</p>
             </li>
@@ -271,8 +300,19 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         <h2>{a.gatewayTitle}</h2>
         <p>{a.gateway}</p>
       </div>
-      <figure data-reveal-plate>
-        <Img src="/images/about/img_about-featured.png" alt={a.locationLabel} sizes="(max-width: 900px) 100vw, 60vw" />
+      <figure class="gw__map" data-reveal-plate>
+        <div class="gw__frame">
+          <div class="gw__stage" data-map-stage>
+            <Img src="/images/about/img_about-featured.png" alt={a.locationLabel} sizes="(max-width: 900px) 140vw, 85vw" />
+            <span class="gw__pin" aria-hidden="true"><i></i></span>
+          </div>
+          <span class="gw__tick gw__tick--tl" aria-hidden="true"></span>
+          <span class="gw__tick gw__tick--br" aria-hidden="true"></span>
+          <p class="gw__badge" aria-hidden="true">
+            <strong>HTIT · {vi ? 'Lạch Huyện' : 'Lach Huyen'}</strong>
+            <small>{PORT_COORDS}</small>
+          </p>
+        </div>
         <figcaption>{a.locationLabel}</figcaption>
       </figure>
     </div>
@@ -288,35 +328,42 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         <a class="link-arrow" href={routes.services[lang]}>{a.allServices}<Icon name="arrow" /></a>
       </div>
       <div class="logi__imgs" data-image-grid>
-        <Img src="/images/about/img_logictic2.jpg" alt="" sizes="(max-width: 900px) 50vw, 25vw" />
-        <Img src="/images/about/img_logictic3.jpg" alt="" sizes="(max-width: 900px) 50vw, 25vw" />
+        <Img src="/images/about/img_logictic2.jpg" alt="" sizes="(max-width: 900px) 80vw, 36vw" />
+        <Img src="/images/about/img_logictic3.jpg" alt="" sizes="(max-width: 900px) 60vw, 26vw" />
+        <span class="logi__stamp" aria-hidden="true">
+          <strong>{figures.area.value}</strong>
+          <small>ha · {vi ? 'Lạch Huyện' : 'Lach Huyen'}</small>
+        </span>
       </div>
     </div>
   </section>
 
   <section class="commit" id="cam-ket" aria-labelledby="commit-title" data-rail={a.commitment} data-commitment data-archive-section="commitment">
-    <div class="wrap commit__inner">
-      <div class="commit__lead">
-        <h2 id="commit-title">{a.commitment}</h2>
-        <div class="commit__actions">
-          <a class="btn btn--sand" href={routes.contact[lang]}>{a.support}<Icon name="arrow" /></a>
-          <a class="commit__call" href={`tel:${contact.hotlineOps.tel}`}>
-            <span class="commit__call-icon"><Icon name="phone" /></span>
-            <span><small>{pledge.call}</small>{contact.hotlineOps.display}</span>
-          </a>
+    <div class="wrap">
+      <div class="commit__bar nbar">
+        <div class="commit__lead">
+          <p class="commit__kicker nbar__kicker">{pledge.kicker}</p>
+          <h2 class="commit__title" id="commit-title">{a.commitment}</h2>
         </div>
+        <div class="commit__actions">
+          <a class="commit__call nbar__link" href={`tel:${contact.hotlineOps.tel}`}>
+            <small><Icon name="phone" />{pledge.call}</small>
+            <strong>{contact.hotlineOps.display}</strong>
+          </a>
+          <a class="commit__btn nbar__btn" href={routes.contact[lang]}><span>{a.support}</span><Icon name="arrow" /></a>
+        </div>
+        <ol class="commit__list" data-commitment-list>
+          {
+            pledge.items.map(([k, d], i) => (
+              <li>
+                <span class="commit__num">{pad2(i + 1)}</span>
+                <strong>{k}</strong>
+                <p>{d}</p>
+              </li>
+            ))
+          }
+        </ol>
       </div>
-      <ol class="commit__list" data-commitment-list>
-        {
-          pledge.items.map(([k, d], i) => (
-            <li>
-              <span class="commit__num">{pad2(i + 1)}</span>
-              <strong>{k}</strong>
-              <p>{d}</p>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
   </div>
@@ -444,7 +491,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     position: relative;
     display: flex;
     align-items: flex-end;
-    min-height: clamp(560px, 86svh, 900px);
+    /* fills the whole first screen, so no strip of the page shows under it */
+    min-height: max(560px, 100svh);
     padding: calc(var(--header-h) + clamp(3rem, 6vh, 5rem)) 0 clamp(3.25rem, 7vh, 5.5rem);
     overflow: hidden;
     isolation: isolate;
@@ -459,7 +507,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   }
   .archive-opening__image {
     position: absolute;
-    inset: -7% 0;
+    inset: -7% -2%;
     background: url('/images/banner-slider2.jpg') center 42% / cover no-repeat;
   }
   .archive-opening__media::before {
@@ -489,6 +537,37 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     bottom: 0;
     height: 1px;
     background: linear-gradient(90deg, var(--sand) 0 10rem, rgba(231, 207, 127, 0.25) 10rem 36%, transparent 76%);
+  }
+  /* a spark that runs along the quay line, like a light on the berth */
+  .archive-opening__beam::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 9rem;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #fff3c4 70%, transparent);
+    filter: drop-shadow(0 0 6px rgba(231, 207, 127, 0.9));
+    animation: beam-run 6.5s cubic-bezier(0.55, 0, 0.35, 1) 1.2s infinite;
+    opacity: 0;
+  }
+  @keyframes beam-run {
+    0% {
+      translate: -10rem 0;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    60% {
+      opacity: 0.9;
+    }
+    80%,
+    100% {
+      translate: 80vw 0;
+      opacity: 0;
+    }
   }
   .archive-opening__inner {
     position: relative;
@@ -585,6 +664,20 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     border-bottom: 1px solid var(--line);
     box-shadow: 0 18px 30px -30px rgba(4, 23, 58, 0.4);
   }
+  /* reading progress: the motion layer feeds --progress (0..1) */
+  .subnav::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--sand-deep), var(--sand));
+    box-shadow: 0 0 8px rgba(231, 207, 127, 0.7);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: 0 50%;
+    pointer-events: none;
+  }
   .subnav__row {
     display: flex;
     gap: 0.5rem;
@@ -642,20 +735,65 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .profile h2 {
     font-size: var(--step-5);
   }
-  .profile__body {
-    max-width: 58ch;
+  /* a small dossier card under the title, holding the facts the page states, kept in view while
+     the long copy runs beside it */
+  .profile__aside {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
   }
-  .profile__body p {
-    color: #33435a;
+  .dossier {
+    position: sticky;
+    top: calc(var(--header-h) + 88px);
+    max-width: 24rem;
+    margin: 0;
+    border-top: 2px solid var(--night);
   }
-  .profile__body p:first-child {
-    font-size: 1.2rem;
-    font-weight: 500;
-    color: var(--ink);
+  .dossier__tag {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.7rem 0 0.4rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sand-deep);
+  }
+  .dossier__tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--sand), transparent);
+  }
+  .dossier__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed rgba(4, 23, 58, 0.16);
+  }
+  .dossier dt {
+    flex: none;
+    font-size: 0.78rem;
+    color: var(--steel);
+  }
+  .dossier dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: right;
+    color: var(--night);
   }
   @media (max-width: 860px) {
     .profile {
       grid-template-columns: 1fr;
+    }
+    .dossier {
+      position: static;
+      max-width: none;
     }
   }
 
@@ -884,6 +1022,17 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
   }
 
+  /* title and lead start together, the lead wide enough not to hang far below the title */
+  @media (min-width: 900px) {
+    #tam-nhin .section-head--split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    #tam-nhin .section-head--split p {
+      max-width: 60ch;
+      padding-top: 0.6rem;
+    }
+  }
   .journey {
     font-family: var(--font-body);
     font-weight: 600;
@@ -921,13 +1070,105 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+  .values li {
+    position: relative;
+    overflow: hidden;
+    padding: calc(1.6rem + 2px) 1.6rem 1.8rem;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 18px 40px -32px rgba(4, 23, 58, 0.5);
+    transition:
+      translate 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease);
+  }
+  .values li:hover {
+    translate: 0 -4px;
+    box-shadow:
+      0 0 0 1px rgba(231, 207, 127, 0.6),
+      0 28px 50px -30px rgba(4, 23, 58, 0.55);
+  }
+  .values__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.4rem;
+  }
+  .values__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--night);
+    background: var(--fog);
+    transition:
+      background-color 0.35s var(--ease),
+      rotate 0.5s var(--ease-out);
+  }
+  .values__icon :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .values li:hover .values__icon {
+    background: var(--sand);
+    rotate: -8deg;
+  }
+  .values__num {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(4, 23, 58, 0.25);
+    transition: -webkit-text-stroke-color 0.35s var(--ease);
+  }
+  .values li:hover .values__num {
+    -webkit-text-stroke-color: var(--sand-deep);
+  }
+  /* the ink rule draws in on arrival; a gold one runs over it on hover */
+  .values li::before,
+  .values li::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    transform-origin: 0 50%;
+    transition: transform 0.9s var(--ease);
+  }
+  .values li::before {
+    background: var(--ink);
+  }
+  .values li::after {
+    background: var(--sand-deep);
+    box-shadow: 0 0 10px rgba(231, 207, 127, 0.7);
+    transform: scaleX(0);
+    transition-duration: 0.55s;
+  }
+  [data-about-archive]:not(.motion-reduced) .values:not(.is-in) li::before {
+    transform: scaleX(0);
+  }
+  .values li:nth-child(2)::before {
+    transition-delay: 0.15s;
+  }
+  .values li:nth-child(3)::before {
+    transition-delay: 0.3s;
+  }
+  .values li:hover::after {
+    transform: scaleX(1);
   }
   .values h3 {
     font-size: var(--step-3);
     margin-bottom: 1rem;
-    padding-top: 1.25rem;
-    border-top: 2px solid var(--ink);
+    transition: color 0.35s var(--ease);
+  }
+  .values li:hover h3 {
+    color: #7a5f1c;
   }
   .values p {
     color: #33435a;
@@ -1470,8 +1711,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
     /* the wires svg carries an inline opacity from the motion layer, so fade
        them by stroke: only the picked division's own wire keeps its light */
-    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) :global(.org__wire:not(.is-active)) {
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) :global(.org__link:not(.is-active) .org__wire) {
       stroke: rgba(4, 23, 58, 0.1);
+    }
+    .org:is(.is-focus, :has(.org__div:is(:hover, :focus-visible))) :global(.org__link:not(.is-active) :is(.org__pulse, .org__node)) {
+      opacity: 0.25;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1717,16 +1961,130 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
       border-color: rgba(184, 145, 47, 0.8);
     }
     :global(.org__wire) {
-      stroke: rgba(4, 23, 58, 0.32);
+      stroke: rgba(4, 23, 58, 0.22);
       stroke-width: 1.25;
       vector-effect: non-scaling-stroke;
       transition:
         stroke 0.3s var(--ease),
         filter 0.3s var(--ease);
     }
-    :global(.org__wire.is-active) {
+    :global(.org__link.is-active .org__wire) {
       stroke: var(--sand-deep);
       filter: drop-shadow(0 0 6px rgba(184, 145, 47, 0.5));
+    }
+    /* a spark of light runs from the hub out to each division */
+    :global(.org__pulse) {
+      stroke: #d9b04a;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 3 97;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 0 4px rgba(231, 207, 127, 0.95));
+      animation: org-pulse 4.5s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+      transition: opacity 0.3s var(--ease);
+    }
+    :global(.org__link.is-active .org__pulse) {
+      animation-duration: 1.8s;
+    }
+    @keyframes org-pulse {
+      from {
+        stroke-dashoffset: 100;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    /* a star where each wire crosses the inner ring */
+    :global(.org__node) {
+      fill: #fff8e1;
+      stroke: var(--sand-deep);
+      stroke-width: 1;
+      filter: drop-shadow(0 0 5px rgba(231, 207, 127, 0.9));
+      transition:
+        opacity 0.3s var(--ease),
+        fill 0.3s var(--ease);
+    }
+    :global(.org__link.is-active .org__node) {
+      fill: var(--sand);
+    }
+
+    /* the hub's warm light, lying on the tilted plane */
+    .org::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 26% 20% at 50% 50%, rgba(231, 207, 127, 0.3), transparent 70%),
+        radial-gradient(ellipse 48% 36% at 50% 50%, rgba(231, 207, 127, 0.1), transparent 72%);
+    }
+    .org__orbit--in {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+      border-color: rgba(184, 145, 47, 0.3);
+    }
+    /* small planets riding the rings */
+    .org__orbit::before,
+    .org__orbit::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sand);
+      box-shadow:
+        0 0 0 3px rgba(231, 207, 127, 0.25),
+        0 0 14px rgba(231, 207, 127, 0.9);
+    }
+    .org__orbit::before {
+      top: -4px;
+      left: calc(50% - 4px);
+    }
+    .org__orbit::after {
+      width: 5px;
+      height: 5px;
+      bottom: 14.6%;
+      right: 14.6%;
+      translate: 50% 50%;
+      background: #fff8e1;
+    }
+    .org__orbit--in::before,
+    .org__orbit--in::after {
+      display: none;
+    }
+    /* the CEO breathes a soft gold halo */
+    .org__exec--ceo::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      border: 1px solid rgba(221, 189, 102, 0.9);
+      pointer-events: none;
+      animation: org-halo 3.2s ease-out infinite;
+    }
+    @keyframes org-halo {
+      from {
+        opacity: 0.9;
+        scale: 1;
+      }
+      to {
+        opacity: 0;
+        scale: 1.12 1.45;
+      }
+    }
+    .org__exec--ceo {
+      box-shadow:
+        0 18px 40px -20px rgba(231, 207, 127, 0.75),
+        0 0 48px -8px rgba(231, 207, 127, 0.55);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :global(.org__pulse) {
+        display: none;
+      }
+      .org__exec--ceo::after {
+        animation: none;
+        opacity: 0;
+      }
     }
   }
   /* on wider screens the ring opens up a little */
@@ -1797,13 +2155,131 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .gw figure {
     margin: 0;
   }
-  .gw img {
-    border-radius: var(--radius);
+  /* the map sits in a clean frame: zoomed past the old oval vignette, its edges sunk into the
+     night, survey ticks in two corners, a beacon on Lach Huyen and a coordinate tag */
+  .gw__frame {
+    position: relative;
+    overflow: hidden;
+    /* the drawing's own proportions, so the beacon's percentages land on the right spot */
+    aspect-ratio: 1366 / 767;
+    border-radius: 12px;
+    background: #0a2c52;
+    box-shadow:
+      0 0 0 1px rgba(231, 207, 127, 0.22),
+      0 40px 70px -40px rgba(0, 0, 0, 0.7);
+  }
+  .gw__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 70px 20px rgba(4, 23, 58, 0.85);
+    pointer-events: none;
+  }
+  .gw__stage {
+    position: absolute;
+    inset: 0;
+    scale: 1.32;
+    transform-origin: 60% 52%;
+  }
+  .gw__stage :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Lach Huyen deep-water port on the drawing */
+  .gw__pin {
+    position: absolute;
+    left: 66.8%;
+    top: 61.5%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--sand);
+    box-shadow: 0 0 0 4px rgba(231, 207, 127, 0.35);
+  }
+  .gw__pin i {
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--sand);
+    border-radius: 50%;
+    animation: gw-beacon 2.2s var(--ease-out) infinite;
+  }
+  @keyframes gw-beacon {
+    from {
+      scale: 1;
+      opacity: 0.9;
+    }
+    to {
+      scale: 4;
+      opacity: 0;
+    }
+  }
+  .gw__tick {
+    position: absolute;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    border-color: var(--sand);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .gw__tick--tl {
+    top: 14px;
+    left: 14px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+  .gw__tick--br {
+    right: 14px;
+    bottom: 14px;
+    border-width: 0 1.5px 1.5px 0;
+  }
+  .gw__badge {
+    position: absolute;
+    z-index: 1;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    background: rgba(4, 23, 58, 0.82);
+    box-shadow: inset 3px 0 0 var(--sand);
+    backdrop-filter: blur(6px);
+  }
+  .gw__badge strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+  }
+  .gw__badge small {
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--sand);
   }
   .gw figcaption {
     margin-top: 0.75rem;
     font-size: 0.9rem;
     color: var(--sand);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gw__pin i {
+      animation: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .gw__stage {
+      scale: 1.55;
+      transform-origin: 64% 56%;
+    }
+    .gw__badge {
+      left: 0.75rem;
+      bottom: 0.75rem;
+    }
   }
   @media (max-width: 860px) {
     .gw {
@@ -1833,17 +2309,76 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
   .logi p {
     color: #33435a;
   }
+  /* two photos overlap like prints on a desk: the big one behind with a sand outline offset from
+     it, the smaller one in front with a white mount, and a small area stamp on the corner */
   .logi__imgs {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 1rem;
+    position: relative;
+    height: clamp(340px, 34vw, 500px);
   }
-  .logi__imgs img {
-    width: 100%;
-    height: 100%;
-    max-height: 420px;
+  .logi__imgs::before {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    width: 74%;
+    height: 74%;
+    border: 1.5px solid var(--sand);
+    border-radius: 12px;
+  }
+  .logi__imgs :global(img) {
+    position: absolute;
     object-fit: cover;
-    border-radius: var(--radius);
+    border-radius: 12px;
+    /* scroll depth from the motion layer */
+    translate: 0 var(--py, 0px);
+    transition:
+      scale 0.6s var(--ease),
+      box-shadow 0.6s var(--ease);
+  }
+  .logi__imgs :global(img:nth-of-type(1)) {
+    top: 0;
+    left: 0;
+    width: 74%;
+    height: 74%;
+  }
+  .logi__imgs :global(img:nth-of-type(2)) {
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 54%;
+    height: 54%;
+    border: 6px solid #fff;
+    box-shadow: 0 30px 50px -28px rgba(4, 23, 58, 0.6);
+  }
+  .logi__stamp {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    bottom: 6%;
+    display: grid;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    color: #fff;
+    background: var(--night);
+    box-shadow:
+      inset 0 3px 0 var(--sand),
+      0 20px 36px -20px rgba(4, 23, 58, 0.7);
+  }
+  .logi__stamp strong {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .logi__stamp small {
+    font-size: 0.72rem;
+    color: var(--sand);
+  }
+  @media (hover: hover) {
+    .logi__imgs :global(img):hover {
+      scale: 1.03;
+      box-shadow: 0 30px 50px -30px rgba(4, 23, 58, 0.55);
+    }
   }
   @media (max-width: 860px) {
     .logi {
@@ -1851,182 +2386,213 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     }
   }
 
-  /* commitment: a sand plate that hands over to the night footer. Promise and actions on the left,
-     the three words of the promise spelled out on the right. */
+  /* commitment: one slim night bar across the seam into the footer, as the contact bar on the
+     other pages. The promise and its actions on top, the three words of it in a row beneath. */
   .commit {
     position: relative;
-    overflow: hidden;
-    color: var(--night);
-    background:
-      radial-gradient(70% 120% at 100% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
-      linear-gradient(135deg, #efdb98, var(--sand) 55%, #dcc172);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem);
+    background: linear-gradient(180deg, transparent 0 50%, #04173a 50% 100%);
   }
-  /* quay-edge hatching along the bottom, where the footer begins */
-  .commit::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 10px;
-    background: repeating-linear-gradient(-45deg, var(--night) 0 10px, transparent 10px 20px);
-    opacity: 0.85;
-  }
-  .commit__inner {
-    position: relative;
+  .commit__bar {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 5rem);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4rem, 6.5vw, 6rem);
+    gap: clamp(1.25rem, 2.5vw, 2rem) clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.4rem, 2.4vw, 2rem) clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 4px;
+    color: #fff;
   }
-  .commit h2 {
+  .commit__kicker {
+    margin: 0 0 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+  .commit__title {
+    max-width: 30ch;
     margin: 0;
     font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.15rem + 1.1vw, 2.25rem);
     font-weight: 800;
-    font-size: clamp(2.6rem, 1.6rem + 3.4vw, 4.25rem);
-    line-height: 0.98;
-    max-width: 16ch;
+    line-height: 1.05;
+    color: #fff;
     text-wrap: balance;
   }
   .commit__actions {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 1.75rem;
-    margin-top: 2rem;
-  }
-  .commit .btn--sand {
-    --bg: var(--night);
-    --fg: #fff;
+    gap: clamp(1rem, 2.5vw, 2rem);
   }
   .commit__call {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: var(--night);
-    font-weight: 700;
-    font-size: 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+    color: #fff;
     text-decoration: none;
   }
   .commit__call small {
-    display: block;
-    font-size: 0.72rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.62rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    opacity: 0.65;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.55);
   }
-  .commit__call-icon {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 1.5px solid var(--night);
-    border-radius: 50%;
-    transition:
-      background-color 0.3s var(--ease),
-      color 0.3s var(--ease);
-  }
-  .commit__call-icon :global(svg) {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
-  .commit__call:hover .commit__call-icon {
-    background: var(--night);
+  .commit__call small :global(svg) {
+    width: 0.8rem;
+    height: 0.8rem;
     color: var(--sand);
   }
+  .commit__call strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1rem + 0.45vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color 0.25s var(--ease);
+  }
+  .commit__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.3rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--night);
+    background: var(--sand);
+    text-decoration: none;
+    transition: background-color 0.25s var(--ease);
+  }
+  .commit__btn :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .commit__btn:hover {
+    background: #f0dc98;
+  }
+  .commit__call:focus-visible,
+  .commit__btn:focus-visible {
+    outline: 2px solid var(--sand);
+    outline-offset: 4px;
+  }
+  /* the three words of the promise side by side */
   .commit__list {
-    list-style: none;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 0;
     padding: 0;
-    border-top: 1.5px solid var(--night);
+    list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
   }
   .commit__list li {
+    position: relative;
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-columns: 1.6rem minmax(0, 1fr);
     grid-template-areas:
       'num word'
       'num text';
-    column-gap: 1rem;
-    padding: 1.15rem 0 1.25rem;
-    border-bottom: 1px solid rgba(4, 23, 58, 0.22);
-    transition: padding-left 0.35s var(--ease);
+    column-gap: 0.75rem;
+    padding: 1.1rem clamp(1rem, 2vw, 1.75rem) 0.2rem;
   }
-  .commit__list li:hover {
-    padding-left: 0.6rem;
+  .commit__list li:first-child {
+    padding-left: 0;
+  }
+  .commit__list li + li {
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
   }
   .commit__num {
     grid-area: num;
-    padding-top: 0.45rem;
-    font: 700 0.8rem/1 var(--font-body);
+    padding-top: 0.3rem;
+    font: 700 0.72rem/1 var(--font-body);
     letter-spacing: 0.12em;
-    color: rgba(4, 23, 58, 0.7);
+    color: rgba(231, 207, 127, 0.75);
   }
   .commit__list strong {
     grid-area: word;
     font-family: var(--font-display);
+    font-size: 1.35rem;
     font-weight: 800;
-    font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.3rem);
     line-height: 1.05;
     text-transform: uppercase;
+    color: #fff;
+    transition: color 0.25s var(--ease);
+  }
+  .commit__list li:hover strong {
+    color: var(--sand);
+  }
+  .commit__list li::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--sand);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .commit__list li + li::before {
+    left: -1px;
+  }
+  .commit__list li:hover::before {
+    transform: scaleX(1);
   }
   .commit__list p {
     grid-area: text;
     margin: 0.3rem 0 0;
-    font-size: 0.98rem;
+    font-size: 0.86rem;
     line-height: 1.5;
-    color: rgba(4, 23, 58, 0.78);
+    color: rgba(255, 255, 255, 0.65);
   }
   @media (max-width: 900px) {
-    .commit__inner {
+    .commit__bar {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.75rem;
-      padding-block: 2.5rem 2.75rem;
-    }
-    .commit h2 {
-      font-size: clamp(2rem, 1.5rem + 2vw, 2.7rem);
-      line-height: 1.02;
-      max-width: 18ch;
     }
     .commit__actions {
-      margin-top: 1.25rem;
-      gap: 0.8rem 1.2rem;
+      justify-content: space-between;
     }
-    .commit .btn--sand {
-      padding: 0.68rem 1.1rem;
-      font-size: 0.95rem;
+    .commit__list {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .commit__call {
-      gap: 0.6rem;
-      font-size: 1rem;
+    .commit__list li,
+    .commit__list li:first-child {
+      padding: 0.85rem 0;
     }
-    .commit__call-icon {
-      width: 2.25rem;
-      height: 2.25rem;
+    .commit__list li + li {
+      border-left: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .commit__call-icon :global(svg) {
-      width: 1rem;
-      height: 1rem;
+  }
+  @media (max-width: 480px) {
+    .commit__actions {
+      flex-direction: column;
+      align-items: stretch;
     }
-    .commit__list li {
-      grid-template-columns: 2.25rem minmax(0, 1fr);
-      column-gap: 0.8rem;
-      padding: 0.8rem 0 0.9rem;
-    }
-    .commit__num {
-      padding-top: 0.3rem;
-      font-size: 0.72rem;
-    }
-    .commit__list strong {
-      font-size: 1.45rem;
-    }
-    .commit__list p {
-      margin-top: 0.22rem;
-      font-size: 0.9rem;
-      line-height: 1.45;
+    .commit__btn {
+      justify-content: center;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .commit__list li {
+    .archive-opening__beam::after {
+      animation: none;
+    }
+    .subnav::after {
+      display: none;
+    }
+    .values li::before,
+    .values li::after,
+    .commit__list strong,
+    .commit__list li::before,
+    .logi__imgs img {
       transition: none;
     }
   }

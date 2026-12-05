@@ -1,0 +1,24 @@
+---
+/** Closing hand-off for the services pages: the shared contact dock with services copy. */
+import ContactDock from './ContactDock.astro';
+import { type Lang } from '../i18n/ui';
+import { servicePage } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const vi = lang === 'vi';
+---
+
+<ContactDock
+  lang={lang}
+  id="svx-cta"
+  kicker={servicePage[lang].supportCenter}
+  title={vi ? 'Cần một phương án khai thác riêng cho lô hàng của bạn?' : 'Need a handling plan built around your cargo?'}
+  accent={vi ? 'riêng cho lô hàng' : 'built around your cargo'}
+  lead={vi
+    ? 'Gửi thông tin lô hàng, đội khai thác sẽ phản hồi phương án và báo giá trong ngày làm việc.'
+    : 'Send us the cargo details and the operations team will come back with a plan and a quote within the working day.'}
+  image="/images/docontainer.jpg"
+/>

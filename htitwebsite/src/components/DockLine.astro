@@ -1,0 +1,98 @@
+---
+/** One direct line on the dock: icon, small label, the number or address in display type, an arrow. */
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  label: string;
+  value: string;
+  icon?: 'phone' | 'mail';
+}
+const { href, label, value, icon = 'phone' } = Astro.props;
+---
+
+<a class="dock-line" href={href}>
+  <span class="dock-line__icon" aria-hidden="true"><Icon name={icon} /></span>
+  <span class="dock-line__text">
+    <small>{label}</small>
+    <strong>{value}</strong>
+  </span>
+  <span class="dock-line__go" aria-hidden="true"><Icon name="arrow" /></span>
+</a>
+
+<style>
+  .dock-line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
+    text-decoration: none;
+  }
+  .dock-line__icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid rgba(231, 207, 127, 0.45);
+    border-radius: 50%;
+    color: var(--sand);
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .dock-line__icon :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .dock-line__text {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .dock-line small {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .dock-line strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    transition: color 0.3s var(--ease);
+  }
+  .dock-line__go {
+    color: rgba(255, 255, 255, 0.4);
+    transition:
+      color 0.3s var(--ease),
+      translate 0.4s var(--ease-out);
+  }
+  .dock-line__go :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .dock-line:is(:hover, :focus-visible) .dock-line__icon {
+    background: var(--sand);
+    color: var(--night);
+  }
+  .dock-line:is(:hover, :focus-visible) strong {
+    color: var(--sand);
+  }
+  .dock-line:is(:hover, :focus-visible) .dock-line__go {
+    color: var(--sand);
+    translate: 4px 0;
+  }
+  .dock-line:focus-visible {
+    outline: 2px solid var(--sand);
+    outline-offset: 4px;
+  }
+</style>

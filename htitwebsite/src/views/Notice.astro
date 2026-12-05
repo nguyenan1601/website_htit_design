@@ -1,5 +1,6 @@
 ---
 /** Careers and financial-report pages: both are empty on the old site, so they share one layout. */
+import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
@@ -166,6 +167,29 @@ const mail = `mailto:${contact.email}?subject=${encodeURIComponent(vi ? 'Hồ s�
       }
     </div>
   </section>
+  <ContactDock
+    lang={lang}
+    {...(isCareers
+      ? {
+          kicker: vi ? 'Tuyển dụng' : 'Careers',
+          title: vi ? 'Muốn trở thành một phần của đội ngũ HTIT?' : 'Want to join the HTIT team?',
+          accent: vi ? 'đội ngũ HTIT' : 'the HTIT team',
+          lead: vi
+            ? 'Gửi hồ sơ qua email hoặc gọi cho HTIT để biết thêm về các vị trí đang tuyển.'
+            : 'Send your CV by email or call HTIT to hear more about open positions.',
+          action: { href: mail, label: vi ? 'Gửi hồ sơ' : 'Send your CV' },
+          image: '/images/neodau.jpg',
+        }
+      : {
+          kicker: vi ? 'Quan hệ cổ đông' : 'Investor relations',
+          title: vi ? 'Cần thêm thông tin cho cổ đông và nhà đầu tư?' : 'Need more information as a shareholder or investor?',
+          accent: vi ? 'cổ đông và nhà đầu tư' : 'shareholder or investor',
+          lead: vi
+            ? 'Liên hệ HTIT để được cung cấp báo cáo và tài liệu công bố thông tin.'
+            : 'Contact HTIT for reports and disclosure documents.',
+          image: '/images/dich-vu-cam-dien-container-lanh.jpg',
+        })}
+  />
 </Base>
 
 <style>
