@@ -26,33 +26,43 @@ export function initPreloaderSound() {
   const elapsed = () => (performance.now() - t0) / 1000;
   if (elapsed() > EXIT - 0.6) return;
 
-  const ctx = new Ctx();
+  let ctx: AudioContext | null = null;
   let started = false;
+  let closed = false;
+  const gestures = ['pointerdown', 'keydown', 'touchend'] as const;
+  const unlisten = () => gestures.forEach((t) => window.removeEventListener(t, unlock, true));
+
   const begin = () => {
-    if (started || ctx.state !== 'running' || elapsed() > EXIT) return;
+    if (started || closed || !ctx || ctx.state !== 'running' || elapsed() > EXIT) return;
     started = true;
     score(ctx, elapsed());
     unlisten();
   };
 
-  // blocked until a gesture: the first one during the curtain starts the score
-  const gestures = ['pointerdown', 'keydown', 'touchend'] as const;
+  // Create AudioContext only once the document has seen user activation (e.g. navigating from an
+  // inner page or on the first tap/click/key press), avoiding console autoplay warnings on fresh loads.
   const unlock = () => {
-    ctx.resume().then(begin, () => {});
+    if (started || closed || elapsed() > EXIT) return;
+    try {
+      if (!ctx) ctx = new Ctx();
+    } catch {
+      unlisten();
+      return;
+    }
+    if (ctx.state === 'running') begin();
+    else ctx.resume().then(begin, () => {});
   };
-  const unlisten = () => gestures.forEach((t) => window.removeEventListener(t, unlock, true));
-  if (ctx.state === 'running') begin();
-  else {
-    gestures.forEach((t) => window.addEventListener(t, unlock, true));
-    // some browsers resolve resume() without a gesture when autoplay is allowed after all
-    ctx.resume().then(begin, () => {});
-  }
+
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
+  if (ua?.hasBeenActive) unlock();
+  if (!started) gestures.forEach((t) => window.addEventListener(t, unlock, true));
 
   // the curtain is gone by EXIT + FADE: stop listening and release the audio device just after
   setTimeout(
     () => {
+      closed = true;
       unlisten();
-      ctx.close().catch(() => {});
+      ctx?.close().catch(() => {});
     },
     (EXIT + FADE - elapsed() + 0.5) * 1000,
   );

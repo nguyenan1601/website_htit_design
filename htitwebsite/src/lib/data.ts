@@ -40,6 +40,36 @@ export const categoryLabel: Record<string, { vi: string; en: string }> = {
 };
 
 /** Which family a post belongs to, for colour-coding its tag: invitations, notices, everything else. */
+/* invitations and notices are usually a scanned letter, which reads badly as a backdrop: those
+   open on a photograph of the terminal instead, picked steadily per story */
+const PORT_PHOTOS = ['/images/neodau.jpg', '/images/about/img-about-company-berth.jpg', '/images/daochuyencontainer.jpg', '/images/laidattau.jpg', '/images/buocdaytau.jpg'];
+export function postBackdrop(p: Post) {
+  if (p.image && postTone(p) === 'news') return p.image;
+  return PORT_PHOTOS[[...String(p.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % PORT_PHOTOS.length];
+}
+
+/**
+ * A story's marking, set like a container number: the HTIT owner prefix, the publishing date as
+ * YYMMDD and one check digit (the digit sum of the full publishing time, mod 10), so two stories of
+ * the same day still carry different markings.
+ */
+export function postCode(p: Post) {
+  const d = new Date(p.date);
+  const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const check = [...p.date.replace(/\D/g, '')].reduce((n, c) => n + Number(c), 0) % 10;
+  return { ymd, check: String(check) };
+}
+
+/** The submission deadline an invitation states in its body ("Thời hạn … Trước 17:00 ngày 22/11/2026"), as ISO, or undefined. */
+export function postDeadline(p: Post): string | undefined {
+  if (postTone(p) !== 'invite') return undefined;
+  const text = p.content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const m = text.match(/(?:thời hạn|deadline|trước|before|no later than)[^.]{0,60}?(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+  if (!m) return undefined;
+  const [, d, mo, y] = m;
+  return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}T17:00:00+07:00`;
+}
+
 export function postTone(p: Post): 'invite' | 'notice' | 'news' {
   const title = p.title.toLowerCase();
   if (/thư mời|invitation for expression/.test(title)) return 'invite';
@@ -85,4 +115,55 @@ export function youtubeId(url: string) {
 
 export function stripHtml(html: string) {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** First sentence of a service's opening paragraph, truncated at a word boundary. */
+export function serviceSummary(s: Service, lang: Lang, max = 150) {
+  const first = s.body[lang][0] ?? '';
+  const m = first.match(/^.+?[.!?](?=\s|$)/);
+  const line = (m ? m[0] : first).trim();
+  if (line.length <= max) return line;
+  const cut = line.lastIndexOf(' ', max);
+  return (cut > 0 ? line.slice(0, cut) : line.slice(0, max)) + '…';
+}
+
+/** Service name without the leading "Dịch vụ …" / trailing "… Services" wrapper. */
+export function serviceShortTitle(s: Service, lang: Lang) {
+  const label = s.title[lang].replace(/^Dịch vụ\s+/i, '').replace(/\s+Services?$/i, '');
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+export function servicesIn(g: ServiceGroup): Service[] {
+  return services.filter((s) => s.group === g);
+}
+
+/** All services in terminal route order (maritime → wharf → yard → gate). */
+export const serviceOrder: Service[] = groups.flatMap(servicesIn);
+
+const SERVICE_GUIDE_RULES: Record<string, RegExp> = {
+  'nang-ha-container': /nâng container|hạ container/,
+  'dong-rut-container': /đóng rút/,
+  'smart-gate': /cổng tự động|app tài xế/,
+  'xep-do-container': /hãng tàu/,
+};
+
+/** Matching user guides for a service, videos before PDFs. */
+export function serviceGuides(s: Service): Guide[] {
+  const rule = SERVICE_GUIDE_RULES[s.slug.vi];
+  if (!rule) return [];
+  const matched = guides.filter((g) => rule.test(g.title.toLowerCase()));
+  return [...matched.filter((g) => g.kind === 'video'), ...matched.filter((g) => g.kind !== 'video')];
+}
+
+function dmyKey(date: string) {
+  const [d = '0', m = '0', y = '0'] = date.split('/');
+  return `${y.padStart(4, '0')}${m.padStart(2, '0')}${d.padStart(2, '0')}`;
+}
+
+/** Most recent published tariffs for `lang`, sorted by effective date (dd/mm/yyyy) descending. */
+export function currentTariffs(lang: Lang, n = 3): Tariff[] {
+  return tariffs
+    .filter((t) => t.lang === lang)
+    .sort((a, b) => dmyKey(b.effective).localeCompare(dmyKey(a.effective)))
+    .slice(0, n);
 }

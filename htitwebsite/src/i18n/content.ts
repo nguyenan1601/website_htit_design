@@ -327,7 +327,7 @@ export const orgChart = {
 export const servicePage = {
   vi: {
     title: 'Dịch vụ',
-    lead: 'Mười một dịch vụ trải dọc hành trình của một container qua cảng – từ lúc tàu vào luồng đến khi xe rời cổng.',
+    lead: '11 dịch vụ khai thác container tại cảng nước sâu Lạch Huyện, vận hành 24/7 – từ lai dắt tàu đến cổng tự động.',
     list: 'Danh sách dịch vụ',
     description: 'Mô tả dịch vụ',
     supportCenter: 'Trung tâm hỗ trợ',
@@ -339,7 +339,7 @@ export const servicePage = {
   },
   en: {
     title: 'Services',
-    lead: 'Eleven services along a container’s journey through the terminal – from the fairway to the gate.',
+    lead: 'Eleven container terminal services at the Lach Huyen deep-water port, running 24/7 – from towage to the automated gate.',
     list: 'Our services',
     description: 'Service description',
     supportCenter: 'Support center',
@@ -356,7 +356,7 @@ export const serviceStages = {
   vi: {
     zone: { maritime: 'Trên luồng và vùng nước', wharf: 'Tại cầu bến', yard: 'Trong bãi', gate: 'Tại cổng cảng' },
     lead: {
-      maritime: 'Tàu được dẫn luồng, lai dắt và neo đậu an toàn trước khi chạm cầu bến.',
+      maritime: 'Lai dắt, neo đậu và buộc/cởi dây đưa tàu cập cầu bến an toàn.',
       wharf: 'Cẩu bờ và đội công nhân đưa container qua mạn tàu, đúng nhịp tàu chạy.',
       yard: 'Bãi xếp dỡ, đóng rút và các nghiệp vụ gia tăng giữ hàng luôn trong tầm kiểm soát.',
       gate: 'Cổng thông minh, cân và thủ tục phương tiện — container rời cảng không chờ giấy tờ.',
@@ -365,7 +365,7 @@ export const serviceStages = {
   en: {
     zone: { maritime: 'In the fairway', wharf: 'At the quay', yard: 'In the yard', gate: 'At the gate' },
     lead: {
-      maritime: 'Pilotage, towage and safe anchorage before the vessel touches the quay.',
+      maritime: 'Towage, mooring and line handling bring the vessel safely alongside.',
       wharf: 'Quay cranes and gangs move the container across the ship’s rail, in step with the vessel.',
       yard: 'Storage, stuffing and value-added work keep every box under control on the yard.',
       gate: 'Smart gate, weighing and vehicle clearance — boxes leave without waiting on paper.',

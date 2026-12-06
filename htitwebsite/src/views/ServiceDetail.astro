@@ -1,8 +1,10 @@
 ---
 /**
- * One service, read as a page of the night manifest: a full-bleed opening that places the service
- * on the container's journey, a light reading sheet, the other services of the same stage,
- * then a previous / next pager and the hand-off band.
+ * One service, as a stop on the journey. The opening is the service's own photograph (carried in
+ * from the card that was clicked), its name, where it sits on the route and how to reach the
+ * operations desk. Scrolling then lights the lead word by word, reveals the stage photograph,
+ * brings in the other services of the same stage and ends on the next service, whose photograph
+ * grows to meet the click that carries it on.
  */
 import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
@@ -10,7 +12,8 @@ import Icon from '../components/Icon.astro';
 import ServiceCta from '../components/ServiceCta.astro';
 import { contact, routes, t, type Lang } from '../i18n/ui';
 import { servicePage, serviceStages } from '../i18n/content';
-import { groups, services, serviceUrl, type Service, type ServiceGroup } from '../lib/data';
+import { groups, serviceUrl, type Service, type ServiceGroup } from '../lib/data';
+import { photoName, remark, route, shortTitle, stageName, stagePhoto } from '../lib/service-route';
 
 interface Props {
   lang: Lang;
@@ -23,118 +26,128 @@ const vi = lang === 'vi';
 const other: Lang = vi ? 'en' : 'vi';
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/* same ordering and numbering as the services manifest */
-const flat = groups.flatMap((g, gi) =>
-  services.filter((x) => x.group === g).map((x, xi) => ({ x, g, code: `${pad2(gi + 1)}.${pad2(xi + 1)}` })),
-);
-const at = flat.findIndex((f) => f.x === service);
-const here = flat[at];
+const at = route.findIndex((r) => r.x === service);
+const here = route[at];
 const group = service.group as ServiceGroup;
-const stageAt = groups.indexOf(group);
-const prev = flat[(at - 1 + flat.length) % flat.length];
-const next = flat[(at + 1) % flat.length];
-const kin = flat.filter((f) => f.g === group && f.x !== service);
+const stage = here.stage;
+const prev = route[(at - 1 + route.length) % route.length];
+const next = route[(at + 1) % route.length];
+/* the rest of the stage, without the service the "next" band already offers */
+const kin = route.filter((r) => r.g === group && r.x !== service && r.x !== next.x);
+/* the stage's photograph, or another of the stage's pictures when it is this service's own */
+const figure =
+  stagePhoto[group] !== service.image
+    ? stagePhoto[group]
+    : (route.find((r) => r.g === group && r.x.image !== service.image)?.x.image ?? stagePhoto[group]);
 const zone = serviceStages[lang].zone;
 const zoneLead = serviceStages[lang].lead;
+const names = stageName[lang];
 const [lead, ...rest] = service.body[lang];
-const titleWords = service.title[lang].split(' ');
 const listUrl = routes.services[lang];
+const vt = (x: Service) => `view-transition-name:${photoName(x)};view-transition-class:svc-photo`;
+const L = vi
+  ? {
+      stage: 'Chặng',
+      code: 'Mã dịch vụ',
+      order: 'Thứ tự',
+      tariff: 'Tra cứu biểu cước',
+      contact: 'Liên hệ thương vụ',
+      route: 'Vị trí trên hành trình',
+      same: `Cùng chặng ${names[group].toLowerCase()}`,
+      open: 'Xem dịch vụ',
+      next: 'Dịch vụ tiếp theo',
+      prev: 'Dịch vụ trước',
+    }
+  : {
+      stage: 'Stage',
+      code: 'Service code',
+      order: 'Position',
+      tariff: 'Look up tariffs',
+      contact: 'Contact sales',
+      route: 'Place on the journey',
+      same: `Also at the ${names[group].toLowerCase()} stage`,
+      open: 'View service',
+      next: 'Next service',
+      prev: 'Previous service',
+    };
 ---
 
-<Base
-  lang={lang}
-  title={service.title[lang]}
-  description={lead}
-  image={service.image}
-  altHref={serviceUrl(service, other)}
-  transparentHeader={true}
->
-  <div class="sdx" data-service-detail>
-    <!-- opening: the service, placed on the journey -->
-    <section class="sdx-hero" data-hero data-header-hold data-motion aria-labelledby="page-title">
-      <div class="sdx-hero__media" aria-hidden="true">
+<Base lang={lang} title={service.title[lang]} description={lead} image={service.image} altHref={serviceUrl(service, other)} transparentHeader={true}>
+  <div class="sd" data-service-detail>
+    <!-- opening: the service's photograph, carried in from the card -->
+    <section class="sd-hero" data-hero data-header-hold aria-labelledby="page-title">
+      <div class="sd-hero__media" style={vt(service)} aria-hidden="true">
         <Img src={service.image} alt="" loading="eager" fetchpriority="high" sizes="100vw" />
       </div>
-      <div class="wrap sdx-hero__inner">
-        <ol class="sdx-crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
+      <div class="wrap sd-hero__inner">
+        <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
           <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
           <li><a href={listUrl}>{sp.title}</a></li>
           <li><a href={`${listUrl}#${group}`}>{s.groups[group]}</a></li>
         </ol>
-        <p class="sdx-kicker"><span>{here.code}</span>{zone[group]}</p>
-        <h1 id="page-title">
-          {titleWords.map((w, i) => (
-            <Fragment>
-              {i > 0 && ' '}
-              <span class="sdx-w"><span style={`--i:${i}`}>{w}</span></span>
-            </Fragment>
-          ))}
-        </h1>
-
-        <div class="sdx-hero__foot">
-          <dl class="sdx-meta">
-            <div>
-              <dt>{vi ? 'Mã dịch vụ' : 'Service code'}</dt>
-              <dd>{here.code}</dd>
-            </div>
-            <div>
-              <dt>{vi ? 'Thứ tự' : 'Position'}</dt>
-              <dd>{pad2(at + 1)} / {pad2(flat.length)}</dd>
-            </div>
-            <div>
-              <dt>{s.hotlineOps}</dt>
-              <dd><a href={`tel:${contact.hotlineOps.tel}`}>{contact.hotlineOps.display}</a></dd>
-            </div>
-          </dl>
-
-          <!-- where this service sits on the container's journey -->
-          <nav class="sdx-rail" aria-label={vi ? 'Vị trí trên hành trình container' : 'Place on the container journey'} style={`--p:${stageAt / (groups.length - 1)}`}>
-            <span class="sdx-rail__line" aria-hidden="true"><span></span></span>
-            {
-              groups.map((g, i) => (
-                <a
-                  href={`${listUrl}#${g}`}
-                  class:list={['sdx-rail__stop', i < stageAt && 'is-past', i === stageAt && 'is-here']}
-                  aria-current={i === stageAt ? 'step' : undefined}
-                  style={`--i:${i}`}
-                >
-                  <span class="sdx-rail__dot" aria-hidden="true" />
-                  <span class="sdx-rail__num">{pad2(i + 1)}</span>
-                  <span class="sdx-rail__name">{s.groups[g]}</span>
-                </a>
-              ))
-            }
-          </nav>
+        <h1 id="page-title" class="sd-hero__title">{service.title[lang]}</h1>
+        <dl class="sd-meta">
+          <div>
+            <dt>{L.stage}</dt>
+            <dd>
+              <a href={`${listUrl}#${group}`}>{pad2(stage + 1)} · {names[group]}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>{L.code}</dt>
+            <dd>{here.code}</dd>
+          </div>
+          <div>
+            <dt>{L.order}</dt>
+            <dd>{pad2(at + 1)} / {pad2(route.length)}</dd>
+          </div>
+          <div>
+            <dt>{s.hotlineOps}</dt>
+            <dd>
+              <a href={`tel:${contact.hotlineOps.tel}`}>{contact.hotlineOps.display}</a>
+            </dd>
+          </div>
+        </dl>
+        <div class="sd-actions">
+          <a class="btn btn--sand" href={routes.tariffs[lang]}>{L.tariff}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={routes.contact[lang]}>{L.contact}</a>
         </div>
       </div>
+      <!-- the route in four stops; this one lit -->
+      <nav class="sd-route" aria-label={L.route}>
+        <div class="wrap">
+          <ol style={`--p:${(stage + 1) / groups.length}`}>
+            {
+              groups.map((g, i) => (
+                <li class:list={[i < stage && 'is-past', i === stage && 'is-here']}>
+                  <a href={`${listUrl}#${g}`} aria-current={i === stage ? 'step' : undefined}>
+                    <span class="sd-route__num">{pad2(i + 1)}</span>
+                    <span class="sd-route__name">{names[g]}</span>
+                  </a>
+                </li>
+              ))
+            }
+            <span class="sd-route__fill" aria-hidden="true"></span>
+          </ol>
+        </div>
+      </nav>
     </section>
 
-    <!-- the reading sheet -->
-    <section class="sdx-read" data-motion aria-labelledby="sdx-desc">
-      <div class="wrap sdx-read__grid">
-        <article class="sdx-read__text">
-          <h2 id="sdx-desc" class="sdx-label">{sp.description}</h2>
-          <p class="sdx-lead">{lead}</p>
-          {rest.map((p) => <p class="sdx-body">{p}</p>)}
-
-          <aside class="sdx-stage">
-            <span class="sdx-stage__num" aria-hidden="true">{pad2(stageAt + 1)}</span>
-            <div>
-              <p class="sdx-stage__zone">{zone[group]}</p>
-              <p class="sdx-stage__name">{s.groups[group]}</p>
-              <p class="sdx-stage__lead">{zoneLead[group]}</p>
-              <a class="sdx-stage__link" href={`${listUrl}#${group}`}>
-                {vi ? 'Xem cả chặng' : 'See the whole stage'}<Icon name="arrow" />
-              </a>
-            </div>
-          </aside>
-        </article>
-
-        <figure class="sdx-figure">
-          <div class="sdx-figure__frame" data-sdx-frame>
-            <Img src={service.image} alt={service.title[lang]} sizes="(max-width: 900px) 100vw, 42vw" data-sdx-img />
+    <!-- reading: the lead lights word by word as it scrolls past -->
+    <section class="sd-read" data-motion aria-label={sp.description}>
+      <div class="wrap sd-read__grid">
+        <div class="sd-read__text">
+          <p class="sd-lead" data-words>{lead}</p>
+          {rest.map((p) => <p class="sd-body">{p}</p>)}
+        </div>
+        <figure class="sd-figure">
+          <div class="sd-figure__frame">
+            <Img src={figure} alt={s.groups[group]} sizes="(max-width: 900px) 100vw, 40vw" />
           </div>
-          <figcaption><span>{here.code}</span>{service.title[lang]}</figcaption>
+          <figcaption>
+            <span>{pad2(stage + 1)}</span>
+            {zone[group]} — {zoneLead[group]}
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -142,821 +155,605 @@ const listUrl = routes.services[lang];
     <!-- the rest of the stage -->
     {
       kin.length > 0 && (
-        <section class="sdx-kin" data-motion aria-labelledby="sdx-kin-title">
+        <section class="sd-kin" data-motion aria-labelledby="sd-kin-title">
           <div class="wrap">
-            <header class="sdx-kin__head">
-              <p class="sdx-label sdx-label--dark">{vi ? 'Cùng chặng' : 'Same stage'}</p>
-              <h2 id="sdx-kin-title">{s.groups[group]}</h2>
-            </header>
-            <ol class="sdx-kin__rows">
-              {kin.map((f) => (
+            <h2 id="sd-kin-title">{L.same}</h2>
+            <ul class="sd-kin__cards" data-n={kin.length}>
+              {kin.map((r) => (
                 <li>
-                  <a class="sdx-kin__row" href={serviceUrl(f.x, lang)}>
-                    <span class="sdx-kin__thumb" aria-hidden="true">
-                      <Img src={f.x.image} alt="" sizes="160px" />
+                  <a class="sd-card" href={serviceUrl(r.x, lang)}>
+                    <span class="sd-card__media">
+                      <Img src={r.x.image} alt="" sizes="(max-width: 760px) 100vw, 380px" />
                     </span>
-                    <span class="sdx-kin__code" aria-hidden="true">{f.code}</span>
-                    <span class="sdx-kin__name">{f.x.title[lang]}</span>
-                    <span class="sdx-kin__go" aria-hidden="true">
-                      <Icon name="arrow" />
+                    <span class="sd-card__body">
+                      <span class="sd-card__code">{r.code}</span>
+                      <strong class="sd-card__title">{shortTitle(r.x, lang)}</strong>
+                      <span class="sd-card__text">{remark(r.x, lang, 110)}</span>
+                      <span class="sd-card__go">
+                        {L.open}
+                        <Icon name="arrow" />
+                      </span>
                     </span>
                   </a>
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
         </section>
       )
     }
 
-    <!-- previous / next along the manifest -->
-    <nav class="sdx-pager" aria-label={vi ? 'Dịch vụ trước và sau' : 'Previous and next service'}>
-      {
-        [
-          { f: prev, label: vi ? 'Dịch vụ trước' : 'Previous service', dir: 'prev' },
-          { f: next, label: sp.next, dir: 'next' },
-        ].map(({ f, label, dir }) => (
-          <a class:list={['sdx-pager__item', `sdx-pager__item--${dir}`]} href={serviceUrl(f.x, lang)} rel={dir}>
-            <span class="sdx-pager__img" aria-hidden="true">
-              <Img src={f.x.image} alt="" sizes="50vw" />
-            </span>
-            <span class="sdx-pager__label">{label}</span>
-            <span class="sdx-pager__code">{f.code}</span>
-            <strong class="sdx-pager__name">{f.x.title[lang]}</strong>
-            <span class="sdx-pager__go" aria-hidden="true">
-              <Icon name="arrow" />
-            </span>
-          </a>
-        ))
-      }
+    <!-- the next stop: its photograph grows to meet the click -->
+    <nav class="sd-next" data-motion aria-label={vi ? 'Dịch vụ trước và sau' : 'Previous and next service'}>
+      <a class="sd-next__main" href={serviceUrl(next.x, lang)} rel="next">
+        <span class="sd-next__media" style={vt(next.x)} aria-hidden="true">
+          <Img src={next.x.image} alt="" sizes="100vw" />
+        </span>
+        <span class="wrap sd-next__inner">
+          <span class="sd-next__code">{next.code} · {names[next.g]}</span>
+          <strong class="sd-next__title">{shortTitle(next.x, lang)}</strong>
+          <span class="sd-next__go">
+            {L.next}
+            <Icon name="arrow" />
+          </span>
+        </span>
+      </a>
+      <div class="wrap sd-next__prev">
+        <a href={serviceUrl(prev.x, lang)} rel="prev">
+          <Icon name="arrow" />
+          {L.prev}: <strong>{shortTitle(prev.x, lang)}</strong>
+        </a>
+      </div>
     </nav>
 
-    <ServiceCta lang={lang} />
+    <ServiceCta lang={lang} above="var(--night)" />
   </div>
 </Base>
 
-<script>
-  import { initServiceDetailMotion } from '../scripts/service-detail-motion';
-
-  initServiceDetailMotion();
-</script>
-
 <style>
-  .sdx {
-    --ink-dim: rgba(255, 255, 255, 0.6);
-    --rule: rgba(255, 255, 255, 0.14);
+  .sd {
+    background: #fff;
+    color: var(--ink);
   }
 
-  /* ---------------------------------------------------------------- opening */
-  .sdx-hero {
+  /* ---- opening */
+  .sd-hero {
     position: relative;
-    display: flex;
-    align-items: flex-end;
-    /* fills the whole first screen, so no strip of the page shows under it */
-    min-height: max(640px, 100svh);
-    padding-top: calc(var(--header-h) + clamp(3rem, 7vh, 5rem));
-    overflow: hidden;
     isolation: isolate;
-    background: var(--night);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100svh;
+    overflow: hidden;
     color: #fff;
+    background: var(--night);
   }
-  .sdx-hero::before {
-    content: '';
+  .sd-hero__media {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px calc(100% / 6));
-    mask-image: linear-gradient(90deg, #000 30%, transparent 85%);
-    pointer-events: none;
+    overflow: hidden;
   }
-  .sdx-hero__media {
-    position: absolute;
-    inset: -6% 0;
-    z-index: -2;
-  }
-  .sdx-hero__media img {
+  .sd-hero__media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    animation: sdx-settle 2.2s var(--ease-out) both;
+    will-change: transform;
   }
-  .sdx-hero__media::after {
+  .sd-hero__media::after {
     content: '';
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, rgba(4, 23, 58, 0.95) 0%, rgba(4, 23, 58, 0.72) 45%, rgba(4, 23, 58, 0.25) 100%),
-      linear-gradient(180deg, rgba(4, 23, 58, 0.55) 0%, transparent 30%, rgba(4, 23, 58, 0.98) 100%);
+      linear-gradient(90deg, rgba(4, 23, 58, 0.92) 0%, rgba(4, 23, 58, 0.6) 55%, rgba(4, 23, 58, 0.25) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.6) 0%, transparent 35%, rgba(4, 23, 58, 0.95) 100%);
   }
-  @keyframes sdx-settle {
-    from {
-      scale: 1.14;
-      opacity: 0.4;
-    }
+  .sd-hero__inner {
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: clamp(2rem, 5vh, 3rem);
   }
-  @keyframes sdx-fade {
-    from {
-      opacity: 0;
-      translate: 0 18px;
-    }
-  }
-  .sdx-hero__inner {
-    position: relative;
-    display: grid;
-  }
-  .sdx-crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
-    margin: 0 0 clamp(1.5rem, 4vh, 2.5rem);
-    padding: 0;
-    font-size: 0.8rem;
-    color: var(--ink-dim);
-  }
-  .sdx-crumbs li + li::before {
-    content: '/';
-    margin-right: 0.5rem;
-    color: rgba(231, 207, 127, 0.6);
-  }
-  .sdx-crumbs a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .sdx-crumbs a:hover {
-    color: var(--sand);
-  }
-  .sdx-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin: 0 0 0.75rem;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--sand);
-    animation: sdx-fade 0.9s var(--ease-out) 0.15s both;
-  }
-  .sdx-kicker span {
-    padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(231, 207, 127, 0.55);
-    border-radius: 999px;
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-  .sdx-hero h1 {
-    max-width: 14ch;
+  .sd-hero__title {
+    max-width: 16ch;
     margin: 0;
-    font-size: clamp(3.4rem, 1rem + 7.5vw, 8.5rem);
+    font-size: clamp(3rem, 1rem + 6vw, 7rem);
     line-height: 0.9;
     letter-spacing: -0.01em;
+    text-wrap: balance;
     color: #fff;
   }
-  .sdx-w {
+  .sd-hero__title :global(.sw-mask) {
     display: inline-block;
     overflow: hidden;
-    padding: 0.14em 0.04em 0.06em;
-    margin: -0.14em -0.04em -0.06em;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
     vertical-align: bottom;
   }
-  .sdx-w > span {
+  .sd-hero__title :global(.sw-mask > span) {
     display: inline-block;
-    animation: sdx-rise 1.15s var(--ease-out) both;
-    animation-delay: calc(0.25s + var(--i) * 0.08s);
   }
-  @keyframes sdx-rise {
-    from {
-      translate: 0 105%;
-    }
+  .sd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
+    margin: clamp(1.5rem, 4vh, 2.25rem) 0 0;
   }
-  .sdx-hero__foot {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 2rem clamp(2rem, 5vw, 5rem);
-    align-items: end;
-    margin-top: clamp(2.5rem, 7vh, 4.5rem);
-    padding-block: 1.4rem 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    animation: sdx-fade 1s var(--ease-out) 0.7s both;
-  }
-  .sdx-meta {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    gap: 1rem 2.5rem;
-    margin: 0;
-  }
-  .sdx-meta dt {
-    margin-bottom: 0.3rem;
-    font-size: 0.68rem;
+  .sd-meta dt {
+    font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-dim);
+    color: rgba(255, 255, 255, 0.62);
   }
-  .sdx-meta dd {
-    margin: 0;
+  .sd-meta dd {
+    margin: 0.25rem 0 0;
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-meta a {
     color: #fff;
-  }
-  .sdx-meta a {
-    color: var(--sand);
     text-decoration: none;
+    background: linear-gradient(var(--sand), var(--sand)) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.4s var(--ease-out);
   }
-  .sdx-meta a:hover {
-    text-decoration: underline;
+  .sd-meta a:hover {
+    background-size: 100% 2px;
   }
-
-  /* the journey rail: four stops, the ones behind lit, this one pinging */
-  .sdx-rail {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .sd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: clamp(1.5rem, 4vh, 2.25rem);
   }
-  .sdx-rail__line {
-    position: absolute;
-    left: 6px;
-    right: calc(25% - 6px);
-    top: 6px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.22);
+  .sd-actions :global(svg) {
+    transition: translate 0.35s var(--ease-out);
   }
-  .sdx-rail__line span {
-    position: absolute;
-    inset: 0;
-    background: var(--sand);
-    box-shadow: 0 0 10px rgba(231, 207, 127, 0.8);
-    transform: scaleX(var(--p));
-    transform-origin: 0 50%;
-    animation: sdx-rail-fill 1.4s var(--ease-out) 1s both;
-  }
-  @keyframes sdx-rail-fill {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  .sdx-rail__stop {
-    position: relative;
-    display: grid;
-    gap: 0.15rem;
-    padding-top: 1.35rem;
-    color: var(--ink-dim);
-    text-decoration: none;
-  }
-  .sdx-rail__dot {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 13px;
-    height: 13px;
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
-    border-radius: 50%;
-    background: var(--night);
-    transition:
-      border-color 0.3s var(--ease),
-      background-color 0.3s var(--ease);
-  }
-  .sdx-rail__stop.is-past .sdx-rail__dot {
-    border-color: var(--sand);
-    background: var(--sand);
-  }
-  .sdx-rail__stop.is-here .sdx-rail__dot {
-    border-color: var(--sand);
-    background: var(--sand);
-    box-shadow: 0 0 12px rgba(231, 207, 127, 0.9);
-  }
-  .sdx-rail__stop.is-here .sdx-rail__dot::after {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border: 1px solid var(--sand);
-    border-radius: 50%;
-    animation: sdx-ping 2.2s ease-out 1.6s infinite;
-    opacity: 0;
-  }
-  @keyframes sdx-ping {
-    from {
-      opacity: 0.9;
-      scale: 1;
-    }
-    to {
-      opacity: 0;
-      scale: 2.6;
-    }
-  }
-  .sdx-rail__num {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 800;
-  }
-  .sdx-rail__name {
-    padding-right: 0.75rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-  .sdx-rail__stop.is-here {
-    color: #fff;
-  }
-  .sdx-rail__stop.is-here .sdx-rail__num,
-  .sdx-rail__stop:hover {
-    color: var(--sand);
-  }
-  .sdx-rail__stop:hover .sdx-rail__dot {
-    border-color: var(--sand);
-  }
-
-  /* ---------------------------------------------------------------- reading sheet */
-  .sdx-read {
-    padding: clamp(4.5rem, 9vw, 8rem) 0;
-    background: var(--paper);
-    color: var(--ink);
-  }
-  .sdx-read__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(2.5rem, 6vw, 6.5rem);
-    align-items: start;
-  }
-  .sdx-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin: 0 0 1.75rem;
-    font-family: var(--font-body);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--sand-deep);
-  }
-  .sdx-label::before {
-    content: '';
-    width: 2.5rem;
-    height: 1.5px;
-    background: currentColor;
-  }
-  .sdx-label--dark {
-    color: var(--sand);
-  }
-  .sdx-lead {
-    margin: 0 0 1.75rem;
-    font-size: clamp(1.3rem, 0.95rem + 1.1vw, 1.85rem);
-    font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: -0.005em;
-    color: var(--night);
-    text-wrap: pretty;
-  }
-  /* line masks built by the motion layer while the lead rises in */
-  .sdx-lead :global(.sdx-line) {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: top;
-    /* room for Vietnamese diacritics and descenders inside the mask */
-    padding-block: 0.12em;
-    margin-block: -0.12em;
-  }
-  .sdx-lead :global(.sdx-line__in) {
-    display: inline-block;
-    transform-origin: 0 100%;
-  }
-  .sdx-body {
-    max-width: 62ch;
-    margin: 0 0 1.25rem;
-    font-size: 1.06rem;
-    line-height: 1.8;
-    color: #33435a;
-  }
-
-  .sdx-stage {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1.5rem;
-    margin-top: clamp(2.5rem, 5vw, 3.5rem);
-    padding: 1.75rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--fog);
-  }
-  .sdx-stage__num {
-    font-family: var(--font-display);
-    font-size: 4.5rem;
-    font-weight: 800;
-    line-height: 0.8;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--sand-deep);
-  }
-  .sdx-stage__zone {
-    margin: 0;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--sand-deep);
-  }
-  .sdx-stage__name {
-    margin: 0.2rem 0 0.4rem;
-    font-family: var(--font-display);
-    font-size: 1.7rem;
-    font-weight: 800;
-    line-height: 1.05;
-    color: var(--night);
-  }
-  .sdx-stage__lead {
-    margin: 0 0 0.9rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--steel);
-  }
-  .sdx-stage__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--blue-strong);
-    text-decoration: none;
-  }
-  .sdx-stage__link :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    transition: translate 0.3s var(--ease-out);
-  }
-  .sdx-stage__link:hover :global(svg) {
+  .sd-actions a:hover :global(svg) {
     translate: 4px 0;
   }
 
-  .sdx-figure {
-    position: sticky;
-    top: calc(var(--header-h) + 1.75rem);
-    margin: 0;
+  .sd-route {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(4, 23, 58, 0.55);
   }
-  .sdx-figure__frame {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 4 / 5;
-    border-radius: 6px;
-    background: var(--night-2);
-  }
-  /* surveyor's corner marks, as on the services manifest */
-  .sdx-figure__frame::after {
-    content: '';
-    position: absolute;
-    inset: 14px;
-    pointer-events: none;
-    --c: var(--sand);
-    background:
-      linear-gradient(var(--c), var(--c)) top left / 22px 1.5px,
-      linear-gradient(var(--c), var(--c)) top left / 1.5px 22px,
-      linear-gradient(var(--c), var(--c)) top right / 22px 1.5px,
-      linear-gradient(var(--c), var(--c)) top right / 1.5px 22px,
-      linear-gradient(var(--c), var(--c)) bottom left / 22px 1.5px,
-      linear-gradient(var(--c), var(--c)) bottom left / 1.5px 22px,
-      linear-gradient(var(--c), var(--c)) bottom right / 22px 1.5px,
-      linear-gradient(var(--c), var(--c)) bottom right / 1.5px 22px;
-    background-repeat: no-repeat;
-  }
-  .sdx-figure__frame :global(img) {
-    width: 100%;
-    height: 112%;
-    object-fit: cover;
-  }
-  .sdx-figure figcaption {
-    display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
-    margin-top: 0.9rem;
-    font-size: 0.9rem;
-    color: var(--steel);
-  }
-  .sdx-figure figcaption span {
-    font-family: var(--font-display);
-    font-weight: 800;
-    color: var(--sand-deep);
-  }
-
-  /* ---------------------------------------------------------------- same stage */
-  .sdx-kin {
-    padding: clamp(4rem, 8vw, 6.5rem) 0;
-    background: var(--night);
-    color: #fff;
-  }
-  .sdx-kin__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    margin-bottom: 1.75rem;
-  }
-  .sdx-kin__head .sdx-label {
-    margin: 0;
-  }
-  .sdx-kin h2 {
-    margin: 0;
-    font-size: var(--step-5);
-    color: #fff;
-  }
-  .sdx-kin__rows {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .sdx-kin__row {
+  .sd-route ol {
     position: relative;
     display: grid;
-    grid-template-columns: 9rem 4.5rem minmax(0, 1fr) auto;
-    gap: 1.5rem;
-    align-items: center;
-    padding: 1.1rem 0;
-    border-top: 1px solid var(--rule);
-    color: #fff;
-    text-decoration: none;
-    transition: opacity 0.4s var(--ease);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .sdx-kin__row::after {
-    content: '';
+  .sd-route__fill {
     position: absolute;
     left: 0;
-    right: 0;
     top: -1px;
-    height: 1.5px;
-    background: linear-gradient(90deg, var(--sand), var(--sand-deep));
-    box-shadow: 0 0 10px rgba(231, 207, 127, 0.6);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.6s var(--ease-out);
+    height: 2px;
+    width: calc(var(--p) * 100%);
+    background: var(--sand);
+    transform-origin: left;
   }
-  .sdx-kin__thumb {
+  .sd-route a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 1rem 0;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    transition: color 0.25s var(--ease);
+  }
+  .sd-route a:hover {
+    color: #fff;
+  }
+  .sd-route .is-past a {
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .sd-route .is-here a {
+    color: var(--sand);
+  }
+  .sd-route__num {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .sd-route__name {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* ---- reading */
+  .sd-read {
+    padding: clamp(4.5rem, 10vw, 8rem) 0;
+  }
+  .sd-read__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .sd-lead {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 1.2rem + 1.5vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--ink);
+  }
+  .sd-lead :global(.sw) {
+    display: inline-block;
+  }
+  .sd-body {
+    max-width: 58ch;
+    margin: 1.75rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--steel);
+  }
+  .sd-figure {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    margin: 0;
+  }
+  .sd-figure__frame {
+    aspect-ratio: 5 / 4;
     overflow: hidden;
-    aspect-ratio: 16 / 10;
-    border-radius: 4px;
+    border-radius: var(--radius);
   }
-  .sdx-kin__thumb :global(img) {
+  .sd-figure__frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    will-change: transform;
+  }
+  .sd-figure figcaption {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--steel);
+  }
+  .sd-figure figcaption span {
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--blue);
+  }
+
+  /* ---- same stage */
+  .sd-kin {
+    padding: clamp(4rem, 9vw, 6.5rem) 0;
+    background: var(--fog);
+  }
+  .sd-kin h2 {
+    margin: 0;
+    font-size: clamp(2rem, 1.4rem + 1.8vw, 3.25rem);
+    line-height: 0.95;
+    color: var(--ink);
+  }
+  .sd-kin__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1.25rem;
+    margin: clamp(1.75rem, 4vw, 2.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sd-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(12, 26, 48, 0.1);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      translate 0.45s var(--ease-out),
+      border-color 0.3s var(--ease);
+  }
+  .sd-card:hover,
+  .sd-card:focus-visible {
+    translate: 0 -6px;
+    border-color: var(--blue);
+  }
+  /* a lone card lies on its side */
+  @media (min-width: 761px) {
+    .sd-kin__cards[data-n='1'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sd-kin__cards[data-n='1'] .sd-card {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+    .sd-kin__cards[data-n='1'] .sd-card__media {
+      aspect-ratio: auto;
+      min-height: 260px;
+    }
+    .sd-kin__cards[data-n='1'] .sd-card__body {
+      padding: 2rem 2.25rem;
+      justify-content: center;
+    }
+  }
+  .sd-card__media {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+  .sd-card__media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: scale 0.7s var(--ease-out);
   }
-  .sdx-kin__code {
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.45);
-    transition: color 0.35s var(--ease);
+  .sd-card:hover .sd-card__media :global(img) {
+    scale: 1.07;
   }
-  .sdx-kin__name {
+  .sd-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.4rem;
+    padding: 1.1rem 1.2rem 1.25rem;
+  }
+  .sd-card__code {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.3rem);
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .sd-card__title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
     font-weight: 800;
     line-height: 1.05;
-    transition:
-      color 0.35s var(--ease),
-      translate 0.5s var(--ease-out);
   }
-  .sdx-kin__go {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    rotate: -45deg;
-    transition:
-      rotate 0.45s var(--ease-out),
-      background-color 0.35s var(--ease),
-      border-color 0.35s var(--ease),
-      color 0.35s var(--ease);
+  .sd-card__text {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--steel);
   }
-  .sdx-kin__go :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
+  .sd-card__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--blue);
   }
-  .sdx-kin__row:is(:hover, :focus-visible)::after {
-    transform: scaleX(1);
+  .sd-card__go :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transition: translate 0.35s var(--ease-out);
   }
-  .sdx-kin__row:is(:hover, :focus-visible) .sdx-kin__thumb :global(img) {
-    scale: 1.08;
-  }
-  .sdx-kin__row:is(:hover, :focus-visible) :is(.sdx-kin__code, .sdx-kin__name) {
-    color: var(--sand);
-  }
-  .sdx-kin__row:is(:hover, :focus-visible) .sdx-kin__name {
-    translate: 0.5rem 0;
-  }
-  .sdx-kin__row:is(:hover, :focus-visible) .sdx-kin__go {
-    rotate: 0deg;
-    background: var(--sand);
-    border-color: var(--sand);
-    color: var(--night);
-  }
-  .sdx-kin__row:focus-visible {
-    outline: 2px solid var(--sand);
-    outline-offset: 4px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .sdx-kin__rows:has(.sdx-kin__row:hover) .sdx-kin__row:not(:hover) {
-      opacity: 0.4;
-    }
+  .sd-card:hover .sd-card__go :global(svg) {
+    translate: 4px 0;
   }
 
-  /* ---------------------------------------------------------------- pager */
-  .sdx-pager {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* ---- next stop */
+  .sd-next {
     background: var(--night);
-    border-top: 1px solid var(--rule);
+    color: #fff;
   }
-  .sdx-pager__item {
+  .sd-next__main {
     position: relative;
-    display: grid;
-    align-content: end;
-    gap: 0.35rem;
-    min-height: clamp(260px, 32vw, 380px);
-    /* the outer edge lines up with the page's content column */
-    --edge: max(var(--gutter), calc((100vw - var(--wrap)) / 2));
-    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem) var(--edge);
-    overflow: hidden;
     isolation: isolate;
+    display: block;
+    overflow: hidden;
     color: #fff;
     text-decoration: none;
   }
-  .sdx-pager__item + .sdx-pager__item {
-    border-left: 1px solid var(--rule);
-  }
-  .sdx-pager__item--next {
-    justify-items: end;
-    text-align: right;
-    padding-left: clamp(1.5rem, 4vw, 3.5rem);
-    padding-right: var(--edge);
-  }
-  /* the destination's photo surfaces under the pointer */
-  .sdx-pager__img {
+  .sd-next__media {
     position: absolute;
     inset: 0;
     z-index: -1;
-    opacity: 0;
-    transition: opacity 0.6s var(--ease);
+    overflow: hidden;
   }
-  .sdx-pager__img::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, rgba(4, 23, 58, 0.92), rgba(4, 23, 58, 0.45));
-  }
-  .sdx-pager__img :global(img) {
+  .sd-next__media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    scale: 1.12;
-    transition: scale 1.2s var(--ease-out);
+    transition: scale 1s var(--ease-out);
   }
-  .sdx-pager__label {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-dim);
+  .sd-next__main:hover .sd-next__media :global(img) {
+    scale: 1.05;
   }
-  .sdx-pager__code {
+  .sd-next__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(4, 23, 58, 0.9) 0%, rgba(4, 23, 58, 0.55) 60%, rgba(4, 23, 58, 0.35) 100%);
+  }
+  .sd-next__inner {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: clamp(5rem, 14vh, 8.5rem) 0;
+  }
+  .sd-next__code {
     font-family: var(--font-display);
     font-size: 1.1rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--sand);
   }
-  .sdx-pager__name {
-    max-width: 16ch;
+  .sd-next__title {
     font-family: var(--font-display);
-    font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3.4rem);
+    font-size: clamp(2.8rem, 1rem + 5.5vw, 6.5rem);
     font-weight: 800;
-    line-height: 1;
+    line-height: 0.9;
   }
-  .sdx-pager__go {
-    display: grid;
-    place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    margin-top: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
+  .sd-next__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1.2rem;
+    border: 1px solid var(--sand);
+    border-radius: var(--radius);
+    font-weight: 600;
+    color: var(--sand);
     transition:
-      background-color 0.35s var(--ease),
-      border-color 0.35s var(--ease),
-      color 0.35s var(--ease),
-      translate 0.45s var(--ease-out);
+      background 0.3s var(--ease),
+      color 0.3s var(--ease);
   }
-  .sdx-pager__go :global(svg) {
-    width: 1.2rem;
-    height: 1.2rem;
+  .sd-next__go :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    transition: translate 0.35s var(--ease-out);
   }
-  .sdx-pager__item--prev .sdx-pager__go {
-    rotate: 180deg;
-  }
-  .sdx-pager__item:is(:hover, :focus-visible) .sdx-pager__img {
-    opacity: 1;
-  }
-  .sdx-pager__item:is(:hover, :focus-visible) .sdx-pager__img :global(img) {
-    scale: 1;
-  }
-  .sdx-pager__item:is(:hover, :focus-visible) .sdx-pager__go {
+  .sd-next__main:hover .sd-next__go {
     background: var(--sand);
-    border-color: var(--sand);
     color: var(--night);
   }
-  .sdx-pager__item--next:is(:hover, :focus-visible) .sdx-pager__go {
-    translate: 6px 0;
+  .sd-next__main:hover .sd-next__go :global(svg) {
+    translate: 4px 0;
   }
-  .sdx-pager__item--prev:is(:hover, :focus-visible) .sdx-pager__go {
-    translate: -6px 0;
-  }
-  .sdx-pager__item:focus-visible {
+  .sd-next__main:focus-visible {
     outline: 2px solid var(--sand);
     outline-offset: -6px;
   }
-
-  /* ---------------------------------------------------------------- smaller screens */
-  @media (max-width: 1000px) {
-    .sdx-hero__foot {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .sd-next__prev {
+    padding: 1.4rem 0 clamp(5rem, 10vw, 7rem);
   }
+  .sd-next__prev a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: color 0.25s var(--ease);
+  }
+  .sd-next__prev a:hover {
+    color: #fff;
+  }
+  .sd-next__prev :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    rotate: 180deg;
+    transition: translate 0.35s var(--ease-out);
+  }
+  .sd-next__prev a:hover :global(svg) {
+    translate: -4px 0;
+  }
+
+  /* ---- smaller screens */
   @media (max-width: 900px) {
-    .sdx-hero {
-      min-height: auto;
-    }
-    .sdx-read__grid {
+    .sd-read__grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .sdx-figure {
-      position: static;
-      order: -1;
+    .sd-figure {
+      position: relative;
+      top: 0;
     }
-    .sdx-figure__frame {
-      aspect-ratio: 16 / 10;
-    }
-    .sdx-kin__row {
-      grid-template-columns: 6.5rem minmax(0, 1fr);
-      gap: 1rem;
-    }
-    .sdx-kin__code,
-    .sdx-kin__go {
-      display: none;
+    .sd-figure__frame {
+      aspect-ratio: 4 / 3;
     }
   }
-  @media (max-width: 640px) {
-    .sdx-meta {
-      grid-template-columns: repeat(2, auto);
-    }
-    .sdx-rail {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: 1rem;
-    }
-    .sdx-rail__line {
+  @media (max-width: 600px) {
+    .sd-route__name {
       display: none;
     }
-    .sdx-stage {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
-      padding: 1.25rem;
+    .sd-route a {
+      justify-content: center;
     }
-    .sdx-pager {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .sdx-pager__item + .sdx-pager__item {
-      border-left: 0;
-      border-top: 1px solid var(--rule);
-    }
-    .sdx-pager__item,
-    .sdx-pager__item--next {
-      min-height: 200px;
-      padding-inline: var(--gutter);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sdx-hero__media img,
-    .sdx-w > span,
-    .sdx-kicker,
-    .sdx-hero__foot,
-    .sdx-rail__line span,
-    .sdx-rail__stop.is-here .sdx-rail__dot::after {
-      animation: none;
-    }
-    .sdx-kin__row,
-    .sdx-kin__row::after,
-    .sdx-kin__name,
-    .sdx-kin__thumb :global(img),
-    .sdx-pager__img,
-    .sdx-pager__img :global(img),
-    .sdx-pager__go {
-      transition: none;
+    .sd-meta dd {
+      font-size: 1.3rem;
     }
   }
 </style>
+
+<script>
+  import { gsap, reducedMotion } from '../scripts/smooth';
+  import { countUp, pressable, splitWords } from '../scripts/services-motion';
+
+  const root = document.querySelector<HTMLElement>('[data-service-detail]');
+  if (root) {
+    const hero = root.querySelector<HTMLElement>('.sd-hero')!;
+    pressable(root, '.btn, .sd-card, .sd-next__main, .sd-next__prev a, .sd-route a');
+
+    if (!reducedMotion) {
+      // opening: the name rises word by word, the facts and actions follow, the route fills
+      const title = hero.querySelector<HTMLElement>('.sd-hero__title')!;
+      const words = splitWords(title, 'sw-mask');
+      const intro = gsap.timeline({ delay: 0.15 });
+      intro
+        .from(words, { yPercent: 110, duration: 1.1, stagger: 0.06, ease: 'expo.out' })
+        .from(hero.querySelectorAll('.crumbs, .sd-meta > div, .sd-actions > *'), { y: 18, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out' }, 0.25)
+        .from(hero.querySelector('.sd-route__fill'), { scaleX: 0, duration: 1.2, ease: 'power3.inOut' }, 0.4)
+        .from(hero.querySelectorAll('.sd-route li'), { y: 12, opacity: 0, duration: 0.6, stagger: 0.07, ease: 'power2.out' }, 0.45);
+      countUp([...hero.querySelectorAll<HTMLElement>('[data-count]')], 0.6);
+
+      // scrolling away: the photo leans in, the words drift up and dim
+      const away = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+      gsap.to(hero.querySelector('.sd-hero__media img'), { scale: 1.15, yPercent: 6, ease: 'none', scrollTrigger: away });
+      gsap.to(hero.querySelector('.sd-hero__inner'), { yPercent: -16, opacity: 0.1, ease: 'none', scrollTrigger: away });
+
+      // reading: the lead lights word by word with the scroll
+      const lead = root.querySelector<HTMLElement>('[data-words]');
+      if (lead) {
+        const lw = splitWords(lead);
+        gsap.fromTo(
+          lw,
+          { opacity: 0.16 },
+          { opacity: 1, stagger: 0.04, ease: 'none', scrollTrigger: { trigger: lead, start: 'top 82%', end: 'bottom 45%', scrub: true } },
+        );
+      }
+      root.querySelectorAll<HTMLElement>('.sd-body').forEach((p) =>
+        gsap.from(p, { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 85%', once: true } }),
+      );
+      // the stage photograph opens out of a narrow slot and drifts inside its frame
+      const frame = root.querySelector<HTMLElement>('.sd-figure__frame');
+      if (frame) {
+        gsap.fromTo(
+          frame,
+          { clipPath: 'inset(14% 18% 14% 18%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: frame, start: 'top 90%', end: 'top 35%', scrub: true } },
+        );
+        gsap.fromTo(
+          frame.querySelector('img'),
+          { scale: 1.25, yPercent: -6 },
+          { scale: 1.1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } },
+        );
+        gsap.from(root.querySelector('.sd-figure figcaption'), {
+          y: 16,
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: frame, start: 'bottom 85%', once: true },
+        });
+      }
+
+      // same stage: the heading, then the cards in turn
+      const kin = root.querySelector<HTMLElement>('.sd-kin');
+      if (kin) {
+        gsap.from(kin.querySelectorAll('h2, .sd-kin__cards > li'), {
+          y: 50,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: kin, start: 'top 75%', once: true },
+        });
+      }
+
+      // next stop: its photograph grows to meet you, its name rises
+      const nextBand = root.querySelector<HTMLElement>('.sd-next__main');
+      if (nextBand) {
+        gsap.fromTo(
+          nextBand.querySelector('.sd-next__media'),
+          { clipPath: 'inset(10% 6% 10% 6%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: nextBand, start: 'top bottom', end: 'top 30%', scrub: true } },
+        );
+        gsap.from(nextBand.querySelectorAll('.sd-next__inner > *'), {
+          y: 40,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: nextBand, start: 'top 70%', once: true },
+        });
+      }
+    }
+  }
+</script>

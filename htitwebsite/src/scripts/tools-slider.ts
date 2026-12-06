@@ -1,12 +1,10 @@
 import { gsap, reducedMotion } from './smooth';
 
 /**
- * Customer-tools card rail as an endless loop. The set of cards is repeated once on each side and the
- * track is moved with a transform; its position wraps by one set's width, so there is no first or last
- * card. The rail runs on its own all the time; it stops only while the mouse rests on it, while a finger
- * or mouse button is held on it (drag / swipe), while a card has keyboard focus, or while off screen, and
- * carries on a moment after. It can also be scrolled sideways on a trackpad or stepped with the round
- * arrows. A drag never opens the card it started on.
+ * Customer-tools & news card rail as an endless loop. The set of cards is repeated once on each side
+ * and the track is moved with a transform; its position wraps by one set's width, so there is no first
+ * or last card. Drift pauses on hover, drag/swipe, keyboard focus, off-screen visibility, reduced
+ * motion, or explicit Pause button press (WCAG 2.2.2).
  */
 export function initToolsSlider() {
   document.querySelectorAll<HTMLElement>('[data-tools-slider]').forEach(initRail);
@@ -21,20 +19,30 @@ function initRail(root: HTMLElement) {
   const n = originals.length;
   if (n < 2) return;
 
-  // one hidden copy of the set before and one after the real cards
+  const pad2 = (v: number) => String(v).padStart(2, '0');
+
+  // One hidden copy of the set before and one after the real cards.
+  // Demote headings inside decorative clones so document heading outlines never duplicate titles.
   const copy = () =>
     originals.map((li) => {
       const c = li.cloneNode(true) as HTMLElement;
       c.dataset.clone = '';
       c.setAttribute('aria-hidden', 'true');
       c.inert = true;
+      c.querySelectorAll('h2, h3, h4').forEach((h) => {
+        const span = document.createElement('span');
+        span.className = h.className ? `${h.className} news-card__title` : 'news-card__title';
+        span.textContent = h.textContent;
+        h.replaceWith(span);
+      });
       return c;
     });
   track.prepend(...copy());
   track.append(...copy());
 
-  const DRIFT = 34; // px per second
-  const IDLE = 700; // ms after a swipe or scroll has landed before the run picks up again
+  const DRIFT = 30; // px per second
+  const IDLE = 900; // ms after an interaction lands before drift resumes
+  const ENTRY_CALM = 1800; // ms holding card 01 on the content column after entering view
   const mod = (a: number, m: number) => ((a % m) + m) % m;
 
   // ---- geometry
@@ -47,9 +55,18 @@ function initRail(root: HTMLElement) {
     period = step * n;
     // measured against the slider itself, which the entrance animation never moves
     const col = root.previousElementSibling as HTMLElement | null;
-    pad = col ? col.getBoundingClientRect().left + parseFloat(getComputedStyle(col).paddingLeft) - root.getBoundingClientRect().left : 0;
+    if (col) {
+      const left = col.getBoundingClientRect().left + parseFloat(getComputedStyle(col).paddingLeft) - root.getBoundingClientRect().left;
+      pad = Math.max(0, Math.round(left));
+    } else {
+      pad = 0;
+    }
     return old;
   };
+
+  // ---- controls & readout
+  const counterEl = root.querySelector<HTMLElement>('[data-tools-counter]');
+  const pauseBtn = root.querySelector<HTMLButtonElement>('[data-tools-pause]');
 
   // ---- state
   const s = { pos: 0 }; // distance travelled, in px; any real number
@@ -59,17 +76,42 @@ function initRail(root: HTMLElement) {
   let focused = false;
   let dragging = false;
   let visible = false;
-  let calmAt = 0; // drift may resume after this time
+  let userPaused = reducedMotion;
+  let calmAt = performance.now() + ENTRY_CALM;
   let shown = NaN;
+  let activeIdx = -1;
+
+  const syncPauseUi = () => {
+    root.classList.toggle('is-paused', userPaused);
+    if (!pauseBtn) return;
+    pauseBtn.setAttribute('aria-pressed', String(userPaused));
+    const lbl = userPaused ? pauseBtn.dataset.labelPlay : pauseBtn.dataset.labelPause;
+    if (lbl) pauseBtn.setAttribute('aria-label', lbl);
+  };
+  syncPauseUi();
+  pauseBtn?.addEventListener('click', () => {
+    userPaused = !userPaused;
+    if (!userPaused) calmAt = performance.now() + 250;
+    syncPauseUi();
+  });
+
+  const updateCounter = () => {
+    if (!counterEl || step <= 0) return;
+    const idx = mod(Math.round(s.pos / step), n);
+    if (idx === activeIdx) return;
+    activeIdx = idx;
+    counterEl.textContent = `${pad2(idx + 1)} / ${pad2(n)}`;
+  };
 
   const render = () => {
     if (s.pos === shown) return;
     shown = s.pos;
     track.style.transform = `translate3d(${(pad - period - mod(s.pos, period)).toFixed(2)}px,0,0)`;
+    updateCounter();
   };
 
-  const settle = () => (calmAt = performance.now() + IDLE);
-  const glide = (to: number, duration = 0.75) => {
+  const settle = (ms = IDLE) => (calmAt = performance.now() + ms);
+  const glide = (to: number, duration = 0.72) => {
     tween?.kill();
     goal = to;
     settle();
@@ -92,7 +134,7 @@ function initRail(root: HTMLElement) {
   };
   const snap = (from: number) => glide(Math.round(from / step) * step);
 
-  // ---- round arrows: one card per press, round the loop either way; quick presses add up
+  // ---- step arrows: one card per press, round the loop either way; quick presses add up
   const go = (dir: number) => {
     const from = tween ? goal : s.pos;
     const k = dir > 0 ? Math.floor(from / step + 1e-3) + 1 : Math.ceil(from / step - 1e-3) - 1;
@@ -100,6 +142,15 @@ function initRail(root: HTMLElement) {
   };
   root.querySelector('[data-tools-prev]')?.addEventListener('click', () => go(-1));
   root.querySelector('[data-tools-next]')?.addEventListener('click', () => go(1));
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      go(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      go(1);
+    }
+  });
 
   // ---- drag (mouse) and swipe (touch, pen); vertical page scroll stays with the browser
   let pointer = -1;
@@ -131,7 +182,11 @@ function initRail(root: HTMLElement) {
       startPos = s.pos;
       startX = e.clientX;
       view.classList.add('is-dragging');
-      view.setPointerCapture(e.pointerId);
+      try {
+        view.setPointerCapture(e.pointerId);
+      } catch {
+        /* capture optional */
+      }
     }
     const dt = Math.max(1, e.timeStamp - lastT);
     vel = vel * 0.6 + ((e.clientX - lastX) / dt) * 0.4;
@@ -166,15 +221,30 @@ function initRail(root: HTMLElement) {
     true,
   );
 
-  // ---- slow drift
+  // ---- slow drift (always yields to explicit pause, hover, focus, drag, off-screen & reduced motion)
   gsap.ticker.add((_t, dt) => {
-    if (!visible || reducedMotion) return;
+    if (!visible || reducedMotion || userPaused) return;
     if (!tween && pointer === -1 && !hovering && !focused && performance.now() > calmAt) {
       s.pos += (DRIFT * Math.min(dt, 64)) / 1000;
     }
     render();
   });
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(view);
+  new IntersectionObserver(
+    ([entry]) => {
+      const entering = entry.isIntersecting && !visible;
+      visible = entry.isIntersecting;
+      if (entering) {
+        // Hold a whole card neatly aligned with the left column gutter when entering view.
+        if (!tween && pointer === -1) {
+          s.pos = Math.round(s.pos / step) * step;
+          shown = NaN;
+          render();
+        }
+        settle(ENTRY_CALM);
+      }
+    },
+    { threshold: 0.12 },
+  ).observe(view);
 
   // ---- sideways trackpad / shift-wheel scrolling
   let wheelEnd = 0;
@@ -229,7 +299,7 @@ function initRail(root: HTMLElement) {
       tween = null;
       s.pos = goal;
     }
-    s.pos = (s.pos / old) * step;
+    s.pos = old > 0 ? (s.pos / old) * step : 0;
     shown = NaN;
     render();
   };

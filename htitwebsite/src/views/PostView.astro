@@ -1,15 +1,16 @@
 ---
 /**
- * A single story, staged like the About opening: the story's photograph full-bleed under the
- * headline, then a quiet reading column between a share rail and the contents, a full-bleed
- * "next story" band, and three related stories laid out like the news spread.
+ * A single story, set like a container at the terminal: the ribbed blue wall carries the story's
+ * stencilled marking, its headline and a door plate (kind, date, reading time, deadline), then a quiet
+ * reading column between a share rail (with a gauge of the minutes left) and the contents, a ribbed
+ * "next container" band, and three related stories on the same dated line as the index.
  */
 import Img from '../components/Img.astro';
 import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { formatDate, postKind, postTone, postUrl, postsFor, stripHtml, type Post } from '../lib/data';
+import { formatDate, postCode, postDeadline, postKind, postTone, postUrl, postsFor, stripHtml } from '../lib/data';
 
 interface Props {
   post: Post;
@@ -24,16 +25,13 @@ const next = all.length > 1 ? all[(at + 1) % all.length] : undefined;
 const related = all.filter((p) => p.id !== post.id && p.id !== next?.id).slice(0, 3);
 const url = new URL(Astro.url.pathname, Astro.site).toString();
 const desc = post.excerpt || stripHtml(post.content).slice(0, 180);
-/* invitations and notices are usually a scanned letter, which reads badly as a backdrop:
-   those open on a photograph of the terminal instead, picked steadily per story */
-const PORT_PHOTOS = ['/images/neodau.jpg', '/images/about/img-about-company-berth.jpg', '/images/daochuyencontainer.jpg', '/images/laidattau.jpg', '/images/buocdaytau.jpg'];
-const portPhoto = (p: Post) => PORT_PHOTOS[[...String(p.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % PORT_PHOTOS.length];
-const backdrop = (p: Post) => (p.image && postTone(p) === 'news' ? p.image : portPhoto(p));
 const tone = postTone(post);
-const heroImage = backdrop(post);
-// the photo is only repeated inside the story if neither the opening nor the body already shows it
+const code = postCode(post);
+const due = postDeadline(post);
+// the story's own photograph opens the column, unless the body already shows it; invitations and
+// notices carry a scanned letter there, which the body prints anyway
 const bodyHasImage = post.image ? post.content.includes(post.image.replace(/\.\w+$/, '')) : true;
-const showCover = Boolean(post.image) && !bodyHasImage && heroImage !== post.image;
+const showCover = Boolean(post.image) && !bodyHasImage && tone === 'news';
 // WordPress excerpts are often just the opening paragraph cut short: only print one that adds something
 const plain = stripHtml(post.content).replace(/\s+/g, ' ').trim();
 const excerptHead = (post.excerpt ?? '').replace(/[….\s]+$/u, '').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -42,27 +40,75 @@ const words = stripHtml(post.content).split(/\s+/).filter(Boolean).length;
 const WORDS_PER_MINUTE = 190;
 const minutes = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 const L = vi
-  ? { read: `${minutes} phút đọc`, next: 'Bài tiếp theo', more: 'Tin liên quan', all: 'Tất cả tin tức', copyLink: 'Sao chép liên kết', copied: 'Đã chép liên kết', share: 'Chia sẻ' }
-  : { read: `${minutes} min read`, next: 'Next story', more: 'Related stories', all: 'All news', copyLink: 'Copy link', copied: 'Link copied', share: 'Share' };
+  ? {
+      read: `${minutes} phút đọc`,
+      next: 'Bài tiếp theo',
+      more: 'Tin liên quan',
+      all: 'Tất cả tin tức',
+      copyLink: 'Sao chép liên kết',
+      copied: 'Đã chép liên kết',
+      share: 'Chia sẻ',
+      kind: 'Loại',
+      date: 'Ngày đăng',
+      time: 'Thời gian đọc',
+      mins: 'phút',
+      deadline: 'Hạn nộp',
+      left: 'phút còn lại',
+      plate: 'Thông tin bài viết',
+    }
+  : {
+      read: `${minutes} min read`,
+      next: 'Next story',
+      more: 'Related stories',
+      all: 'All news',
+      copyLink: 'Copy link',
+      copied: 'Link copied',
+      share: 'Share',
+      kind: 'Kind',
+      date: 'Published',
+      time: 'Reading time',
+      mins: 'min',
+      deadline: 'Deadline',
+      left: 'min left',
+      plate: 'About this story',
+    };
 ---
 
 <Base lang={lang} title={post.title} description={desc} image={post.image ?? undefined} altHref={routes.news[vi ? 'en' : 'vi']} type="article" transparentHeader={true}>
-  <header class="post-head ps-hero" data-hero data-header-hold data-article>
-    <div class="ps-hero__media" aria-hidden="true">
-      <Img src={heroImage} alt="" loading="eager" fetchpriority="high" sizes="100vw" data-nr-parallax />
-    </div>
-    <div class="wrap ps-hero__inner">
-      <ol class="crumbs">
-        <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
-        <li><a href={routes.news[lang]}>{s.nav.news}</a></li>
-      </ol>
-      <p class="ps-tag" data-tone={tone}>{postKind(post, lang)}</p>
-      <h1>{post.title}</h1>
-      <p class="ps-meta">
-        <time datetime={post.date}>{formatDate(post.date, lang)}</time>
-        <span>{L.read}</span>
-        <span>HTIT</span>
-      </p>
+  <header class="post-head cx-wall ps-wall" data-hero data-header-hold data-article data-story={String(post.id)}>
+    <div class="wrap ps-wall__inner">
+      <div class="ps-wall__copy">
+        <ol class="crumbs">
+          <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+          <li><a href={routes.news[lang]}>{s.nav.news}</a></li>
+        </ol>
+        <p class="ps-code cx-code" aria-hidden="true">
+          HTIT {code.ymd} <span class="cx-code__check">{code.check}</span>
+        </p>
+        <h1>{post.title}</h1>
+      </div>
+      <dl class="cx-plate ps-plate" aria-label={L.plate}>
+        <div>
+          <dt>{L.kind}</dt>
+          <dd class="cx-plate__text">{postKind(post, lang)}</dd>
+        </div>
+        <div>
+          <dt>{L.date}</dt>
+          <dd class="cx-plate__text"><time datetime={post.date}>{formatDate(post.date, lang)}</time></dd>
+        </div>
+        <div>
+          <dt>{L.time}</dt>
+          <dd>{String(minutes).padStart(2, '0')} <small>{L.mins}</small></dd>
+        </div>
+        {
+          due && (
+            <div data-deadline={due}>
+              <dt>{L.deadline}</dt>
+              <dd class="cx-plate__text"><time datetime={due}>{formatDate(due, lang)}</time></dd>
+            </div>
+          )
+        }
+      </dl>
     </div>
   </header>
 
@@ -70,6 +116,11 @@ const L = vi
     <div class="wrap ps-grid">
       <aside class="ps-rail" aria-label={L.share}>
         <a class="ps-back" href={routes.news[lang]} aria-label={s.backToNews}><Icon name="arrow" /></a>
+        <div class="ps-gauge" aria-hidden="true" data-minutes={minutes}>
+          <span class="ps-gauge__track"><span class="ps-gauge__fill" data-gauge-fill></span></span>
+          <strong data-gauge-left>{minutes}</strong>
+          <span class="ps-gauge__unit">{L.left}</span>
+        </div>
         <span class="ps-rail__label" aria-hidden="true">{L.share}</span>
         <ul>
           <li>
@@ -107,17 +158,17 @@ const L = vi
 
   {
     next && (
-      <a class="ps-next" href={postUrl(next)}>
-        <span class="ps-next__media" aria-hidden="true">
-          <Img src={backdrop(next)} alt="" sizes="100vw" />
-        </span>
+      <a class="cx-wall ps-next" href={postUrl(next)}>
         <span class="wrap ps-next__inner">
-          <span class="ps-next__label">{L.next}</span>
-          <span class="ps-tag ps-tag--plain" data-tone={postTone(next)}>
-            {postKind(next, lang)} · {formatDate(next.date, lang)}
+          <span class="ps-next__code cx-code" aria-hidden="true">
+            HTIT {postCode(next).ymd} <span class="cx-code__check">{postCode(next).check}</span>
           </span>
           <strong class="ps-next__title">{next.title}</strong>
-          <span class="ps-next__go" aria-hidden="true">
+          <span class="ps-next__meta">
+            {postKind(next, lang)} · {formatDate(next.date, lang)}
+          </span>
+          <span class="ps-next__go">
+            {L.next}
             <Icon name="arrow" />
           </span>
         </span>
@@ -127,24 +178,31 @@ const L = vi
 
   {
     related.length > 0 && (
-      <section class="ps-more" data-motion data-nr-reveal aria-labelledby="ps-more-title">
+      <section class="ps-more" aria-labelledby="ps-more-title">
         <div class="wrap">
-          <header class="ps-more__head" data-nr-item>
+          <header class="ps-more__head">
             <h2 id="ps-more-title">{L.more}</h2>
             <a class="ps-more__all" href={routes.news[lang]}>
               {L.all}
               <Icon name="arrow" />
             </a>
           </header>
-          <ul class="ps-more__grid">
+          <ul class="ps-more__rows">
             {related.map((p) => (
-              <li data-nr-item>
-                <a class="ps-story" href={postUrl(p)}>
-                  <span class="ps-story__img">{p.image && <Img src={p.image} alt="" sizes="(max-width: 900px) 100vw, 400px" />}</span>
-                  <span class="ps-tag ps-tag--ink" data-tone={postTone(p)}>
-                    {postKind(p, lang)} · {formatDate(p.date, lang)}
+              <li>
+                <a class="ps-row" href={postUrl(p)}>
+                  <span class="ps-row__code cx-code" aria-hidden="true">
+                    {postCode(p).ymd} <span class="cx-code__check">{postCode(p).check}</span>
                   </span>
-                  <strong>{p.title}</strong>
+                  <span class="ps-row__text">
+                    <strong>{p.title}</strong>
+                    <span class="ps-row__meta" data-tone={postTone(p)}>
+                      {postKind(p, lang)} · {formatDate(p.date, lang)}
+                    </span>
+                  </span>
+                  <span class="ps-row__go" aria-hidden="true">
+                    <Icon name="arrow" />
+                  </span>
                 </a>
               </li>
             ))}
@@ -163,109 +221,97 @@ const L = vi
       ? 'Liên hệ HTIT để được giải đáp về lịch tàu, dịch vụ và các thông báo mới nhất.'
       : 'Contact HTIT about vessel schedules, services and the latest notices.'}
     image="/images/buocdaytau.jpg"
+    above="var(--cx-ground)"
   />
 </Base>
 
 <style>
-  /* ---------------------------------------------------------------- tag */
-  .ps-tag {
-    --tone: var(--sand);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--tone);
+  /* ---------------------------------------------------------------- wall */
+  .ps-wall__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    align-items: end;
+    gap: 2.5rem 4rem;
+    padding-top: calc(var(--header-h) + clamp(2rem, 5vh, 3.5rem));
+    padding-bottom: clamp(2.75rem, 6vh, 4rem);
   }
-  .ps-tag::before {
-    content: '';
-    width: 1.5rem;
-    height: 2px;
-    background: currentColor;
+  .ps-wall .crumbs {
+    margin-bottom: clamp(1.25rem, 4vh, 2.25rem);
   }
-  .ps-tag--ink {
-    --tone: var(--blue-strong);
+  .ps-code {
+    margin: 0 0 1.1rem;
+    font-size: clamp(2.2rem, 1.2rem + 3vw, 4rem);
+    line-height: 1;
+    color: var(--sand);
+    animation: ps-spray 0.9s var(--ease-out) 0.1s both;
   }
-  .ps-tag--ink[data-tone='invite'] {
-    --tone: var(--sand-deep);
-  }
-
-  /* ---------------------------------------------------------------- opening */
-  .ps-hero {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: flex-end;
-    min-height: clamp(600px, 92svh, 920px);
-    overflow: hidden;
-    color: #fff;
-    background: var(--night);
-  }
-  .ps-hero__media {
-    position: absolute;
-    inset: -8% 0 0;
-    z-index: -1;
-  }
-  .ps-hero__media :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    animation: ps-settle 2.4s var(--ease-out) both;
-  }
-  .ps-hero__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgba(4, 23, 58, 0.95) 0%, rgba(4, 23, 58, 0.78) 50%, rgba(4, 23, 58, 0.35) 100%),
-      linear-gradient(180deg, rgba(4, 23, 58, 0.6) 0%, transparent 30%, rgba(4, 23, 58, 0.96) 100%);
-  }
-  @keyframes ps-settle {
+  @keyframes ps-spray {
     from {
-      scale: 1.12;
+      opacity: 0;
+      filter: blur(10px);
+      clip-path: inset(0 100% 0 0);
     }
   }
-  .ps-hero__inner {
-    display: grid;
-    justify-items: start;
-    padding-top: calc(var(--header-h) + 4rem);
-    padding-bottom: clamp(3rem, 7vh, 5rem);
-  }
-  .ps-hero .crumbs {
-    margin-bottom: clamp(1.5rem, 5vh, 3rem);
-  }
-  .ps-hero h1 {
-    max-width: 22ch;
-    margin: 1rem 0 0;
-    font-size: clamp(2.6rem, 1.2rem + 4.2vw, 5.4rem);
+  .ps-wall h1 {
+    max-width: 24ch;
+    margin: 0;
+    font-size: clamp(2.3rem, 1.2rem + 3.2vw, 4.4rem);
     line-height: 1.04;
     letter-spacing: -0.005em;
-    color: #fff;
+    color: var(--cx-white);
     text-wrap: balance;
+    animation: ps-rise 1s var(--ease-out) 0.3s both;
   }
-  .ps-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
-    margin: clamp(1.75rem, 4vh, 2.5rem) 0 0;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.7);
+  @keyframes ps-rise {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
   }
-  .ps-meta time {
-    color: var(--sand);
+  .ps-plate {
+    color: var(--cx-white);
+    animation: ps-plate 1s var(--ease-out) 0.5s both;
+  }
+  @keyframes ps-plate {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  .ps-plate dd small {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+  }
+  .ps-plate [data-closed] dd {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
   }
 
   /* ---------------------------------------------------------------- reading */
   .ps-article {
     padding: clamp(4rem, 8vw, 7rem) 0;
+    background: var(--cx-ground);
+  }
+  /* a story with no headings to list drops the contents column and centres its reading column */
+  @media (min-width: 761px) {
+    .ps-grid:not(:has(.post-toc)) {
+      grid-template-columns: 64px minmax(0, 38rem);
+      justify-content: center;
+    }
+  }
+  .ps-prose :global(table) {
+    border-collapse: collapse;
+    border-top: 3px solid var(--night);
+  }
+  .ps-prose :global(:is(th, tr:first-child > td)) {
+    font-weight: 700;
+    color: var(--night);
+    border-bottom: 2px solid var(--night);
+  }
+  .ps-article :global(::selection) {
+    background: var(--sand);
+    color: var(--night);
   }
   .ps-grid {
     display: grid;
@@ -304,8 +350,7 @@ const L = vi
     place-items: center;
     width: 46px;
     height: 46px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
+    border: 2px solid var(--night);
     background: #fff;
     color: var(--night);
     cursor: pointer;
@@ -360,8 +405,9 @@ const L = vi
   .ps-cover :global(img) {
     width: 100%;
   }
+  /* about 68 characters of Vietnamese body text at 1.06rem (the "ch" unit runs wide for it) */
   .ps-prose {
-    max-width: 66ch;
+    max-width: 38rem;
   }
   .ps-prose :global(h2) {
     font-family: var(--font-display);
@@ -378,98 +424,116 @@ const L = vi
     top: calc(var(--header-h) + 2rem);
   }
 
-  /* ---------------------------------------------------------------- next story */
-  .ps-next {
+  /* ---------------------------------------------------------------- gauge: minutes left */
+  .ps-gauge {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.4rem;
+  }
+  .ps-gauge__track {
     position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: flex-end;
-    min-height: clamp(420px, 60vh, 560px);
+    width: 4px;
+    height: 120px;
+    background: var(--cx-rule);
     overflow: hidden;
-    color: #fff;
+  }
+  .ps-gauge__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--cx-blue);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+  .ps-gauge strong {
+    font-family: var(--font-stencil);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--night);
+    font-variant-numeric: tabular-nums;
+  }
+  .ps-gauge__unit {
+    max-width: 64px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  /* ---------------------------------------------------------------- next container */
+  .ps-next {
+    display: block;
+    color: var(--cx-white);
     text-decoration: none;
-    background: var(--night);
-  }
-  .ps-next__media {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
-  .ps-next__media :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: scale 1.4s var(--ease-out);
-  }
-  .ps-next:hover .ps-next__media :global(img) {
-    scale: 1.06;
-  }
-  .ps-next__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(4, 23, 58, 0.94) 0%, rgba(4, 23, 58, 0.6) 55%, rgba(4, 23, 58, 0.3) 100%);
-    transition: opacity 0.5s var(--ease);
-  }
-  .ps-next:hover .ps-next__media::after {
-    opacity: 0.85;
   }
   .ps-next__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: 0.9rem 2rem;
+    gap: 0.75rem 2rem;
     padding-block: clamp(3rem, 7vw, 5rem);
   }
-  .ps-next__label {
-    grid-column: 1 / -1;
+  .ps-next__code {
+    grid-column: 1;
+    font-size: clamp(1.6rem, 1rem + 1.6vw, 2.4rem);
+    color: var(--sand);
+  }
+  .ps-next__title {
+    grid-column: 1;
+    max-width: 30ch;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.1rem + 2.6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .ps-next__meta {
+    grid-column: 1;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(244, 241, 232, 0.8);
+  }
+  .ps-next__go {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.4rem;
+    border: 3px solid var(--cx-white);
     font-family: var(--font-display);
     font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
-  }
-  .ps-tag--plain {
-    grid-column: 1;
-  }
-  .ps-next__title {
-    grid-column: 1;
-    max-width: 28ch;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 1.1rem + 2.8vw, 3.8rem);
-    font-weight: 800;
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-  .ps-next__go {
-    grid-column: 2;
-    grid-row: 2 / 4;
-    display: grid;
-    place-items: center;
-    width: 5rem;
-    height: 5rem;
-    border: 1px solid rgba(231, 207, 127, 0.55);
-    border-radius: 50%;
-    color: var(--sand);
+    color: var(--cx-white);
     transition:
       background 0.35s var(--ease),
       color 0.35s var(--ease),
-      rotate 0.5s var(--ease-out);
+      translate 0.5s var(--ease-out);
   }
   .ps-next:hover .ps-next__go {
-    background: var(--sand);
-    color: var(--night);
-    rotate: -45deg;
+    background: var(--cx-white);
+    color: var(--cx-blue);
+    translate: 6px 0;
   }
   .ps-next__go :global(svg) {
     width: 1.5rem;
     height: 1.5rem;
   }
-
+  .ps-next:focus-visible {
+    outline: 3px solid var(--sand);
+    outline-offset: -6px;
+  }
   /* ---------------------------------------------------------------- related */
   .ps-more {
-    padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+    padding: clamp(4rem, 7vw, 6rem) 0 clamp(3rem, 6vw, 5rem);
+    background: var(--cx-ground);
   }
   .ps-more__head {
     display: flex;
@@ -477,13 +541,11 @@ const L = vi
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: clamp(2rem, 4vw, 3rem);
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--line);
+    margin-bottom: 1.5rem;
   }
   .ps-more__head h2 {
     margin: 0;
-    font-size: clamp(2.4rem, 1.4rem + 3vw, 4rem);
+    font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem);
     line-height: 1.05;
     color: var(--night);
   }
@@ -491,8 +553,8 @@ const L = vi
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-weight: 600;
-    color: var(--blue-strong);
+    font-weight: 700;
+    color: var(--cx-blue);
     text-decoration: none;
   }
   .ps-more__all :global(svg) {
@@ -503,47 +565,98 @@ const L = vi
   .ps-more__all:hover :global(svg) {
     translate: 4px 0;
   }
-  .ps-more__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.5rem, 3vw, 2.5rem);
+  .ps-more__rows {
+    --code-w: 9.5rem;
+    position: relative;
     list-style: none;
     margin: 0;
     padding: 0;
+    border-top: 3px solid var(--night);
   }
-  .ps-story {
+  .ps-more__rows::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--code-w);
+    width: 2px;
+    background: var(--night);
+  }
+  .ps-row {
+    position: relative;
     display: grid;
-    gap: 0.85rem;
+    grid-template-columns: var(--code-w) minmax(0, 1fr) 2.5rem;
+    align-items: center;
+    gap: 0 1.75rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--cx-rule);
     color: var(--ink);
     text-decoration: none;
   }
-  .ps-story__img {
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
-    margin-bottom: 0.35rem;
-    border-radius: 4px;
-    background: var(--fog);
+  .ps-row__code {
+    justify-self: start;
+    font-size: 1.35rem;
+    color: var(--cx-blue);
   }
-  .ps-story__img :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: scale 1.1s var(--ease-out);
+  .ps-row__text {
+    display: grid;
+    gap: 0.35rem;
   }
-  .ps-story:hover .ps-story__img :global(img) {
-    scale: 1.05;
-  }
-  .ps-story strong {
-    font-size: 1.08rem;
+  .ps-row__text strong {
+    font-size: 1.05rem;
     font-weight: 600;
     line-height: 1.45;
-    transition: color 0.2s var(--ease);
+    transition: color 0.25s var(--ease);
   }
-  .ps-story:hover strong {
-    color: var(--blue-strong);
+  .ps-row::after {
+    content: '';
+    position: absolute;
+    left: var(--code-w);
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--cx-blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
   }
-
+  .ps-row:is(:hover, :focus-visible)::after {
+    transform: none;
+  }
+  .ps-row:is(:hover, :focus-visible) strong {
+    color: var(--cx-blue);
+  }
+  .ps-row__meta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .ps-row__go {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--night);
+    transition:
+      border-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+  .ps-row:is(:hover, :focus-visible) .ps-row__go {
+    border-color: var(--cx-blue);
+    color: var(--cx-blue);
+  }
+  .ps-row__go :global(svg) {
+    transition: translate 0.3s var(--ease-out);
+  }
+  .ps-row:is(:hover, :focus-visible) .ps-row__go :global(svg) {
+    translate: 3px 0;
+  }
+  .ps-row__go :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
   @media (max-width: 1100px) {
     .ps-grid {
       grid-template-columns: 64px minmax(0, 1fr);
@@ -580,21 +693,42 @@ const L = vi
     .ps-back {
       margin: 0 auto 0 0;
     }
+    .ps-gauge {
+      display: none;
+    }
     .ps-next__inner {
       grid-template-columns: minmax(0, 1fr);
     }
     .ps-next__go {
       grid-column: 1;
       grid-row: auto;
-      width: 3.5rem;
-      height: 3.5rem;
+      justify-self: start;
     }
-    .ps-more__grid {
+    .ps-more__rows {
+      --code-w: 0px;
+      padding-left: 1.1rem;
+    }
+    .ps-row {
+      grid-template-columns: minmax(0, 1fr) 2.5rem;
+      gap: 0.4rem 1rem;
+    }
+    .ps-row__code {
+      grid-column: 1 / -1;
+      font-size: 1.15rem;
+    }
+  }
+  @media (max-width: 960px) {
+    .ps-wall__inner {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .ps-plate {
+      max-width: 420px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ps-hero__media :global(img) {
+    .ps-code,
+    .ps-wall h1,
+    .ps-plate {
       animation: none;
     }
   }
@@ -604,6 +738,43 @@ const L = vi
   import { initNewsroomMotion } from '../scripts/newsroom-motion';
 
   initNewsroomMotion();
+
+  // remember this story as read, for the stamp on the index
+  const story = document.querySelector<HTMLElement>('[data-story]')?.dataset.story;
+  if (story) {
+    try {
+      const KEY = 'htit-news-read';
+      const ids = new Set<string>(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
+      ids.add(story);
+      localStorage.setItem(KEY, JSON.stringify([...ids].slice(-200)));
+    } catch {
+      /* storage blocked: the stamp simply does not appear */
+    }
+  }
+
+  // a passed deadline is struck on the door plate
+  document.querySelectorAll<HTMLElement>('.ps-plate [data-deadline]').forEach((row) => {
+    if (Date.parse(row.dataset.deadline ?? '') < Date.now()) row.dataset.closed = '';
+  });
+
+  // the gauge in the rail: the minutes still to read, measured across the story's column
+  const gauge = document.querySelector<HTMLElement>('.ps-gauge');
+  const prose = document.querySelector<HTMLElement>('.ps-main');
+  if (gauge && prose) {
+    const total = Number(gauge.dataset.minutes) || 1;
+    const fill = gauge.querySelector<HTMLElement>('[data-gauge-fill]');
+    const left = gauge.querySelector<HTMLElement>('[data-gauge-left]');
+    const update = () => {
+      const r = prose.getBoundingClientRect();
+      const span = Math.max(1, r.height - innerHeight * 0.6);
+      const k = Math.min(1, Math.max(0, (innerHeight * 0.3 - r.top) / span));
+      if (fill) fill.style.transform = `scaleY(${k})`;
+      if (left) left.textContent = String(Math.max(0, Math.ceil(total * (1 - k))));
+    };
+    update();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+  }
 
   const ICON_CHECK =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';

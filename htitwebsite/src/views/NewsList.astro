@@ -1,16 +1,19 @@
 ---
 /**
- * News index, set like the About opening: a full-bleed photograph with the page title in display
- * type and the newest story teased across its foot. Then a magazine spread of the next three
- * stories, and the full index as large rows whose photo trails the cursor (desktop).
- * Section chips and accent-folding search filter the index; "show more" opens ten at a time.
+ * News index, set like a container landing at the terminal. A ribbed wall in container blue carries
+ * the stencilled masthead and a door plate of figures (stories per section, last update). Below it,
+ * on container white, the newest story of the current filter stands at the left with its photograph
+ * and marking, and every other story runs down one dated line at the right, each carrying its own
+ * marking (prefix, YYMMDD, check digit). One section chip re-lays both at once; search narrows them.
+ * Invitations show their submission deadline and are stamped HẾT HẠN once it has passed; stories the
+ * reader has opened are stamped ĐÃ ĐỌC (remembered in this browser).
  */
 import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Img from '../components/Img.astro';
 import Icon from '../components/Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { formatDate, postKind, postTone, postUrl, postsFor } from '../lib/data';
+import { formatDate, postBackdrop, postCode, postDeadline, postKind, postTone, postUrl, postsFor } from '../lib/data';
 
 interface Props {
   lang: Lang;
@@ -20,28 +23,24 @@ const s = t(lang);
 const vi = lang === 'vi';
 const list = [...postsFor(lang)].sort((a, b) => +new Date(b.date) - +new Date(a.date));
 const kinds = [...new Set(list.map((p) => postKind(p, lang)))];
+const perKind = kinds.map((k) => ({ k, n: list.filter((p) => postKind(p, lang) === k).length }));
 const title = vi ? 'Tin tức & Sự kiện' : 'News & Events';
+const word = vi ? 'Tin tức' : 'News';
+const rest = vi ? '& Sự kiện' : '& Events';
 const lead = vi
   ? 'Tin hoạt động, thông báo khách hàng và thư mời quan tâm của Cảng HTIT.'
   : 'Terminal news, customer notices and invitations for expression of interest from HTIT.';
-const HERO = '/images/neodau.jpg';
-const SPREAD = 3;
-const [newest, ...rest] = list;
-const spread = rest.slice(0, SPREAD);
 const pad2 = (n: number) => String(n).padStart(2, '0');
-const enMonth = new Intl.DateTimeFormat('en-GB', { month: 'short' });
-/** "Thg 11 · 2026" / "Nov · 2026" under the big day number */
-const monthYear = (iso: string) => {
+const latest = list[0];
+const year = latest ? new Date(latest.date).getFullYear() : new Date().getFullYear();
+const dayMonth = (iso: string) => {
   const d = new Date(iso);
-  return `${vi ? `Thg ${d.getMonth() + 1}` : enMonth.format(d)} · ${d.getFullYear()}`;
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}`;
 };
+const deadlineText = (iso: string) => formatDate(iso, lang);
 const L = vi
   ? {
-      kicker: 'Bản tin cảng',
-      sub: 'Câu chuyện từ Lạch Huyện',
-      newest: 'Mới nhất',
       read: 'Đọc bài',
-      spread: 'Đáng chú ý',
       index: 'Tất cả bài viết',
       all: 'Tất cả',
       search: 'Tìm theo tiêu đề, thông báo…',
@@ -52,13 +51,16 @@ const L = vi
       empty: 'Không có tin phù hợp',
       emptyHint: 'Thử một từ khoá ngắn hơn hoặc chọn chuyên mục khác.',
       reset: 'Xoá bộ lọc',
+      updated: 'Cập nhật',
+      stories: 'bài',
+      deadline: 'Hạn nộp',
+      closed: 'Hết hạn',
+      seen: 'Đã đọc',
+      newest: 'Mới nhất trong mục này',
+      plate: 'Số bài theo chuyên mục',
     }
   : {
-      kicker: 'Terminal dispatch',
-      sub: 'Stories from Lach Huyen',
-      newest: 'Latest',
       read: 'Read story',
-      spread: 'Worth a read',
       index: 'All stories',
       all: 'All',
       search: 'Search headlines, notices…',
@@ -69,144 +71,192 @@ const L = vi
       empty: 'No matching stories',
       emptyHint: 'Try a shorter keyword or another section.',
       reset: 'Clear filters',
+      updated: 'Updated',
+      stories: 'stories',
+      deadline: 'Deadline',
+      closed: 'Closed',
+      seen: 'Read',
+      newest: 'Newest in this section',
+      plate: 'Stories per section',
     };
+const letters = Array.from(word.normalize('NFC'));
 ---
 
 <Base lang={lang} title={title} altHref={routes.news[vi ? 'en' : 'vi']} description={lead} transparentHeader={true}>
-  <!-- opening: the terminal from the air, the title, the newest story at its foot -->
-  <section class="nw-hero" data-hero data-header-hold data-motion aria-labelledby="nw-title">
-    <div class="nw-hero__media" aria-hidden="true">
-      <Img src={HERO} alt="" loading="eager" fetchpriority="high" sizes="100vw" data-nr-parallax />
-    </div>
-    <div class="wrap nw-hero__inner">
-      <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
-        <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
-        <li><span aria-current="page">{s.nav.news}</span></li>
-      </ol>
-      <p class="nw-kicker">{L.kicker}</p>
-      <h1 id="nw-title"><span class="nw-mask"><span>{title}</span></span></h1>
-      <p class="nw-sub">{L.sub}</p>
-      <p class="nw-lead">{lead}</p>
-    </div>
-  </section>
-
-  {
-    newest && (
-      <a class="nw-latest" href={postUrl(newest)}>
-        <span class="wrap nw-latest__row">
-          <span class="nw-latest__flag">{L.newest}</span>
-          <span class="nw-latest__text">
-            <span class="nw-tag nw-tag--dark" data-tone={postTone(newest)}>
-              {postKind(newest, lang)} · {formatDate(newest.date, lang)}
-            </span>
-            <strong>{newest.title}</strong>
+  <!-- the wall: the masthead stencilled on ribbed container steel, the door plate at its side -->
+  <section class="cx-wall nx-wall" data-hero data-header-hold aria-labelledby="nx-title">
+    <div class="wrap nx-wall__inner">
+      <div class="nx-wall__copy">
+        <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
+          <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+          <li><span aria-current="page">{s.nav.news}</span></li>
+        </ol>
+        <h1 id="nx-title" class="nx-title" aria-label={title}>
+          <span class="nx-word cx-stencil" aria-hidden="true">
+            {letters.map((c, i) => <span style={`--i:${i}`}>{c === ' ' ? ' ' : c}</span>)}
           </span>
-          <span class="nw-latest__go" aria-hidden="true">
-            <Icon name="arrow" />
-          </span>
-        </span>
-      </a>
-    )
-  }
-
-  <!-- the spread: three stories laid out like a magazine page -->
-  {
-    spread.length > 0 && (
-      <section class="nw-spread" data-motion data-nr-reveal aria-labelledby="nw-spread-title">
-        <div class="wrap">
-          <header class="nw-head" data-nr-item>
-            <span class="nw-head__no">01</span>
-            <h2 id="nw-spread-title">{L.spread}</h2>
-          </header>
-          <div class="nw-spread__grid">
-            {spread.map((p, i) => (
-              <a class:list={['nw-story', i === 0 && 'nw-story--big']} href={postUrl(p)} data-nr-item>
-                <span class="nw-story__img" data-nr-unveil>
-                  {p.image && <Img src={p.image} alt="" sizes={i === 0 ? '(max-width: 900px) 100vw, 58vw' : '(max-width: 900px) 100vw, 36vw'} />}
-                </span>
-                <span class="nw-tag" data-tone={postTone(p)}>
-                  {postKind(p, lang)} · {formatDate(p.date, lang)}
-                </span>
-                <strong class="nw-story__title">{p.title}</strong>
-                {i === 0 && p.excerpt && <span class="nw-story__excerpt">{p.excerpt}</span>}
-              </a>
-            ))}
-          </div>
+          <span class="nx-rest" aria-hidden="true">{rest}</span>
+        </h1>
+        <div class="nx-sub">
+          <p class="nx-mark cx-code" aria-hidden="true">HTIT <span>{year}</span> · <span data-count>{pad2(list.length)}</span> {L.stories}</p>
+          <p class="nx-intro">{lead}</p>
         </div>
-      </section>
-    )
-  }
-
-  <!-- the index: every story, filterable -->
-  <section class="nw-index" data-motion aria-labelledby="nw-index-title">
-    <div class="wrap">
-      <header class="nw-head nw-head--index">
-        <span class="nw-head__no">02</span>
-        <h2 id="nw-index-title">{L.index}</h2>
-        <p class="nw-count" data-result role="status" aria-live="polite"><strong>{list.length}</strong> {L.results}</p>
-      </header>
-
-      <div class="nw-tools">
+      </div>
+      <dl class="cx-plate nx-plate" aria-label={L.plate}>
         {
-          kinds.length > 1 && (
-            <div class="nw-chips" role="group" aria-label={L.sections} data-filter>
-              <button type="button" aria-pressed="true" data-kind="">
-                {L.all}
-                <sup>{list.length}</sup>
-              </button>
-              {kinds.map((k) => (
-                <button type="button" aria-pressed="false" data-kind={k}>
-                  {k}
-                  <sup>{list.filter((p) => postKind(p, lang) === k).length}</sup>
-                </button>
-              ))}
+          perKind.map(({ k, n }) => (
+            <div>
+              <dt>{k}</dt>
+              <dd data-count>{pad2(n)}</dd>
+            </div>
+          ))
+        }
+        {
+          latest && (
+            <div>
+              <dt>{L.updated}</dt>
+              <dd class="cx-plate__text">
+                <time datetime={latest.date}>{formatDate(latest.date, lang).replace(/\//g, '.')}</time>
+              </dd>
             </div>
           )
         }
-        <label class="nw-search" for="news-search">
-          <span class="sr-only">{L.searchLabel}</span>
-          <Icon name="search" />
-          <input id="news-search" type="search" autocomplete="off" placeholder={L.search} data-search />
-          <kbd aria-hidden="true">/</kbd>
-        </label>
-      </div>
+      </dl>
+    </div>
+  </section>
 
-      <div class="nw-empty" data-empty hidden>
-        <strong>{L.empty}</strong>
-        <span>{L.emptyHint}</span>
-        <button type="button" data-reset>{L.reset}</button>
-      </div>
-
-      <ol class="nw-rows" data-list data-nr-hover>
+  <!-- the yard: the newest story of the current filter at the left, the dated line of the rest at the right -->
+  <section class="nx-yard" aria-labelledby="nx-index-title">
+    <div class="wrap nx-yard__grid">
+      <div class="nx-lead-col" aria-live="polite">
+        <p class="sr-only">{L.newest}</p>
         {
-          list.map((p) => (
-            <li data-kind={postKind(p, lang)} data-search={`${p.title} ${p.excerpt ?? ''}`}>
-              <a class="nw-row" href={postUrl(p)} data-nr-row data-img={p.image ?? undefined}>
-                <time class="nw-row__date" datetime={p.date}>
-                  <strong>{pad2(new Date(p.date).getDate())}</strong>
-                  <span>{monthYear(p.date)}</span>
-                </time>
-                <span class="nw-row__text">
-                  <span class="nw-tag" data-tone={postTone(p)}>{postKind(p, lang)}</span>
-                  <span class="nw-row__title">{p.title}</span>
+          list.map((p, i) => {
+            const c = postCode(p);
+            const due = postDeadline(p);
+            return (
+              <a class="nx-lead" href={postUrl(p)} data-lead={String(p.id)} data-deadline={due} hidden={i !== 0}>
+                <span class="nx-lead__img">
+                  <Img src={postBackdrop(p)} alt="" sizes="(max-width: 960px) 100vw, 520px" loading={i === 0 ? 'eager' : 'lazy'} />
+                  <span class="nx-lead__code cx-code" aria-hidden="true">
+                    HTIT {c.ymd} <span class="cx-code__check">{c.check}</span>
+                  </span>
                 </span>
-                <span class="nw-row__thumb" aria-hidden="true">
-                  {p.image && <Img src={p.image} alt="" sizes="120px" />}
+                <strong class="nx-lead__title">{p.title}</strong>
+                <span class="nx-meta">
+                  <span class="nx-kind" data-tone={postTone(p)}>{postKind(p, lang)}</span>
+                  <time datetime={p.date}>{formatDate(p.date, lang)}</time>
+                  {due && (
+                    <span class="nx-due">
+                      {L.deadline} {deadlineText(due)}
+                    </span>
+                  )}
                 </span>
-                <span class="nw-row__go" aria-hidden="true">
+                {postTone(p) === 'news' && p.excerpt && <span class="nx-lead__excerpt">{p.excerpt}</span>}
+                <span class="nx-lead__go">
+                  {L.read}
                   <Icon name="arrow" />
                 </span>
+                <span class="nx-stamps" aria-hidden="true" />
               </a>
-            </li>
-          ))
+            );
+          })
         }
-      </ol>
+      </div>
 
-      <div class="nw-more" data-more-wrap hidden>
-        <button type="button" data-more>
-          <span>{L.more}</span>
-          <span class="nw-more__left" data-more-left></span>
-        </button>
+      <div class="nx-list-col">
+        <header class="nx-head">
+          <h2 id="nx-index-title">{L.index}</h2>
+          <p class="nx-count" data-result role="status" aria-live="polite"><strong>{list.length}</strong> {L.results}</p>
+        </header>
+
+        <div class="nx-tools">
+          {
+            kinds.length > 1 && (
+              <div class="nx-chips" role="group" aria-label={L.sections} data-filter>
+                <button type="button" aria-pressed="true" data-kind="">
+                  {L.all}
+                  <span class="nx-chips__n">{pad2(list.length)}</span>
+                </button>
+                {perKind.map(({ k, n }) => (
+                  <button type="button" aria-pressed="false" data-kind={k}>
+                    {k}
+                    <span class="nx-chips__n">{pad2(n)}</span>
+                  </button>
+                ))}
+              </div>
+            )
+          }
+          <label class="nx-search" for="news-search">
+            <span class="sr-only">{L.searchLabel}</span>
+            <Icon name="search" />
+            <input id="news-search" type="search" autocomplete="off" placeholder={L.search} data-search />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+        </div>
+
+        <div class="nx-empty" data-empty hidden>
+          <strong>{L.empty}</strong>
+          <span>{L.emptyHint}</span>
+          <button type="button" data-reset>{L.reset}</button>
+        </div>
+
+        <ol class="nx-rows" data-list>
+          {
+            list.map((p, i) => {
+              const c = postCode(p);
+              const y = new Date(p.date).getFullYear();
+              const prevY = i > 0 ? new Date(list[i - 1].date).getFullYear() : null;
+              const due = postDeadline(p);
+              return (
+                <>
+                  {y !== prevY && (
+                    <li class="nx-year" data-year-head={String(y)} aria-hidden="true">
+                      <span class="cx-stencil">{y}</span>
+                    </li>
+                  )}
+                  <li
+                    class="nx-item"
+                    data-kind={postKind(p, lang)}
+                    data-id={String(p.id)}
+                    data-year={String(y)}
+                    data-deadline={due}
+                    data-search={`${p.title} ${p.excerpt ?? ''}`}
+                  >
+                    <a class="nx-row" href={postUrl(p)}>
+                      <span class="nx-row__code cx-code" aria-hidden="true">
+                        {c.ymd} <span class="cx-code__check">{c.check}</span>
+                      </span>
+                      <span class="nx-row__text">
+                        <span class="nx-row__title">{p.title}</span>
+                        <span class="nx-meta">
+                          <span class="nx-kind" data-tone={postTone(p)}>{postKind(p, lang)}</span>
+                          <time datetime={p.date}>{formatDate(p.date, lang)}</time>
+                          {due && (
+                            <span class="nx-due">
+                              {L.deadline} {deadlineText(due)}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                      <span class="nx-stamps" aria-hidden="true" />
+                      <span class="nx-row__go" aria-hidden="true">
+                        <Icon name="arrow" />
+                      </span>
+                    </a>
+                  </li>
+                </>
+              );
+            })
+          }
+        </ol>
+
+        <div class="nx-more" data-more-wrap hidden>
+          <button type="button" data-more>
+            <span>{L.more}</span>
+            <span class="nx-more__left" data-more-left></span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -220,649 +270,710 @@ const L = vi
       ? 'Liên hệ HTIT để được giải đáp về lịch tàu, dịch vụ và các thông báo mới nhất.'
       : 'Contact HTIT about vessel schedules, services and the latest notices.'}
     image="/images/buocdaytau.jpg"
+    above="var(--cx-ground)"
   />
+  <template id="nx-stamp-labels" data-closed={L.closed} data-seen={L.seen}></template>
 </Base>
 
 <style>
-  /* ---------------------------------------------------------------- tag */
-  .nw-tag {
-    --tone: var(--blue-strong);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--tone);
+  /* ---------------------------------------------------------------- wall */
+  .nx-wall__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    align-items: end;
+    gap: 2.5rem 4rem;
+    padding-top: calc(var(--header-h) + clamp(1.25rem, 3vh, 2rem));
+    padding-bottom: clamp(1.75rem, 4vh, 2.5rem);
   }
-  .nw-tag::before {
-    content: '';
-    width: 1.4rem;
-    height: 2px;
-    background: currentColor;
+  .nx-wall .crumbs {
+    margin-bottom: 0.75rem;
   }
-  .nw-tag[data-tone='invite'] {
-    --tone: var(--sand-deep);
-  }
-  .nw-tag[data-tone='notice'] {
-    --tone: var(--blue);
-  }
-  .nw-tag--dark {
-    --tone: var(--sand) !important;
-  }
-
-  /* ---------------------------------------------------------------- opening */
-  .nw-hero {
-    position: relative;
-    isolation: isolate;
+  .nx-title {
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: clamp(600px, calc(100svh - 96px), 900px);
-    overflow: hidden;
-    color: #fff;
-    background: var(--night);
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.25rem;
   }
-  .nw-hero__media {
-    position: absolute;
-    inset: -8% 0 0;
-    z-index: -1;
+  .nx-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    margin-top: 1rem;
   }
-  .nw-hero__media :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    animation: nw-settle 2.4s var(--ease-out) both;
+  .nx-wall h1 {
+    margin: 0;
+    color: var(--cx-white);
   }
-  .nw-hero__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgba(4, 23, 58, 0.92) 0%, rgba(4, 23, 58, 0.6) 45%, rgba(4, 23, 58, 0.15) 100%),
-      linear-gradient(180deg, rgba(4, 23, 58, 0.6) 0%, transparent 28%, transparent 55%, rgba(4, 23, 58, 0.95) 100%);
+  .nx-word {
+    display: block;
+    font-size: clamp(4rem, 2rem + 6vw, 8rem);
+    line-height: 0.82;
   }
-  @keyframes nw-settle {
-    from {
-      scale: 1.12;
-    }
+  /* each letter is sprayed on: it clears from a soft blur and settles out of a stencil mask */
+  .nx-word > span {
+    display: inline-block;
+    animation: nx-spray 0.9s var(--ease-out) both;
+    animation-delay: calc(0.12s + var(--i) * 0.06s);
   }
-  @keyframes nw-fade {
+  @keyframes nx-spray {
     from {
       opacity: 0;
-      translate: 0 20px;
+      filter: blur(10px);
+      clip-path: inset(0 0 100% 0);
+      translate: 0 0.12em;
+    }
+    60% {
+      opacity: 1;
     }
   }
-  @keyframes nw-rise {
-    from {
-      translate: 0 105%;
-    }
-  }
-  .nw-hero__inner {
-    padding-top: calc(var(--header-h) + 4rem);
-    padding-bottom: clamp(2.5rem, 6vh, 4rem);
-  }
-  .nw-hero .crumbs {
-    margin-bottom: clamp(1.5rem, 5vh, 3rem);
-  }
-  .nw-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin: 0 0 0.6rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--sand);
-    animation: nw-fade 0.9s var(--ease-out) 0.1s both;
-  }
-  .nw-kicker::before {
-    content: '';
-    width: 2.75rem;
-    height: 1px;
-    background: currentColor;
-  }
-  .nw-hero h1 {
-    margin: 0;
-    font-size: clamp(3.6rem, 1rem + 9vw, 10rem);
-    line-height: 0.95;
-    letter-spacing: -0.01em;
-    color: #fff;
-  }
-  .nw-mask {
-    display: inline-block;
-    overflow: hidden;
-    padding: 0.2em 0.05em 0.04em;
-    margin: -0.2em -0.05em -0.04em;
-    vertical-align: bottom;
-  }
-  .nw-mask > span {
-    display: inline-block;
-    animation: nw-rise 1.2s var(--ease-out) 0.2s both;
-  }
-  .nw-sub {
-    margin: 0.9rem 0 0;
-    font-size: clamp(1.25rem, 0.9rem + 1vw, 1.75rem);
-    font-weight: 600;
-    color: var(--sand);
-    animation: nw-fade 1s var(--ease-out) 0.5s both;
-  }
-  .nw-lead {
-    max-width: 46ch;
-    margin: 1rem 0 0;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: rgba(255, 255, 255, 0.75);
-    animation: nw-fade 1s var(--ease-out) 0.65s both;
-  }
-
-  /* the newest story, a night strip right under the photo */
-  .nw-latest {
+  .nx-rest {
     display: block;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    background: var(--night);
-    color: #fff;
-    text-decoration: none;
-    transition: background 0.3s var(--ease);
-  }
-  .nw-latest:hover {
-    background: var(--night-2);
-  }
-  .nw-latest__row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.5rem;
-    padding-block: 1.4rem;
-  }
-  .nw-latest__flag {
-    padding: 0.35rem 0.75rem;
-    border-radius: 999px;
-    background: var(--sand);
-    color: var(--night);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1rem + 1.8vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-  }
-  .nw-latest__text {
-    display: grid;
-    gap: 0.35rem;
-    min-width: 0;
-  }
-  .nw-latest strong {
-    overflow: hidden;
-    font-size: 1.1rem;
-    font-weight: 600;
-    line-height: 1.45;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .nw-latest__go {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border: 1px solid rgba(231, 207, 127, 0.5);
-    border-radius: 50%;
     color: var(--sand);
-    transition:
-      background 0.3s var(--ease),
-      color 0.3s var(--ease);
+    animation: nx-rise 0.9s var(--ease-out) 0.55s both;
   }
-  .nw-latest:hover .nw-latest__go {
-    background: var(--sand);
-    color: var(--night);
+  .nx-intro {
+    max-width: 50ch;
+    margin: 0;
+    font-size: clamp(1rem, 0.92rem + 0.3vw, 1.12rem);
+    line-height: 1.6;
+    color: rgba(244, 241, 232, 0.88);
+    animation: nx-rise 0.9s var(--ease-out) 0.65s both;
   }
-  .nw-latest__go :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
+  .nx-mark {
+    margin: 0;
+    font-size: clamp(1.3rem, 1rem + 0.8vw, 1.7rem);
+    color: var(--sand);
+    animation: nx-rise 0.9s var(--ease-out) 0.75s both;
+  }
+  @keyframes nx-rise {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+  }
+  .nx-plate {
+    color: var(--cx-white);
+    padding-block: 0.3rem;
+    animation: nx-plate 1s var(--ease-out) 0.5s both;
+  }
+  .nx-plate > div {
+    padding-block: 0.4rem;
+  }
+  @keyframes nx-plate {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  .nx-plate > div {
+    animation: nx-rise 0.8s var(--ease-out) both;
+  }
+  .nx-plate > div:nth-child(1) {
+    animation-delay: 0.7s;
+  }
+  .nx-plate > div:nth-child(2) {
+    animation-delay: 0.78s;
+  }
+  .nx-plate > div:nth-child(3) {
+    animation-delay: 0.86s;
+  }
+  .nx-plate > div:nth-child(n + 4) {
+    animation-delay: 0.94s;
   }
 
-  /* ---------------------------------------------------------------- section heads */
-  .nw-head {
+  /* ---------------------------------------------------------------- yard */
+  .nx-yard {
+    padding: clamp(2.25rem, 3.5vw, 3rem) 0 clamp(4rem, 8vw, 6.5rem);
+    background: var(--cx-ground);
+  }
+  .nx-yard__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .nx-lead-col {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+
+  /* shared meta line: kind, date, deadline */
+  .nx-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 1.25rem;
-    margin-bottom: clamp(2rem, 4vw, 3rem);
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .nw-head__no {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: var(--sand-deep);
-  }
-  .nw-head h2 {
-    margin: 0;
-    font-size: clamp(2.4rem, 1.4rem + 3vw, 4.2rem);
-    line-height: 1.05;
-    color: var(--night);
-  }
-  .nw-head--index {
-    margin-bottom: 1.5rem;
-  }
-  .nw-count {
-    margin: 0 0 0 auto;
-    font-size: 0.9rem;
+    gap: 0.35rem 1.1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--steel);
   }
-  .nw-count strong {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
+  .nx-kind {
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cx-blue);
+  }
+  .nx-kind[data-tone='invite'] {
+    color: #8a6a12;
+  }
+  .nx-due {
     color: var(--night);
   }
+  [data-closed] .nx-due {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--steel);
+  }
 
-  /* ---------------------------------------------------------------- spread */
-  .nw-spread {
-    padding: clamp(4.5rem, 9vw, 8rem) 0 clamp(3rem, 6vw, 5rem);
-    background: var(--paper);
-  }
-  .nw-spread__grid {
+  /* the lead story */
+  .nx-lead {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    gap: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem);
-  }
-  .nw-story {
-    display: grid;
-    align-content: start;
-    gap: 0.9rem;
+    gap: 1rem;
     color: var(--ink);
     text-decoration: none;
   }
-  .nw-story--big {
-    grid-row: 1 / 3;
+  .nx-lead[hidden],
+  .nx-lead-col[hidden],
+  .nx-rows > [hidden] {
+    display: none;
   }
-  .nw-story__img {
+  .nx-lead.is-in {
+    animation: nx-land 0.75s var(--ease-out) both;
+  }
+  /* a box lowered onto the stack: it comes down from above, overshoots a touch and settles */
+  @keyframes nx-land {
+    0% {
+      opacity: 0;
+      translate: 0 -48px;
+      filter: blur(6px);
+    }
+    70% {
+      opacity: 1;
+      translate: 0 4px;
+      filter: blur(0);
+    }
+  }
+  .nx-lead__img {
+    position: relative;
     display: block;
-    overflow: hidden;
     aspect-ratio: 16 / 10;
-    margin-bottom: 0.4rem;
-    border-radius: 4px;
-    background: var(--fog);
+    overflow: hidden;
+    background: var(--night);
   }
-  .nw-story--big .nw-story__img {
-    aspect-ratio: 4 / 3;
-  }
-  .nw-story__img :global(img) {
+  .nx-lead__img :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale 1.1s var(--ease-out);
+    transition: scale 1.2s var(--ease-out);
   }
-  .nw-story:hover .nw-story__img :global(img) {
+  .nx-lead:hover .nx-lead__img :global(img) {
     scale: 1.05;
   }
-  .nw-story__title {
-    font-size: 1.15rem;
-    font-weight: 600;
-    line-height: 1.45;
-    transition: color 0.2s var(--ease);
+  .nx-lead__code {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0.55rem 0.9rem;
+    font-size: clamp(1.4rem, 1rem + 1vw, 1.9rem);
+    color: var(--cx-white);
+    background: var(--cx-blue);
   }
-  .nw-story--big .nw-story__title {
+  .nx-lead__title {
     font-family: var(--font-display);
-    font-size: clamp(1.9rem, 1.2rem + 1.8vw, 2.8rem);
+    font-size: clamp(1.9rem, 1.2rem + 1.6vw, 2.6rem);
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.05;
+    text-wrap: balance;
+    color: var(--night);
+    transition: color 0.25s var(--ease);
   }
-  .nw-story:hover .nw-story__title {
-    color: var(--blue-strong);
+  .nx-lead:hover .nx-lead__title {
+    color: var(--cx-blue);
   }
-  .nw-story__excerpt {
+  .nx-lead__excerpt {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     max-width: 60ch;
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--steel);
+    line-height: 1.65;
+    color: var(--ink);
+  }
+  .nx-lead__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    justify-self: start;
+    padding: 0.7rem 1.1rem;
+    border: 2px solid var(--night);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--night);
+    transition:
+      background 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+  .nx-lead__go :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transition: translate 0.3s var(--ease-out);
+  }
+  .nx-lead:hover .nx-lead__go {
+    background: var(--night);
+    color: var(--cx-white);
+  }
+  .nx-lead:hover .nx-lead__go :global(svg) {
+    translate: 4px 0;
+  }
+  .nx-lead .nx-stamps {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 0.6rem;
+    color: var(--night);
+  }
+  .nx-lead .nx-stamps:not(:empty) {
+    padding: 0.8rem 0.9rem;
+    background: var(--cx-white);
   }
 
-  /* ---------------------------------------------------------------- index */
-  .nw-index {
-    padding: clamp(3rem, 6vw, 5rem) 0 clamp(5rem, 9vw, 8rem);
-    background: var(--paper);
+  /* ---------------------------------------------------------------- list */
+  .nx-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
   }
-  .nw-tools {
-    position: sticky;
-    top: calc(var(--header-h) + 0.5rem);
-    z-index: 5;
+  .nx-head h2 {
+    margin: 0;
+    font-size: clamp(2rem, 1.3rem + 2vw, 3rem);
+    line-height: 1.05;
+    color: var(--night);
+  }
+  .nx-count {
+    margin: 0 0 0 auto;
+    font-size: 0.9rem;
+    color: var(--steel);
+  }
+  .nx-count strong {
+    font-family: var(--font-stencil);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--night);
+    font-variant-numeric: tabular-nums;
+  }
+  .nx-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-    margin-bottom: 0.5rem;
-    padding: 0.75rem 0;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
   }
-  .nw-chips {
+  .nx-chips {
     display: flex;
-    gap: 1.75rem;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
-  .nw-chips::-webkit-scrollbar {
-    display: none;
-  }
-  .nw-chips button {
+  .nx-chips button {
     position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--steel);
-    font: inherit;
-    font-size: 0.98rem;
-    font-weight: 600;
-    white-space: nowrap;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid var(--night);
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--night);
     cursor: pointer;
-    transition: color 0.2s var(--ease);
+    overflow: hidden;
+    transition: color 0.3s var(--ease);
   }
-  .nw-chips button::after {
+  /* the fill rises from the floor like a box lifted into place */
+  .nx-chips button::before {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 4px;
-    height: 2px;
-    background: var(--sand-deep);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.4s var(--ease-out);
+    inset: 0;
+    z-index: -1;
+    background: var(--night);
+    transform: translateY(101%);
+    transition: transform 0.35s var(--ease-out);
   }
-  .nw-chips button:hover,
-  .nw-chips button[aria-pressed='true'] {
-    color: var(--night);
+  .nx-chips button:hover::before {
+    transform: translateY(70%);
   }
-  .nw-chips button[aria-pressed='true']::after {
-    transform: scaleX(1);
+  .nx-chips button[aria-pressed='true'] {
+    color: var(--cx-white);
   }
-  .nw-chips sup {
-    margin-left: 0.2rem;
-    font-size: 0.68rem;
-    color: var(--sand-deep);
+  .nx-chips button[aria-pressed='true']::before {
+    transform: none;
   }
-  .nw-search {
+  .nx-chips button:active {
+    scale: 0.97;
+  }
+  .nx-chips__n {
+    font-family: var(--font-stencil);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+  .nx-search {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    flex: 0 1 340px;
-    min-height: 44px;
-    border-bottom: 1.5px solid var(--line);
+    flex: 1 1 240px;
+    min-height: 46px;
+    border: 2px solid var(--night);
+    background: #fff;
+  }
+  .nx-search:focus-within {
+    outline: 3px solid var(--sand);
+    outline-offset: 2px;
+  }
+  .nx-search :global(svg) {
+    width: 18px;
+    height: 18px;
+    margin-left: 0.8rem;
     color: var(--steel);
-    transition: border-color 0.2s var(--ease);
   }
-  .nw-search:focus-within {
-    border-color: var(--night);
-  }
-  .nw-search :global(svg) {
-    width: 1.05rem;
-    height: 1.05rem;
-    flex: none;
-  }
-  .nw-search input {
+  .nx-search input {
     flex: 1;
     min-width: 0;
     border: 0;
-    background: none;
+    padding: 0.6rem 0.75rem;
     font: inherit;
-    font-size: 0.95rem;
     color: var(--ink);
-  }
-  .nw-search input:focus {
+    background: transparent;
     outline: none;
+    caret-color: var(--cx-blue);
   }
-  .nw-search kbd {
-    padding: 0.05rem 0.4rem;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    font: inherit;
-    font-size: 0.72rem;
+  .nx-search input::placeholder {
+    color: #5d6b80;
   }
-  .nw-empty {
-    display: grid;
-    justify-items: start;
-    gap: 0.35rem;
-    padding: 3rem 0;
-    border-top: 1px solid var(--line);
+  .nx-search kbd {
+    margin-right: 0.7rem;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--cx-rule);
+    font: 600 0.8rem var(--font-body);
     color: var(--steel);
   }
-  .nw-empty[hidden] {
-    display: none;
+  .nx-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: 2rem 0;
+    border-top: 3px solid var(--night);
   }
-  .nw-empty strong {
+  .nx-empty strong {
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: 1.6rem;
     color: var(--night);
   }
-  .nw-empty button {
-    margin-top: 0.75rem;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid currentColor;
-    background: none;
-    color: var(--blue-strong);
-    font: inherit;
-    font-weight: 600;
+  .nx-empty button {
+    margin-top: 0.5rem;
+    padding: 0.55rem 1rem;
+    border: 2px solid var(--night);
+    background: transparent;
+    font: 700 0.95rem var(--font-body);
+    color: var(--night);
     cursor: pointer;
   }
+  .nx-empty button:hover {
+    background: var(--night);
+    color: var(--cx-white);
+  }
 
-  .nw-rows {
+  /* one continuous dated line: the codes hang off a single rule, a tick per story, years stencilled on it */
+  .nx-rows {
+    --code-w: 9.5rem;
+    position: relative;
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--night);
+    border-top: 3px solid var(--night);
   }
-  .nw-rows > li[hidden] {
-    display: none;
+  .nx-rows::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--code-w);
+    width: 2px;
+    background: var(--night);
+    transform-origin: top;
+    animation: nx-line 1.4s var(--ease-out) 0.2s both;
   }
-  .nw-row {
+  @keyframes nx-line {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .nx-year {
+    position: relative;
+    padding: 1.4rem 0 0.4rem calc(var(--code-w) + 1.5rem);
+  }
+  .nx-year span {
+    font-size: 1.5rem;
+    color: var(--cx-blue);
+  }
+  .nx-year::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--code-w) - 6px);
+    top: 1.85rem;
+    width: 14px;
+    height: 14px;
+    background: var(--cx-blue);
+  }
+  .nx-row {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: 150px minmax(0, 1fr) auto;
+    grid-template-columns: var(--code-w) minmax(0, 1fr) auto 2.5rem;
     align-items: center;
-    gap: 2rem;
-    padding: 1.75rem 0;
-    border-bottom: 1px solid var(--line);
+    gap: 0 1.5rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--cx-rule);
     color: var(--ink);
     text-decoration: none;
   }
-  /* a fog wash rises behind the row on hover */
-  .nw-row::before {
+  .nx-row::before {
+    /* the tick on the line */
     content: '';
     position: absolute;
-    inset: 0 calc(var(--gutter) * -1);
-    z-index: -1;
-    background: var(--fog);
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
+    left: calc(var(--code-w) - 4px);
+    top: 50%;
+    width: 10px;
+    height: 2px;
+    background: var(--night);
+    transition: width 0.35s var(--ease-out);
+  }
+  .nx-row:is(:hover, :focus-visible)::before {
+    width: 22px;
+  }
+  .nx-row::after {
+    /* hover: a stencil-weight rule runs out along the row's foot from the dated line */
+    content: '';
+    position: absolute;
+    left: var(--code-w);
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--cx-blue);
+    transform: scaleX(0);
+    transform-origin: left;
     transition: transform 0.45s var(--ease-out);
   }
-  .nw-row:hover::before {
-    transform: scaleY(1);
+  .nx-row:is(:hover, :focus-visible)::after {
+    transform: none;
   }
-  .nw-row__date {
+  .nx-row__code {
+    justify-self: start;
+    font-size: 1.35rem;
+    color: var(--cx-blue);
+  }
+  .nx-row__code .cx-code__check {
+    transition:
+      background 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+  .nx-row__text {
     display: grid;
-    line-height: 1;
+    gap: 0.4rem;
+    padding-left: 0.25rem;
   }
-  .nw-row__date strong {
-    font-family: var(--font-display);
-    font-size: 3rem;
-    font-weight: 800;
-    color: var(--night);
-  }
-  .nw-row__date span {
-    margin-top: 0.35rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--steel);
-  }
-  .nw-row__text {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .nw-row__title {
-    max-width: 62ch;
-    font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.35rem);
+  .nx-row__title {
+    font-size: 1.05rem;
     font-weight: 600;
     line-height: 1.45;
-    transition:
-      color 0.2s var(--ease),
-      translate 0.45s var(--ease-out);
+    text-wrap: pretty;
+    transition: color 0.25s var(--ease);
   }
-  .nw-row:hover .nw-row__title {
-    color: var(--blue-strong);
-    translate: 8px 0;
+  .nx-row:is(:hover, :focus-visible) .nx-row__title {
+    color: var(--cx-blue);
   }
-  .nw-row__thumb {
-    display: none;
+  .nx-row .nx-stamps {
+    display: flex;
+    gap: 0.4rem;
+    color: var(--night);
   }
-  .nw-row__go {
+  .nx-row__go {
     display: grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border: 1px solid var(--line);
-    border-radius: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--night);
     color: var(--night);
     transition:
-      background 0.3s var(--ease),
-      border-color 0.3s var(--ease),
-      color 0.3s var(--ease),
-      rotate 0.45s var(--ease-out);
+      border-color 0.25s var(--ease),
+      color 0.25s var(--ease);
   }
-  .nw-row:hover .nw-row__go {
-    background: var(--night);
-    border-color: var(--night);
-    color: var(--sand);
-    rotate: -45deg;
+  .nx-row:is(:hover, :focus-visible) .nx-row__go {
+    border-color: var(--cx-blue);
+    color: var(--cx-blue);
   }
-  .nw-row__go :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
+  .nx-row__go :global(svg) {
+    transition: translate 0.3s var(--ease-out);
   }
-  .nw-more {
+  .nx-row:is(:hover, :focus-visible) .nx-row__go :global(svg) {
+    translate: 3px 0;
+  }
+  .nx-row__go :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  [data-read] .nx-row__title {
+    color: var(--steel);
+  }
+  .nx-more {
     display: flex;
     justify-content: center;
-    margin-top: 3rem;
+    margin-top: 2rem;
   }
-  .nw-more[hidden] {
-    display: none;
-  }
-  .nw-more button {
+  .nx-more button {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    min-height: 52px;
-    padding: 0.6rem 0.75rem 0.6rem 1.75rem;
-    border: 1px solid var(--night);
-    border-radius: 999px;
-    background: none;
+    gap: 0.8rem;
+    min-height: 48px;
+    padding: 0.6rem 1.4rem;
+    border: 2px solid var(--night);
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--night);
-    font: inherit;
-    font-weight: 600;
     cursor: pointer;
     transition:
-      background 0.3s var(--ease),
-      color 0.3s var(--ease);
+      background 0.25s var(--ease),
+      color 0.25s var(--ease);
   }
-  .nw-more button:hover {
+  .nx-more button:hover {
     background: var(--night);
-    color: #fff;
+    color: var(--cx-white);
   }
-  .nw-more__left {
-    padding: 0.25rem 0.65rem;
-    border-radius: 999px;
-    background: var(--sand);
-    color: var(--night);
-    font-size: 0.8rem;
+  .nx-more__left {
+    font-family: var(--font-stencil);
   }
 
-  @media (max-width: 900px) {
-    .nw-spread__grid {
+  .nx-yard :global(::selection) {
+    background: var(--sand);
+    color: var(--night);
+  }
+  .nx-yard a:focus-visible,
+  .nx-yard button:focus-visible {
+    outline: 3px solid var(--cx-blue);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 960px) {
+    .nx-wall__inner,
+    .nx-yard__grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .nw-story--big {
-      grid-row: auto;
+    .nx-plate {
+      max-width: 420px;
     }
+    .nx-lead-col {
+      position: static;
+    }
+
   }
-  @media (max-width: 760px) {
-    .nw-hero {
-      min-height: 620px;
+  @media (max-width: 640px) {
+    .nx-word {
+      font-size: clamp(3.4rem, 1rem + 12vw, 4.5rem);
     }
-    .nw-latest__row {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.75rem 1rem;
-    }
-    .nw-latest__flag {
-      justify-self: start;
-      grid-column: 1 / -1;
-    }
-    .nw-latest strong {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      white-space: normal;
-      font-size: 1rem;
-    }
-    .nw-head {
-      flex-wrap: wrap;
-    }
-    .nw-search {
-      flex: 1 1 100%;
-    }
-    .nw-row {
-      grid-template-columns: minmax(0, 1fr) 84px;
-      gap: 0.6rem 1rem;
-      padding: 1.25rem 0;
-    }
-    .nw-row__date {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: baseline;
-      gap: 0.5rem;
-    }
-    .nw-row__date strong {
-      font-size: 1.5rem;
-    }
-    .nw-row__date span {
-      margin: 0;
-    }
-    .nw-row__thumb {
-      display: block;
-      aspect-ratio: 1;
-      overflow: hidden;
-      border-radius: 4px;
-      background: var(--fog);
-    }
-    .nw-row__thumb :global(img) {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .nw-row__go {
+    .nx-intro {
       display: none;
     }
-    .nw-row__title {
-      font-size: 1rem;
+    .nx-plate {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1rem;
+      max-width: none;
+      padding: 0.25rem 0.8rem;
+    }
+    .nx-plate > div {
+      padding-block: 0.35rem;
+      border-bottom: 0;
+    }
+    .nx-plate dt {
+      font-size: 0.78rem;
+    }
+    .nx-plate dd {
+      font-size: 1.25rem;
+    }
+    .nx-wall__inner {
+      gap: 1.25rem;
+    }
+    .nx-rows {
+      --code-w: 0px;
+      padding-left: 1.1rem;
+    }
+    .nx-rows::before {
+      left: 0;
+    }
+    .nx-year {
+      padding-left: 0.25rem;
+    }
+    .nx-year::before {
+      left: calc(-1.1rem - 6px);
+    }
+    .nx-row {
+      grid-template-columns: minmax(0, 1fr) 2.5rem;
+      gap: 0.4rem 1rem;
+    }
+    .nx-row::before {
+      left: calc(-1.1rem - 4px);
+    }
+    .nx-row::after {
+      left: 0;
+    }
+    .nx-row__code {
+      grid-column: 1 / -1;
+      font-size: 1.15rem;
+    }
+    .nx-row__text {
+      padding-left: 0;
+    }
+    .nx-row .nx-stamps {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .nx-row__go {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .nx-head {
+      flex-wrap: wrap;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .nw-hero__media :global(img),
-    .nw-mask > span,
-    .nw-kicker,
-    .nw-sub,
-    .nw-lead {
+    .nx-word > span,
+    .nx-rest,
+    .nx-intro,
+    .nx-mark,
+    .nx-plate,
+    .nx-plate > div,
+    .nx-lead.is-in,
+    .nx-rows::before {
       animation: none;
     }
   }
@@ -870,11 +981,12 @@ const L = vi
 
 <script>
   import { gsap, reducedMotion } from '../scripts/smooth';
-  import { initNewsroomMotion } from '../scripts/newsroom-motion';
-
-  initNewsroomMotion();
 
   const STEP = 10;
+  const READ_KEY = 'htit-news-read';
+  const labels = document.getElementById('nx-stamp-labels') as HTMLElement | null;
+  const CLOSED = labels?.dataset.closed ?? 'Hết hạn';
+  const SEEN = labels?.dataset.seen ?? 'Đã đọc';
   const bar = document.querySelector<HTMLElement>('[data-filter]');
   const search = document.querySelector<HTMLInputElement>('[data-search]');
   const count = document.querySelector<HTMLElement>('[data-result] strong');
@@ -884,9 +996,42 @@ const L = vi
   const moreLeft = document.querySelector<HTMLElement>('[data-more-left]');
   const reset = document.querySelector<HTMLButtonElement>('[data-reset]');
   const items = [...document.querySelectorAll<HTMLElement>('[data-list] > [data-kind]')];
+  const years = [...document.querySelectorAll<HTMLElement>('[data-year-head]')];
+  const leads = new Map([...document.querySelectorAll<HTMLElement>('[data-lead]')].map((el) => [el.dataset.lead!, el]));
   let kind = '';
   let shown = STEP;
+  let leadId = items[0]?.dataset.id ?? '';
 
+  // ---- stamps: a passed deadline and a story already opened are marks, not colours
+  const readIds = (() => {
+    try {
+      return new Set<string>(JSON.parse(localStorage.getItem(READ_KEY) ?? '[]'));
+    } catch {
+      return new Set<string>();
+    }
+  })();
+  const stamp = (text: string) => {
+    const s = document.createElement('span');
+    s.className = 'cx-stamp';
+    s.textContent = text;
+    return s;
+  };
+  const now = Date.now();
+  [...items, ...leads.values()].forEach((el) => {
+    const id = el.dataset.id ?? el.dataset.lead ?? '';
+    const box = el.querySelector('.nx-stamps');
+    const due = el.dataset.deadline;
+    if (due && Date.parse(due) < now) {
+      el.dataset.closed = '';
+      box?.append(stamp(CLOSED));
+    }
+    if (readIds.has(id)) {
+      el.dataset.read = '';
+      box?.append(stamp(SEEN));
+    }
+  });
+
+  // ---- filter
   const fold = (v: string) =>
     v
       .normalize('NFD')
@@ -896,17 +1041,39 @@ const L = vi
 
   const isMatch = (it: HTMLElement, q: string) => (!kind || it.dataset.kind === kind) && (!q || fold(it.dataset.search ?? '').includes(q));
 
-  /** animate: 'all' re-plays every visible row (a new filter), 'new' only the rows just opened */
+  const showLead = (id: string | undefined) => {
+    if (!id || id === leadId) {
+      leads.forEach((el, k) => (el.hidden = k !== id));
+      return;
+    }
+    leadId = id;
+    leads.forEach((el, k) => {
+      el.hidden = k !== id;
+      el.classList.remove('is-in');
+    });
+    const el = leads.get(id);
+    if (el && !reducedMotion) {
+      void el.offsetWidth;
+      el.classList.add('is-in');
+    }
+  };
+
+  /** animate: 'all' re-lays every visible row (a new filter), 'new' only the rows just opened */
   const render = (animate: 'none' | 'all' | 'new' = 'none') => {
     const q = fold(search?.value.trim() ?? '');
     const pool = items.filter((it) => isMatch(it, q));
-    const visible = pool.slice(0, shown);
+    // the newest match stands at the left; the line carries the rest
+    const [first, ...others] = pool;
+    showLead(first?.dataset.id);
+    const visible = others.slice(0, shown);
     const before = new Set(items.filter((it) => !it.hidden));
     items.forEach((it) => (it.hidden = !visible.includes(it)));
+    years.forEach((y) => (y.hidden = !visible.some((it) => it.dataset.year === y.dataset.yearHead)));
 
     if (count) count.textContent = String(pool.length);
     if (empty) empty.hidden = pool.length > 0;
-    const left = pool.length - visible.length;
+    document.querySelector<HTMLElement>('.nx-lead-col')!.hidden = pool.length === 0;
+    const left = others.length - visible.length;
     if (moreWrap) moreWrap.hidden = left <= 0;
     if (moreLeft) moreLeft.textContent = `+${left}`;
 
@@ -959,6 +1126,25 @@ const L = vi
     e.preventDefault();
     search?.focus();
   });
+
+  // ---- the wall's figures count up from zero, keeping their leading zeros
+  if (!reducedMotion) {
+    document.querySelectorAll<HTMLElement>('.nx-wall [data-count]').forEach((el, i) => {
+      const raw = el.textContent?.trim() ?? '';
+      const to = Number(raw);
+      if (!Number.isFinite(to) || to === 0) return;
+      const state = { n: 0 };
+      el.textContent = raw.replace(/\d/g, '0');
+      gsap.to(state, {
+        n: to,
+        duration: 1.1,
+        delay: 0.8 + i * 0.08,
+        ease: 'expo.out',
+        onUpdate: () => (el.textContent = String(Math.round(state.n)).padStart(raw.length, '0')),
+        onComplete: () => (el.textContent = raw),
+      });
+    });
+  }
 
   render();
 </script>

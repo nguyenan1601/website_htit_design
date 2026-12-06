@@ -14,7 +14,7 @@ function supportsWebGL() {
 /** Run after the page has painted and the browser is idle, so the 3D build never blocks first input. */
 function whenIdle(): Promise<void> {
   return new Promise((resolve) => {
-    const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => resolve(), { timeout: 1200 }) : setTimeout(resolve, 200));
+    const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => resolve(), { timeout: 900 }) : setTimeout(resolve, 160));
     if (document.readyState === 'complete') go();
     else addEventListener('load', go, { once: true });
   });
@@ -25,27 +25,48 @@ function setup() {
   const stage = hero.querySelector<HTMLElement>('.hero__stage')!;
   const canvas = hero.querySelector<HTMLCanvasElement>('canvas')!;
   const hint = hero.querySelector<HTMLElement>('.hero__hint');
+  const live = hero.querySelector<HTMLElement>('[data-hero-live]');
   const stations = [...hero.querySelectorAll<HTMLElement>('[data-station]')];
-  const stops = [...hero.querySelectorAll<HTMLElement>('[data-stop]')];
+  const stops = [...hero.querySelectorAll<HTMLButtonElement>('[data-stop]')];
+  const shiftBtns = [...hero.querySelectorAll<HTMLButtonElement>('[data-shift-mode]')];
 
   const notifyReady = () => {
     (window as unknown as { __htitReady?: boolean }).__htitReady = true;
     window.dispatchEvent(new Event('htit:ready'));
   };
 
-  // Decide the layout immediately (cheap), so the title reveal and scroll length never jump later.
+  const releaseAllStations = () => {
+    stations.forEach((el) => {
+      el.removeAttribute('aria-hidden');
+      el.inert = false;
+    });
+  };
+
+  // Decide layout immediately (cheap), so title reveal and scroll height never jump later.
   if (!supportsWebGL()) {
     hero.dataset.mode = 'fallback';
+    releaseAllStations();
     notifyReady();
     return;
   }
   hero.dataset.mode = reducedMotion ? 'still' : 'journey';
+  if (reducedMotion) releaseAllStations();
 
   let current = -1;
-  const setActive = (p: number) => {
+  const setActive = (p: number, announce = false) => {
     const x = p * (stations.length - 1);
     const idx = Math.round(x);
-    stations.forEach((el, i) => el.toggleAttribute('data-active', Math.abs(x - i) < 0.34));
+    stations.forEach((el, i) => {
+      const on = Math.abs(x - i) < 0.36;
+      el.toggleAttribute('data-active', on);
+      if (on) {
+        el.removeAttribute('aria-hidden');
+        el.inert = false;
+      } else {
+        el.setAttribute('aria-hidden', 'true');
+        el.inert = true;
+      }
+    });
     if (idx !== current) {
       current = idx;
       stops.forEach((el, i) => {
@@ -54,27 +75,60 @@ function setup() {
         if (i === idx) el.setAttribute('aria-current', 'step');
         else el.removeAttribute('aria-current');
       });
+      if (announce && live) {
+        const heading = stations[idx]?.querySelector('h1, h2')?.textContent?.replace(/\s+/g, ' ').trim();
+        if (heading) live.textContent = heading;
+      }
     }
-    if (hint) hint.style.opacity = String(Math.max(0, 1 - p * 30));
+    if (hint) hint.style.opacity = String(Math.max(0, 1 - p * 28));
   };
 
   let scene: import('./port-scene').PortScene | null = null;
+  let shiftMode: 'day' | 'night' = 'day';
+
+  const applyShiftUi = (mode: 'day' | 'night', immediate = false) => {
+    shiftMode = mode;
+    hero.dataset.shift = mode;
+    shiftBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.shiftMode === mode)));
+    scene?.setShift(mode, immediate);
+  };
+  shiftBtns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.shiftMode === 'night' ? 'night' : 'day';
+      if (next !== shiftMode) applyShiftUi(next);
+    }),
+  );
+
   // Phones drive the walk with a horizontal swipe; the page itself keeps native vertical scrolling.
   const mobile = matchMedia('(max-width: 760px)').matches;
   const last = stops.length - 1;
   let progress = 0;
   const glide = { p: 0 };
 
-  const apply = (p: number, immediate = false) => {
+  const apply = (p: number, immediate = false, announce = false) => {
     progress = Math.min(1, Math.max(0, p));
-    setActive(progress);
+    setActive(progress, announce);
     scene?.setProgress(progress, immediate);
   };
 
-  const glideTo = (p: number) => {
+  const glideTo = (p: number, announce = false) => {
     gsap.killTweensOf(glide);
     glide.p = progress;
-    gsap.to(glide, { p, duration: 0.55, ease: 'power3.out', onUpdate: () => apply(glide.p) });
+    gsap.to(glide, { p, duration: 0.55, ease: 'power3.out', onUpdate: () => apply(glide.p, false, announce) });
+  };
+
+  const jumpToStop = (i: number) => {
+    const clamped = Math.min(last, Math.max(0, i));
+    if (mobile) {
+      glideTo(clamped / last, true);
+      return;
+    }
+    const top = hero.offsetTop + (hero.offsetHeight - window.innerHeight) * (clamped / last);
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(top, { duration: 1.4 });
+    else window.scrollTo({ top, behavior: 'smooth' });
+    const heading = stations[clamped]?.querySelector('h1, h2')?.textContent?.replace(/\s+/g, ' ').trim();
+    if (live && heading) live.textContent = heading;
   };
 
   // one swipe ≈ 55% of the screen width, released onto the nearest station
@@ -90,6 +144,7 @@ function setup() {
 
     stage.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if ((e.target as HTMLElement | null)?.closest('button, a')) return;
       active = true;
       drag = false;
       decided = false;
@@ -108,7 +163,6 @@ function setup() {
         if (!decided) {
           if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
           decided = true;
-          // a vertical gesture belongs to the page: let native scrolling take it
           if (Math.abs(dy) >= Math.abs(dx)) {
             active = false;
             return;
@@ -132,9 +186,8 @@ function setup() {
       const dx = e.clientX - x0;
       const startIdx = Math.round(base * last);
       let idx = Math.round(progress * last);
-      // a short flick still advances one station instead of snapping back
       if (Math.abs(dx) > 24 && idx === startIdx) idx = startIdx - Math.sign(dx);
-      glideTo(Math.min(last, Math.max(0, idx)) / last);
+      glideTo(Math.min(last, Math.max(0, idx)) / last, true);
       ended = performance.now();
       drag = false;
       try {
@@ -150,7 +203,6 @@ function setup() {
       drag = false;
     });
 
-    // the drag must not activate a link or button it started on, or start a native link drag
     stage.addEventListener('dragstart', (e) => e.preventDefault());
     stage.addEventListener(
       'click',
@@ -178,21 +230,47 @@ function setup() {
       apply(st.progress, true);
     }
 
-    // jump links on the progress rail (through Lenis when it is driving the scroll)
-    stops.forEach((el, i) =>
-      el.addEventListener('click', (e) => {
+    // Jump buttons + keyboard arrow navigation on the station rail
+    stops.forEach((el, i) => {
+      el.addEventListener('click', () => jumpToStop(i));
+      el.addEventListener('keydown', (e) => {
+        let targetIdx = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') targetIdx = Math.min(last, i + 1);
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') targetIdx = Math.max(0, i - 1);
+        else if (e.key === 'Home') targetIdx = 0;
+        else if (e.key === 'End') targetIdx = last;
+        if (targetIdx < 0) return;
         e.preventDefault();
-        if (mobile) {
-          glideTo(i / last);
-          return;
-        }
-        const top = hero.offsetTop + (hero.offsetHeight - window.innerHeight) * (i / last);
-        const lenis = getLenis();
-        if (lenis) lenis.scrollTo(top, { duration: 1.6 });
-        else window.scrollTo({ top, behavior: 'smooth' });
-      }),
-    );
+        stops[targetIdx]?.focus();
+        jumpToStop(targetIdx);
+      });
+    });
+
+    // Subtle pointer parallax on fine-pointer desktop screens
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      stage.addEventListener(
+        'pointermove',
+        (e) => {
+          if (!scene) return;
+          const r = stage.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+          const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+          scene.setPointer(nx, ny);
+        },
+        { passive: true },
+      );
+      stage.addEventListener('pointerleave', () => scene?.setPointer(0, 0), { passive: true });
+    }
   }
+
+  // Graceful fallback if the GPU context is lost at runtime
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    scene?.stop();
+    hero.classList.remove('is-ready');
+    hero.dataset.mode = 'fallback';
+    releaseAllStations();
+  });
 
   whenIdle().then(async () => {
     const { PortScene } = await import('./port-scene');
@@ -204,10 +282,12 @@ function setup() {
     } catch (e) {
       console.warn('3D scene unavailable', e);
       hero.dataset.mode = 'fallback';
+      releaseAllStations();
       notifyReady();
       return;
     }
     const s = scene;
+    s.setShift(shiftMode, true);
     s.setProgress(progress, true);
     hero.classList.add('is-ready');
     notifyReady();
@@ -220,24 +300,32 @@ function setup() {
         geometries: info.memory.geometries,
         textures: info.memory.textures,
         pixelRatio: s.renderer.getPixelRatio(),
+        shift: shiftMode,
       });
     }
-    new ResizeObserver(() => s.resize()).observe(stage);
+    const ro = new ResizeObserver(() => s.resize());
+    ro.observe(stage);
     if (reducedMotion) return;
 
     // one loop for everything: Lenis → ScrollTrigger → camera → render, in that order each frame
     gsap.ticker.add(s.frame);
-    new IntersectionObserver(([entry]) => (entry.isIntersecting ? s.start() : s.stop()), { rootMargin: '100px' }).observe(hero);
-    document.addEventListener('visibilitychange', () => (document.hidden ? s.stop() : s.start()));
+    let inView = true;
+    const syncRunning = () => (!document.hidden && inView ? s.start() : s.stop());
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        syncRunning();
+      },
+      { rootMargin: '100px' },
+    ).observe(hero);
+    document.addEventListener('visibilitychange', syncRunning);
 
-    // the one orchestrated moment: approach from open sea while the canvas fades in
-    // On the home page the approach waits for the preloader to lift, so it is seen, not spent behind it.
     if (window.scrollY < 40) {
       const end = (window as unknown as { __htitPreloaderEnd?: number }).__htitPreloaderEnd ?? 0;
       s.intro = 0;
-      gsap.to(s, { intro: 1, duration: 3.2, ease: 'power2.inOut', delay: Math.max(0, (end - performance.now()) / 1000 - 0.15) });
+      gsap.to(s, { intro: 1, duration: 3.1, ease: 'power2.inOut', delay: Math.max(0, (end - performance.now()) / 1000 - 0.15) });
     }
-    s.start();
+    syncRunning();
   });
 }
 

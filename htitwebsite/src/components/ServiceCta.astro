@@ -6,8 +6,10 @@ import { servicePage } from '../i18n/content';
 
 interface Props {
   lang: Lang;
+  /** colour of the section above the dock */
+  above?: string;
 }
-const { lang } = Astro.props;
+const { lang, above } = Astro.props;
 const vi = lang === 'vi';
 ---
 
@@ -21,4 +23,5 @@ const vi = lang === 'vi';
     ? 'Gửi thông tin lô hàng, đội khai thác sẽ phản hồi phương án và báo giá trong ngày làm việc.'
     : 'Send us the cargo details and the operations team will come back with a plan and a quote within the working day.'}
   image="/images/docontainer.jpg"
+  above={above}
 />

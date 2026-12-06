@@ -1,0 +1,204 @@
+---
+/**
+ * Shared service card used on the overview groups and the detail page's same-group band.
+ * Square, flat at rest on a 1px hairline border; lifts softly on hover with a subtle photo zoom.
+ */
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import { t, type Lang } from '../i18n/ui';
+import { serviceShortTitle, serviceSummary, serviceUrl, type Service, type ServiceGroup } from '../lib/data';
+
+interface Props {
+  lang: Lang;
+  service: Service;
+  size?: 'md' | 'lg';
+}
+const { lang, service, size = 'md' } = Astro.props;
+const s = t(lang);
+const vi = lang === 'vi';
+const group = service.group as ServiceGroup;
+const title = serviceShortTitle(service, lang);
+const summary = serviceSummary(service, lang, 140);
+const action = vi ? 'Xem chi tiết' : 'View details';
+---
+
+<article class:list={['svc-card', size === 'lg' && 'svc-card--lg']} data-nr-item>
+  <a class="svc-card__link" href={serviceUrl(service, lang)}>
+    <div class="svc-card__media">
+      <Img
+        src={service.image}
+        alt=""
+        sizes={size === 'lg' ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw'}
+      />
+    </div>
+    <div class="svc-card__body">
+      <span class="svc-card__group">{s.groups[group]}</span>
+      <h3 class="svc-card__title">{title}</h3>
+      <p class="svc-card__summary">{summary}</p>
+      <span class="svc-card__go">
+        <span>{action}</span>
+        <Icon name="arrow" />
+      </span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .svc-card {
+    display: flex;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0;
+    transition:
+      box-shadow 0.35s var(--ease),
+      border-color 0.35s var(--ease),
+      transform 0.35s var(--ease);
+  }
+  .svc-card:hover,
+  .svc-card:focus-within {
+    border-color: rgba(4, 23, 58, 0.28);
+    box-shadow: 0 22px 40px -28px rgba(4, 23, 58, 0.35);
+    transform: translateY(-2px);
+  }
+  .svc-card__link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .svc-card__link:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .svc-card__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--night);
+    border-bottom: 1px solid var(--line);
+  }
+  .svc-card__media::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--sand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .svc-card:hover .svc-card__media::after,
+  .svc-card:focus-within .svc-card__media::after {
+    transform: scaleX(1);
+  }
+  .svc-card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: scale 0.6s var(--ease-out);
+  }
+  .svc-card:hover .svc-card__media :global(img),
+  .svc-card:focus-within .svc-card__media :global(img) {
+    scale: 1.05;
+  }
+  .svc-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.35rem 1.4rem 1.25rem;
+  }
+  .svc-card--lg .svc-card__body {
+    padding: 1.55rem 1.65rem 1.4rem;
+  }
+  .svc-card__group {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .svc-card__title {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.35rem + 0.55vw, 1.95rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+    transition: color 0.25s var(--ease);
+  }
+  .svc-card--lg .svc-card__title {
+    font-size: clamp(1.85rem, 1.5rem + 0.7vw, 2.25rem);
+  }
+  .svc-card:hover .svc-card__title,
+  .svc-card:focus-within .svc-card__title {
+    color: var(--night);
+  }
+  .svc-card__summary {
+    margin: 0.65rem 0 0;
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--steel);
+  }
+  .svc-card__go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 1.05rem;
+    margin-bottom: 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--blue-strong);
+  }
+  .svc-card__summary + .svc-card__go {
+    margin-top: auto;
+  }
+  .svc-card__body::after {
+    content: none;
+  }
+  /* keep generous space between summary and bottom rule when titles/summaries are uneven */
+  .svc-card__summary {
+    padding-bottom: 1.25rem;
+  }
+  .svc-card__go :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    transition: transform 0.28s var(--ease-out);
+  }
+  .svc-card:hover .svc-card__go :global(svg),
+  .svc-card:focus-within .svc-card__go :global(svg) {
+    transform: translateX(3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc-card,
+    .svc-card__media::after,
+    .svc-card__media :global(img),
+    .svc-card__title,
+    .svc-card__go :global(svg) {
+      transition: none;
+    }
+    .svc-card:hover,
+    .svc-card:focus-within {
+      transform: none;
+    }
+    .svc-card:hover .svc-card__media :global(img),
+    .svc-card:focus-within .svc-card__media :global(img) {
+      scale: none;
+    }
+    .svc-card:hover .svc-card__go :global(svg),
+    .svc-card:focus-within .svc-card__go :global(svg) {
+      transform: none;
+    }
+  }
+</style>

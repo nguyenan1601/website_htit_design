@@ -1,56 +1,497 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T12:00:00.000Z",
+  "generatedAt": "2026-12-06T10:36:07.000Z",
   "title": "Design System: HTIT",
   "extensions": {
     "colorMeta": {
-      "night-harbour": { "role": "primary", "displayName": "Night Harbour Navy", "canonical": "#04173a", "tonalRamp": ["#020a19", "#04132f", "#04173a", "#0a2452", "#12356f", "#2a4f8a", "#6b86ad", "#c3cfdf"] },
-      "night-rise": { "role": "primary", "displayName": "Night Rise", "canonical": "#071e49", "tonalRamp": ["#030c1d", "#051433", "#071e49", "#0b2a63", "#123a80", "#2c5697", "#6f8dbb", "#c8d3e6"] },
-      "night-2": { "role": "primary", "displayName": "Night 2", "canonical": "#0b2856", "tonalRamp": ["#04122a", "#071a3b", "#0b2856", "#0f336c", "#164283", "#2f5b9b", "#6d8dbc", "#c5d0e3"] },
-      "night-3": { "role": "primary", "displayName": "Night 3", "canonical": "#143567", "tonalRamp": ["#071a33", "#0b2344", "#0f2c58", "#143567", "#1a417a", "#35619a", "#7492bf", "#cad4e6"] },
-      "signal-blue": { "role": "tertiary", "displayName": "Signal Blue", "canonical": "#406ab3", "tonalRamp": ["#14233c", "#1c3560", "#274a86", "#3360a3", "#406ab3", "#5f8aca", "#93b2e0", "#cddcf3"] },
-      "signal-blue-deep": { "role": "tertiary", "displayName": "Signal Blue Deep", "canonical": "#2d559b", "tonalRamp": ["#0f1b31", "#172a4d", "#203c70", "#274c8a", "#2d559b", "#4f78b8", "#88a5d5", "#cbd8ec"] },
-      "sand-light": { "role": "secondary", "displayName": "Sand Light", "canonical": "#e7cf7f", "tonalRamp": ["#2e2713", "#4f4420", "#7a6731", "#a68b41", "#c9a94a", "#e7cf7f", "#f1e2ab", "#fbf6e6"] },
-      "sand-glow": { "role": "secondary", "displayName": "Sand Glow", "canonical": "#f1dd9c", "tonalRamp": ["#332a14", "#574822", "#856d34", "#b09244", "#d0b258", "#f1dd9c", "#f6e8bd", "#fdfaef"] },
-      "sand-deep": { "role": "secondary", "displayName": "Sand Deep", "canonical": "#c9a94a", "tonalRamp": ["#281f0b", "#463616", "#6b5322", "#94732e", "#b3923d", "#c9a94a", "#e0c98b", "#f6efd9"] },
-      "fog-grey": { "role": "neutral", "displayName": "Fog Grey", "canonical": "#eef2f7", "tonalRamp": ["#2c3138", "#454c57", "#646d7b", "#8b95a3", "#b3bcc7", "#d2d9e1", "#eef2f7", "#ffffff"] },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#2e2e2e", "#4a4a4a", "#6b6b6b", "#909090", "#b5b5b5", "#d4d4d4", "#ededed", "#ffffff"] },
-      "ink-navy": { "role": "neutral", "displayName": "Ink Navy", "canonical": "#0c1a30", "tonalRamp": ["#050b15", "#081221", "#0c1a30", "#16294a", "#223b66", "#456089", "#7f92ad", "#c6cfdd"] },
-      "steel-grey": { "role": "neutral", "displayName": "Steel Grey", "canonical": "#52627a", "tonalRamp": ["#1a1f27", "#28303c", "#3b4656", "#4a586c", "#52627a", "#74839a", "#a4b0c1", "#d5dbe4"] },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#d6dde8", "tonalRamp": ["#2b3037", "#434a54", "#5f6873", "#84909e", "#aab5c2", "#c7d0db", "#d6dde8", "#f4f6f9"] },
-      "hairline-night": { "role": "neutral", "displayName": "Hairline Night", "canonical": "rgba(231, 207, 127, 0.28)", "tonalRamp": ["#051c33", "#1f2a30", "#4a4530", "#7a6c3e", "#a99252", "#cbbb78", "#e5dcab", "#f8f4e2"] }
+      "night-harbour": {
+        "role": "primary",
+        "displayName": "Night Harbour Navy",
+        "canonical": "#04173a",
+        "tonalRamp": [
+          "#020a19",
+          "#04132f",
+          "#04173a",
+          "#0a2452",
+          "#12356f",
+          "#2a4f8a",
+          "#6b86ad",
+          "#c3cfdf"
+        ]
+      },
+      "night-rise": {
+        "role": "primary",
+        "displayName": "Night Rise",
+        "canonical": "#071e49",
+        "tonalRamp": [
+          "#030c1d",
+          "#051433",
+          "#071e49",
+          "#0b2a63",
+          "#123a80",
+          "#2c5697",
+          "#6f8dbb",
+          "#c8d3e6"
+        ]
+      },
+      "night-2": {
+        "role": "primary",
+        "displayName": "Night 2",
+        "canonical": "#0b2856",
+        "tonalRamp": [
+          "#04122a",
+          "#071a3b",
+          "#0b2856",
+          "#0f336c",
+          "#164283",
+          "#2f5b9b",
+          "#6d8dbc",
+          "#c5d0e3"
+        ]
+      },
+      "night-3": {
+        "role": "primary",
+        "displayName": "Night 3",
+        "canonical": "#143567",
+        "tonalRamp": [
+          "#071a33",
+          "#0b2344",
+          "#0f2c58",
+          "#143567",
+          "#1a417a",
+          "#35619a",
+          "#7492bf",
+          "#cad4e6"
+        ]
+      },
+      "signal-blue": {
+        "role": "tertiary",
+        "displayName": "Signal Blue",
+        "canonical": "#406ab3",
+        "tonalRamp": [
+          "#14233c",
+          "#1c3560",
+          "#274a86",
+          "#3360a3",
+          "#406ab3",
+          "#5f8aca",
+          "#93b2e0",
+          "#cddcf3"
+        ]
+      },
+      "signal-blue-deep": {
+        "role": "tertiary",
+        "displayName": "Signal Blue Deep",
+        "canonical": "#2d559b",
+        "tonalRamp": [
+          "#0f1b31",
+          "#172a4d",
+          "#203c70",
+          "#274c8a",
+          "#2d559b",
+          "#4f78b8",
+          "#88a5d5",
+          "#cbd8ec"
+        ]
+      },
+      "sand-light": {
+        "role": "secondary",
+        "displayName": "Sand Light",
+        "canonical": "#e7cf7f",
+        "tonalRamp": [
+          "#2e2713",
+          "#4f4420",
+          "#7a6731",
+          "#a68b41",
+          "#c9a94a",
+          "#e7cf7f",
+          "#f1e2ab",
+          "#fbf6e6"
+        ]
+      },
+      "sand-glow": {
+        "role": "secondary",
+        "displayName": "Sand Glow",
+        "canonical": "#f1dd9c",
+        "tonalRamp": [
+          "#332a14",
+          "#574822",
+          "#856d34",
+          "#b09244",
+          "#d0b258",
+          "#f1dd9c",
+          "#f6e8bd",
+          "#fdfaef"
+        ]
+      },
+      "sand-deep": {
+        "role": "secondary",
+        "displayName": "Sand Deep",
+        "canonical": "#c9a94a",
+        "tonalRamp": [
+          "#281f0b",
+          "#463616",
+          "#6b5322",
+          "#94732e",
+          "#b3923d",
+          "#c9a94a",
+          "#e0c98b",
+          "#f6efd9"
+        ]
+      },
+      "fog-grey": {
+        "role": "neutral",
+        "displayName": "Fog Grey",
+        "canonical": "#eef2f7",
+        "tonalRamp": [
+          "#2c3138",
+          "#454c57",
+          "#646d7b",
+          "#8b95a3",
+          "#b3bcc7",
+          "#d2d9e1",
+          "#eef2f7",
+          "#ffffff"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#2e2e2e",
+          "#4a4a4a",
+          "#6b6b6b",
+          "#909090",
+          "#b5b5b5",
+          "#d4d4d4",
+          "#ededed",
+          "#ffffff"
+        ]
+      },
+      "ink-navy": {
+        "role": "neutral",
+        "displayName": "Ink Navy",
+        "canonical": "#0c1a30",
+        "tonalRamp": [
+          "#050b15",
+          "#081221",
+          "#0c1a30",
+          "#16294a",
+          "#223b66",
+          "#456089",
+          "#7f92ad",
+          "#c6cfdd"
+        ]
+      },
+      "steel-grey": {
+        "role": "neutral",
+        "displayName": "Steel Grey",
+        "canonical": "#52627a",
+        "tonalRamp": [
+          "#1a1f27",
+          "#28303c",
+          "#3b4656",
+          "#4a586c",
+          "#52627a",
+          "#74839a",
+          "#a4b0c1",
+          "#d5dbe4"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d6dde8",
+        "tonalRamp": [
+          "#2b3037",
+          "#434a54",
+          "#5f6873",
+          "#84909e",
+          "#aab5c2",
+          "#c7d0db",
+          "#d6dde8",
+          "#f4f6f9"
+        ]
+      },
+      "hairline-night": {
+        "role": "neutral",
+        "displayName": "Hairline Night",
+        "canonical": "rgba(231, 207, 127, 0.28)",
+        "tonalRamp": [
+          "#051c33",
+          "#1f2a30",
+          "#4a4530",
+          "#7a6c3e",
+          "#a99252",
+          "#cbbb78",
+          "#e5dcab",
+          "#f8f4e2"
+        ]
+      },
+      "container-blue": {
+        "role": "primary",
+        "displayName": "Container Blue",
+        "canonical": "#2d559b",
+        "scope": "news surface",
+        "tonalRamp": [
+          "#0f1b31",
+          "#172a4d",
+          "#203c70",
+          "#274c8a",
+          "#2d559b",
+          "#4f78b8",
+          "#88a5d5",
+          "#cbd8ec"
+        ]
+      },
+      "stencil-white": {
+        "role": "neutral",
+        "displayName": "Stencil White",
+        "canonical": "#f4f1e8",
+        "scope": "news surface",
+        "tonalRamp": [
+          "#2a2822",
+          "#45423a",
+          "#6b675c",
+          "#959083",
+          "#bdb8aa",
+          "#dcd8cb",
+          "#f4f1e8",
+          "#fbfaf6"
+        ]
+      },
+      "container-ground": {
+        "role": "neutral",
+        "displayName": "Container Ground",
+        "canonical": "#f6f3ec",
+        "scope": "news surface",
+        "tonalRamp": [
+          "#2b2924",
+          "#46433c",
+          "#6c685f",
+          "#968f84",
+          "#bfb9ad",
+          "#ddd8cd",
+          "#f6f3ec",
+          "#fcfbf8"
+        ]
+      },
+      "container-rule": {
+        "role": "neutral",
+        "displayName": "Container Rule",
+        "canonical": "#cfc8b6",
+        "scope": "news surface",
+        "tonalRamp": [
+          "#2a271f",
+          "#454033",
+          "#6a634f",
+          "#948b73",
+          "#b5ad97",
+          "#cfc8b6",
+          "#e3ded1",
+          "#f4f1ea"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Hero lines, monumental figures (750 m, 47 ha, 2025)." },
-      "headline": { "displayName": "Headline", "purpose": "Section h2s and the featured news title." },
-      "body": { "displayName": "Body", "purpose": "Paragraphs, leads, card excerpts." },
-      "label": { "displayName": "Label", "purpose": "Kickers, card kinds, dates, equipment notes." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero lines, monumental figures (750 m, 47 ha, 2025)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2s."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs, leads, card excerpts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Card kinds, dates, equipment notes."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles, list headings, news row titles (body face)."
+      },
+      "stencil-masthead": {
+        "displayName": "Stencil Masthead",
+        "purpose": "The one masthead word on the news wall (TIN TỨC). News surface only.",
+        "scope": "news surface"
+      },
+      "stencil-code": {
+        "displayName": "Stencil Code",
+        "purpose": "Story markings, per-section counts, list counts. News surface only.",
+        "scope": "news surface"
+      },
+      "marking-label": {
+        "displayName": "Marking Label",
+        "purpose": "Door-plate keys, section chips and outline buttons on the news surface.",
+        "scope": "news surface"
+      }
     },
     "shadows": [
-      { "name": "chrome-raised", "value": "0 6px 14px -4px rgba(4, 23, 58, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)", "purpose": "Chamfered header controls at rest." },
-      { "name": "chrome-hover", "value": "0 10px 20px -5px rgba(4, 23, 58, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.72)", "purpose": "Chamfered header controls on hover/focus." },
-      { "name": "card-lift-news", "value": "0 20px 44px -28px rgba(4, 23, 58, 0.24)", "purpose": "News list cards on hover." },
-      { "name": "card-lift-featured", "value": "0 24px 52px -30px rgba(4, 23, 58, 0.28)", "purpose": "Featured news lead on hover." },
-      { "name": "tile-lift", "value": "0 22px 40px -28px rgba(0, 0, 0, 0.95)", "purpose": "Dark service tiles on hover." }
+      {
+        "name": "chrome-raised",
+        "value": "0 6px 14px -4px rgba(4, 23, 58, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
+        "purpose": "Chamfered header controls at rest."
+      },
+      {
+        "name": "chrome-hover",
+        "value": "0 10px 20px -5px rgba(4, 23, 58, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.72)",
+        "purpose": "Chamfered header controls on hover/focus."
+      },
+      {
+        "name": "card-lift-news",
+        "value": "0 20px 44px -28px rgba(4, 23, 58, 0.24)",
+        "purpose": "News list cards on hover."
+      },
+      {
+        "name": "card-lift-featured",
+        "value": "0 24px 52px -30px rgba(4, 23, 58, 0.28)",
+        "purpose": "Featured news lead on hover."
+      },
+      {
+        "name": "tile-lift",
+        "value": "0 22px 40px -28px rgba(0, 0, 0, 0.95)",
+        "purpose": "Dark service tiles on hover."
+      },
+      {
+        "name": "container-none",
+        "value": "none",
+        "purpose": "The container-marking surface carries no shadows; depth is the painted ribs."
+      }
     ],
     "motion": [
-      { "name": "ease-brand", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default easing for state transitions and reveals." },
-      { "name": "state-fast", "value": "200ms", "purpose": "Colour and border changes on buttons and links." },
-      { "name": "state-medium", "value": "300ms", "purpose": "Card lift, spotlight and border shifts." },
-      { "name": "image-zoom", "value": "700ms", "purpose": "Card and featured image scale on hover." },
-      { "name": "scroll-cinematic", "value": "scroll-driven", "purpose": "GSAP timelines per section and the five-station 3D camera; disabled under prefers-reduced-motion." }
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default easing for colour and border state changes (--ease)."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Arrival easing for reveals, fills and slides (--ease-out)."
+      },
+      {
+        "name": "ease-page",
+        "value": "cubic-bezier(0.76, 0, 0.24, 1)",
+        "purpose": "Page transition veil (--ease-page)."
+      },
+      {
+        "name": "dur-feedback",
+        "value": "160ms",
+        "purpose": "--dur-1: immediate feedback."
+      },
+      {
+        "name": "dur-state",
+        "value": "280ms",
+        "purpose": "--dur-2: hover and state changes."
+      },
+      {
+        "name": "dur-layout",
+        "value": "520ms",
+        "purpose": "--dur-3: layout and filter re-lays."
+      },
+      {
+        "name": "dur-authored",
+        "value": "900ms",
+        "purpose": "--dur-4: authored entrances."
+      },
+      {
+        "name": "gantry-scan",
+        "value": "scroll-driven",
+        "purpose": "Home hero: image settles from 1.075, a sand beam crosses, copy rises; five-station 3D camera. Primed in the head; visible without JS after 2.6s."
+      },
+      {
+        "name": "cx-ribs",
+        "value": "1.6s ease-out",
+        "purpose": "News wall: the corrugation slides in from -220px at 40% opacity."
+      },
+      {
+        "name": "cx-spray",
+        "value": "0.9s ease-out, 60ms stagger",
+        "purpose": "News masthead: each stencil letter clears from a 10px blur out of a bottom mask."
+      },
+      {
+        "name": "cx-land",
+        "value": "0.75s ease-out",
+        "purpose": "News lead: a box lowered onto the stack, from -48px with a 4px overshoot."
+      },
+      {
+        "name": "cx-rail",
+        "value": "1.4s ease-out",
+        "purpose": "Dated rail line draws down (scaleY) on load."
+      },
+      {
+        "name": "cx-chip-fill",
+        "value": "0.35s ease-out",
+        "purpose": "Section chip fill rises from the floor: 30% on hover, full when pressed."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion",
+        "purpose": "Every entrance above is removed; content renders in its final state."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "560px" },
-      { "name": "md", "value": "600px" },
-      { "name": "md-lg", "value": "640px" },
-      { "name": "lg", "value": "760px" },
-      { "name": "lg-xl", "value": "860px" },
-      { "name": "xl", "value": "900px" },
-      { "name": "2xl", "value": "960px" },
-      { "name": "3xl", "value": "1000px" },
-      { "name": "nav", "value": "1060px" },
-      { "name": "wide", "value": "1180px" }
+      {
+        "name": "sm",
+        "value": "560px"
+      },
+      {
+        "name": "md",
+        "value": "600px"
+      },
+      {
+        "name": "md-lg",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "760px"
+      },
+      {
+        "name": "lg-xl",
+        "value": "860px"
+      },
+      {
+        "name": "xl",
+        "value": "900px"
+      },
+      {
+        "name": "2xl",
+        "value": "960px"
+      },
+      {
+        "name": "3xl",
+        "value": "1000px"
+      },
+      {
+        "name": "nav",
+        "value": "1060px"
+      },
+      {
+        "name": "reading",
+        "value": "1100px"
+      },
+      {
+        "name": "wide",
+        "value": "1180px"
+      }
+    ],
+    "gradients": [
+      {
+        "name": "cx-ribs",
+        "value": "repeating-linear-gradient(90deg, transparent 0 26px, rgba(4, 23, 58, 0.16) 26px 44px)",
+        "purpose": "Flat two-tone corrugation on the container-blue wall."
+      },
+      {
+        "name": "band-wash",
+        "value": "linear-gradient(90deg, rgba(4,23,58,0.95) 0%, rgba(4,23,58,0.72) 45%, rgba(4,23,58,0.35) 100%), linear-gradient(180deg, rgba(4,23,58,0.55) 0%, transparent 40%, rgba(4,23,58,0.85) 100%)",
+        "purpose": "Navy wash over the opening-band photograph."
+      }
     ]
   },
   "components": [
@@ -117,44 +558,138 @@
       "description": "Language switch and ePort: skewed raised face with an inset highlight.",
       "html": "<a class=\"ds-chamfer\" href=\"#\"><span class=\"ds-chamfer-face\"></span><span class=\"ds-chamfer-dot\">🇻🇳</span><span class=\"ds-chamfer-label\">EN</span></a>",
       "css": ".ds-chamfer { position: relative; z-index: 0; display: inline-flex; align-items: center; gap: 0.42rem; height: 40px; padding: 0 0.85rem 0 0.72rem; color: var(--night, #04173a); text-decoration: none; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; transition: transform 0.25s var(--ease, cubic-bezier(0.22,1,0.36,1)); } .ds-chamfer-face { position: absolute; inset: 0; z-index: -1; border-radius: 6px; transform: skewX(-18deg); background: linear-gradient(145deg, #f2df9c 0%, #e1c46b 58%, #cda947 100%); border: 1px solid rgba(255,248,220,0.55); box-shadow: 0 6px 14px -4px rgba(4,23,58,0.45), inset 0 1px 0 rgba(255,255,255,0.55); transition: filter 0.25s, box-shadow 0.25s; } .ds-chamfer:hover { transform: translateY(-1.5px); } .ds-chamfer:hover .ds-chamfer-face { filter: brightness(1.06); box-shadow: 0 10px 20px -5px rgba(4,23,58,0.55), inset 0 1px 0 rgba(255,255,255,0.72); } .ds-chamfer:active { transform: translateY(0) scale(0.98); } .ds-chamfer:focus-visible { outline: 2px solid #fff; outline-offset: 3px; } .ds-chamfer-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.92), 0 2px 4px rgba(4,23,58,0.28); overflow: hidden; }"
+    },
+    {
+      "name": "Container Wall",
+      "kind": "custom",
+      "refersTo": "cx-wall",
+      "description": "Ribbed container-blue wall carrying the stencilled masthead and the code line (news surface).",
+      "html": "<header class=\"ds-cx-wall\"><h1 class=\"ds-cx-word\">TIN TỨC <span>&amp; SỰ KIỆN</span></h1><p class=\"ds-cx-line\">HTIT 2026 · 16 bài</p></header>",
+      "css": ".ds-cx-wall { position: relative; isolation: isolate; overflow: hidden; padding: 2.5rem 2rem; color: #f4f1e8; background-color: #2d559b; } .ds-cx-wall::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: repeating-linear-gradient(90deg, transparent 0 26px, rgba(4,23,58,0.16) 26px 44px); } .ds-cx-word { margin: 0; font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 900; font-size: 5rem; line-height: 0.82; letter-spacing: 0.01em; text-transform: uppercase; } .ds-cx-word span { font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-size: 2rem; font-weight: 800; letter-spacing: 0.04em; color: #e7cf7f; } .ds-cx-line { margin: 1rem 0 0; font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: 0.08em; color: #e7cf7f; }"
+    },
+    {
+      "name": "Door Plate",
+      "kind": "card",
+      "refersTo": "cx-plate",
+      "description": "A 3px-bordered panel of figure rows, like an ISO door marking: per-section counts on the index, kind/date/code/reading time on a story.",
+      "html": "<div style=\"background:#2d559b;padding:1.5rem\"><dl class=\"ds-cx-plate\"><div><dt>Thư mời</dt><dd>7</dd></div><div><dt>Thông báo</dt><dd>1</dd></div><div><dt>Tin tức</dt><dd>8</dd></div></dl></div>",
+      "css": ".ds-cx-plate { margin: 0; max-width: 340px; border: 3px solid currentColor; padding: 0.6rem 1.25rem; color: #f4f1e8; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; } .ds-cx-plate > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding: 0.55rem 0; border-bottom: 1px solid rgba(244,241,232,0.35); } .ds-cx-plate > div:last-child { border-bottom: 0; } .ds-cx-plate dt { font-size: 1rem; } .ds-cx-plate dd { margin: 0; font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Container Marking + Stamp",
+      "kind": "custom",
+      "refersTo": "cx-code",
+      "description": "HTIT · YYMMDD · boxed check digit; an expired marking is struck through and carries a stencil stamp.",
+      "html": "<div class=\"ds-cx-demo\"><span class=\"ds-cx-code\">HTIT 261122 <span class=\"ds-cx-check\">7</span></span><span class=\"ds-cx-closed\"><span class=\"ds-cx-code\">HTIT 260930 <span class=\"ds-cx-check\">4</span></span></span><span class=\"ds-cx-stamp\">HẾT HẠN</span><span class=\"ds-cx-stamp\">ĐÃ ĐỌC</span></div>",
+      "css": ".ds-cx-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.5rem; background: #f6f3ec; color: #04173a; } .ds-cx-code { position: relative; display: inline-flex; align-items: center; gap: 0.4em; font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 1.35rem; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; white-space: nowrap; color: #2d559b; } .ds-cx-check { display: inline-grid; place-items: center; min-width: 1.25em; padding: 0 0.15em; border: 2px solid currentColor; line-height: 1.1; transition: background 0.25s, color 0.25s; } .ds-cx-code:hover .ds-cx-check { background: #2d559b; color: #f4f1e8; } .ds-cx-closed .ds-cx-code::after { content: ''; position: absolute; left: -0.15em; right: -0.15em; top: 50%; height: 0.16em; background: currentColor; rotate: -4deg; } .ds-cx-stamp { display: inline-block; padding: 0.12em 0.5em; border: 3px solid currentColor; font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; font-size: 1.05rem; font-weight: 800; letter-spacing: 0.12em; line-height: 1.3; text-transform: uppercase; rotate: -5deg; }"
+    },
+    {
+      "name": "Section Chip",
+      "kind": "chip",
+      "refersTo": "cx-chip",
+      "description": "Square 2px navy outline chip with a stencil count; the navy fill rises from the floor on hover and fills when pressed.",
+      "html": "<div class=\"ds-cx-chips\"><button class=\"ds-cx-chip\" aria-pressed=\"true\">Tất cả <span>16</span></button><button class=\"ds-cx-chip\" aria-pressed=\"false\">Thư mời <span>7</span></button><button class=\"ds-cx-chip\" aria-pressed=\"false\">Tin tức <span>8</span></button></div>",
+      "css": ".ds-cx-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 1rem; background: #f6f3ec; } .ds-cx-chip { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.4rem 0.9rem; border: 2px solid #04173a; border-radius: 0; background: transparent; font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif; font-size: 1rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #04173a; cursor: pointer; transition: color 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-cx-chip::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #04173a; transform: translateY(101%); transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); } .ds-cx-chip:hover::before { transform: translateY(70%); } .ds-cx-chip[aria-pressed='true'] { color: #f4f1e8; } .ds-cx-chip[aria-pressed='true']::before { transform: none; } .ds-cx-chip:active { scale: 0.97; } .ds-cx-chip:focus-visible { outline: 3px solid #2d559b; outline-offset: 3px; } .ds-cx-chip span { font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; font-variant-numeric: tabular-nums; opacity: 0.75; }"
+    },
+    {
+      "name": "Dated Rail Row",
+      "kind": "custom",
+      "refersTo": "cx-rail",
+      "description": "Story rows hanging off one continuous dated line: year marker, tick per story, code column, title, arrow box.",
+      "html": "<ol class=\"ds-cx-rows\"><li class=\"ds-cx-year\"><span>2026</span></li><li><a class=\"ds-cx-row\" href=\"#\"><span class=\"ds-cx-rcode\">HTIT 261122</span><span class=\"ds-cx-rtitle\">Thư mời quan tâm gói thầu cung cấp thiết bị</span><span class=\"ds-cx-go\">→</span></a></li><li><a class=\"ds-cx-row\" href=\"#\"><span class=\"ds-cx-rcode\">HTIT 261030</span><span class=\"ds-cx-rtitle\">Tàu mẹ cập cảng HTIT</span><span class=\"ds-cx-go\">→</span></a></li></ol>",
+      "css": ".ds-cx-rows { --code-w: 9.5rem; position: relative; list-style: none; margin: 0; padding: 0 1rem; background: #f6f3ec; border-top: 3px solid #04173a; } .ds-cx-rows::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(1rem + var(--code-w)); width: 2px; background: #04173a; } .ds-cx-year { position: relative; padding: 1.4rem 0 0.4rem calc(var(--code-w) + 1.5rem); } .ds-cx-year span { font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 1.5rem; color: #2d559b; } .ds-cx-year::before { content: ''; position: absolute; left: calc(var(--code-w) - 6px); top: 1.85rem; width: 14px; height: 14px; background: #2d559b; } .ds-cx-row { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--code-w) minmax(0,1fr) 2.5rem; align-items: center; gap: 0 1.5rem; padding: 1.15rem 0; border-bottom: 1px solid #cfc8b6; color: #0c1a30; text-decoration: none; } .ds-cx-row::before { content: ''; position: absolute; left: calc(var(--code-w) - 4px); top: 50%; width: 10px; height: 2px; background: #04173a; transition: width 0.35s cubic-bezier(0.16,1,0.3,1); } .ds-cx-row:hover::before { width: 22px; } .ds-cx-row::after { content: ''; position: absolute; inset: 0 0 0 var(--code-w); z-index: -1; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.16,1,0.3,1); } .ds-cx-row:hover::after { transform: none; } .ds-cx-row:focus-visible { outline: 3px solid #2d559b; outline-offset: 3px; } .ds-cx-rcode { font-family: 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 1.35rem; letter-spacing: 0.08em; color: #2d559b; } .ds-cx-rtitle { font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1.05rem; font-weight: 600; line-height: 1.45; transition: color 0.25s; } .ds-cx-row:hover .ds-cx-rtitle { color: #2d559b; } .ds-cx-go { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 2px solid #04173a; color: #04173a; transition: background 0.25s, color 0.25s, translate 0.3s; } .ds-cx-row:hover .ds-cx-go { background: #04173a; color: #f4f1e8; translate: 4px 0; }"
     }
   ],
   "narrative": {
     "northStar": "The Harbour Blueprint",
-    "overview": "HTIT reads as a working terminal drawn at night: a deep navy ground, hairline rules the way an engineering sheet is ruled, and one warm sand light that stands in for the floodlights over the quay. The 3D vessel hero is the world, not decoration on top of it — every static section has to feel like it belongs to the same operation.\n\nThe voice is cinematic and industrial at once. Cinematic comes from scale and contrast: display headlines set tight and large, full-bleed imagery, a camera that moves with the scroll. Industrial comes from measurement: kickers numbered like drawing callouts (02 · ePort & Dịch vụ), figures set in tabular numbers, equipment listed with quantities and 1px rules. Nothing is soft, rounded or playful; the interface behaves like equipment on deck.\n\nDensity is disciplined: night surfaces are reserved for the hero and the capability blocks, light sections step between paper and fog, content sits inside a 1240px ruled container, and whitespace is generous enough that the numbers carry the page.",
+    "overview": "**Creative North Star: \"The Harbour Blueprint\"**\n\nHTIT reads as a working terminal drawn at night: a deep navy ground, hairline rules the way an engineering sheet is ruled, and one warm sand light that stands in for the floodlights over the quay. The 3D vessel hero is the world, not decoration on top of it — every static section has to feel like it belongs to the same operation.\n\nThe voice is cinematic and industrial at once. Cinematic comes from scale and contrast: display headlines set tight and large, full-bleed imagery, a camera that moves with the scroll. Industrial comes from measurement: figures set in tabular numbers, equipment listed with quantities and 1px rules, an oversized outlined sheet numeral per section. Nothing is soft, rounded or playful; the interface behaves like equipment on deck.\n\nDensity is disciplined. Night surfaces are reserved for the hero, the opening bands and the capability blocks, light sections step between paper and fog, content sits inside a 1240px ruled container, and whitespace is generous enough that the numbers carry the page.\n\n**Container Marking (news surface, scoped).** The news index and story pages (`NewsList`, `PostView`) are a scoped sub-world of the blueprint, not a replacement for it: the frame is the side of an HTIT container. A ribbed container-blue wall carries a stencilled masthead and a door plate of figures; every story carries an ISO-6346-style marking (owner prefix `HTIT`, the publishing date as `YYMMDD`, a boxed check digit); state is stencilled on as a stamp, never signalled by a hue; the list hangs off one continuous dated rail. The reading column inside stays calm in the site's body face on a warm container-white ground. Every other page keeps the navy/sand identity.",
     "keyCharacteristics": [
-      "Navy-first, with fog and paper as the only light surfaces",
+      "Navy-first, with fog and paper as the only light surfaces site-wide",
       "One warm accent (sand) used as light, never as fill for large areas",
       "Display type condensed and heavy; body type neutral and quiet",
-      "1px hairlines and tonal steps do the separating, not borders or shadows at rest",
-      "Motion is scroll-driven and cinematic, with a lite path and a reduced-motion path"
+      "1px hairlines and tonal steps do the separating on blueprint surfaces, not borders or shadows at rest",
+      "Motion is scroll-driven and cinematic, with a lite path and a reduced-motion path",
+      "The news surface swaps navy for container blue and hairlines for stencil-weight 2–3px rules, in one ink plus stencil white"
     ],
     "rules": [
-      { "name": "The One Light Rule", "body": "Sand is the only warm hue in the system. A second warm colour (orange, amber, gold-brown) reads as a different port and is banned; warmth enters through sand or not at all.", "section": "colors" },
-      { "name": "The Ruled Surface Rule", "body": "Separation on light surfaces is a 1px --line rule or a step from fog to paper — never a thick border, never a shadow at rest.", "section": "colors" },
-      { "name": "The Condensed Headline Rule", "body": "Headlines and figures use Big Shoulders at 800 with line-height ≤ 1.0. Body copy never uses the display face. The one small display size allowed is the 1rem index numeral on service tiles (01–08); everything else in the display face is 1.65rem or larger.", "section": "typography" },
-      { "name": "The Kicker Rule", "body": "Editorial sections are numbered in source order (01 · Tổng quan … 05 · Tin tức & Sự kiện) and open with that kicker in signal blue, preceded by a 24px rule in sand deep. The hero, the key-figures strip and the shipping-lines strip are unnumbered and carry no kicker.", "section": "typography" },
-      { "name": "The Reserved Night Rule", "body": "Night is reserved for the hero, the key-figures strip and the two capability sections (services, location). Every other content section sits on paper or fog. Consecutive night blocks are joined by a 1px sand-tinted rule rather than a gap; light sections step between paper and fog where a block begins.", "section": "layout" },
-      { "name": "The Flat At Rest Rule", "body": "Content surfaces have no shadow until hover or focus. If a card looks raised while idle, it is wrong.", "section": "elevation" },
-      { "name": "The Light Source Rule", "body": "Every shadow is warm-neutral navy, thrown downward; no coloured glows except the sand drop-shadow on a hovered icon.", "section": "elevation" },
-      { "name": "The No Pill Rule", "body": "Buttons, chips and cards never take a full-radius pill or a radius above 8px; the service tiles stay perfectly square. The chamfer is the only allowed flourish.", "section": "shapes" }
+      {
+        "name": "The One Light Rule",
+        "body": "Sand is the only warm hue in the system. A second warm colour (orange, amber, gold-brown) reads as a different port and is banned; warmth enters through sand or not at all. The container surface's warm whites are neutrals, not a second accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ruled Surface Rule",
+        "body": "On blueprint surfaces, separation is a 1px `--line` rule or a step from fog to paper — never a thick border, never a shadow at rest. The container-marking surface is the scoped exception: its rules are stencil weight (see Shapes).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ink Rule",
+        "body": "The news surface uses one ink — container blue on the wall, navy on the ground — plus stencil white, with sand as the single accent. State is a mark (a stamp, a strike), never a colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed Headline Rule",
+        "body": "Headlines and figures use Big Shoulders at 800 with line-height ≤ 1.0 (story h1s and lead titles may open to 1.05 for Vietnamese stacks). Body copy never uses the display face. Outside the news surface the display face stays at 1.65rem or larger, except the 1rem index numeral on service tiles; on the news surface it also sets uppercase marking labels at 1rem.",
+        "section": "typography"
+      },
+      {
+        "name": "The Painted Mark Rule",
+        "body": "The stencil face sets only what would be painted on a container: the masthead word, markings, counts and stamps. It never sets a sentence, a title or a paragraph, and it never leaves the news surface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reserved Night Rule",
+        "body": "Night is reserved for the hero, the opening bands, the key-figures strip and the two capability sections (services, location). Every other content section sits on paper or fog. Consecutive night blocks are joined by a 1px sand-tinted rule; light sections step between paper and fog where a block begins. On the news surface container blue takes night's role for the wall and the next-story band.",
+        "section": "layout"
+      },
+      {
+        "name": "The Dated Rail Rule",
+        "body": "Lists of stories (the news index and the related list) hang off one continuous dated line, newest first, with year markers on the line; they are never laid out as a card grid.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat At Rest Rule",
+        "body": "Content surfaces have no shadow until hover or focus. If a card looks raised while idle, it is wrong.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Light Source Rule",
+        "body": "Every shadow is warm-neutral navy, thrown downward; no coloured glows except the sand drop-shadow on a hovered icon.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Painted Ribs Rule",
+        "body": "The container wall's corrugation is a flat repeat — 26px clear, 18px of navy at 16% — with hard edges. No gradient shading, highlight or shadow simulates the steel.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Pill Rule",
+        "body": "Buttons, chips and cards never take a full-radius pill or a radius above 8px; service tiles and every container-marking element stay perfectly square. The chamfer is the only blueprint flourish; the stamp's tilt is the only container flourish.",
+        "section": "shapes"
+      }
     ],
     "dos": [
       "Do keep the ground navy-first and let fog/paper appear only as deliberate light sections.",
       "Do use Big Shoulders 800 with line-height ≤ 1.0 for every headline and figure.",
-      "Do open editorial sections with a numbered kicker and a 24px sand-deep rule.",
-      "Do separate with 1px hairlines (--line, --line-dark) or tonal steps.",
-      "Do give every card a hover state, kept subtle: a 3-4px lift, a border shift or an image scale under 4%.",
+      "Do separate blueprint surfaces with 1px hairlines (`--line`, `--line-dark`) or tonal steps.",
+      "Do give every card a hover state, kept subtle: a 3-4px lift, a border shift or an image scale under 5%.",
       "Do keep sand to accent duty: rules, numbers, icon strokes, single CTAs.",
-      "Do number editorial sections in source order and keep the hero, key figures and shipping-lines strips unnumbered."
+      "Do keep container marking scoped to the news surface: container-blue wall, stencil white, container ground, square stencil-weight outlines.",
+      "Do mark every story with its `HTIT · YYMMDD · check` code and signal state with a stencil stamp or a strike, never a colour.",
+      "Do hang story lists off one continuous dated rail with year markers."
     ],
     "donts": [
       "Don't introduce a second warm hue; sand is the only one.",
-      "Don't round corners above 8px or build pill buttons and pill cards; service tiles stay square.",
-      "Don't use pure black (#000) for text or ground; the darkest value is Night Harbour Navy.",
-      "Don't put shadows on content surfaces at rest.",
-      "Don't set body copy in the display face.",
-      "Don't add decorative gradients outside the established ones: the night radial bloom, the sand chamfer face and the preloader's blue/gold radial."
+      "Don't round corners above 8px or build pill buttons and pill cards; service tiles and container elements stay square.",
+      "Don't use pure black (`#000`) for text or ground; the darkest value is Night Harbour Navy.",
+      "Don't put shadows on content surfaces at rest, and none at all on the container surface.",
+      "Don't set body copy, titles or sentences in the display or stencil face.",
+      "Don't add decorative gradients outside the established ones: the night radial bloom, the opening band's navy wash, the sand chamfer face, the container ribs and the preloader's blue/gold radial.",
+      "Don't carry the stencil face, the ribbed wall or stencil-weight borders onto pages outside the news surface.",
+      "Don't invent an owner code; the marking prefix is `HTIT`, the company's own name.",
+      "Don't float a duplicate image over a card that already shows its own photo; one image per service.",
+      "Don't hold above-the-fold content hidden after paint; the hero is primed in the head and released by the motion layer, with a 2.6s no-script fallback.",
+      "Don't make the solid header 97% opaque; full night, so no hero title ghosts through the chrome."
     ]
   }
 }

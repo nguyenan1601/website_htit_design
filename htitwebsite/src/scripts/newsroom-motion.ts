@@ -5,8 +5,9 @@
  *   [data-nr-reveal]    children marked [data-nr-item] rise in, in a short cascade, once
  *   [data-nr-unveil]    a photo frame opens from a clipped band as it enters
  *   [data-nr-hover]     rows marked [data-nr-row][data-img] show their photo following the cursor
+ *   [data-nr-draw]      a section head's rule: a sand trolley runs the full width, then parks short
  */
-import { gsap, reducedMotion } from './smooth';
+import { gsap, reducedMotion, ScrollTrigger } from './smooth';
 
 const CURSOR_GAP = 36;
 const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -90,8 +91,23 @@ function initHoverPhoto() {
   });
 }
 
+/* the trolley rule: CSS draws it once the head is marked [data-drawn]; without this script (or with
+   reduced motion) the short parked segment simply shows */
+function initDraw() {
+  document.querySelectorAll<HTMLElement>('[data-nr-draw]').forEach((head) => {
+    ScrollTrigger.create({
+      trigger: head,
+      start: 'top 85%',
+      once: true,
+      onEnter: () => head.setAttribute('data-drawn', ''),
+    });
+  });
+}
+
 export function initNewsroomMotion() {
   if (reducedMotion) return;
+  document.documentElement.classList.add('nr-motion');
+  initDraw();
   initParallax();
   initReveal();
   initUnveil();

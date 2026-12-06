@@ -1,0 +1,242 @@
+---
+/**
+ * The opening band of an inner index page (services, news, library, guides): a low photographic
+ * strip with the breadcrumb, the title and one line of lead, so the page's own content starts
+ * inside the first screen. An optional "aside" slot sits at the band's foot on the right (or under
+ * the copy on small screens). `overlap` leaves room at the foot for a panel that rides the edge.
+ *
+ * Motion: the photograph comes into focus as it settles, the title rises out of its mask, the
+ * aside's items arrive one after another, and any [data-count] number in the band counts up.
+ * Scrolling away, the copy drifts up and dims while the photo lags behind (parallax).
+ */
+import Img from './Img.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  lead?: string;
+  titleId: string;
+  image: string;
+  /** object-position for the photograph */
+  focus?: string;
+  crumbs: { home: { href: string; label: string }; label: string };
+  /** optional middle breadcrumb links rendered between home and the current page */
+  trail?: { href: string; label: string }[];
+  overlap?: boolean;
+  /** keep the header transparent until the band has passed; off when a panel overlaps the band's
+      foot, so the bar turns solid as soon as the page moves and never shows the panel through it */
+  hold?: boolean;
+}
+const { lang, title, lead, titleId, image, focus = '50% 50%', crumbs, trail = [], overlap = false, hold = !overlap } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class:list={['pband', overlap && 'pband--overlap']} data-hero data-header-hold={hold ? '' : undefined} data-motion aria-labelledby={titleId}>
+  <div class="pband__media" aria-hidden="true">
+    <Img src={image} alt="" loading="eager" fetchpriority="high" sizes="100vw" style={`object-position:${focus}`} data-nr-parallax />
+  </div>
+  <div class:list={['wrap', 'pband__inner', hasAside && 'pband__inner--aside']}>
+    <div class="pband__copy">
+      <ol class="crumbs" aria-label={lang === 'vi' ? 'Đường dẫn' : 'Breadcrumb'}>
+        <li><a href={crumbs.home.href}>{crumbs.home.label}</a></li>
+        {trail.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+        <li><span aria-current="page">{crumbs.label}</span></li>
+      </ol>
+      <h1 id={titleId}><span class="pband__mask"><span>{title}</span></span></h1>
+      {lead && <p class="pband__lead">{lead}</p>}
+    </div>
+    {
+      hasAside && (
+        <div class="pband__aside">
+          <slot name="aside" />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .pband {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background: var(--night);
+  }
+  .pband__media {
+    position: absolute;
+    inset: -8% 0 0;
+    z-index: -1;
+  }
+  .pband__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: pband-settle 2.4s var(--ease-out) both;
+  }
+  /* the photograph pulls into focus while it settles, like a lens finding the quay */
+  .pband__media {
+    animation: pband-focus 1.6s var(--ease-out) both;
+  }
+  @keyframes pband-focus {
+    from {
+      filter: blur(14px) saturate(0.4);
+    }
+  }
+  .pband__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.95) 0%, rgba(4, 23, 58, 0.72) 45%, rgba(4, 23, 58, 0.35) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.55) 0%, transparent 40%, rgba(4, 23, 58, 0.85) 100%);
+  }
+  @keyframes pband-settle {
+    from {
+      scale: 1.12;
+    }
+  }
+  @keyframes pband-fade {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+  }
+  @keyframes pband-rise {
+    from {
+      translate: 0 105%;
+    }
+  }
+  .pband__inner {
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 7vh, 4.5rem));
+    padding-bottom: clamp(2.75rem, 7vh, 4rem);
+  }
+  .pband--overlap .pband__inner {
+    /* room for the panel that overlaps this edge */
+    padding-bottom: clamp(6.5rem, 12vh, 8.5rem);
+  }
+  .pband__inner--aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem 3rem;
+  }
+  .pband .crumbs {
+    margin-bottom: clamp(1.25rem, 4vh, 2.25rem);
+  }
+  .pband h1 {
+    margin: 0;
+    font-size: clamp(3rem, 1rem + 5vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: #fff;
+  }
+  .pband__mask {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.2em 0.05em 0.04em;
+    margin: -0.2em -0.05em -0.04em;
+    vertical-align: bottom;
+  }
+  .pband__mask > span {
+    display: inline-block;
+    animation: pband-rise 1.2s var(--ease-out) 0.15s both;
+  }
+  .pband__lead {
+    max-width: 52ch;
+    margin: 1.1rem 0 0;
+    font-size: clamp(1rem, 0.9rem + 0.35vw, 1.15rem);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.78);
+    animation: pband-fade 1s var(--ease-out) 0.45s both;
+  }
+  /* the aside's items (a list) arrive one after another; anything else simply fades in */
+  .pband__aside > :global(:not(ol, ul)) {
+    animation: pband-fade 1s var(--ease-out) 0.6s both;
+  }
+  .pband__aside :global(:is(ol, ul) > li) {
+    animation: pband-fade 0.9s var(--ease-out) both;
+    animation-delay: 0.55s;
+  }
+  .pband__aside :global(:is(ol, ul) > li:nth-child(2)) {
+    animation-delay: 0.65s;
+  }
+  .pband__aside :global(:is(ol, ul) > li:nth-child(3)) {
+    animation-delay: 0.75s;
+  }
+  .pband__aside :global(:is(ol, ul) > li:nth-child(4)) {
+    animation-delay: 0.85s;
+  }
+  .pband__aside :global(:is(ol, ul) > li:nth-child(n + 5)) {
+    animation-delay: 0.95s;
+  }
+  @media (max-width: 960px) {
+    .pband__inner--aside {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .pband--overlap .pband__inner {
+      padding-bottom: 6rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pband__media,
+    .pband__media :global(img),
+    .pband__mask > span,
+    .pband__aside > :global(*),
+    .pband__aside :global(li) {
+      animation: none;
+    }
+    .pband__lead {
+      animation-name: pband-dim;
+    }
+    @keyframes pband-dim {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion } from '../scripts/smooth';
+
+  document.querySelectorAll<HTMLElement>('.pband').forEach((band) => {
+    const inner = band.querySelector<HTMLElement>('.pband__inner');
+    const counts = [...band.querySelectorAll<HTMLElement>('[data-count]')];
+
+    // numbers in the band count up from zero, keeping their leading zeros
+    if (!reducedMotion) {
+      counts.forEach((el, i) => {
+        const raw = el.textContent?.trim() ?? '';
+        const to = Number(raw);
+        if (!Number.isFinite(to) || to === 0) return;
+        const state = { n: 0 };
+        el.textContent = raw.replace(/\d/g, '0');
+        gsap.to(state, {
+          n: to,
+          duration: 1.1,
+          delay: 0.7 + i * 0.1,
+          ease: 'expo.out',
+          onUpdate: () => (el.textContent = String(Math.round(state.n)).padStart(raw.length, '0')),
+          onComplete: () => (el.textContent = raw),
+        });
+      });
+    }
+
+    // scrolling away: the copy drifts up and dims (the photo's own drift comes from [data-nr-parallax])
+    if (!reducedMotion && inner) {
+      gsap.to(inner, {
+        yPercent: -14,
+        opacity: 0.2,
+        ease: 'none',
+        scrollTrigger: { trigger: band, start: 'top top', end: 'bottom top', scrub: true },
+      });
+    }
+  });
+</script>

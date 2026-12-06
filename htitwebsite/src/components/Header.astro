@@ -35,7 +35,7 @@ const cur = (p: string) => (is(p) ? 'page' : undefined);
             {
               groups.map((g) => (
                 <div>
-                  <h3>{s.groups[g]}</h3>
+                  <p class="menu-group-title">{s.groups[g]}</p>
                   <ul>
                     {services
                       .filter((x) => x.group === g)

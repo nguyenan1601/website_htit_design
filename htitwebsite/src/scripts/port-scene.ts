@@ -5,7 +5,7 @@
  *   barge berth 150 m -> along the end face x = 42, z ∈ [2, 26]  (Xà Lan, beside berth 4)
  *   berth 4           -> x ∈ [0, 37.5]    (MSC KALINA, the only vessel alongside)
  *   berth 3           -> x ∈ [-37.5, 0]   (a small ZIM feeder worked by the other two cranes)
- *   land-side row     -> technical house, workers' house (L), office, Smart Gate 1 (x = 0, 12 lanes: 4 out + 8 in), Smart Gate 2 (x = -30, 6 lanes, at the far west corner of the land side)
+ *   land-side row     -> technical house, workers' house (L), office, Smart Gate A (x = 0, 12 lanes: 4 out + 8 in), Smart Gate B (x = -30, 6 lanes, at the far west corner of the land side)
  *   47 ha             -> yard + apron behind the quay; blocks A1–A14 (berth 3 side) and B1–B14 (berth 4 side)
  *   6 STS cranes, 24 E-RTG, 50 terminal trucks — the real equipment list.
  * The neighbouring terminal (berths 1 & 2) sits beyond berth 3, west of x = -42, for context, drawn with less detail.
@@ -15,7 +15,9 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 
 export type Pose = { pos: THREE.Vector3; target: THREE.Vector3 };
-export type SceneLabels = Record<'quay' | 'dwt' | 'yard' | 'barge' | 'gate', string>;
+export type SceneLabelSpec = string | { k: string; v: string };
+export type SceneLabels = Record<'quay' | 'dwt' | 'yard' | 'barge' | 'gate', SceneLabelSpec>;
+export type ShiftMode = 'day' | 'night';
 
 const C = {
   night: '#04173a',
@@ -55,15 +57,77 @@ const FEEDER = { name: 'ZIM SAN DIEGO', scale: 0.55, x: -27 };
 const CONTAINER_COLORS = ['#b8432c', '#c96b2c', '#2f6e9e', '#d9a43a', '#e5e2da', '#3e7f6a', '#7a2f2a', '#5b6f8c', '#9c9a92', '#1f4f7a'];
 const SUN_DIR = new THREE.Vector3(-80, 45, -60).normalize();
 /** The painted sky; the water samples the same gradient along its reflected rays. */
-// a clear late-morning sky: deep blue overhead, bright blue lower down, a pale warm band on the horizon
-const SKY = { top: '#2a68c6', mid: '#6ea8ec', horizon: '#eee6d2', haze: '#cddff2', sun: new THREE.Vector3(-0.8, 0.12, -0.6).normalize() };
+// Crisp late-morning sky (default day shift) & deep HTIT Night Harbour (24/7 night shift)
+const SKY = {
+  top: '#1f56b0',
+  mid: '#629ee6',
+  horizon: '#f0e5cd',
+  haze: '#c5daf0',
+  sun: new THREE.Vector3(-0.8, 0.14, -0.58).normalize(),
+};
+const SKY_NIGHT = {
+  top: '#020b1f',
+  mid: '#05193d',
+  horizon: '#122f5e',
+  haze: '#071b3e',
+};
+const WATER_PAL = {
+  day: {
+    deep: new THREE.Color('#0a3750'),
+    body: new THREE.Color('#216b87'),
+    scatter: new THREE.Color('#379d9f'),
+    sun: new THREE.Color('#ffd49a'),
+  },
+  night: {
+    deep: new THREE.Color('#020c1c'),
+    body: new THREE.Color('#061d38'),
+    scatter: new THREE.Color('#133a5c'),
+    sun: new THREE.Color('#b6d0f5'),
+  },
+};
+const LIGHT_PAL = {
+  day: {
+    hemiSky: new THREE.Color('#dce9fc'),
+    hemiGround: new THREE.Color('#4f5966'),
+    sun: new THREE.Color('#ffe0ad'),
+    fill: new THREE.Color('#afc7ee'),
+    haze: new THREE.Color(SKY.haze),
+    skyTop: new THREE.Color(SKY.top),
+    skyMid: new THREE.Color(SKY.mid),
+    skyHor: new THREE.Color(SKY.horizon),
+  },
+  night: {
+    hemiSky: new THREE.Color('#2e5394'),
+    hemiGround: new THREE.Color('#0e1c32'),
+    sun: new THREE.Color('#b8d2fa'),
+    fill: new THREE.Color('#e7cf7f'),
+    haze: new THREE.Color(SKY_NIGHT.haze),
+    skyTop: new THREE.Color(SKY_NIGHT.top),
+    skyMid: new THREE.Color(SKY_NIGHT.mid),
+    skyHor: new THREE.Color(SKY_NIGHT.horizon),
+  },
+};
 const GROUND = 0.5;
 
 const rand = mulberry32(20250405); // first vessel call is the main MSC KALINA
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-type Stack = { x: number; z: number; y0: number; tiers: number; twenty?: boolean; color?: string };
-type Block = { x0: number; x1: number; z0: number; z1: number; reefer?: boolean; name?: string };
+type Stack = {
+  x: number;
+  z: number;
+  y0: number;
+  tiers: number;
+  twenty?: boolean;
+  color?: string;
+};
+type Block = {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  reefer?: boolean;
+  name?: string;
+};
 type VesselOptions = {
   name?: string;
   scale?: number;
@@ -105,11 +169,16 @@ class Parts {
   }
   geometry() {
     const keys = [...this.lists.keys()].sort((a, b) => a - b);
-    const all = mergeGeometries(
-      keys.map((k) => mergeGeometries(this.lists.get(k)!)!),
-      true,
-    )!;
+    const mergedBySlot = keys.map((k) => {
+      const list = this.lists.get(k)!;
+      const m = mergeGeometries(list)!;
+      for (const g of list) g.dispose();
+      return m;
+    });
+    const all = mergeGeometries(mergedBySlot, true)!;
+    for (const m of mergedBySlot) m.dispose();
     all.groups.forEach((g, i) => (g.materialIndex = keys[i]));
+    this.lists.clear();
     return all;
   }
   mesh(materials: THREE.Material[], shadows = true) {
@@ -130,19 +199,70 @@ export class PortScene {
   poses: Pose[];
   private posCurve: THREE.CatmullRomCurve3;
   private tgtCurve: THREE.CatmullRomCurve3;
+  private skyMat!: THREE.ShaderMaterial;
   private waterMat!: THREE.ShaderMaterial;
+  private hemiLight!: THREE.HemisphereLight;
+  private sunLight!: THREE.DirectionalLight;
+  private fillLight!: THREE.DirectionalLight;
+  private fogExp!: THREE.FogExp2;
+  private nightGlows: {
+    mat: THREE.MeshStandardMaterial;
+    day: number;
+    night: number;
+  }[] = [];
+  private beaconMat = new THREE.MeshBasicMaterial({ color: '#ff3b2f' });
+  private beaconColor = new THREE.Color();
+  private floodPoints: THREE.Points | null = null;
+  private floodMat: THREE.PointsMaterial | null = null;
+  /** night-only pinpoint lights (quay lamps, bridge, crane beacons, far shore): opacity peak per layer */
+  private nightPoints: {
+    pts: THREE.Points;
+    mat: THREE.PointsMaterial;
+    peak: number;
+  }[] = [];
+  private cloudMats: { mat: THREE.SpriteMaterial; dayOp: number }[] = [];
+  private cloudGroup: THREE.Group | null = null;
+  private radars: THREE.Object3D[] = [];
   private containerMat!: THREE.MeshStandardMaterial;
   private containerMats!: THREE.MeshStandardMaterial[];
-  private trolleys: { group: THREE.Group; phase: number; spreader: THREE.Object3D; box: THREE.Object3D; cables: THREE.Object3D; seaZ: number; seaDrop: number }[] = [];
+  private trolleys: {
+    group: THREE.Group;
+    phase: number;
+    spreader: THREE.Object3D;
+    box: THREE.Object3D;
+    cables: THREE.Object3D;
+    seaZ: number;
+    seaDrop: number;
+  }[] = [];
   private trucks!: THREE.InstancedMesh;
   private truckBoxes!: THREE.InstancedMesh;
   private truckLaden: boolean[] = [];
   private truckPaths: { curve: THREE.CatmullRomCurve3; speed: number }[] = [];
   private rtgs!: THREE.InstancedMesh;
   private rtgData: { x0: number; z: number; range: number; phase: number }[] = [];
-  private tugs: { obj: THREE.Group; x0: number; sway: number; phase: number }[] = [];
-  private buoys: { obj: THREE.Object3D; phase: number }[] = [];
-  private markers: { mesh: THREE.Mesh[]; label: CSS2DObject; key: keyof SceneLabels; center: number }[] = [];
+  private activeRtgCount = 0;
+  private tugs: {
+    obj: THREE.Group;
+    x0: number;
+    sway: number;
+    phase: number;
+  }[] = [];
+  private buoyCans: THREE.InstancedMesh | null = null;
+  private buoyCones: THREE.InstancedMesh | null = null;
+  private buoyData: {
+    x: number;
+    z: number;
+    side: 0 | 1;
+    idx: number;
+    phase: number;
+  }[] = [];
+  private markers: {
+    mesh: THREE.Mesh[];
+    label: CSS2DObject;
+    key: keyof SceneLabels;
+    center: number;
+  }[] = [];
+  private anyLabelVisible = false;
   private running = false;
   private lite: boolean;
   private still: boolean;
@@ -151,6 +271,14 @@ export class PortScene {
   private target = 0;
   progress = 0;
   intro = 1;
+  /** 24/7 lighting shift: 0 = crisp day, 1 = night harbour floodlights */
+  private shiftMix = 0;
+  private shiftTarget = 0;
+  /** subtle desktop pointer parallax (-1..1), smoothly damped in applyCamera */
+  private ptrTargetX = 0;
+  private ptrTargetY = 0;
+  private ptrX = 0;
+  private ptrY = 0;
   /** adaptive resolution: frame-time average and the pixel-ratio bounds it moves between */
   private frameAvg = 16;
   private sinceAdapt = 0;
@@ -160,9 +288,14 @@ export class PortScene {
   /** Highest ratio we may climb back to: lowered for good once a step down was needed. */
   private prCap: number;
   private introFrom: Pose;
+  private readonly up = new THREE.Vector3(0, 1, 0);
   private tmpM = new THREE.Matrix4();
   private tmpQ = new THREE.Quaternion();
+  private tmpE = new THREE.Euler();
   private tmpV = new THREE.Vector3();
+  private tmpTan = new THREE.Vector3();
+  private tmpCamPos = new THREE.Vector3();
+  private tmpCamTgt = new THREE.Vector3();
   private tmpS = new THREE.Vector3(1, 1, 1);
   private zero = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -175,7 +308,11 @@ export class PortScene {
     this.lite = !!opts.lite;
     this.still = !!opts.still;
     this.labels = labels;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
     // phones render at up to 2x and never downscale: the visible softness came from a 1.25x buffer
     this.prMax = Math.min(window.devicePixelRatio, this.lite ? 2 : 1.75);
     // never below the screen's own resolution: under 1.0 the canvas is upscaled and reads as blur
@@ -203,18 +340,43 @@ export class PortScene {
     // Camera stations, always moving inland as the visitor scrolls on: sea approach → quay → barge berth
     // (still at the water's edge) → yard → gate.
     this.poses = [
-      { pos: new THREE.Vector3(-55, 12, -60), target: new THREE.Vector3(30, 1, 12) },
-      { pos: new THREE.Vector3(-24, 6.5, -17), target: new THREE.Vector3(20, 4, 0) },
+      {
+        pos: new THREE.Vector3(-55, 12, -60),
+        target: new THREE.Vector3(30, 1, 12),
+      },
+      {
+        pos: new THREE.Vector3(-24, 6.5, -17),
+        target: new THREE.Vector3(20, 4, 0),
+      },
       // held out over the water and a little high, so the run along berth 4 clears the STS booms and the
       // ship's deck stacks by ~4.7 units (checked by sampling the curve)
-      { pos: new THREE.Vector3(64, 12, -18), target: new THREE.Vector3(45, 1.5, 15) },
-      { pos: new THREE.Vector3(14, 40, 4), target: new THREE.Vector3(2, 0, 30) },
-      { pos: new THREE.Vector3(16, 7.5, 86), target: new THREE.Vector3(0, 2.5, 60) },
+      {
+        pos: new THREE.Vector3(64, 12, -18),
+        target: new THREE.Vector3(45, 1.5, 15),
+      },
+      {
+        pos: new THREE.Vector3(14, 40, 4),
+        target: new THREE.Vector3(2, 0, 30),
+      },
+      {
+        pos: new THREE.Vector3(16, 7.5, 86),
+        target: new THREE.Vector3(0, 2.5, 60),
+      },
     ];
-    this.introFrom = { pos: new THREE.Vector3(-120, 30, -130), target: new THREE.Vector3(-10, 4, 10) };
-    this.posCurve = new THREE.CatmullRomCurve3(this.poses.map((p) => p.pos), false, 'centripetal');
-    this.tgtCurve = new THREE.CatmullRomCurve3(this.poses.map((p) => p.target), false, 'centripetal');
-
+    this.introFrom = {
+      pos: new THREE.Vector3(-120, 30, -130),
+      target: new THREE.Vector3(-10, 4, 10),
+    };
+    this.posCurve = new THREE.CatmullRomCurve3(
+      this.poses.map((p) => p.pos),
+      false,
+      'centripetal',
+    );
+    this.tgtCurve = new THREE.CatmullRomCurve3(
+      this.poses.map((p) => p.target),
+      false,
+      'centripetal',
+    );
   }
 
   /**
@@ -222,15 +384,23 @@ export class PortScene {
    * responsive, then compiles every shader in parallel before the first visible frame.
    */
   async init() {
+    // Wait briefly for display webfonts before painting the ground canvas once (avoids a full 2nd repaint long task).
+    if (document.fonts?.ready) {
+      await Promise.race([document.fonts.ready, new Promise<void>((r) => setTimeout(r, 320))]);
+    }
     for (const step of this.buildSteps()) {
       step();
       await yieldToMain();
     }
     this.resize(false);
+    this.applyShift(this.shiftMix);
     this.applyCamera(this.target);
-    // no frame may be drawn before this resolves, or the first draw compiles every shader synchronously
+    // Compile shaders in parallel before the first visible draw.
     await this.renderer.compileAsync(this.scene, this.camera);
-    this.renderer.shadowMap.needsUpdate = true;
+    await yieldToMain();
+    if (!this.lite) {
+      this.renderer.shadowMap.needsUpdate = true;
+    }
     this.render();
   }
 
@@ -239,21 +409,20 @@ export class PortScene {
     const s = this.scene;
     return [
       () => this.buildBase(),
-      () => {
-        s.add(this.water());
-        s.add(this.terminalGround());
-        s.add(this.neighbourGround());
-      },
+      () => s.add(this.water()),
+      () => s.add(this.terminalGround()),
+      () => s.add(this.neighbourGround()),
       () => {
         s.add(this.hinterland());
         s.add(this.bridge());
         s.add(this.hills());
-        s.add(this.clouds());
+        this.cloudGroup = this.clouds();
+        s.add(this.cloudGroup);
         s.add(this.distantShips());
         s.add(this.channelBuoys());
       },
+      () => s.add(this.containerField()),
       () => {
-        s.add(this.containerField());
         s.add(this.reeferRacks());
         s.add(this.quayFurniture());
       },
@@ -262,26 +431,29 @@ export class PortScene {
         const ship = this.vessel({ name: VESSEL.name });
         ship.position.set(19, 0, -2.65);
         s.add(ship);
-        // small feeder under the two cranes on berth 3; the hull scales about its centre, so keep
-        // its quay-side hull face at z = -0.1 like the big ship
+      },
+      () => {
         const feeder = this.vessel({ name: FEEDER.name, scale: FEEDER.scale });
         feeder.position.set(FEEDER.x, 0, -0.1 - 2.55 * FEEDER.scale);
         s.add(feeder);
         s.add(this.mooringLines());
+      },
+      () => {
         s.add(this.barge());
         s.add(this.bargeCranes());
       },
+      () => this.buildCranes(),
       () => {
-        this.buildCranes();
         this.buildRTGs();
         this.buildTrucks();
       },
       () => {
-        s.add(this.gate('HTIT SMART GATE', MAIN_GATE.lanes, MAIN_GATE.out));
-        // Smart Gate 2 out at the far west corner of the land side: the same build as the main gate, with 6 lanes
-        const gate2 = this.gate('HTIT SMART GATE 2', GATE2_LANES);
+        s.add(this.gate('HTIT SMART GATE A', MAIN_GATE.lanes, MAIN_GATE.out));
+        const gate2 = this.gate('HTIT SMART GATE B', GATE2_LANES);
         gate2.position.x = GATE2_X;
         s.add(gate2);
+      },
+      () => {
         s.add(this.buildings());
         s.add(this.trees());
         s.add(this.lights());
@@ -291,10 +463,17 @@ export class PortScene {
     ];
   }
 
+  private registerGlow(mat: THREE.MeshStandardMaterial, day: number, night: number) {
+    mat.emissiveIntensity = day;
+    this.nightGlows.push({ mat, day, night });
+    return mat;
+  }
+
   private buildBase() {
     const s = this.scene;
     const fogColor = new THREE.Color(SKY.haze);
-    s.fog = new THREE.FogExp2(fogColor, 0.0042);
+    this.fogExp = new THREE.FogExp2(fogColor, 0.0038);
+    s.fog = this.fogExp;
     s.background = fogColor;
 
     const skyMesh = this.sky();
@@ -302,33 +481,39 @@ export class PortScene {
     // Bake a sky-to-sea reflection cubemap once so steel, glass and hulls pick up real Fresnel light.
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const envScene = new THREE.Scene();
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 24, 12), skyMesh.material));
+    const envGeo = new THREE.SphereGeometry(40, 20, 10);
+    envScene.add(new THREE.Mesh(envGeo, skyMesh.material));
     s.environment = pmrem.fromScene(envScene, 0.04).texture;
     s.environmentIntensity = this.lite ? 0.55 : 0.85;
+    envGeo.dispose();
     pmrem.dispose();
-    s.add(new THREE.HemisphereLight('#dbe8fb', '#5a616b', 1.7));
-    const sun = new THREE.DirectionalLight('#ffe2b4', 3.1);
-    const focus = v3(-25, 0, 30);
-    sun.position.copy(focus).addScaledVector(SUN_DIR, 220);
+
+    this.hemiLight = new THREE.HemisphereLight('#dce9fc', '#4f5966', 1.65);
+    s.add(this.hemiLight);
+    const sun = new THREE.DirectionalLight('#ffe0ad', 3.25);
+    const focus = v3(-8, 0, 26);
+    sun.position.copy(focus).addScaledVector(SUN_DIR, 200);
     sun.target.position.copy(focus);
     if (!this.lite) {
       sun.castShadow = true;
-      const size = Math.min(4096, this.renderer.capabilities.maxTextureSize);
+      // 2048px with a tightened frustum over HTIT gives crisp shadows with 4x less texel fill than 4096px.
+      const size = Math.min(2048, this.renderer.capabilities.maxTextureSize);
       sun.shadow.mapSize.set(size, size);
       const cam = sun.shadow.camera;
-      cam.left = -115;
-      cam.right = 115;
-      cam.top = 85;
-      cam.bottom = -85;
+      cam.left = -78;
+      cam.right = 68;
+      cam.top = 72;
+      cam.bottom = -46;
       cam.near = 60;
-      cam.far = 420;
-      sun.shadow.bias = -0.0004;
-      sun.shadow.normalBias = 0.025;
+      cam.far = 380;
+      sun.shadow.bias = -0.0005;
+      sun.shadow.normalBias = 0.03;
     }
+    this.sunLight = sun;
     s.add(sun, sun.target);
-    const fill = new THREE.DirectionalLight('#b5cbf0', 1.05);
-    fill.position.set(60, 30, 80);
-    s.add(fill);
+    this.fillLight = new THREE.DirectionalLight('#afc7ee', 1.0);
+    this.fillLight.position.set(60, 30, 80);
+    s.add(this.fillLight);
 
     this.buildContainerMaterials();
   }
@@ -359,6 +544,7 @@ export class PortScene {
         horizon: { value: new THREE.Color(SKY.horizon) },
         haze: { value: new THREE.Color(SKY.haze) },
         sunDir: { value: SKY.sun.clone() },
+        uNight: { value: 0 },
       },
       vertexShader: /* glsl */ `
         varying vec3 vDir;
@@ -367,25 +553,44 @@ export class PortScene {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }`,
       fragmentShader: /* glsl */ `
-        uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 haze; uniform vec3 sunDir;
+        uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 haze; uniform vec3 sunDir; uniform float uNight;
         varying vec3 vDir;
+        float shash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
         void main() {
           float h = vDir.y;
           vec3 col = mix(horizon, mid, smoothstep(0.0, 0.22, h));
           col = mix(col, top, smoothstep(0.18, 0.75, h));
-          // warm glow toward the low sun (west / sea side) and the disc itself
+          // warm glow toward the low sun in day; cool lunar halo in night shift
           float d = max(dot(sunDir, vDir), 0.0);
-          col += vec3(1.0, 0.78, 0.5) * pow(d, 12.0) * 0.35;
-          col += vec3(1.0, 0.85, 0.62) * pow(d, 180.0) * 0.6;
-          col += vec3(1.0, 0.93, 0.8) * smoothstep(0.9993, 0.9997, d) * 1.4;
+          vec3 haloA = mix(vec3(1.0, 0.78, 0.5), vec3(0.35, 0.52, 0.85), uNight);
+          vec3 haloB = mix(vec3(1.0, 0.85, 0.62), vec3(0.65, 0.78, 1.0), uNight);
+          vec3 discC = mix(vec3(1.0, 0.93, 0.8), vec3(0.88, 0.93, 1.0), uNight);
+          col += haloA * pow(d, 12.0) * mix(0.35, 0.14, uNight);
+          col += haloB * pow(d, 180.0) * mix(0.58, 0.22, uNight);
+          col += discC * smoothstep(0.9993, 0.9997, d) * mix(1.35, 0.8, uNight);
+          // faint warm sand sky-glow over the active 24/7 port horizon at night
+          float portDir = max(dot(normalize(vec3(0.0, 0.0, 1.0)), normalize(vec3(vDir.x, 0.0, vDir.z))), 0.0);
+          col += vec3(0.9, 0.76, 0.45) * uNight * pow(portDir, 2.2) * exp(-max(h, 0.0) * 14.0) * 0.11;
+          // crisp pinpoint starfield in night shift (circular sub-cell dots, never blocky squares)
+          if (uNight > 0.02 && h > 0.08) {
+            vec2 suv = vec2(atan(vDir.z, vDir.x) * 95.0, h * 175.0);
+            vec2 sid = floor(suv);
+            vec2 sgv = fract(suv) - 0.5;
+            float st = shash(sid);
+            vec2 j = vec2(shash(sid + 17.3), shash(sid + 41.9)) - 0.5;
+            float dStar = length(sgv - j * 0.55);
+            float dotStar = smoothstep(0.12, 0.02, dStar);
+            float pick = step(0.986, st) * smoothstep(0.08, 0.36, h);
+            col += vec3(0.88, 0.93, 1.0) * dotStar * pick * uNight * (0.4 + 0.6 * fract(st * 97.0));
+          }
           col = mix(haze, col, smoothstep(-0.02, 0.06, h));
-          // dark sea floor below horizon improves PMREM metallic underside reflections
-          col = mix(col, vec3(0.08, 0.16, 0.24), smoothstep(-0.03, -0.35, h));
+          col = mix(col, mix(vec3(0.08, 0.16, 0.24), vec3(0.015, 0.04, 0.09), uNight), smoothstep(-0.03, -0.35, h));
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
     });
+    this.skyMat = mat;
     return new THREE.Mesh(geo, mat);
   }
 
@@ -410,15 +615,16 @@ export class PortScene {
         THREE.UniformsLib.fog,
         {
           uTime: { value: 0 },
-          uDeep: { value: new THREE.Color('#0d3f58') },
-          uBody: { value: new THREE.Color('#2b7590') },
-          uScatter: { value: new THREE.Color('#3fa6a6') },
+          uNight: { value: 0 },
+          uDeep: { value: WATER_PAL.day.deep.clone() },
+          uBody: { value: WATER_PAL.day.body.clone() },
+          uScatter: { value: WATER_PAL.day.scatter.clone() },
           uSkyTop: { value: new THREE.Color(SKY.top) },
           uSkyMid: { value: new THREE.Color(SKY.mid) },
           uHorizon: { value: new THREE.Color(SKY.horizon) },
           uHaze: { value: new THREE.Color(SKY.haze) },
           uSkySun: { value: SKY.sun.clone() },
-          uSun: { value: new THREE.Color('#ffd49a') },
+          uSun: { value: WATER_PAL.day.sun.clone() },
           uSunDir: { value: SUN_DIR.clone() },
           uDetail: { value: this.lite ? 8 : 12 },
         },
@@ -447,7 +653,7 @@ export class PortScene {
           #include <fog_vertex>
         }`,
       fragmentShader: /* glsl */ `
-        uniform float uTime; uniform float uDetail;
+        uniform float uTime; uniform float uDetail; uniform float uNight;
         uniform vec3 uDeep; uniform vec3 uBody; uniform vec3 uScatter;
         uniform vec3 uSkyTop; uniform vec3 uSkyMid; uniform vec3 uHorizon; uniform vec3 uHaze; uniform vec3 uSkySun;
         uniform vec3 uSun; uniform vec3 uSunDir;
@@ -541,11 +747,22 @@ export class PortScene {
           body += uScatter * clamp(crest, 0.0, 1.0) * (0.25 + 0.75 * through) * 0.55;
           vec3 col = mix(body, refl, F);
 
-          // sun: a tight glitter close by that broadens into a soft path with distance
+          // sun / moon path: a tight glitter close by that broadens into a soft path with distance
           vec3 hv = normalize(uSunDir + v);
           float nh = max(dot(n, hv), 0.0);
           float shine = mix(1400.0, 90.0, smoothstep(0.04, 2.0, footprint));
-          col += uSun * pow(nh, shine) * mix(5.0, 1.2, smoothstep(0.04, 2.0, footprint));
+          col += uSun * pow(nh, shine) * mix(5.0, 1.2, smoothstep(0.04, 2.0, footprint)) * mix(1.0, 0.42, uNight);
+
+          // night shift: focused warm sand floodlight pools hugging berths 3-4 and the barge quay
+          if (uNight > 0.01) {
+            float quayX = smoothstep(-40.0, -30.0, vWorld.x) * smoothstep(42.0, 32.0, vWorld.x);
+            float quayDist = exp(-max(0.0, -vWorld.z) * 0.125) * step(vWorld.z, 0.2);
+            float mastPulse = 0.45 + 0.55 * cos((vWorld.x + n.x * 4.5) * 0.52);
+            float ripple = smoothstep(0.15, 0.95, 0.48 + n.z * 8.5 + sin(vWorld.z * 1.6 + uTime * 1.1) * 0.14);
+            float bargeGlow = exp(-max(0.0, vWorld.x - 42.0) * 0.14) * step(41.8, vWorld.x) * smoothstep(1.0, 6.0, vWorld.z) * smoothstep(28.0, 20.0, vWorld.z);
+            float sheen = (quayX * quayDist * mastPulse + bargeGlow * 0.8) * (0.25 + 0.75 * ripple);
+            col += vec3(0.91, 0.78, 0.46) * sheen * uNight * 0.28;
+          }
 
           // foam: broken white water along the quay wall, the barge berth and the hulls
           float band = smoothstep(-0.9, -0.02, vWorld.z) * step(-126.0, vWorld.x) * step(vWorld.x, 42.0);
@@ -556,7 +773,8 @@ export class PortScene {
           float mask = max(band, max(shipEdge, bargeEdge) * 0.75);
           float lace = fbm(p * vec2(1.7, 2.6) + vec2(uTime * 0.11, -uTime * 0.07) + g * 3.0);
           float foam = mask * smoothstep(0.42, 0.72, lace + mask * 0.18);
-          col = mix(col, vec3(0.82, 0.87, 0.9), foam * 0.55);
+          vec3 foamCol = mix(vec3(0.82, 0.87, 0.9), vec3(0.28, 0.36, 0.44), uNight);
+          col = mix(col, foamCol, foam * 0.55);
 
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
@@ -584,7 +802,7 @@ export class PortScene {
     slab.receiveShadow = true;
     g.add(slab);
 
-    const cw = this.lite ? 1600 : Math.min(3072, this.renderer.capabilities.maxTextureSize);
+    const cw = this.lite ? 1400 : Math.min(2560, this.renderer.capabilities.maxTextureSize);
     const ch = Math.round((cw * D) / W);
     const cv = document.createElement('canvas');
     cv.width = cw;
@@ -597,8 +815,9 @@ export class PortScene {
       const S = cw / W;
       x.fillStyle = C.asphalt;
       x.fillRect(0, 0, cw, ch);
-      // asphalt wear: patches and tyre streaks
-      for (let i = 0; i < 2600; i++) {
+      // asphalt wear: patches and tyre streaks (fewer ops on lite)
+      const specks = this.lite ? 900 : 1600;
+      for (let i = 0; i < specks; i++) {
         x.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.035)';
         x.fillRect(r() * cw, r() * ch, (0.3 + r() * 2.2) * S, (0.05 + r() * 0.25) * S);
       }
@@ -806,12 +1025,40 @@ export class PortScene {
     draw();
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    document.fonts?.ready.then(() => {
-      draw();
-      tex.needsUpdate = true;
-    });
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0 }));
+    tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    // init() already waited briefly for webfonts; avoid redrawing the whole ground canvas a 2nd time
+    if (document.fonts && !document.fonts.check('800 32px "Big Shoulders Display"')) {
+      document.fonts.ready.then(() => {
+        const X = (v: number) => ((v - xmin) / W) * cw;
+        const Z = (v: number) => ((v - zmin) / D) * ch;
+        const S = cw / W;
+        x.fillStyle = C.apron;
+        for (const cx of [18.75, -18.75]) x.fillRect(X(cx - 2.2), Z(4.3), 4.4 * S, 3.5 * S);
+        x.fillStyle = 'rgba(255,255,255,0.82)';
+        x.font = `900 ${Math.round(5.2 * S)}px "Big Shoulders Display", Impact, sans-serif`;
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        for (const [num, cx] of [
+          ['4', 18.75],
+          ['3', -18.75],
+        ] as const) {
+          x.save();
+          x.translate(X(cx), Z(6.1));
+          x.rotate(Math.PI);
+          x.fillText(num, 0, 0);
+          x.restore();
+        }
+        tex.needsUpdate = true;
+      });
+    }
+    const top = new THREE.Mesh(
+      new THREE.PlaneGeometry(W, D),
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.92,
+        metalness: 0,
+      }),
+    );
     top.rotation.x = -Math.PI / 2;
     top.position.set((xmin + xmax) / 2, H - 0.199, (zmin + zmax) / 2);
     top.receiveShadow = true;
@@ -884,20 +1131,26 @@ export class PortScene {
     cross.position.set(-40, 0.29, 76);
     cross.receiveShadow = true;
     g.add(cross);
-    // logistics park: depots and warehouses behind the terminals
+    // logistics park: industrial depots with roof fascia & clerestory trim (single InstancedMesh draw call)
     const n = this.lite ? 18 : 40;
-    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), std('#ffffff', { roughness: 0.7 }), n);
+    const depotGeo = mergeGeometries([
+      paint(new THREE.BoxGeometry(1, 0.88, 1).translate(0, 0.44, 0), '#f2f4f7'),
+      paint(new THREE.BoxGeometry(1.03, 0.14, 1.03).translate(0, 0.93, 0), '#566478'),
+      paint(new THREE.BoxGeometry(0.92, 0.08, 0.6).translate(0, 1.03, 0), '#7a8799'),
+    ])!;
+    const im = new THREE.InstancedMesh(depotGeo, std('#ffffff', { vertexColors: true, roughness: 0.72 }), n);
     const col = new THREE.Color();
+    const sc = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
       let bx = -220 + rand() * 380;
       if (Math.abs(bx) < 12) bx += 24;
       const bz = 84 + rand() * 120;
       const w = 6 + rand() * 12,
         d = 4 + rand() * 8,
-        h = 0.8 + rand() * 1.8;
-      this.tmpM.compose(this.tmpV.set(bx, 0.25, bz), this.tmpQ.identity(), new THREE.Vector3(w, h, d));
+        h = 0.85 + rand() * 1.85;
+      this.tmpM.compose(this.tmpV.set(bx, 0.25, bz), this.tmpQ.identity(), sc.set(w, h, d));
       im.setMatrixAt(i, this.tmpM);
-      im.setColorAt(i, col.set(['#c9cdd3', '#aeb5bf', '#d8d2c4', '#8d9aab'][i % 4]));
+      im.setColorAt(i, col.set(['#c9cdd3', '#aeb5bf', '#d4cec0', '#8d9aab'][i % 4]));
     }
     im.castShadow = im.receiveShadow = true;
     g.add(im);
@@ -918,7 +1171,10 @@ export class PortScene {
     const n = Math.floor(len / 5);
     const piers = new THREE.InstancedMesh(new THREE.BoxGeometry(0.6, 3.2, 1.4), mat, n);
     for (let i = 0; i < n; i++) {
-      this.tmpV.copy(a).lerp(b, i / (n - 1)).setY(1.6);
+      this.tmpV
+        .copy(a)
+        .lerp(b, i / (n - 1))
+        .setY(1.6);
       this.tmpM.compose(this.tmpV, deck.quaternion, this.tmpS);
       piers.setMatrixAt(i, this.tmpM);
     }
@@ -926,7 +1182,10 @@ export class PortScene {
     // lamp posts along the deck
     const lamps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 1, 0.08), mat, Math.floor(n / 2));
     for (let i = 0; i < lamps.count; i++) {
-      this.tmpV.copy(a).lerp(b, (i * 2 + 1) / (n - 1)).setY(3.95);
+      this.tmpV
+        .copy(a)
+        .lerp(b, (i * 2 + 1) / (n - 1))
+        .setY(3.95);
       this.tmpM.compose(this.tmpV, deck.quaternion, this.tmpS);
       lamps.setMatrixAt(i, this.tmpM);
     }
@@ -934,9 +1193,8 @@ export class PortScene {
     return g;
   }
 
-  /** Cát Hải / Cát Bà karst silhouettes on the horizon. */
+  /** Cát Hải / Cát Bà karst silhouettes on the horizon (merged into 1 draw call). */
   private hills() {
-    const g = new THREE.Group();
     const mat = std('#2c3a40', { roughness: 1 });
     const spots = [
       [150, -190, 30, 9],
@@ -947,20 +1205,21 @@ export class PortScene {
       [320, -260, 40, 14],
       [60, -300, 22, 9],
     ];
+    const geos: THREE.BufferGeometry[] = [];
     for (const [x, z, r, h] of spots) {
-      const geo = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+      const geo = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
       const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const k = 0.88 + rand() * 0.24;
         pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * (0.8 + rand() * 0.4), pos.getZ(i) * k);
       }
+      geo.scale(r, h, r * 0.8).translate(x, -1, z);
       geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, mat);
-      m.scale.set(r, h, r * 0.8);
-      m.position.set(x, -1, z);
-      g.add(m);
+      geos.push(geo);
     }
-    return g;
+    const merged = mergeGeometries(geos)!;
+    for (const g of geos) g.dispose();
+    return new THREE.Mesh(merged, mat);
   }
 
   private clouds() {
@@ -968,14 +1227,16 @@ export class PortScene {
     const g = new THREE.Group();
     const n = this.lite ? 8 : 16;
     for (let i = 0; i < n; i++) {
+      const dayOp = 0.28 + rand() * 0.34;
       const m = new THREE.SpriteMaterial({
         map: tex,
-        color: new THREE.Color().setHSL(0.08, 0.4, 0.8 + rand() * 0.14),
+        color: new THREE.Color().setHSL(0.08, 0.36, 0.82 + rand() * 0.14),
         transparent: true,
-        opacity: 0.3 + rand() * 0.35,
+        opacity: dayOp,
         depthWrite: false,
         fog: false,
       });
+      this.cloudMats.push({ mat: m, dayOp });
       const s = new THREE.Sprite(m);
       const ang = rand() * Math.PI * 2;
       const r = 420 + rand() * 260;
@@ -986,12 +1247,18 @@ export class PortScene {
     return g;
   }
 
-  /** Ships waiting in the outer anchorage, mostly haze. */
+  /** Ships waiting in the outer anchorage, mostly haze (merged into 1 grouped mesh). */
   private distantShips() {
-    const g = new THREE.Group();
-    const hull = std('#2a313c');
-    const top = std('#59626f');
-    const white = std('#cfd4da');
+    const P = new Parts();
+    const q = new THREE.Quaternion();
+    const m = new THREE.Matrix4();
+    const addBox = (mi: number, w: number, h: number, d: number, lx: number, ly: number, lz: number, sx: number, sz: number, rot: number) => {
+      const geo = new THREE.BoxGeometry(w, h, d).translate(lx, ly, lz);
+      q.setFromAxisAngle(this.up, rot);
+      m.compose(this.tmpV.set(sx, 0, sz), q, this.tmpS);
+      geo.applyMatrix4(m);
+      P.add(mi, geo);
+    };
     for (const [x, z, len, rot] of [
       [70, -200, 30, 0.2],
       [-30, -270, 34, -0.1],
@@ -999,37 +1266,81 @@ export class PortScene {
       [-170, -230, 28, 0.35],
       [260, -260, 32, -0.25],
     ]) {
-      const s = new THREE.Group();
-      const h = new THREE.Mesh(new THREE.BoxGeometry(len, 1.6, len * 0.15), hull);
-      h.position.y = 0.6;
-      const cargo = new THREE.Mesh(new THREE.BoxGeometry(len * 0.62, 1.4, len * 0.14), top);
-      cargo.position.set(len * 0.12, 2.1, 0);
-      const acc = new THREE.Mesh(new THREE.BoxGeometry(len * 0.05, 2.6, len * 0.13), white);
-      acc.position.set(-len * 0.3, 2.7, 0);
-      s.add(h, cargo, acc);
-      s.position.set(x, 0, z);
-      s.rotation.y = rot;
-      g.add(s);
+      addBox(0, len, 1.6, len * 0.15, 0, 0.6, 0, x, z, rot);
+      addBox(1, len * 0.62, 1.4, len * 0.14, len * 0.12, 2.1, 0, x, z, rot);
+      addBox(2, len * 0.05, 2.6, len * 0.13, -len * 0.3, 2.7, 0, x, z, rot);
     }
+    return P.mesh([std('#2a313c'), std('#59626f'), std('#cfd4da')], false);
+  }
+
+  /** Lateral marks along the approach channel: red to port, green to starboard (2 InstancedMeshes). */
+  private channelBuoys() {
+    const g = new THREE.Group();
+    const redParts = new Parts();
+    redParts.cyl(0, 0.32, 0.7, 0, 0.25, 0, 'y', 10, 0.28);
+    redParts.cyl(0, 0.03, 0.6, 0, 0.85, 0, 'y', 6);
+    redParts.box(1, 0.09, 0.09, 0.09, 0, 1.18, 0);
+    const greenParts = new Parts();
+    greenParts.cyl(0, 0.32, 0.5, 0, 0.15, 0, 'y', 10, 0.28);
+    greenParts.add(0, new THREE.ConeGeometry(0.22, 0.6, 10).translate(0, 0.7, 0));
+    greenParts.box(1, 0.09, 0.09, 0.09, 0, 1.04, 0);
+
+    const redLamp = this.registerGlow(
+      new THREE.MeshStandardMaterial({
+        color: '#ff6458',
+        emissive: '#ff3b2f',
+        roughness: 0.3,
+      }),
+      0.6,
+      3.2,
+    );
+    const greenLamp = this.registerGlow(
+      new THREE.MeshStandardMaterial({
+        color: '#63f098',
+        emissive: '#2de370',
+        roughness: 0.3,
+      }),
+      0.6,
+      3.2,
+    );
+    this.buoyCans = new THREE.InstancedMesh(redParts.geometry(), [std('#c23a2b', { roughness: 0.5 }), redLamp], 5);
+    this.buoyCones = new THREE.InstancedMesh(greenParts.geometry(), [std('#2f8a4e', { roughness: 0.5 }), greenLamp], 5);
+    this.buoyCans.frustumCulled = false;
+    this.buoyCones.frustumCulled = false;
+
+    for (let i = 0; i < 5; i++) {
+      this.buoyData.push({
+        x: -90 + i * 38,
+        z: -24,
+        side: 0,
+        idx: i,
+        phase: rand() * 6.28,
+      });
+      this.buoyData.push({
+        x: -90 + i * 38,
+        z: -46,
+        side: 1,
+        idx: i,
+        phase: rand() * 6.28,
+      });
+    }
+    this.updateBuoys(0);
+    g.add(this.buoyCans, this.buoyCones);
     return g;
   }
 
-  /** Lateral marks along the approach channel: red to port, green to starboard. */
-  private channelBuoys() {
-    const g = new THREE.Group();
-    const red = std('#c23a2b', { roughness: 0.5 });
-    const green = std('#2f8a4e', { roughness: 0.5 });
-    const geoCan = mergeGeometries([new THREE.CylinderGeometry(0.28, 0.32, 0.7, 12).translate(0, 0.25, 0), new THREE.CylinderGeometry(0.03, 0.03, 0.6, 6).translate(0, 0.85, 0)])!;
-    const geoCone = mergeGeometries([new THREE.CylinderGeometry(0.28, 0.32, 0.5, 12).translate(0, 0.15, 0), new THREE.ConeGeometry(0.22, 0.6, 12).translate(0, 0.7, 0)])!;
-    for (let i = 0; i < 5; i++) {
-      for (const side of [0, 1]) {
-        const b = new THREE.Mesh(side ? geoCone : geoCan, side ? green : red);
-        b.position.set(-90 + i * 38, 0, side ? -46 : -24);
-        g.add(b);
-        this.buoys.push({ obj: b, phase: rand() * 6.28 });
-      }
+  private updateBuoys(t: number) {
+    if (!this.buoyCans || !this.buoyCones) return;
+    for (const b of this.buoyData) {
+      const y = Math.sin(t * 1.3 + b.phase) * 0.08 - 0.05;
+      this.tmpE.set(Math.sin(t * 1.1 + b.phase) * 0.08, 0, Math.cos(t * 0.9 + b.phase) * 0.08);
+      this.tmpQ.setFromEuler(this.tmpE);
+      this.tmpM.compose(this.tmpV.set(b.x, y, b.z), this.tmpQ, this.tmpS);
+      if (b.side === 0) this.buoyCans.setMatrixAt(b.idx, this.tmpM);
+      else this.buoyCones.setMatrixAt(b.idx, this.tmpM);
     }
-    return g;
+    this.buoyCans.instanceMatrix.needsUpdate = true;
+    this.buoyCones.instanceMatrix.needsUpdate = true;
   }
 
   /* ------------------------------------------------------------------ containers */
@@ -1061,7 +1372,13 @@ export class PortScene {
       x.fillRect(0, 0, 7, 64);
       x.fillRect(249, 0, 7, 64);
       x.fillStyle = 'rgba(0,0,0,0.5)';
-      for (const [cx, cy] of [[0, 0], [248, 0], [0, 56], [248, 56]]) x.fillRect(cx, cy, 8, 8);
+      for (const [cx, cy] of [
+        [0, 0],
+        [248, 0],
+        [0, 56],
+        [248, 56],
+      ])
+        x.fillRect(cx, cy, 8, 8);
       // stenciled shipping mark + serial block
       x.fillStyle = 'rgba(255,255,255,0.58)';
       x.fillRect(22, 18, 66, 9);
@@ -1070,21 +1387,26 @@ export class PortScene {
       x.fillRect(204, 19, 24, 3);
       x.fillRect(204, 25, 28, 3);
     });
-    const sideBump = makeTex(256, 64, (x) => {
-      x.fillStyle = '#808080';
-      x.fillRect(0, 0, 256, 64);
-      for (let i = 8; i < 248; i += 6) {
-        x.fillStyle = '#c8c8c8';
-        x.fillRect(i + 2.4, 5, 2.6, 54);
-        x.fillStyle = '#3c3c3c';
-        x.fillRect(i, 5, 2.2, 54);
-      }
-      x.fillStyle = '#d8d8d8';
-      x.fillRect(0, 0, 256, 5);
-      x.fillRect(0, 59, 256, 5);
-      x.fillRect(0, 0, 7, 64);
-      x.fillRect(249, 0, 7, 64);
-    }, false);
+    const sideBump = makeTex(
+      256,
+      64,
+      (x) => {
+        x.fillStyle = '#808080';
+        x.fillRect(0, 0, 256, 64);
+        for (let i = 8; i < 248; i += 6) {
+          x.fillStyle = '#c8c8c8';
+          x.fillRect(i + 2.4, 5, 2.6, 54);
+          x.fillStyle = '#3c3c3c';
+          x.fillRect(i, 5, 2.2, 54);
+        }
+        x.fillStyle = '#d8d8d8';
+        x.fillRect(0, 0, 256, 5);
+        x.fillRect(0, 59, 256, 5);
+        x.fillRect(0, 0, 7, 64);
+        x.fillRect(249, 0, 7, 64);
+      },
+      false,
+    );
     // Short-end cargo doors: double-door gasket seam, 4 galvanized vertical locking bars & handles.
     const endMap = makeTex(64, 64, (x) => {
       x.fillStyle = '#f2f2f2';
@@ -1108,14 +1430,19 @@ export class PortScene {
         x.fillRect(lx - 1, 36, 4, 3);
       }
     });
-    const endBump = makeTex(64, 64, (x) => {
-      x.fillStyle = '#808080';
-      x.fillRect(0, 0, 64, 64);
-      x.fillStyle = '#202020';
-      x.fillRect(31, 5, 2, 54);
-      x.fillStyle = '#f0f0f0';
-      for (const lx of [14, 24, 38, 48]) x.fillRect(lx, 5, 2.5, 54);
-    }, false);
+    const endBump = makeTex(
+      64,
+      64,
+      (x) => {
+        x.fillStyle = '#808080';
+        x.fillRect(0, 0, 64, 64);
+        x.fillStyle = '#202020';
+        x.fillRect(31, 5, 2, 54);
+        x.fillStyle = '#f0f0f0';
+        for (const lx of [14, 24, 38, 48]) x.fillRect(lx, 5, 2.5, 54);
+      },
+      false,
+    );
     const sideMat = new THREE.MeshStandardMaterial({
       map: sideMap,
       bumpMap: this.lite ? null : sideBump,
@@ -1179,7 +1506,14 @@ export class PortScene {
           for (let r = 0; r < 6; r++) {
             const tiers = Math.floor(rand() * (rand() < 0.15 ? 2 : maxTier));
             if (!tiers) continue;
-            stacks.push({ x: b.x0 + 0.68 + i * 1.3, z: b.z0 + 0.27 + r * 0.26, y0: GROUND, tiers, twenty, color: b.reefer ? '#e9ecef' : undefined });
+            stacks.push({
+              x: b.x0 + 0.68 + i * 1.3,
+              z: b.z0 + 0.27 + r * 0.26,
+              y0: GROUND,
+              tiers,
+              twenty,
+              color: b.reefer ? '#e9ecef' : undefined,
+            });
           }
         }
       }
@@ -1279,7 +1613,10 @@ export class PortScene {
     shape.lineTo(x0, -hb * 0.6);
     shape.quadraticCurveTo(x0 - 0.25, -hb, sternShoulder, -hb);
     shape.closePath();
-    const hullGeo = new THREE.ExtrudeGeometry(shape, { depth: deckY + 1.2, bevelEnabled: false });
+    const hullGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: deckY + 1.2,
+      bevelEnabled: false,
+    });
     hullGeo.rotateX(-Math.PI / 2);
     const hull = new THREE.Mesh(hullGeo, std(VESSEL.hull, { roughness: 0.52, metalness: 0.3 }));
     hull.position.y = -1.2;
@@ -1287,7 +1624,10 @@ export class PortScene {
     g.add(hull);
     // shallow overlays reuse the outline (never scaled in Y) so the raked bow stays undistorted
     const overlay = (depth: number, y: number, mat: THREE.Material) => {
-      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: false,
+      });
       geo.rotateX(-Math.PI / 2);
       geo.scale(1.004, 1, 1.004);
       const m = new THREE.Mesh(geo, mat);
@@ -1319,7 +1659,11 @@ export class PortScene {
     g.add(HP.mesh([std(VESSEL.hullHighlight, { roughness: 0.5, metalness: 0.3 })]));
     // hull name plate + type line along both sides, name only on the small plates
     const hullMarkTex = multiLineTextTexture(name, VESSEL.type, 1536, 144, VESSEL.hull, '#f0f2f4');
-    const plateMat = new THREE.MeshStandardMaterial({ map: hullMarkTex, roughness: 0.55, metalness: 0.2 });
+    const plateMat = new THREE.MeshStandardMaterial({
+      map: hullMarkTex,
+      roughness: 0.55,
+      metalness: 0.2,
+    });
     for (const s of [-1, 1]) {
       const plate = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 0.98), plateMat);
       plate.position.set(4.5, 1.35, s * (hb + 0.015));
@@ -1327,7 +1671,11 @@ export class PortScene {
       g.add(plate);
     }
     const idTex = textTexture(name, 512, 64, VESSEL.hull, '#e6e9ee');
-    const idMat = new THREE.MeshStandardMaterial({ map: idTex, roughness: 0.55, metalness: 0.2 });
+    const idMat = new THREE.MeshStandardMaterial({
+      map: idTex,
+      roughness: 0.55,
+      metalness: 0.2,
+    });
     const sternPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.3), idMat); // on the aft bulwark face
     sternPlate.rotation.y = -Math.PI / 2;
     sternPlate.position.set(-18.005, deckY + 0.17, 0);
@@ -1339,8 +1687,17 @@ export class PortScene {
 
     // stepped accommodation block: lit window rows on the sides, pale warm grey roofs
     const accMats = (cols: number, rows: number) => {
-      const t = windowTexture(cols, rows, '#e8ebef', '#36414f', 0.18);
-      return new THREE.MeshStandardMaterial({ map: t.map, emissiveMap: t.glow, emissive: '#ffd08a', emissiveIntensity: 0.65, roughness: 0.5 });
+      const t = windowTexture(cols, rows, '#e8ebef', '#36414f', 0.24);
+      return this.registerGlow(
+        new THREE.MeshStandardMaterial({
+          map: t.map,
+          emissiveMap: t.glow,
+          emissive: '#ffd08a',
+          roughness: 0.5,
+        }),
+        0.55,
+        2.15,
+      );
     };
     const accRoof = std('#cbc6ba');
     const accTier = (side: THREE.MeshStandardMaterial, w: number, h: number, d: number, x: number, y: number) => {
@@ -1375,9 +1732,13 @@ export class PortScene {
     P.beam(1, v3(-10.95, deckY + 4.3, 0), v3(-10.75, deckY + 5.85, 0), 0.055);
     P.box(0, 1.5, 0.05, 0.05, -10.7, deckY + 5.0, 0); // lower yard crossbar
     P.box(0, 0.9, 0.05, 0.05, -10.73, deckY + 5.45, 0); // upper yard crossbar
-    P.box(0, 0.08, 0.05, 1.15, -10.7, deckY + 5.7, 0); // primary X-band radar scanner
     P.box(0, 0.07, 0.045, 0.78, -10.7, deckY + 5.28, 0); // S-band scanner
     P.box(10, 0.09, 0.09, 0.09, -10.75, deckY + 5.9, 0); // white masthead light
+    // rotating X-band radar scanner atop the bridge mast
+    const xRadar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.055, 1.2), std(C.white, { roughness: 0.4 }));
+    xRadar.position.set(-10.7, deckY + 5.7, 0);
+    g.add(xRadar);
+    this.radars.push(xRadar);
     P.cyl(1, 0.015, 1.0, -9.95, deckY + 4.85, -0.9, 'y', 4); // antenna rods
     P.cyl(1, 0.015, 0.85, -9.95, deckY + 4.78, 0.9, 'y', 4);
     // external zig-zag companionway stairs on forward face of accommodation block
@@ -1408,7 +1769,12 @@ export class PortScene {
     // forecastle + poop deck bulwarks, anchor windlass & mooring winches
     P.box(1, 0.6, 0.35, 3.2, 16.9, deckY + 0.17, 0);
     P.box(1, 1.2, 0.35, 3.6, -17.4, deckY + 0.17, 0);
-    for (const [wx, wz] of [[16.4, -0.7], [16.4, 0.7], [-17.4, -1.0], [-17.4, 1.0]]) {
+    for (const [wx, wz] of [
+      [16.4, -0.7],
+      [16.4, 0.7],
+      [-17.4, -1.0],
+      [-17.4, 1.0],
+    ]) {
       P.cyl(1, 0.14, 0.45, wx, deckY + 0.44, wz, 'z', 8);
     }
     // bow anchors in recessed hawsepipes on both cheeks
@@ -1445,7 +1811,13 @@ export class PortScene {
       const worked = bay % 7 === 3; // a few bays already discharged
       for (let r = taper; r < 19 - taper; r++) {
         const tiers = worked ? 1 + Math.floor(rand() * 2) : 4 + Math.floor(rand() * 4);
-        stacks.push({ x: bx, z: -2.2 + r * 0.245, y0: deckY + 0.08, tiers, twenty: bay % 5 === 1 });
+        stacks.push({
+          x: bx,
+          z: -2.2 + r * 0.245,
+          y0: deckY + 0.08,
+          tiers,
+          twenty: bay % 5 === 1,
+        });
       }
     }
     // lashing bridges between neighbouring deck bays
@@ -1460,7 +1832,15 @@ export class PortScene {
       P.mesh([
         std(C.white, { roughness: 0.45 }),
         std(C.dark, { roughness: 0.55, metalness: 0.35 }),
-        std(C.glass, { roughness: 0.12, metalness: 0.4, emissive: '#ffcf7a', emissiveIntensity: 0.18 }),
+        this.registerGlow(
+          std(C.glass, {
+            roughness: 0.12,
+            metalness: 0.4,
+            emissive: '#ffcf7a',
+          }),
+          0.18,
+          1.25,
+        ),
         std(VESSEL.funnel, { roughness: 0.55 }),
         std('#ef7a1a', { roughness: 0.48 }),
         std('#9aa1ab', { roughness: 0.48, metalness: 0.35 }),
@@ -1543,7 +1923,10 @@ export class PortScene {
     s.lineTo(-4.65, 0.72);
     s.lineTo(-4.65, -0.72);
     s.closePath();
-    const hullGeo = new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: false });
+    const hullGeo = new THREE.ExtrudeGeometry(s, {
+      depth: 0.9,
+      bevelEnabled: false,
+    });
     hullGeo.rotateX(-Math.PI / 2);
     const hull = new THREE.Mesh(hullGeo, std('#2a3a46', { roughness: 0.68, metalness: 0.25 }));
     hull.position.y = -0.25;
@@ -1573,14 +1956,26 @@ export class PortScene {
       P.mesh([
         std('#9c3a2e', { roughness: 0.65 }),
         std(C.white, { roughness: 0.5 }),
-        std(C.glass, { roughness: 0.15, metalness: 0.35, emissive: '#ffcf7a', emissiveIntensity: 0.15 }),
+        std(C.glass, {
+          roughness: 0.15,
+          metalness: 0.35,
+          emissive: '#ffcf7a',
+          emissiveIntensity: 0.15,
+        }),
         std('#1d2026', { roughness: 0.85 }),
         new THREE.MeshBasicMaterial({ color: '#ff4a3a' }),
         new THREE.MeshBasicMaterial({ color: '#39e67c' }),
       ]),
     );
     const stacks: Stack[] = [];
-    for (let i = 0; i < 6; i++) for (let r = 0; r < 7; r++) stacks.push({ x: -3.0 + i * 1.3, z: -0.75 + r * 0.25, y0: 0.65, tiers: 1 + (rand() < 0.7 ? 1 : 0) });
+    for (let i = 0; i < 6; i++)
+      for (let r = 0; r < 7; r++)
+        stacks.push({
+          x: -3.0 + i * 1.3,
+          z: -0.75 + r * 0.25,
+          y0: 0.65,
+          tiers: 1 + (rand() < 0.7 ? 1 : 0),
+        });
     g.add(this.stackMesh(stacks));
     g.rotation.y = Math.PI / 2; // local +x (bow) → world -z (to sea), local +z → world +x (off the quay)
     g.position.set(43.4, 0, 13);
@@ -1660,28 +2055,66 @@ export class PortScene {
     s.quadraticCurveTo(1.6, 0.45, 0.7, 0.55);
     s.lineTo(-1.5, 0.55);
     s.quadraticCurveTo(-1.6, 0, -1.5, -0.55);
-    const hg = new THREE.ExtrudeGeometry(s, { depth: 0.75, bevelEnabled: false });
+    const hg = new THREE.ExtrudeGeometry(s, {
+      depth: 0.75,
+      bevelEnabled: false,
+    });
     hg.rotateX(-Math.PI / 2);
-    const hull = new THREE.Mesh(hg, std('#a8322a', { roughness: 0.55 }));
+    const hull = new THREE.Mesh(hg, std('#9c2e26', { roughness: 0.52, metalness: 0.18 }));
     hull.position.y = -0.35;
     g.add(hull);
+    // 0 white, 1 glass, 2 dark rubber/steel, 3 sand funnel, 4 safety orange lifebuoy, 5 lamp
     const P = new Parts();
-    P.box(0, 1.3, 0.42, 0.8, 0.05, 0.6, 0);
-    P.box(0, 0.75, 0.4, 0.74, 0.3, 1.0, 0);
-    P.box(1, 0.77, 0.13, 0.76, 0.3, 1.05, 0);
-    P.cyl(2, 0.03, 0.7, 0.05, 1.5, 0, 'y', 6);
-    P.box(2, 0.05, 0.05, 0.5, 0.05, 1.7, 0);
-    P.box(2, 2.4, 0.14, 1.16, -0.35, 0.33, 0); // fender band
-    P.cyl(3, 0.09, 0.28, -0.35, 0.95, 0.22, 'y', 8); // funnels
-    P.cyl(3, 0.09, 0.28, -0.35, 0.95, -0.22, 'y', 8);
-    g.add(P.mesh([std('#f1f1ee'), std(C.glass, { roughness: 0.2, metalness: 0.3 }), std('#1a1d22', { roughness: 0.9 }), std('#e7cf7f')], false));
-    // white water: wake behind, bow wave in front
+    // navy upper bulwark band + dark bow deck plate
+    P.box(2, 2.75, 0.1, 1.06, -0.05, 0.42, 0);
+    // lower deckhouse & recessed wheelhouse with sloped sun visor
+    P.box(0, 1.38, 0.44, 0.84, 0.04, 0.62, 0);
+    P.box(2, 0.22, 0.3, 0.04, -0.32, 0.56, 0.43); // side cabin door
+    P.box(2, 0.22, 0.3, 0.04, -0.32, 0.56, -0.43);
+    P.box(0, 0.78, 0.42, 0.74, 0.28, 1.03, 0); // wheelhouse
+    P.box(1, 0.81, 0.17, 0.77, 0.28, 1.07, 0); // panoramic bridge windows
+    P.box(0, 0.92, 0.06, 0.84, 0.31, 1.26, 0); // overhanging brow visor
+    // tapered radar mast + twin cross-arms + radome + masthead light
+    P.cyl(0, 0.04, 0.68, 0.12, 1.6, 0, 'y', 8, 0.022);
+    P.box(2, 0.04, 0.035, 0.54, 0.12, 1.74, 0);
+    P.box(0, 0.06, 0.04, 0.38, 0.12, 1.88, 0); // radar scanner
+    P.box(5, 0.07, 0.07, 0.07, 0.12, 1.98, 0); // masthead beacon
+    // heavy cylindrical bow & side rubber fender band + tyre fenders
+    P.box(2, 2.55, 0.15, 1.18, -0.28, 0.33, 0);
+    P.cyl(2, 0.14, 0.68, 1.56, 0.3, 0, 'z', 8); // cylindrical bow pushing fender
+    for (const tx of [-0.9, -0.25, 0.4, 0.95]) {
+      for (const sz of [-0.6, 0.6]) P.cyl(2, 0.1, 0.07, tx, 0.22, sz, 'z', 8);
+    }
+    // twin sand funnels with dark exhaust caps + stern towing winch
+    for (const fz of [-0.23, 0.23]) {
+      P.cyl(3, 0.09, 0.34, -0.36, 0.98, fz, 'y', 8);
+      P.cyl(2, 0.095, 0.07, -0.36, 1.17, fz, 'y', 8);
+    }
+    P.cyl(2, 0.12, 0.38, -1.02, 0.52, 0, 'z', 8); // aft towing winch
+    // safety orange lifebuoys on both flanks
+    for (const sz of [-0.44, 0.44]) {
+      P.add(4, new THREE.TorusGeometry(0.075, 0.022, 6, 10).translate(0.28, 0.68, sz));
+    }
+    const tugGlass = this.registerGlow(std(C.glass, { roughness: 0.15, metalness: 0.35, emissive: '#ffd28a' }), 0.16, 1.6);
+    const tugLamp = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff5dc', emissive: '#ffe099' }), 0.7, 3.0);
+    g.add(
+      P.mesh(
+        [std('#f1f1ee', { roughness: 0.46 }), tugGlass, std('#1c2026', { roughness: 0.85 }), std(C.sand, { roughness: 0.45 }), std('#e85a20', { roughness: 0.45 }), tugLamp],
+        false,
+      ),
+    );
+    // white water: wake behind stern
     const foam = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ map: foamTexture(), transparent: true, opacity: 0.8, depthWrite: false }),
+      new THREE.MeshBasicMaterial({
+        map: foamTexture(),
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      }),
     );
-    foam.scale.set(5, 1, 1.5);
-    foam.position.set(-3.6, 0.03, 0);
+    foam.scale.set(5.2, 1, 1.45);
+    foam.position.set(-3.7, 0.03, 0);
     g.add(foam);
     return g;
   }
@@ -1730,8 +2163,7 @@ export class PortScene {
     }
     // open-frame zig-zag stair tower with intermediate landings on the land-side leg
     const stX = hx + 0.38;
-    for (const cx of [-0.2, 0.2])
-      for (const cz of [-0.2, 0.2]) P.box(D, 0.035, top - 0.9, 0.035, stX + cx, top / 2 + 0.35, land + cz);
+    for (const cx of [-0.2, 0.2]) for (const cz of [-0.2, 0.2]) P.box(D, 0.035, top - 0.9, 0.035, stX + cx, top / 2 + 0.35, land + cz);
     for (let fl = 0; fl < 5; fl++) {
       const y0 = 1.0 + fl * 1.28;
       const y1 = y0 + 1.28;
@@ -1778,78 +2210,86 @@ export class PortScene {
   }
 
   private buildCranes() {
+    const lampMat = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0' }), 1.0, 3.4);
     const mats = [
       std(C.crane, { roughness: 0.46, metalness: 0.35 }),
       std('#2a2f36', { roughness: 0.68, metalness: 0.35 }),
-      std(C.crane, { roughness: 0.5, metalness: 0.3 }), // machinery house: yellow like the rest of the crane
-      new THREE.MeshBasicMaterial({ color: '#ff3b2f' }),
-      new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 1.2 }),
+      std(C.crane, { roughness: 0.5, metalness: 0.3 }),
+      this.beaconMat,
+      lampMat,
     ];
+    // All 6 STS cranes are active: build working geometry once (no unused raised boom allocation).
     const working = this.stsGeometry(false);
-    const raised = this.stsGeometry(true);
-    // every crane body is static: merged per material, the six HTIT cranes cost five draw calls
     const perMat: THREE.BufferGeometry[][] = mats.map(() => []);
-    const make = (x: number, isRaised: boolean) => {
-      const src = isRaised ? raised : working;
-      src.groups.forEach((gr) => {
+    const addCraneAt = (x: number) => {
+      working.groups.forEach((gr) => {
         const part = new THREE.BufferGeometry();
-        for (const name of Object.keys(src.attributes)) part.setAttribute(name, src.attributes[name]);
-        part.setIndex(Array.from(src.index!.array.slice(gr.start, gr.start + gr.count)));
-        perMat[gr.materialIndex!].push(part.toNonIndexed().translate(x, 0, 0));
+        for (const name of Object.keys(working.attributes)) part.setAttribute(name, working.attributes[name]);
+        part.setIndex(Array.from(working.index!.array.slice(gr.start, gr.start + gr.count)));
+        const nonIdx = part.toNonIndexed().translate(x, 0, 0);
+        part.dispose();
+        perMat[gr.materialIndex!].push(nonIdx);
       });
     };
+
     const cabin = std(C.crane, { roughness: 0.45, metalness: 0.3 });
-    const glass = std(C.glass, { roughness: 0.12, metalness: 0.4, emissive: '#ffd58a', emissiveIntensity: 0.12 });
+    const glass = this.registerGlow(std(C.glass, { roughness: 0.12, metalness: 0.4, emissive: '#ffd58a' }), 0.15, 1.5);
     const dark = std('#2a2f36', { roughness: 0.65, metalness: 0.35 });
     const spreaderMat = std('#e8b22c', { roughness: 0.5, metalness: 0.25 });
-    const lampMat = mats[4];
+
+    // Shared merged geometries across all 6 trolleys (saves ~48 draw calls vs unmerged boxes)
+    const bodyP = new Parts();
+    bodyP.box(0, 0.84, 0.34, 0.96, 0, 0, 0);
+    bodyP.box(1, 0.44, 0.38, 0.44, 0.18, -0.37, -0.28);
+    bodyP.box(2, 0.18, 0.04, 0.12, 0.18, -0.57, -0.28);
+    const trolleyBodyGeo = bodyP.geometry();
+    const trolleyBodyMats = [cabin, glass, lampMat];
+
+    const cableP = new Parts();
+    for (const cx of [-0.28, 0.28]) for (const cz of [-0.09, 0.09]) cableP.box(0, 0.022, 1, 0.022, cx, -0.5, cz);
+    const cablesGeo = cableP.geometry();
+
+    const spP = new Parts();
+    spP.box(0, 1.26, 0.08, 0.26, 0, 0, 0);
+    spP.box(1, 0.54, 0.13, 0.22, 0, 0.1, 0);
+    for (const sx of [-0.61, 0.61]) spP.box(1, 0.08, 0.11, 0.29, sx, -0.01, 0);
+    const spreaderGeo = spP.geometry();
+    const spreaderMats = [spreaderMat, dark];
+
+    const boxGeo = new THREE.BoxGeometry(1.22, 0.259, 0.244);
+
     // STS-01..06 run west → east with the yard, from block A (berth 3) to block B (berth 4)
     const xs = [-30, -24, 8, 15, 22, 29];
-    // HTIT livery signboard on the seaward portal beam of each of the 6 HTIT cranes
     const brandGeo = new THREE.PlaneGeometry(1.75, 0.34);
     xs.forEach((x, i) => {
-      const isParked = false;
-      make(x, isParked);
+      addCraneAt(x);
       const labelTex = textTexture(`HTIT · STS-0${i + 1}`, 256, 48, C.night, C.sand);
-      const sign = new THREE.Mesh(brandGeo, new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.5 }));
+      const signMat = this.registerGlow(
+        new THREE.MeshStandardMaterial({
+          map: labelTex,
+          emissiveMap: labelTex,
+          emissive: '#ffffff',
+          roughness: 0.5,
+        }),
+        0.18,
+        1.1,
+      );
+      const sign = new THREE.Mesh(brandGeo, signMat);
       sign.position.set(x, 7.5, 0.9);
       sign.rotation.y = Math.PI;
       this.scene.add(sign);
-      if (isParked) return;
+
       const trolley = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.34, 0.96), cabin);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.38, 0.44), glass);
-      cab.position.set(0.18, -0.37, -0.28);
-      const cabLamp = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.12), lampMat);
-      cabLamp.position.set(0.18, -0.57, -0.28);
-      trolley.add(body, cab, cabLamp);
-      // 4 corner hoist wire ropes
-      const cables = new THREE.Group();
-      for (const cx of [-0.28, 0.28])
-        for (const cz of [-0.09, 0.09]) {
-          const c = new THREE.Mesh(new THREE.BoxGeometry(0.022, 1, 0.022), dark);
-          c.position.set(cx, -0.5, cz);
-          cables.add(c);
-        }
-      trolley.add(cables);
-      // telescopic spreader with end twist-lock beams and corner flipper guides
-      const spreader = new THREE.Group();
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.08, 0.26), spreaderMat);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.13, 0.22), dark);
-      head.position.y = 0.1;
-      spreader.add(frame, head);
-      for (const sx of [-0.61, 0.61]) {
-        const endBeam = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.29), dark);
-        endBeam.position.set(sx, -0.01, 0);
-        spreader.add(endBeam);
-      }
-      trolley.add(spreader);
-      const cbox = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.259, 0.244), this.containerMat.clone());
-      (cbox.material as THREE.MeshStandardMaterial).color.set(CONTAINER_COLORS[i % CONTAINER_COLORS.length]);
-      trolley.add(cbox);
+      const bodyMesh = new THREE.Mesh(trolleyBodyGeo, trolleyBodyMats);
+      const cables = new THREE.Mesh(cablesGeo, dark);
+      const spreader = new THREE.Mesh(spreaderGeo, spreaderMats);
+      const cboxMat = this.containerMat.clone();
+      cboxMat.color.set(CONTAINER_COLORS[i % CONTAINER_COLORS.length]);
+      const cbox = new THREE.Mesh(boxGeo, cboxMat);
+      trolley.add(bodyMesh, cables, spreader, cbox);
       trolley.position.set(x, 7.85, 0);
       this.scene.add(trolley);
-      // on the feeder the trolley stops over its narrower hull and lowers onto its shorter deck stack
+
       const onFeeder = x < 0;
       const k = FEEDER.scale;
       this.trolleys.push({
@@ -1862,11 +2302,15 @@ export class PortScene {
         seaDrop: onFeeder ? 2.3 + 4.5 * (1 - k) : 2.3,
       });
     });
+    working.dispose();
     const slots = perMat.map((list, mi) => ({ list, mi })).filter((x) => x.list.length);
-    const merged = mergeGeometries(
-      slots.map((x) => mergeGeometries(x.list)!),
-      true,
-    )!;
+    const mergedSlots = slots.map((x) => {
+      const m = mergeGeometries(x.list)!;
+      for (const g of x.list) g.dispose();
+      return m;
+    });
+    const merged = mergeGeometries(mergedSlots, true)!;
+    for (const m of mergedSlots) m.dispose();
     merged.groups.forEach((g, i) => (g.materialIndex = slots[i].mi));
     const cranes = new THREE.Mesh(merged, mats);
     cranes.castShadow = cranes.receiveShadow = true;
@@ -1909,8 +2353,7 @@ export class PortScene {
     // trolley + 4-rope hoist
     P.box(W, 0.95, 0.3, 0.5, 0, GROUND + h + 0.53, 0.35);
     P.box(S, 0.97, 0.06, 0.52, 0, GROUND + h + 0.7, 0.35);
-    for (const cx of [-0.28, 0.28])
-      for (const cz of [-0.07, 0.07]) P.box(D, 0.02, 0.85, 0.02, cx, GROUND + h - 0.05, 0.35 + cz);
+    for (const cx of [-0.28, 0.28]) for (const cz of [-0.07, 0.07]) P.box(D, 0.02, 0.85, 0.02, cx, GROUND + h - 0.05, 0.35 + cz);
     P.box(S, 1.24, 0.07, 0.24, 0, GROUND + h - 0.5, 0.35); // spreader
     // cab hanging under the girder, e-house and cable reel on the sill
     P.box(G, 0.26, 0.26, 0.26, lx - 0.05, GROUND + h - 0.05, -0.45);
@@ -1922,38 +2365,47 @@ export class PortScene {
   private buildRTGs() {
     // yellow all over like the STS cranes; only tyres, glass and lamps keep their own colour
     const yellow = std(C.crane, { roughness: 0.46, metalness: 0.3 });
-    const mats = [
-      yellow,
-      std('#1d2026', { roughness: 0.85 }),
-      std(C.glass, { roughness: 0.14, metalness: 0.35 }),
-      yellow,
-      yellow,
-      new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 1.1 }),
-    ];
+    const rtgLamp = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0' }), 0.9, 2.9);
+    const mats = [yellow, std('#1d2026', { roughness: 0.85 }), std(C.glass, { roughness: 0.14, metalness: 0.35 }), yellow, yellow, rtgLamp];
     const blocks = yardBlocks();
     for (let i = 0; i < 24; i++) {
       const b = blocks[(i * 5) % blocks.length];
       const range = (b.x1 - b.x0) / 2 - 1.2;
-      this.rtgData.push({ x0: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 + 0.1, range, phase: rand() * 6.28 });
+      this.rtgData.push({
+        x0: (b.x0 + b.x1) / 2,
+        z: (b.z0 + b.z1) / 2 + 0.1,
+        range,
+        phase: rand() * 6.28,
+      });
     }
-    // the neighbour's gantries stay parked
+    this.activeRtgCount = this.rtgData.length;
+    // the neighbour's gantries stay parked (positioned once at init)
     neighbourBlocks()
       .filter((_, i) => i % 4 === 1)
-      .forEach((b) => this.rtgData.push({ x0: b.x0 + 2 + rand() * (b.x1 - b.x0 - 4), z: (b.z0 + b.z1) / 2 + 0.1, range: 0, phase: 0 }));
+      .forEach((b) =>
+        this.rtgData.push({
+          x0: b.x0 + 2 + rand() * (b.x1 - b.x0 - 4),
+          z: (b.z0 + b.z1) / 2 + 0.1,
+          range: 0,
+          phase: 0,
+        }),
+      );
     this.rtgs = new THREE.InstancedMesh(this.rtgGeometry(), mats, this.rtgData.length);
     this.rtgs.receiveShadow = true;
     this.rtgs.frustumCulled = false;
-    this.updateRTGs(0);
+    this.updateRTGs(0, true);
     this.scene.add(this.rtgs);
   }
 
-  private updateRTGs(t: number) {
-    this.rtgData.forEach((r, i) => {
+  private updateRTGs(t: number, includeParked = false) {
+    const limit = includeParked ? this.rtgData.length : this.activeRtgCount;
+    for (let i = 0; i < limit; i++) {
+      const r = this.rtgData[i];
       const x = r.x0 + Math.sin(t * 0.05 + r.phase) * r.range;
       this.tmpV.set(x, 0, r.z);
       this.tmpM.compose(this.tmpV, this.tmpQ.identity(), this.tmpS);
       this.rtgs.setMatrixAt(i, this.tmpM);
-    });
+    }
     this.rtgs.instanceMatrix.needsUpdate = true;
   }
 
@@ -1976,7 +2428,8 @@ export class PortScene {
       paint(new THREE.BoxGeometry(0.32, 0.04, 0.26).translate(-0.63, GROUND + 0.145, 0), '#20242b'), // tandem mudguard
       paint(new THREE.CylinderGeometry(0.02, 0.02, 0.28, 6).translate(0.37, GROUND + 0.33, 0.11), '#8c949e'), // exhaust stack
     ];
-    for (const wx of [0.62, 0.34, -0.55, -0.73]) parts.push(paint(new THREE.CylinderGeometry(0.075, 0.075, 0.255, 10).rotateX(Math.PI / 2).translate(wx, GROUND + 0.075, 0), '#111214'));
+    for (const wx of [0.62, 0.34, -0.55, -0.73])
+      parts.push(paint(new THREE.CylinderGeometry(0.075, 0.075, 0.255, 10).rotateX(Math.PI / 2).translate(wx, GROUND + 0.075, 0), '#111214'));
     const tractor = mergeGeometries(parts)!;
     const n = this.lite ? 30 : 50;
     this.trucks = new THREE.InstancedMesh(tractor, std('#ffffff', { vertexColors: true, roughness: 0.52, metalness: 0.15 }), n);
@@ -2066,16 +2519,14 @@ export class PortScene {
 
   private updateTrucks(t: number) {
     const n = this.trucks.count;
-    const up = new THREE.Vector3(0, 1, 0);
-    const tan = new THREE.Vector3();
     const per = Math.ceil(n / this.truckPaths.length);
     for (let i = 0; i < n; i++) {
       const path = this.truckPaths[i % this.truckPaths.length];
       const slot = Math.floor(i / this.truckPaths.length);
       const u = (((t * path.speed + slot / per) % 1) + 1) % 1;
       path.curve.getPointAt(u, this.tmpV);
-      path.curve.getTangentAt(u, tan);
-      this.tmpQ.setFromAxisAngle(up, Math.atan2(-tan.z, tan.x));
+      path.curve.getTangentAt(u, this.tmpTan);
+      this.tmpQ.setFromAxisAngle(this.up, Math.atan2(-this.tmpTan.z, this.tmpTan.x));
       this.tmpM.compose(this.tmpV, this.tmpQ, this.tmpS);
       this.trucks.setMatrixAt(i, this.tmpM);
       this.truckBoxes.setMatrixAt(i, this.truckLaden[i] ? this.tmpM : this.zero);
@@ -2090,28 +2541,36 @@ export class PortScene {
       half = out;
     const g = new THREE.Group();
     const P = new Parts();
+    // the OUT lanes stand forward toward the road (+z), the IN lanes set back toward the terminal (-z)
+    const med = -9.6 + half * pitch;
+    const dzAt = (x: number) => (x < med ? GATE_STAGGER.out : GATE_STAGGER.in);
     // 0 steel, 1 (unused), 2 (unused), 3 booth white, 4 glass, 5 red barrier, 6 camera dark, 7 soffit LED, 8 yellow bollard
     // safety median kerb dividing the OUT lanes (-x) from the IN lanes (+x)
-    P.box(8, 0.24, 0.18, 6.2, -9.6 + half * pitch, GROUND + 0.09, 61);
+    P.box(8, 0.24, 0.18, 6.2 + GATE_STAGGER.out - GATE_STAGGER.in, med, GROUND + 0.09, 61 + (GATE_STAGGER.out + GATE_STAGGER.in) / 2);
     for (let i = 0; i <= n; i++) {
       const lx = -9.6 + i * pitch;
       const colH = WING.under(lx) - GROUND;
-      P.box(0, 0.18, colH, 0.18, lx, GROUND + colH / 2, 59.2);
-      P.box(0, 0.18, colH, 0.18, lx, GROUND + colH / 2, 62.8);
+      // a column on the median carries both blocks' plates
+      const colDz = i === half ? [GATE_STAGGER.out, GATE_STAGGER.in] : [i < half ? GATE_STAGGER.out : GATE_STAGGER.in];
+      for (const cdz of colDz) {
+        P.box(0, 0.18, colH, 0.18, lx, GROUND + colH / 2, 59.2 + cdz);
+        P.box(0, 0.18, colH, 0.18, lx, GROUND + colH / 2, 62.8 + cdz);
+      }
       if (i < n) {
         const isIn = i >= half;
+        const dz = isIn ? GATE_STAGGER.in : GATE_STAGGER.out;
         const bx = lx + 0.42;
-        P.box(3, 0.5, 0.9, 0.9, bx, GROUND + 0.45, 61);
-        P.box(4, 0.52, 0.3, 0.92, bx, GROUND + 0.72, 61);
-        P.box(0, 0.16, 0.15, 3.6, bx, GROUND + 0.075, 61); // kerb island
+        P.box(3, 0.5, 0.9, 0.9, bx, GROUND + 0.45, 61 + dz);
+        P.box(4, 0.52, 0.3, 0.92, bx, GROUND + 0.72, 61 + dz);
+        P.box(0, 0.16, 0.15, 3.6, bx, GROUND + 0.075, 61 + dz); // kerb island
         // yellow protective bollards at both ends of booth island
-        for (const bz of [59.35, 62.65]) P.cyl(8, 0.04, 0.36, bx, GROUND + 0.25, bz, 'y', 6);
+        for (const bz of [59.35, 62.65]) P.cyl(8, 0.04, 0.36, bx, GROUND + 0.25, bz + dz, 'y', 6);
         // under-canopy LED soffit strip illuminating each lane
-        P.box(7, 0.22, 0.04, 3.8, lx + pitch / 2, WING.under(lx + pitch / 2) - 0.04, 61);
+        P.box(7, 0.22, 0.04, 3.8, lx + pitch / 2, WING.under(lx + pitch / 2) - 0.04, 61 + dz);
         // red/white striped barrier arms: the outermost lane on each side stands by, the rest are open.
         // Each arm sits at the lane's exit: IN lanes on the terminal side (inner, -z), OUT lanes on the road side (outer, +z)
         const open = i >= 1 && i <= n - 2;
-        const barZ = isIn ? 58.7 : 63.3;
+        const barZ = (isIn ? 58.7 : 63.3) + dz;
         if (open) {
           P.beam(5, v3(lx + 0.32, GROUND + 0.75, barZ), v3(lx + 0.48, GROUND + 1.6, barZ), 0.06);
           P.beam(3, v3(lx + 0.48, GROUND + 1.6, barZ), v3(lx + 0.64, GROUND + 2.45, barZ), 0.06);
@@ -2143,40 +2602,94 @@ export class PortScene {
       P.mesh([
         std('#d9dde3', { roughness: 0.38, metalness: 0.45 }),
         std('#406ab3', { roughness: 0.48 }),
-        new THREE.MeshStandardMaterial({ color: C.sand, emissive: C.sand, emissiveIntensity: 0.65 }),
+        new THREE.MeshStandardMaterial({
+          color: C.sand,
+          emissive: C.sand,
+          emissiveIntensity: 0.65,
+        }),
         std('#f0f1ef', { roughness: 0.48 }),
-        std(C.glass, { roughness: 0.12, metalness: 0.35, emissive: '#ffcf7a', emissiveIntensity: 0.18 }),
+        std(C.glass, {
+          roughness: 0.12,
+          metalness: 0.35,
+          emissive: '#ffcf7a',
+          emissiveIntensity: 0.18,
+        }),
         std('#c8372b', { roughness: 0.48 }),
         std('#1d2026', { roughness: 0.7 }),
-        new THREE.MeshStandardMaterial({ color: '#f5fbff', emissive: '#d8eeff', emissiveIntensity: 1.3 }),
+        this.registerGlow(
+          new THREE.MeshStandardMaterial({
+            color: '#f5fbff',
+            emissive: '#d8eeff',
+          }),
+          1.1,
+          2.9,
+        ),
         std('#f0b830', { roughness: 0.48 }),
       ]),
     );
-    // Gull-wing canopy, all white: low over the centre like a bird's body, each half sweeping up and
-    // thinning toward its tip, the planform narrowing like a wing. A white light line runs under both long edges.
-    const roof = new THREE.Mesh(
-      wingSlab(WING.half, WING.under, (x) => WING.under(x) + WING.thick(x), (x) => WING.cz - WING.depth(x), (x) => WING.cz + WING.depth(x)),
-      std('#f4f5f3', { roughness: 0.4, metalness: 0.08 }),
-    );
-    roof.castShadow = roof.receiveShadow = true;
-    g.add(roof);
-    const edgeGlow = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#eef6ff', emissiveIntensity: 0.8 });
-    for (const side of [-1, 1]) {
-      const inner = (x: number) => WING.cz + side * (WING.depth(x) - 0.16);
-      const outer = (x: number) => WING.cz + side * (WING.depth(x) + 0.025);
-      g.add(
-        new THREE.Mesh(
-          wingSlab(WING.half, (x) => WING.under(x) - 0.06, (x) => WING.under(x) + 0.02, side < 0 ? outer : inner, side < 0 ? inner : outer),
-          edgeGlow,
-        ),
-      );
+    // Folded-plate canopy, all white: four shed plates read left to right, each sloping down and then
+    // folding up at its low end, every plate starting above the tail of the one before (a clerestory gap
+    // between them), the last one sweeping up in a curve. A white light line runs under both long edges.
+    const roofMat = std('#f4f5f3', { roughness: 0.4, metalness: 0.08 });
+    const edgeGlow = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#eef6ff' }), 0.65, 2.2);
+    for (const stroke of roofStrokes()) {
+      for (let i = 0; i < stroke.length - 1; i++) {
+        const [x0, ya] = stroke[i];
+        const [x1, yb] = stroke[i + 1];
+        const yAt = (x: number) => ya + ((yb - ya) * (x - x0)) / (x1 - x0);
+        // a plate that crosses the median is cut there: each half rides with its own block of lanes
+        const spans =
+          x0 < med && x1 > med
+            ? [
+                [x0, med],
+                [med, x1],
+              ]
+            : [[x0, x1]];
+        for (const [xa, xb] of spans) {
+          const dz = dzAt((xa + xb) / 2);
+          const back = WING.cz - WING.depth + dz,
+            front = WING.cz + WING.depth + dz;
+          const plate = new THREE.Mesh(
+            spanSlab(
+              xa,
+              xb,
+              yAt,
+              (x) => yAt(x) + WING.thick,
+              () => back,
+              () => front,
+              1,
+            ),
+            roofMat,
+          );
+          plate.castShadow = plate.receiveShadow = true;
+          g.add(plate);
+          for (const side of [-1, 1]) {
+            const inner = WING.cz + dz + side * (WING.depth - 0.16);
+            const outer = WING.cz + dz + side * (WING.depth + 0.025);
+            g.add(
+              new THREE.Mesh(
+                spanSlab(
+                  xa,
+                  xb,
+                  (x) => yAt(x) - 0.06,
+                  (x) => yAt(x) + 0.02,
+                  () => (side < 0 ? outer : inner),
+                  () => (side < 0 ? inner : outer),
+                  1,
+                ),
+                edgeGlow,
+              ),
+            );
+          }
+        }
+      }
     }
     // the lane board hangs under the front edge on steel rods that lengthen toward the raised tips
     const hangers = new Parts();
-    for (const hx of [-9.6, -4.8, 0, 4.8, 9.6]) {
+    for (const hx of [-9.6, (-9.6 + med) / 2, med - 0.3, med + 0.3, (med + 9.6) / 2, 9.6]) {
       const top = WING.under(hx);
       const len = top - WING.ledTop;
-      hangers.box(0, 0.07, len, 0.07, hx, WING.ledTop + len / 2, 63.5);
+      hangers.box(0, 0.07, len, 0.07, hx, WING.ledTop + len / 2, 63.5 + dzAt(hx));
     }
     g.add(hangers.mesh([std('#d9dde3', { roughness: 0.38, metalness: 0.45 })]));
     // Overhead LED lane status fascia: OUT lanes (left) + IN lanes (right)
@@ -2210,17 +2723,49 @@ export class PortScene {
     const ledTex = new THREE.CanvasTexture(ledCv);
     ledTex.colorSpace = THREE.SRGBColorSpace;
     ledTex.anisotropy = 4;
-    const ledMat = new THREE.MeshStandardMaterial({ map: ledTex, emissiveMap: ledTex, emissive: '#ffffff', emissiveIntensity: 0.95, roughness: 0.4 });
-    const ledBar = new THREE.Mesh(new THREE.PlaneGeometry(19.2, 0.58), ledMat);
-    ledBar.position.set(0, WING.ledTop - 0.29, 63.54);
-    g.add(ledBar);
+    const ledMat = this.registerGlow(
+      new THREE.MeshStandardMaterial({
+        map: ledTex,
+        emissiveMap: ledTex,
+        emissive: '#ffffff',
+        roughness: 0.4,
+      }),
+      0.95,
+      1.85,
+    );
+    // the fascia breaks at the median: the OUT part hangs on the forward block, the IN part on the set-back one
+    for (const [xa, xb] of [
+      [-9.6, med],
+      [med, 9.6],
+    ]) {
+      if (xb - xa < 0.01) continue;
+      const geo = new THREE.PlaneGeometry(xb - xa, 0.58);
+      const uv = geo.attributes.uv as THREE.BufferAttribute;
+      for (let k = 0; k < uv.count; k++) uv.setX(k, (xa + 9.6 + uv.getX(k) * (xb - xa)) / 19.2);
+      const part = new THREE.Mesh(geo, ledMat);
+      part.position.set((xa + xb) / 2, WING.ledTop - 0.29, 63.54 + dzAt((xa + xb) / 2));
+      g.add(part);
+    }
     // name board on the canopy
     const board = textTexture(title, 1024, 96, C.night, C.sand);
-    const boardMat = new THREE.MeshStandardMaterial({ map: board, emissiveMap: board, emissive: '#ffffff', emissiveIntensity: 0.4, roughness: 0.55 });
+    const boardMat = this.registerGlow(
+      new THREE.MeshStandardMaterial({
+        map: board,
+        emissiveMap: board,
+        emissive: '#ffffff',
+        roughness: 0.55,
+      }),
+      0.4,
+      1.45,
+    );
     const navy = std(C.night);
     const sign = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.9, 0.12), [navy, navy, navy, navy, boardMat, boardMat]);
-    // the name board stands on the low centre of the wing, between the raised halves
-    sign.position.set(0, WING.under(0) + WING.thick(0) + 0.46, 63.1);
+    // the name board stands on two masts off the OCR portal truss, clear above the highest fold
+    const signY = 3.3 + 1.6 + WING.thick + 0.75;
+    sign.position.set(0, signY, 56.4);
+    const masts = new Parts();
+    for (const mx of [-4.2, 4.2]) masts.box(0, 0.14, signY - (GROUND + 3.02), 0.14, mx, (signY + GROUND + 3.02) / 2, 56.4);
+    g.add(masts.mesh([std('#d9dde3', { roughness: 0.38, metalness: 0.45 })]));
     sign.castShadow = true;
     g.add(sign);
     return g;
@@ -2230,8 +2775,18 @@ export class PortScene {
   private buildings() {
     const g = new THREE.Group();
     // administration building
-    const office = windowTexture(14, 5, '#e4e6e9', '#33404f', 0.22);
-    const wall = new THREE.MeshStandardMaterial({ map: office.map, emissiveMap: office.glow, emissive: '#ffd08a', emissiveIntensity: 0.55, roughness: 0.42, metalness: 0.15 });
+    const office = windowTexture(14, 5, '#e4e6e9', '#33404f', 0.28);
+    const wall = this.registerGlow(
+      new THREE.MeshStandardMaterial({
+        map: office.map,
+        emissiveMap: office.glow,
+        emissive: '#ffd08a',
+        roughness: 0.42,
+        metalness: 0.15,
+      }),
+      0.45,
+      2.0,
+    );
     const roof = std('#9aa1ab');
     const adm = new THREE.Mesh(new THREE.BoxGeometry(9, 2.2, 4.4), [wall, wall, roof, roof, wall, wall]);
     adm.position.set(16, GROUND + 1.1, 62);
@@ -2239,7 +2794,16 @@ export class PortScene {
     g.add(adm);
     // illuminated HTIT rooftop sign on the admin building
     const roofSignTex = textTexture('HTIT', 256, 80, C.night, C.sand);
-    const roofSignMat = new THREE.MeshStandardMaterial({ map: roofSignTex, emissiveMap: roofSignTex, emissive: '#ffffff', emissiveIntensity: 0.45, roughness: 0.5 });
+    const roofSignMat = this.registerGlow(
+      new THREE.MeshStandardMaterial({
+        map: roofSignTex,
+        emissiveMap: roofSignTex,
+        emissive: '#ffffff',
+        roughness: 0.5,
+      }),
+      0.45,
+      1.6,
+    );
     const navy = std(C.night);
     const roofSign = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.65, 0.1), [navy, navy, navy, navy, roofSignMat, roofSignMat]);
     roofSign.position.set(16, GROUND + 2.65, 59.95);
@@ -2274,7 +2838,10 @@ export class PortScene {
       P.cyl(4, 0.04, 0.28, -15.3, GROUND + 0.74, 61.8 + i * 0.8, 'y', 6); // bushings
     }
     // terminal perimeter security fence along the landside boundary (leaving both gate plazas open)
-    for (const [x0, x1] of [[-17.8, -12.5], [12.5, 41.5]] as const) {
+    for (const [x0, x1] of [
+      [-17.8, -12.5],
+      [12.5, 41.5],
+    ] as const) {
       P.box(5, x1 - x0, 0.05, 0.04, (x0 + x1) / 2, GROUND + 0.52, 66.2);
       P.box(5, x1 - x0, 0.05, 0.04, (x0 + x1) / 2, GROUND + 0.24, 66.2);
       for (let fx = x0; fx <= x1; fx += 2.2) P.box(4, 0.04, 0.6, 0.04, fx, GROUND + 0.3, 66.2);
@@ -2282,7 +2849,12 @@ export class PortScene {
     g.add(
       P.mesh([
         std('#e6e8eb', { roughness: 0.48 }),
-        std(C.glass, { roughness: 0.1, metalness: 0.35, emissive: '#ffcf7a', emissiveIntensity: 0.18 }),
+        std(C.glass, {
+          roughness: 0.1,
+          metalness: 0.35,
+          emissive: '#ffcf7a',
+          emissiveIntensity: 0.18,
+        }),
         std('#234a8a', { roughness: 0.32, metalness: 0.4 }),
         std('#c9cdd2', { roughness: 0.68 }),
         std('#2a2f36', { roughness: 0.75 }),
@@ -2296,7 +2868,10 @@ export class PortScene {
     gable.lineTo(0, 0.92);
     gable.lineTo(3.15, 0);
     gable.lineTo(-3.15, 0);
-    const roofGeo = new THREE.ExtrudeGeometry(gable, { depth: 10.4, bevelEnabled: false });
+    const roofGeo = new THREE.ExtrudeGeometry(gable, {
+      depth: 10.4,
+      bevelEnabled: false,
+    });
     roofGeo.rotateY(Math.PI / 2);
     const gableRoof = new THREE.Mesh(roofGeo, std('#406ab3', { roughness: 0.48, metalness: 0.35 }));
     gableRoof.position.set(tx - 5.2, GROUND + 1.6, 61.2);
@@ -2312,7 +2887,17 @@ export class PortScene {
         h = 1.35;
       const long = windowTexture(Math.round(w * 2), 3, '#e9e4d8', '#33404f', 0.3 + seed * 0.05);
       const short = windowTexture(Math.round(d * 2), 3, '#e9e4d8', '#33404f', 0.3 + seed * 0.05);
-      const face = (t: typeof long) => new THREE.MeshStandardMaterial({ map: t.map, emissiveMap: t.glow, emissive: '#ffd08a', emissiveIntensity: 0.5, roughness: 0.5 });
+      const face = (t: typeof long) =>
+        this.registerGlow(
+          new THREE.MeshStandardMaterial({
+            map: t.map,
+            emissiveMap: t.glow,
+            emissive: '#ffd08a',
+            roughness: 0.5,
+          }),
+          0.42,
+          1.85,
+        );
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [face(short), face(short), dorm, dorm, face(long), face(long)]);
       m.position.set((x0 + x1) / 2, GROUND + h / 2, (z0 + z1) / 2);
       m.castShadow = m.receiveShadow = true;
@@ -2336,7 +2921,12 @@ export class PortScene {
 
   private trees() {
     const pts: THREE.Vector3[] = [];
-    for (const [x0, x1] of [[-41.5, -39], [-14, -13], [13.5, 41.5]]) for (let x = x0; x < x1; x += 1.6) pts.push(v3(x + rand() * 0.4, GROUND, 67.2));
+    for (const [x0, x1] of [
+      [-41.5, -39],
+      [-14, -13],
+      [13.5, 41.5],
+    ])
+      for (let x = x0; x < x1; x += 1.6) pts.push(v3(x + rand() * 0.4, GROUND, 67.2));
     for (let z = 74; z < 190; z += 3.2) for (const sx of [-1, 1]) pts.push(v3(sx * (6.4 + rand() * 0.6), 0.25, z));
     const scatter = this.lite ? 90 : 220;
     for (let i = 0; i < scatter; i++) {
@@ -2376,24 +2966,138 @@ export class PortScene {
       new THREE.BoxGeometry(0.09, 0.07, 0.36).translate(0, GROUND + 4.67, 0),
     ])!;
     const spots: [number, number][] = [];
-    for (let x = -34; x <= 38; x += 12.5) for (const z of [laneZ(0), laneZ(6), laneZ(12), 54]) spots.push([x, z]);
-    for (let x = -118; x <= -50; x += 17) for (const z of [12, 32, 52]) spots.push([x, z]);
+    for (let x = -36; x <= 40; x += 8.5) for (const z of [laneZ(0), laneZ(4), laneZ(8), laneZ(12), 54]) spots.push([x, z]);
+    for (let x = -118; x <= -50; x += 11) for (const z of [8, 22, 36, 52]) spots.push([x, z]);
     const poles = new THREE.InstancedMesh(pole, std('#8a9099', { metalness: 0.3, roughness: 0.4 }), spots.length);
-    const heads = new THREE.InstancedMesh(head, new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 1.1 }), spots.length);
+    const headMat = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0' }), 0.9, 3.8);
+    const heads = new THREE.InstancedMesh(head, headMat, spots.length);
+    const haloPos = new Float32Array((spots.length + 6) * 3);
     spots.forEach(([x, z], k) => {
       this.tmpM.compose(this.tmpV.set(x, 0, z), this.tmpQ.identity(), this.tmpS);
       poles.setMatrixAt(k, this.tmpM);
       heads.setMatrixAt(k, this.tmpM);
+      haloPos[k * 3] = x;
+      haloPos[k * 3 + 1] = GROUND + 4.72;
+      haloPos[k * 3 + 2] = z;
     });
+    // Also place soft warm halos beneath the 6 STS crane boom floodlights (1 shared Points draw call)
+    [-30, -24, 8, 15, 22, 29].forEach((cx, i) => {
+      const k = spots.length + i;
+      haloPos[k * 3] = cx;
+      haloPos[k * 3 + 1] = 8.0;
+      haloPos[k * 3 + 2] = -2.2;
+    });
+    const haloGeo = new THREE.BufferGeometry();
+    haloGeo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3));
+    this.floodMat = new THREE.PointsMaterial({
+      map: glowDotTexture(),
+      color: '#f5dc93',
+      size: this.lite ? 8.5 : 10.5,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.floodPoints = new THREE.Points(haloGeo, this.floodMat);
+    this.floodPoints.visible = false;
+    this.floodPoints.frustumCulled = false;
     poles.castShadow = true;
     const g = new THREE.Group();
-    g.add(poles, heads);
+    g.add(poles, heads, this.floodPoints, ...this.nightSparkles());
     return g;
+  }
+
+  /**
+   * Night-shift pinpoint lights, two Points draw calls: the near layer strings warm lamps along both
+   * quay edges, the barge berth, the landside fence and the sea bridge, with red beacons on the STS
+   * portals; the far layer scatters town and shore lights along the Cát Hải coast on the horizon.
+   */
+  private nightSparkles() {
+    const rnd = mulberry32(4117);
+    const near: number[] = [];
+    const nearCol: number[] = [];
+    const warm = new THREE.Color('#ffd98a');
+    const led = new THREE.Color('#eaf3ff');
+    const red = new THREE.Color('#ff4a3a');
+    const put = (arr: number[], col: number[], x: number, y: number, z: number, c: THREE.Color) => {
+      arr.push(x, y, z);
+      col.push(c.r, c.g, c.b);
+    };
+    // quay edge lamps along berths 1-4 and the barge berth face
+    for (let x = -120; x <= 42; x += 3.2) put(near, nearCol, x, GROUND + 1.25, 0.9, x > -42 ? warm : led);
+    for (let z = 2; z <= 27; z += 3.2) put(near, nearCol, 42.6, GROUND + 1.25, z, warm);
+    // landside perimeter and the gate plaza
+    for (let x = -40; x <= 41; x += 3.6) put(near, nearCol, x, GROUND + 1.0, 66.6, led);
+    // sea bridge deck lamps (matching the lamp posts drawn by the bridge)
+    const a = new THREE.Vector3(-300, 0, 10);
+    const b = new THREE.Vector3(-95, 0, -175);
+    for (let t = 0.02; t <= 1; t += 0.035) {
+      this.tmpV.copy(a).lerp(b, t);
+      put(near, nearCol, this.tmpV.x, 4.55, this.tmpV.z, warm);
+    }
+    // red aviation beacons on top of each STS portal (sea and land legs)
+    for (const cx of [-30, -24, 8, 15, 22, 29]) for (const z of [1.1, 4.1]) put(near, nearCol, cx, 7.75, z, red);
+
+    const far: number[] = [];
+    const farCol: number[] = [];
+    const shore = [new THREE.Color('#ffcf7a'), new THREE.Color('#ffe2a8'), new THREE.Color('#dfeaff')];
+    const hills: [number, number, number][] = [
+      [150, -190, 30],
+      [190, -170, 18],
+      [230, -210, 34],
+      [110, -230, 26],
+      [270, -140, 24],
+      [320, -260, 40],
+      [60, -300, 22],
+    ];
+    for (const [hx, hz, r] of hills) {
+      const n = Math.round(r * (this.lite ? 0.6 : 1.1));
+      for (let i = 0; i < n; i++) {
+        const ang = rnd() * Math.PI * 2;
+        const rr = r * (0.9 + rnd() * 0.45);
+        put(far, farCol, hx + Math.cos(ang) * rr, 0.5 + rnd() * 1.6, hz + Math.sin(ang) * rr, shore[Math.floor(rnd() * 3)]);
+      }
+    }
+    // a thin string of coast-road lights between the islands
+    for (let i = 0; i < (this.lite ? 40 : 80); i++) {
+      const t = rnd();
+      put(far, farCol, THREE.MathUtils.lerp(40, 360, t), 0.6 + rnd() * 0.6, THREE.MathUtils.lerp(-120, -280, t) + (rnd() - 0.5) * 30, shore[Math.floor(rnd() * 3)]);
+    }
+
+    const layer = (pos: number[], col: number[], size: number, peak: number) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      const mat = new THREE.PointsMaterial({
+        map: glowDotTexture(),
+        vertexColors: true,
+        size,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.visible = false;
+      pts.frustumCulled = false;
+      this.nightPoints.push({ pts, mat, peak });
+      return pts;
+    };
+    return [layer(near, nearCol, this.lite ? 1.6 : 2.0, 0.95), layer(far, farCol, this.lite ? 3.2 : 4.0, 0.85)];
   }
 
   /* ------------------------------------------------------------------ measured markers + labels */
   private buildMarkers(labels: SceneLabels) {
-    const mat = () => new THREE.MeshBasicMaterial({ color: C.sand, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    const mat = () =>
+      new THREE.MeshBasicMaterial({
+        color: C.sand,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        fog: false,
+      });
     const bar = (x0: number, x1: number, y: number, z: number) => {
       const m = mat();
       const g = new THREE.Group();
@@ -2424,33 +3128,149 @@ export class PortScene {
       seg(z1 - z0, x1, (z0 + z1) / 2, Math.PI / 2);
       return meshes;
     };
-    const label = (text: string, x: number, y: number, z: number) => {
+    const label = (spec: SceneLabelSpec, x: number, y: number, z: number) => {
       const el = document.createElement('div');
       el.className = 'scene-label';
-      el.textContent = text;
+      if (typeof spec === 'string') {
+        const strong = document.createElement('strong');
+        strong.className = 'scene-label__v';
+        strong.textContent = spec;
+        el.append(strong);
+      } else {
+        const kEl = document.createElement('span');
+        kEl.className = 'scene-label__k';
+        kEl.textContent = spec.k;
+        const vEl = document.createElement('strong');
+        vEl.className = 'scene-label__v';
+        vEl.textContent = spec.v;
+        el.append(kEl, vEl);
+      }
       const o = new CSS2DObject(el);
       o.position.set(x, y, z);
       this.scene.add(o);
       return o;
     };
-    this.markers.push({ key: 'quay', center: 1, mesh: bar(-37.5, 37.5, 1.2, -0.25), label: label(labels.quay, -31, 2.2, -0.25) });
-    this.markers.push({ key: 'dwt', center: 1, mesh: [], label: label(labels.dwt, 13, 6.4, -2.6) });
-    this.markers.push({ key: 'yard', center: 3, mesh: rect(-41.5, 0.3, 41.5, 67.5, 1.1), label: label(labels.yard, 4, 2.2, 30) });
+    // Station 1 (Quay): keep 750 m well clear of the right-side HUD and lift 165,000 DWT above the boom wires
+    this.markers.push({
+      key: 'quay',
+      center: 1,
+      mesh: bar(-37.5, 37.5, 1.2, -0.25),
+      label: label(labels.quay, 1.8, 1.9, 0.2),
+    });
+    this.markers.push({
+      key: 'dwt',
+      center: 1,
+      mesh: [],
+      label: label(labels.dwt, 14, 10.6, -2.8),
+    });
+    this.markers.push({
+      key: 'yard',
+      center: 3,
+      mesh: rect(-41.5, 0.3, 41.5, 67.5, 1.1),
+      label: label(labels.yard, 4, 2.6, 30),
+    });
     // the barge berth runs along the end face (z), so the bar is turned a quarter round about its midpoint
     const bargeBar = bar(-7.5, 7.5, 1.15, 0);
     bargeBar[0].parent!.rotation.y = Math.PI / 2;
     bargeBar[0].parent!.position.set(42.25, 0, 14);
-    this.markers.push({ key: 'barge', center: 2, mesh: bargeBar, label: label(labels.barge, 42.25, 2, 14) });
-    this.markers.push({ key: 'gate', center: 4, mesh: [], label: label(labels.gate, -8, 6.2, 61) });
+    this.markers.push({
+      key: 'barge',
+      center: 2,
+      mesh: bargeBar,
+      label: label(labels.barge, 42.25, 2.7, 14),
+    });
+    this.markers.push({
+      key: 'gate',
+      center: 4,
+      mesh: [],
+      label: label(labels.gate, -7.5, 6.4, 61),
+    });
   }
 
   private updateMarkers(p: number) {
+    let any = false;
     for (const m of this.markers) {
       const d = Math.abs(p * 4 - m.center);
       const o = THREE.MathUtils.clamp(1 - (d - 0.25) / 0.35, 0, 1) * (this.intro >= 1 ? 1 : 0);
-      m.mesh.forEach((x) => ((x.material as THREE.MeshBasicMaterial).opacity = o * 0.95));
+      m.mesh.forEach((x) => {
+        x.visible = o > 0.01;
+        (x.material as THREE.MeshBasicMaterial).opacity = o * 0.95;
+      });
+      const show = o > 0.01;
       m.label.element.style.opacity = String(o);
-      m.label.visible = o > 0.01;
+      m.label.visible = show;
+      if (show) any = true;
+    }
+    this.anyLabelVisible = any;
+  }
+
+  /** Switch 24/7 lighting between crisp day shift and floodlit night harbour. */
+  setShift(mode: ShiftMode, immediate = false) {
+    this.shiftTarget = mode === 'night' ? 1 : 0;
+    if (immediate || this.still || !this.running) {
+      this.shiftMix = this.shiftTarget;
+      this.applyShift(this.shiftMix);
+      if (this.skyMat) this.render();
+    }
+  }
+
+  /** Subtle desktop pointer parallax (-1..1). */
+  setPointer(nx: number, ny: number) {
+    this.ptrTargetX = THREE.MathUtils.clamp(nx, -1, 1);
+    this.ptrTargetY = THREE.MathUtils.clamp(ny, -1, 1);
+  }
+
+  private applyShift(k: number) {
+    if (!this.skyMat || !this.waterMat || !this.fogExp) return;
+    const d = LIGHT_PAL.day;
+    const n = LIGHT_PAL.night;
+    this.fogExp.color.copy(d.haze).lerp(n.haze, k);
+    this.fogExp.density = THREE.MathUtils.lerp(0.0038, 0.0032, k);
+    (this.scene.background as THREE.Color).copy(this.fogExp.color);
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(this.lite ? 0.55 : 0.85, 0.22, k);
+    this.renderer.toneMappingExposure = THREE.MathUtils.lerp(1.2, 1.15, k);
+
+    this.hemiLight.color.copy(d.hemiSky).lerp(n.hemiSky, k);
+    this.hemiLight.groundColor.copy(d.hemiGround).lerp(n.hemiGround, k);
+    this.hemiLight.intensity = THREE.MathUtils.lerp(1.65, 0.72, k);
+    this.sunLight.color.copy(d.sun).lerp(n.sun, k);
+    this.sunLight.intensity = THREE.MathUtils.lerp(3.25, 0.95, k);
+    this.fillLight.color.copy(d.fill).lerp(n.fill, k);
+    this.fillLight.intensity = THREE.MathUtils.lerp(1.0, 0.48, k);
+
+    const su = this.skyMat.uniforms;
+    su.top.value.copy(d.skyTop).lerp(n.skyTop, k);
+    su.mid.value.copy(d.skyMid).lerp(n.skyMid, k);
+    su.horizon.value.copy(d.skyHor).lerp(n.skyHor, k);
+    su.haze.value.copy(this.fogExp.color);
+    su.uNight.value = k;
+
+    const wu = this.waterMat.uniforms;
+    wu.uDeep.value.copy(WATER_PAL.day.deep).lerp(WATER_PAL.night.deep, k);
+    wu.uBody.value.copy(WATER_PAL.day.body).lerp(WATER_PAL.night.body, k);
+    wu.uScatter.value.copy(WATER_PAL.day.scatter).lerp(WATER_PAL.night.scatter, k);
+    wu.uSun.value.copy(WATER_PAL.day.sun).lerp(WATER_PAL.night.sun, k);
+    wu.uSkyTop.value.copy(su.top.value);
+    wu.uSkyMid.value.copy(su.mid.value);
+    wu.uHorizon.value.copy(su.horizon.value);
+    wu.uHaze.value.copy(this.fogExp.color);
+    wu.uNight.value = k;
+
+    for (const item of this.nightGlows) {
+      item.mat.emissiveIntensity = THREE.MathUtils.lerp(item.day, item.night, k);
+    }
+    if (this.floodMat && this.floodPoints) {
+      const op = k * k * 0.72;
+      this.floodMat.opacity = op;
+      this.floodPoints.visible = op > 0.01;
+    }
+    for (const l of this.nightPoints) {
+      const op = k * k * l.peak;
+      l.mat.opacity = op;
+      l.pts.visible = op > 0.01;
+    }
+    for (const c of this.cloudMats) {
+      c.mat.opacity = c.dayOp * THREE.MathUtils.lerp(1, 0.14, k);
     }
   }
 
@@ -2468,18 +3288,18 @@ export class PortScene {
 
   applyCamera(p: number) {
     const u = this.stationEase(p);
-    const pos = this.posCurve.getPoint(u);
-    const tgt = this.tgtCurve.getPoint(u);
+    const pos = this.posCurve.getPoint(u, this.tmpCamPos);
+    const tgt = this.tgtCurve.getPoint(u, this.tmpCamTgt);
     if (this.intro < 1) {
       const k = easeOutCubic(this.intro);
       pos.lerpVectors(this.introFrom.pos, pos, k);
       tgt.lerpVectors(this.introFrom.target, tgt, k);
     }
-    // a little idle drift so the scene breathes even when not scrolling
+    // subtle idle drift + damped desktop pointer parallax so the terminal breathes
     if (!this.still) {
       const t = this.timer.getElapsed();
-      pos.x += Math.sin(t * 0.18) * 0.6;
-      pos.y += Math.sin(t * 0.23) * 0.25;
+      pos.x += Math.sin(t * 0.18) * 0.55 + this.ptrX * 1.15;
+      pos.y += Math.sin(t * 0.23) * 0.22 - this.ptrY * 0.35;
     }
     this.camera.position.copy(pos);
     this.camera.lookAt(tgt);
@@ -2505,22 +3325,42 @@ export class PortScene {
     const t = this.timer.getElapsed();
     const dt = Math.min(deltaMs, 100) / 1000;
     this.adaptResolution(deltaMs);
-    // ease the camera toward the scroll position: wheel steps and touch flicks read as one glide
-    this.progress += (this.target - this.progress) * (1 - Math.exp(-dt * 7));
+    // ease camera progress, pointer parallax and day/night lighting shift smoothly
+    const ease = 1 - Math.exp(-dt * 7);
+    this.progress += (this.target - this.progress) * ease;
     if (Math.abs(this.target - this.progress) < 1e-5) this.progress = this.target;
+
+    const ptrEase = 1 - Math.exp(-dt * 3.8);
+    this.ptrX += (this.ptrTargetX - this.ptrX) * ptrEase;
+    this.ptrY += (this.ptrTargetY - this.ptrY) * ptrEase;
+
+    if (Math.abs(this.shiftTarget - this.shiftMix) > 1e-4) {
+      this.shiftMix += (this.shiftTarget - this.shiftMix) * (1 - Math.exp(-dt * 3.6));
+      if (Math.abs(this.shiftTarget - this.shiftMix) <= 1e-4) this.shiftMix = this.shiftTarget;
+      this.applyShift(this.shiftMix);
+    }
+
+    // pulsing red aviation obstruction beacons atop STS crane apexes & boom tips
+    const pulse = 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.8), 2.5);
+    const bright = THREE.MathUtils.lerp(0.9, 1.5, this.shiftMix) * pulse;
+    this.beaconColor.setRGB(Math.min(1, 0.95 * bright + 0.25), 0.16 * bright, 0.12 * bright);
+    this.beaconMat.color.copy(this.beaconColor);
+
+    // rotating ship X-band radar scanners & slow high-altitude cloud drift
+    for (let i = 0; i < this.radars.length; i++) this.radars[i].rotation.y = t * (1.8 + i * 0.45);
+    if (this.cloudGroup) this.cloudGroup.rotation.y = t * 0.0022;
+
     this.waterMat.uniforms.uTime.value = t;
     this.trolleys.forEach((tr) => {
-      // trolley shuttles between its ship bay (seaZ) and the truck lane under the portal (z 2.6);
-      // the spreader drops onto the deck stack at sea and down to truck height on the apron
       const a = t * 0.35 + tr.phase;
       const s = Math.sin(a);
       tr.group.position.z = THREE.MathUtils.lerp(tr.seaZ, 2.6, (s + 1) / 2);
       const drop = Math.pow(Math.abs(s), 10) * (s > 0 ? 5.7 : tr.seaDrop);
       const cableLen = 1.0 + drop;
-      tr.cables.scale.y = cableLen; // unit-length cables hang from y = 0 down to y = -1
+      tr.cables.scale.y = cableLen;
       tr.spreader.position.y = -cableLen - 0.04;
       tr.box.position.y = -cableLen - 0.2;
-      tr.box.visible = Math.cos(a) > 0; // laden while travelling ship → apron (discharge)
+      tr.box.visible = Math.cos(a) > 0;
     });
     this.updateTrucks(t);
     this.updateRTGs(t);
@@ -2529,11 +3369,7 @@ export class PortScene {
       tg.obj.rotation.z = Math.sin(t * 0.9 + tg.phase) * 0.025;
       tg.obj.position.x = tg.x0 + Math.sin(t * 0.05 + tg.phase) * tg.sway;
     });
-    this.buoys.forEach((b) => {
-      b.obj.position.y = Math.sin(t * 1.3 + b.phase) * 0.08 - 0.05;
-      b.obj.rotation.x = Math.sin(t * 1.1 + b.phase) * 0.08;
-      b.obj.rotation.z = Math.cos(t * 0.9 + b.phase) * 0.08;
-    });
+    this.updateBuoys(t);
     this.applyCamera(this.progress);
     this.render();
   };
@@ -2563,7 +3399,13 @@ export class PortScene {
 
   render() {
     this.renderer.render(this.scene, this.camera);
-    this.labelRenderer.render(this.scene, this.camera);
+    if (this.anyLabelVisible) this.labelRenderer.render(this.scene, this.camera);
+  }
+
+  dispose() {
+    this.stop();
+    this.labelRenderer.domElement.remove();
+    this.renderer.dispose();
   }
 
   start() {
@@ -2595,31 +3437,67 @@ const YARD = { z0: 9, pitch: 3, depth: 1.8, rows: 14 };
 /** Centre of the traffic lane in front of yard row k (k = rows is the lane behind the last row). */
 const laneZ = (k: number) => YARD.z0 - (YARD.pitch - YARD.depth) / 2 + k * YARD.pitch;
 
-/**
- * Smart gate canopy as a gull wing (gate-local x, centred on 0): soffit height, thickness and half-depth
- * at x. The soffit sits at 3.3 over the centre and rises 1.15 toward the 11.8-unit tips.
- */
+/** How far the OUT lanes stand forward toward the road (+z) and the IN lanes sit back (-z). */
+const GATE_STAGGER = { out: 1.1, in: -1.1 };
+
+/** Smart gate canopy (gate-local x, centred on 0): plate depth either side of cz, thickness, LED fascia height. */
 const WING = {
   half: 11.8,
   cz: 61,
   ledTop: 3.22,
-  under: (x: number) => 3.3 + 1.15 * Math.pow(Math.min(1, Math.abs(x) / 11.8), 2.3),
-  thick: (x: number) => 0.36 - 0.22 * Math.pow(Math.min(1, Math.abs(x) / 11.8), 1.4),
-  depth: (x: number) => 2.6 - 0.55 * Math.pow(Math.min(1, Math.abs(x) / 11.8), 2.5),
+  thick: 0.22,
+  depth: 2.6,
+  /** underside of the lowest plate over x: where columns, hangers and soffit lights meet the roof */
+  under: (x: number) => {
+    let y = Infinity;
+    for (const st of roofStrokes())
+      for (let i = 0; i < st.length - 1; i++) {
+        const [xa, ya] = st[i];
+        const [xb, yb] = st[i + 1];
+        if (x >= Math.min(xa, xb) && x <= Math.max(xa, xb)) y = Math.min(y, ya + ((yb - ya) * (x - xa)) / (xb - xa || 1));
+      }
+    return Number.isFinite(y) ? y : 3.3;
+  },
 };
 
 /**
- * A slab swept along x ∈ [-half, half]: bottom/top heights and back/front z are functions of x. Each face
+ * The smart-gate roof profile as folded strokes, in gate-local x and underside height: x runs over
+ * [-half, half] and height from 3.3 (lowest fold) up 1.6. Each stroke is one folded plate, its points in
+ * increasing x; neighbouring plates overlap where one folds up under the next.
+ */
+let roofCache: [number, number][][] | null = null;
+function roofStrokes() {
+  if (roofCache) return roofCache;
+  const P = (X: number, H: number): [number, number] => [X * WING.half, 3.3 + H * 1.6];
+  // the roof is mirror-symmetric about the gate's centre line: a ridge on the centre, a plate sloping down
+  // to each side and folding up, then an outer plate on each side that dips and curves up to its tip.
+  // The right half is drawn; the left half is its mirror image.
+  const curve: [number, number][] = [];
+  for (let k = 1; k <= 8; k++) {
+    const t = k / 8;
+    curve.push(P(0.5 + 0.5 * t, 0.79 * (1 - (1 - t) * (1 - t))));
+  }
+  const right: [number, number][][] = [
+    [P(0, 0.77), P(0.51, 0.04), P(0.55, 0.58)],
+    [P(0.46, 0.17), P(0.5, 0), ...curve],
+  ];
+  const mirror = (st: [number, number][]) => st.map(([x, y]) => [-x, y] as [number, number]).reverse();
+  roofCache = [...right.map(mirror).reverse(), ...right];
+  return roofCache;
+}
+
+/**
+ * A slab swept along x ∈ [x0, x1]: bottom/top heights and back/front z are functions of x. Each face
  * is its own strip so the curve shades smoothly along x while the long edges stay crisp.
  */
-function wingSlab(half: number, bottom: (x: number) => number, top: (x: number) => number, back: (x: number) => number, front: (x: number) => number, seg = 48) {
+function spanSlab(x0: number, x1: number, bottom: (x: number) => number, top: (x: number) => number, back: (x: number) => number, front: (x: number) => number, seg = 48) {
   const pos: number[] = [];
   const idx: number[] = [];
   // one strip = two rails of (seg + 1) points; quads wound counter-clockwise seen from outside
   const strip = (a: (x: number) => THREE.Vector3, b: (x: number) => THREE.Vector3) => {
     const base = pos.length / 3;
     for (let i = 0; i <= seg; i++) {
-      const x = -half + (2 * half * i) / seg;
+      const x = x0 + ((x1 - x0) * i) / seg;
       const pa = a(x),
         pb = b(x);
       pos.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
@@ -2639,8 +3517,8 @@ function wingSlab(half: number, bottom: (x: number) => number, top: (x: number) 
   strip(bb, tb); // back edge, facing -z
   // tip caps
   for (const [x, flip] of [
-    [-half, false],
-    [half, true],
+    [x0, false],
+    [x1, true],
   ] as const) {
     const base = pos.length / 3;
     for (const p of [bb(x), bf(x), tf(x), tb(x)]) pos.push(p.x, p.y, p.z);
@@ -2663,7 +3541,14 @@ function yardBlocks(): Block[] {
   for (let row = 0; row < YARD.rows; row++) {
     const z0 = YARD.z0 + row * YARD.pitch;
     for (const l of lines)
-      out.push({ x0: l.x0, x1: l.x1, z0, z1: z0 + YARD.depth, reefer: l.name === 'A' && row >= 11, name: `${l.name}${row + 1}` });
+      out.push({
+        x0: l.x0,
+        x1: l.x1,
+        z0,
+        z1: z0 + YARD.depth,
+        reefer: l.name === 'A' && row >= 11,
+        name: `${l.name}${row + 1}`,
+      });
   }
   return out;
 }
@@ -2807,6 +3692,24 @@ function foamTexture() {
   x.lineTo(0, 30);
   x.closePath();
   x.fill();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Soft radial halo sprite texture for night-shift high-mast floodlights (1 Points draw call). */
+function glowDotTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 64;
+  cv.height = 64;
+  const x = cv.getContext('2d')!;
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255, 246, 214, 0.95)');
+  g.addColorStop(0.28, 'rgba(241, 217, 146, 0.42)');
+  g.addColorStop(0.65, 'rgba(231, 207, 127, 0.1)');
+  g.addColorStop(1, 'rgba(231, 207, 127, 0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;

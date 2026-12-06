@@ -1,12 +1,13 @@
 ---
 /**
- * Library, set as a screening room and a gallery. The opening is a full-bleed photograph of the
- * terminal with the film "now showing" beside the title; a night strip under it leads to the photo
- * wall, the presentation and the YouTube channel. The photographs hang as a mosaic on a dark wall
+ * Library, set as a screening room and a gallery. A low photographic band carries the title and
+ * the way in (films, photo wall, presentation, YouTube channel); the screening room below shows
+ * the film "now showing" large with the rest of the reel beside it. The photographs hang as a mosaic on a dark wall
  * (the shared viewer opens them full size), and the presentation is laid out as a deck.
  * Old tab hashes (#video, #hinh-anh / #images, #slide) still land on their section.
  */
 import Img from '../components/Img.astro';
+import PageBand from '../components/PageBand.astro';
 import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -32,64 +33,90 @@ const officeView = (file: string) =>
   `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(new URL(file, Astro.site).toString())}`;
 const L = vi
   ? {
-      kicker: 'Thư viện · HTIT',
-      sub: 'Lạch Huyện qua ống kính',
       lead: 'Phim, hình ảnh và tài liệu giới thiệu chính thức về Cảng Quốc tế TIL Cảng Hải Phòng.',
       showing: 'Đang chiếu',
       play: 'Xem phim',
       photos: 'Hình ảnh',
       deck: 'Tài liệu giới thiệu',
       channel: 'Kênh YouTube',
-      channelNote: 'Thêm phim từ HTIT',
       wall: 'Khoảnh khắc Lạch Huyện',
       wallNote: 'Chọn một ảnh để xem cỡ lớn, dùng phím ← → để chuyển ảnh.',
       photo: 'Hình ảnh Cảng HTIT',
       deckKicker: 'PowerPoint · 18 MB',
       deckLead: 'Bộ slide giới thiệu chính thức về cảng: vị trí, hạ tầng, năng lực khai thác và dịch vụ.',
       more: 'Phim khác',
+      films: 'Phim',
     }
   : {
-      kicker: 'HTIT · Library',
-      sub: 'Lach Huyen through the lens',
       lead: 'Films, photographs and the official presentation of Haiphong Port TIL International Terminal.',
       showing: 'Now showing',
       play: 'Play film',
       photos: 'Photographs',
       deck: 'Presentation',
       channel: 'YouTube channel',
-      channelNote: 'More films from HTIT',
       wall: 'Moments at Lach Huyen',
       wallNote: 'Pick a photo to see it full size; use ← → to move between them.',
       photo: 'HTIT photo',
       deckKicker: 'PowerPoint · 18 MB',
       deckLead: 'The official presentation of the terminal: location, infrastructure, capacity and services.',
       more: 'More films',
+      films: 'Films',
     };
 ---
 
 <Base lang={lang} title={title} description={L.lead} altHref={routes.library[vi ? 'en' : 'vi']} transparentHeader={true}>
-  <!-- opening: the terminal under a big sky, the title, and the film now showing -->
-  <section class="lb-hero" id="video" data-hero data-header-hold data-motion aria-labelledby="lb-title">
-    <div class="lb-hero__media" aria-hidden="true">
-      <Img src={HERO} alt="" loading="eager" fetchpriority="high" sizes="100vw" data-nr-parallax />
-    </div>
-    <div class="wrap lb-hero__inner">
-      <div class="lb-hero__copy">
-        <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
-          <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
-          <li><span aria-current="page">{title}</span></li>
-        </ol>
-        <p class="lb-kicker">{L.kicker}</p>
-        <h1 id="lb-title"><span class="lb-mask"><span>{title}</span></span></h1>
-        <p class="lb-sub">{L.sub}</p>
-        <p class="lb-lead">{L.lead}</p>
-      </div>
-      {
-        film && (
-          <div class="lb-showing">
+  <PageBand
+    lang={lang}
+    title={title}
+    lead={L.lead}
+    titleId="lb-title"
+    image={HERO}
+    focus="50% 40%"
+    crumbs={{ home: { href: routes.home[lang], label: s.breadcrumbHome }, label: title }}
+  >
+    <ul class="lb-ways" slot="aside" aria-label={vi ? 'Nội dung thư viện' : 'Library contents'}>
+      <li>
+        <a href="#video">
+          <span>{L.films}</span>
+          <strong data-count>{pad2(videos.length)}</strong>
+          <Icon name="arrow" />
+        </a>
+      </li>
+      <li>
+        <a href={`#${imageId}`}>
+          <span>{L.photos}</span>
+          <strong data-count>{pad2(images.length)}</strong>
+          <Icon name="arrow" />
+        </a>
+      </li>
+      <li>
+        <a href="#slide">
+          <span>{L.deck}</span>
+          <strong data-count>{pad2(slides.length)}</strong>
+          <Icon name="arrow" />
+        </a>
+      </li>
+      <li>
+        <a href={contact.youtube} target="_blank" rel="noopener">
+          <span>{L.channel}</span>
+          <Icon name="arrow-up-right" />
+        </a>
+      </li>
+    </ul>
+  </PageBand>
+
+  <!-- the screening room: the film now showing, and the rest of the reel -->
+  {
+    film && (
+      <section class="lb-screen" id="video" data-motion data-nr-reveal aria-labelledby="lb-screen-title">
+        <div class="wrap">
+          <header class="lb-head" data-nr-item data-nr-draw>
+            <h2 id="lb-screen-title">{L.films}</h2>
+          </header>
+          <div class="lb-showing" data-nr-item>
             <button class="lb-film" type="button" data-video={film.youtube} data-title={film.title}>
-              <span class="lb-film__frame">
-                {film.thumb && <Img src={film.thumb} alt="" loading="eager" sizes="(max-width: 900px) 100vw, 34vw" />}
+              <span class="lb-film__frame" data-nr-unveil>
+                {film.thumb && <Img src={film.thumb} alt="" sizes="(max-width: 900px) 100vw, 62vw" />}
                 <span class="lb-film__play" aria-hidden="true">
                   <Icon name="play" />
                 </span>
@@ -117,52 +144,15 @@ const L = vi
               </ul>
             )}
           </div>
-        )
-      }
-    </div>
-  </section>
-
-  <!-- the way in: photographs, the presentation, the channel -->
-  <nav class="lb-strip" aria-label={vi ? 'Nội dung thư viện' : 'Library contents'}>
-    <ul class="lb-strip__row">
-      <li>
-        <a href={`#${imageId}`}>
-          <span class="lb-strip__no">01</span>
-          <span class="lb-strip__text">
-            <small>{L.photos}</small>
-            <strong>{pad2(images.length)}</strong>
-          </span>
-          <Icon name="arrow" />
-        </a>
-      </li>
-      <li>
-        <a href="#slide">
-          <span class="lb-strip__no">02</span>
-          <span class="lb-strip__text">
-            <small>{L.deck}</small>
-            <strong>{pad2(slides.length)}</strong>
-          </span>
-          <Icon name="arrow" />
-        </a>
-      </li>
-      <li>
-        <a href={contact.youtube} target="_blank" rel="noopener">
-          <span class="lb-strip__no">03</span>
-          <span class="lb-strip__text">
-            <small>{L.channel}</small>
-            <strong class="lb-strip__word">{L.channelNote}</strong>
-          </span>
-          <Icon name="arrow-up-right" />
-        </a>
-      </li>
-    </ul>
-  </nav>
+        </div>
+      </section>
+    )
+  }
 
   <!-- the wall: the photographs hung as a mosaic -->
   <section class="lb-wall" id={imageId} data-motion data-nr-reveal aria-labelledby="lb-wall-title">
     <div class="wrap">
-      <header class="lb-head lb-head--dark" data-nr-item>
-        <span class="lb-head__no">01</span>
+      <header class="lb-head lb-head--dark" data-nr-item data-nr-draw>
         <h2 id="lb-wall-title">{L.wall}</h2>
         <p>{L.wallNote}</p>
       </header>
@@ -189,8 +179,7 @@ const L = vi
   <!-- the presentation, laid out as a deck -->
   <section class="lb-deck" id="slide" data-motion data-nr-reveal aria-labelledby="lb-deck-title">
     <div class="wrap">
-      <header class="lb-head" data-nr-item>
-        <span class="lb-head__no">02</span>
+      <header class="lb-head" data-nr-item data-nr-draw>
         <h2 id="lb-deck-title">{L.deck}</h2>
       </header>
       {
@@ -240,43 +229,53 @@ const L = vi
 </Base>
 
 <style>
-  /* ---------------------------------------------------------------- opening */
-  .lb-hero {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: clamp(640px, calc(100svh - 96px), 920px);
-    overflow: hidden;
+  /* ---------------------------------------------------------------- the way in (in the band) */
+  .lb-ways {
+    display: grid;
+    min-width: 280px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(231, 207, 127, 0.5);
+  }
+  .lb-ways li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .lb-ways a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1rem;
+    min-height: 48px;
     color: #fff;
-    background: var(--night);
-    scroll-margin-top: 0;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.25s var(--ease);
   }
-  .lb-hero__media {
-    position: absolute;
-    inset: -8% 0 0;
-    z-index: -1;
+  .lb-ways a:is(:hover, :focus-visible) {
+    color: var(--sand);
   }
-  .lb-hero__media :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 40%;
-    animation: lb-settle 2.4s var(--ease-out) both;
+  .lb-ways strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--sand);
+    font-variant-numeric: tabular-nums;
   }
-  .lb-hero__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgba(4, 23, 58, 0.9) 0%, rgba(4, 23, 58, 0.55) 48%, rgba(4, 23, 58, 0.35) 100%),
-      linear-gradient(180deg, rgba(4, 23, 58, 0.65) 0%, transparent 30%, transparent 50%, rgba(4, 23, 58, 0.96) 100%);
+  .lb-ways a > :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--sand);
+    transition: translate 0.35s var(--ease-out);
   }
-  @keyframes lb-settle {
-    from {
-      scale: 1.12;
-    }
+  .lb-ways a[href^='#'] > :global(svg) {
+    rotate: 90deg;
+  }
+  .lb-ways a[href^='#']:hover > :global(svg) {
+    translate: 0 3px;
+  }
+  .lb-ways a:not([href^='#']):hover > :global(svg) {
+    translate: 3px -3px;
   }
   @keyframes lb-fade {
     from {
@@ -284,72 +283,80 @@ const L = vi
       translate: 0 20px;
     }
   }
-  @keyframes lb-rise {
-    from {
-      translate: 0 105%;
-    }
+
+  /* ---------------------------------------------------------------- the screening room */
+  .lb-screen {
+    padding: clamp(3.5rem, 7vw, 6rem) 0;
+    background: var(--paper);
+    scroll-margin-top: var(--header-h);
   }
-  .lb-hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 440px);
-    align-items: end;
-    gap: 3rem;
-    padding-top: calc(var(--header-h) + 4rem);
-    padding-bottom: clamp(2.5rem, 7vh, 4.5rem);
+  .lb-screen .lb-showing {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
   }
-  .lb-hero .crumbs {
-    margin-bottom: clamp(1.5rem, 5vh, 3rem);
+  .lb-screen .lb-showing {
+    animation: none;
   }
-  .lb-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin: 0 0 0.6rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--sand);
-    animation: lb-fade 0.9s var(--ease-out) 0.1s both;
+  .lb-screen .lb-film {
+    color: var(--night);
   }
-  .lb-kicker::before {
-    content: '';
-    width: 2.75rem;
-    height: 1px;
-    background: currentColor;
+  /* a single film: the still on the left, its title on the right */
+  .lb-screen .lb-showing:not(:has(.lb-reels)) {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .lb-hero h1 {
-    margin: 0;
-    font-size: clamp(3.8rem, 1rem + 9.5vw, 10.5rem);
-    line-height: 0.95;
-    letter-spacing: -0.01em;
-    color: #fff;
+  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: clamp(2rem, 5vw, 4rem);
   }
-  .lb-mask {
-    display: inline-block;
-    overflow: hidden;
-    padding: 0.2em 0.05em 0.04em;
-    margin: -0.2em -0.05em -0.04em;
-    vertical-align: bottom;
+  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__frame {
+    grid-row: 1 / -1;
   }
-  .lb-mask > span {
-    display: inline-block;
-    animation: lb-rise 1.2s var(--ease-out) 0.2s both;
+  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__label {
+    grid-column: 2;
+    grid-row: 2;
   }
-  .lb-sub {
-    margin: 0.9rem 0 0;
-    font-size: clamp(1.25rem, 0.9rem + 1vw, 1.75rem);
+  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__title {
+    grid-column: 2;
+    grid-row: 3;
+    font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.8rem);
+  }
+  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__cue {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .lb-screen .lb-film__frame {
+    outline-color: var(--line);
+    box-shadow: 0 30px 60px -32px rgba(4, 23, 58, 0.55);
+  }
+  .lb-screen .lb-film__label {
+    color: var(--sand-deep);
+  }
+  .lb-screen .lb-film__live {
+    background: var(--sand-deep);
+  }
+  .lb-screen .lb-film__cue {
+    color: var(--steel);
+  }
+  .lb-screen .lb-reels {
+    padding-top: 0;
+    border-top: 1px solid var(--night);
+  }
+  .lb-screen .lb-reels li {
+    border-bottom: 1px solid var(--line);
+  }
+  .lb-screen .lb-reels button {
+    min-height: 56px;
+    color: var(--ink);
     font-weight: 600;
-    color: var(--sand);
-    animation: lb-fade 1s var(--ease-out) 0.5s both;
+    line-height: 1.4;
   }
-  .lb-lead {
-    max-width: 44ch;
-    margin: 1rem 0 0;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: rgba(255, 255, 255, 0.75);
-    animation: lb-fade 1s var(--ease-out) 0.65s both;
+  .lb-screen .lb-reels button:hover {
+    color: var(--blue-strong);
+  }
+  .lb-screen .lb-reels :global(svg) {
+    color: var(--sand-deep);
   }
 
   /* the film now showing: a framed still with a sand play button */
@@ -516,97 +523,6 @@ const L = vi
     height: 0.9rem;
     flex: none;
     fill: currentColor;
-  }
-
-  /* ---------------------------------------------------------------- the way in */
-  .lb-strip {
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    background: var(--night);
-    color: #fff;
-  }
-  .lb-strip__row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 0;
-    padding: 0 max(var(--gutter), calc((100% - var(--wrap)) / 2));
-    list-style: none;
-  }
-  .lb-strip li + li {
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  .lb-strip a {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.25rem;
-    height: 100%;
-    padding: 1.6rem 1.5rem;
-    color: inherit;
-    text-decoration: none;
-  }
-  .lb-strip li:first-child a {
-    padding-left: 0;
-  }
-  .lb-strip a::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--night-2);
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
-    transition: transform 0.45s var(--ease-out);
-  }
-  .lb-strip li:first-child a::before {
-    left: calc(var(--gutter) * -1);
-  }
-  .lb-strip a:hover::before {
-    transform: scaleY(1);
-  }
-  .lb-strip__no {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--sand);
-  }
-  .lb-strip__text {
-    display: grid;
-    gap: 0.2rem;
-    min-width: 0;
-  }
-  .lb-strip small {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .lb-strip strong {
-    font-family: var(--font-display);
-    font-size: 2.2rem;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .lb-strip .lb-strip__word {
-    font-size: 1.35rem;
-    line-height: 1.25;
-  }
-  .lb-strip a > :global(svg) {
-    width: 1.15rem;
-    height: 1.15rem;
-    color: var(--sand);
-    transition: translate 0.4s var(--ease-out);
-  }
-  .lb-strip a[href^='#'] > :global(svg) {
-    rotate: 90deg;
-  }
-  .lb-strip a[href^='#']:hover > :global(svg) {
-    translate: 0 4px;
-  }
-  .lb-strip a:not([href^='#']):hover > :global(svg) {
-    translate: 3px -3px;
   }
 
   /* ---------------------------------------------------------------- section heads */
@@ -889,29 +805,14 @@ const L = vi
 
   /* ---------------------------------------------------------------- smaller screens */
   @media (max-width: 960px) {
-    .lb-hero__inner {
+    .lb-screen .lb-showing,
+    .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film {
       grid-template-columns: minmax(0, 1fr);
-      gap: 2.5rem;
+      grid-template-rows: none;
     }
-    .lb-showing {
-      max-width: 520px;
-    }
-    .lb-strip__row {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .lb-strip li + li {
-      border-left: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .lb-strip a,
-    .lb-strip li:first-child a {
-      padding: 1.1rem 0;
-    }
-    .lb-strip strong {
-      font-size: 1.7rem;
-    }
-    .lb-strip .lb-strip__word {
-      font-size: 1.15rem;
+    .lb-screen .lb-showing:not(:has(.lb-reels)) :is(.lb-film__frame, .lb-film__label, .lb-film__title, .lb-film__cue) {
+      grid-column: auto;
+      grid-row: auto;
     }
     .lb-wall__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -951,19 +852,11 @@ const L = vi
     }
   }
   @media (max-width: 760px) {
-    .lb-hero {
-      min-height: 0;
-    }
     .lb-head p {
       margin-left: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lb-hero__media :global(img),
-    .lb-mask > span,
-    .lb-kicker,
-    .lb-sub,
-    .lb-lead,
     .lb-showing,
     .lb-film__play::after,
     .lb-film__live {

@@ -384,7 +384,9 @@ p {
   min-width: min(820px, 92vw);
   padding: 1rem;
 }
-.menu--services h3 {
+.menu--services h3,
+.menu--services .menu-group-title {
+  margin: 0;
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 600;
@@ -703,7 +705,8 @@ p {
     color: var(--sand);
     background: rgba(231, 207, 127, 0.08);
   }
-  .menu--services h3 {
+  .menu--services h3,
+  .menu--services .menu-group-title {
     color: var(--sand);
     padding: 0.75rem 0 0.25rem;
   }
@@ -1369,15 +1372,19 @@ main {
   color: var(--line);
 }
 .news-card h2,
-.news-card h3 {
+.news-card h3,
+.news-card .news-card__title {
+  display: block;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 1.08rem;
   line-height: 1.4;
   letter-spacing: 0;
+  margin: 0;
 }
 .news-card:hover h2,
-.news-card:hover h3 {
+.news-card:hover h3,
+.news-card:hover .news-card__title {
   color: var(--blue-strong);
 }
 .news-card p {
@@ -3940,6 +3947,20 @@ body:has(.site-header[data-solid='false']) .page-progress {
   letter-spacing: 0.08em;
   color: var(--steel);
   font-variant-numeric: tabular-nums;
+  transition: color var(--dur-2) var(--ease);
+}
+.route-rail.is-night .route-rail__track {
+  background: rgba(231, 207, 127, 0.26);
+}
+.route-rail.is-night .route-rail__fill {
+  background: var(--sand);
+}
+.route-rail.is-night .route-rail__tick {
+  background: var(--night);
+  border-color: rgba(231, 207, 127, 0.52);
+}
+.route-rail.is-night .route-rail__count {
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* pointer spotlight: a card surface that warms under the cursor */
@@ -4234,6 +4255,39 @@ figure[data-reveal] {
 }
 
 /* newsroom: the photo that trails the cursor over a news index (scripts/newsroom-motion.ts) */
+/* section-head rule from newsroom-motion's [data-nr-draw]: a sand trolley runs the whole rule,
+   then parks as a short segment at its start */
+[data-nr-draw] {
+  position: relative;
+}
+[data-nr-draw]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3rem;
+  height: 2px;
+  background: var(--sand-deep);
+  pointer-events: none;
+}
+.nr-motion [data-nr-draw]:not([data-drawn])::after {
+  width: 0;
+}
+.nr-motion [data-nr-draw][data-drawn]::after {
+  animation: nr-trolley 1.6s var(--ease-out) both;
+}
+@keyframes nr-trolley {
+  0% {
+    width: 0;
+  }
+  55% {
+    width: 100%;
+  }
+  100% {
+    width: 3rem;
+  }
+}
+
 .nr-float {
   position: fixed;
   left: 0;
@@ -4251,4 +4305,158 @@ figure[data-reveal] {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* ===================================================================== news: container marking
+   The news pages are set like a container landing at the terminal: a ribbed wall in HTIT container
+   blue carries the stencilled masthead and a door plate of figures; every story has its marking
+   (owner prefix, YYMMDD, check digit). The reading column inside stays calm. */
+:root {
+  --cx-blue: #2d559b;
+  --cx-white: #f4f1e8;
+  --cx-ground: #f6f3ec;
+  --cx-rule: #cfc8b6;
+  --font-stencil: 'Big Shoulders Stencil Display', var(--font-display);
+}
+.cx-wall {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--cx-white);
+  background-color: var(--cx-blue);
+}
+/* corrugation: a flat two-tone rib rhythm with hard edges, painted like the side of the box,
+   no simulated light */
+.cx-wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(90deg, transparent 0 26px, rgba(4, 23, 58, 0.16) 26px 44px);
+  animation: cx-ribs 1.6s var(--ease-out) both;
+}
+@keyframes cx-ribs {
+  from {
+    background-position: -220px 0;
+    opacity: 0.4;
+  }
+}
+.cx-wall .crumbs a,
+.cx-wall .crumbs span {
+  color: rgba(244, 241, 232, 0.82);
+}
+.cx-stencil {
+  font-family: var(--font-stencil);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+/* a marking: prefix, date code and the boxed check digit, like ISO 6346 */
+.cx-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-stencil);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cx-code__check {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25em;
+  padding: 0 0.15em;
+  border: 2px solid currentColor;
+  line-height: 1.1;
+}
+/* the door plate: a bordered panel of figure rows */
+.cx-plate {
+  margin: 0;
+  border: 3px solid currentColor;
+  padding: 0.6rem 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cx-plate > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.cx-plate > div:last-child {
+  border-bottom: 0;
+}
+.cx-plate dt {
+  font-size: 1rem;
+}
+.cx-plate dd {
+  margin: 0;
+  font-family: var(--font-stencil);
+  font-size: 1.7rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cx-plate dd.cx-plate__text {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+/* a stencilled stamp (ĐÃ ĐỌC, HẾT HẠN): a mark, never a colour */
+.cx-stamp {
+  display: inline-block;
+  padding: 0.12em 0.5em;
+  border: 3px solid currentColor;
+  font-family: var(--font-stencil);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  rotate: -5deg;
+}
+/* an expired marking is struck through with a thick stencil rule */
+[data-closed] .cx-code {
+  position: relative;
+}
+[data-closed] .cx-code::after {
+  content: '';
+  position: absolute;
+  left: -0.15em;
+  right: -0.15em;
+  top: 50%;
+  height: 0.16em;
+  background: currentColor;
+  rotate: -4deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-wall::before {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- services: photo carried between pages
+   A service's photograph keeps its view-transition name on the services cards, the service page's
+   opening and the "next service" band, so a click carries the picture into the next page. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*.svc-photo) {
+    animation-duration: 0.75s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  ::view-transition-old(*.svc-photo),
+  ::view-transition-new(*.svc-photo) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+  ::view-transition-old(*.svc-photo) {
+    animation: none;
+    opacity: 0;
+  }
+  ::view-transition-new(*.svc-photo) {
+    animation: none;
+  }
 }
