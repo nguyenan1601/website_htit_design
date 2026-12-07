@@ -1,13 +1,16 @@
 ---
 /**
- * Library, set as a screening room and a gallery. A low photographic band carries the title and
- * the way in (films, photo wall, presentation, YouTube channel); the screening room below shows
- * the film "now showing" large with the rest of the reel beside it. The photographs hang as a mosaic on a dark wall
- * (the shared viewer opens them full size), and the presentation is laid out as a deck.
- * Old tab hashes (#video, #hinh-anh / #images, #slide) still land on their section.
+ * Library, built as a living Harbour Blueprint exhibition:
+ *   00 · Full-viewport ambient harbour video hero with chapter hover previews
+ *        Sticky section bar with sliding sand rule + full-screen chapter curtain
+ *   01 · Widescreen screening bay on Night Harbour ground with magnetic play puck
+ *   02 · Slow continuous horizontal photo exhibition reel + filterable contact sheet grid
+ *   03 · Interactive 3D-tilt presentation dossier on Fog
+ *
+ * File-count badges and bottom exhibition HUD controls are intentionally omitted.
+ * Legacy hashes (#video, #hinh-anh / #images, #slide) remain stable section targets.
  */
 import Img from '../components/Img.astro';
-import PageBand from '../components/PageBand.astro';
 import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -27,185 +30,608 @@ const images = library.images[lang];
 const slides = library.slides;
 const title = vi ? 'Thư viện' : 'Library';
 const imageId = vi ? 'hinh-anh' : 'images';
-const HERO = '/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7.webp';
+const HERO_POSTER = '/wp-content/uploads/2025/10/39559ce8a6302d6e74214.webp';
+const HERO_VIDEO = '/images/home/videocangbien.mp4';
+const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const officeView = (file: string) =>
   `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(new URL(file, Astro.site).toString())}`;
+
+const stemOf = (src: string) =>
+  src
+    .split('/')
+    .pop()!
+    .replace(/(?:-\d+x\d+)?\.(?:webp|jpe?g|png)$/i, '');
+
+type TagKey = 'overview' | 'quay' | 'maritime' | 'equipment';
+
+const PHOTO_META: Record<string, { vi: [string, string, TagKey]; en: [string, string, TagKey] }> = {
+  '6dfdd045ea9d61c3388c8': {
+    vi: ['Toàn cảnh cầu bến & bãi container', 'Toàn cảnh', 'overview'],
+    en: ['Overview of berths and container yard', 'Overview', 'overview'],
+  },
+  '46f7204b1a9391cdc8822': {
+    vi: ['Tàu lai hỗ trợ tàu container cập cầu', 'Hàng hải', 'maritime'],
+    en: ['Tugboats assisting a container vessel to berth', 'Maritime', 'maritime'],
+  },
+  '789a4c2776fffda1a4ee7': {
+    vi: ['Hàng cẩu bờ STS tại Bến số 3 & 4', 'Thiết bị', 'equipment'],
+    en: ['Row of STS quay cranes at Berths 3 & 4', 'Equipment', 'equipment'],
+  },
+  '39559ce8a6302d6e74214': {
+    vi: ['Tàu MSC UTMOST VII soi bóng trên mặt cầu', 'Cầu bến', 'quay'],
+    en: ['MSC UTMOST VII reflected along the quay apron', 'Quay', 'quay'],
+  },
+  a8c1047d3ea5b5fbecb43: {
+    vi: ['Cẩu bãi ERTG-10 và tuyến cầu bến', 'Thiết bị', 'equipment'],
+    en: ['ERTG-10 yard crane and quay apron view', 'Equipment', 'equipment'],
+  },
+  c7a1d31ce9c4629a3bd56: {
+    vi: ['Lái tàu MSC UTMOST VII cùng đội tàu lai', 'Hàng hải', 'maritime'],
+    en: ['Stern of MSC UTMOST VII with escort tugs', 'Maritime', 'maritime'],
+  },
+  ce7f02c5381db343ea0c5: {
+    vi: ['Tàu container neo đậu trước vịnh Cát Bà', 'Cầu bến', 'quay'],
+    en: ['Container vessel alongside facing Cat Ba', 'Quay', 'quay'],
+  },
+  d11e39a2037a8824d16b1: {
+    vi: ['Góc nhìn cao toàn tuyến Bến số 3 & 4', 'Toàn cảnh', 'overview'],
+    en: ['High aerial along Berths 3 & 4 quay line', 'Overview', 'overview'],
+  },
+  '552763150_122140723208814523_5925354172127868010_n': {
+    vi: ['Bốn tàu lai dẫn dắt tàu container MSC cập cảng', 'Hàng hải', 'maritime'],
+    en: ['Four tugs positioning an MSC vessel at berth', 'Maritime', 'maritime'],
+  },
+  '552823557_122140723166814523_2375329313691078153_n': {
+    vi: ['Góc nhìn thẳng đứng tàu MSC dưới 5 cẩu STS', 'Cầu bến', 'quay'],
+    en: ['Top-down view of an MSC vessel under five STS cranes', 'Quay', 'quay'],
+  },
+};
+
 const L = vi
   ? {
+      titleLines: ['Thư viện', 'HTIT'],
       lead: 'Phim, hình ảnh và tài liệu giới thiệu chính thức về Cảng Quốc tế TIL Cảng Hải Phòng.',
-      showing: 'Đang chiếu',
-      play: 'Xem phim',
-      photos: 'Hình ảnh',
-      deck: 'Tài liệu giới thiệu',
+      heroWatch: 'Xem phim tiêu biểu',
+      heroExplore: 'Khám phá kho ảnh',
+      ambientPause: 'Tạm dừng video nền',
+      ambientPlay: 'Phát video nền',
+      railLabel: 'Mục lục thư viện',
+      chapters: [
+        { num: '01', name: 'Phim tư liệu', short: 'Phim', id: 'video' },
+        { num: '02', name: 'Khoảnh khắc Lạch Huyện', short: 'Hình ảnh', id: imageId },
+        { num: '03', name: 'Hồ sơ năng lực', short: 'Tài liệu', id: 'slide' },
+      ],
       channel: 'Kênh YouTube',
-      wall: 'Khoảnh khắc Lạch Huyện',
-      wallNote: 'Chọn một ảnh để xem cỡ lớn, dùng phím ← → để chuyển ảnh.',
-      photo: 'Hình ảnh Cảng HTIT',
-      deckKicker: 'PowerPoint · 18 MB',
-      deckLead: 'Bộ slide giới thiệu chính thức về cảng: vị trí, hạ tầng, năng lực khai thác và dịch vụ.',
+      channelShort: 'YouTube',
+      screenTitle: 'Phim tư liệu',
+      screenNote: 'Những thước phim ghi lại hoạt động tiếp nhận tàu và khai thác cầu bến tại Lạch Huyện.',
+      featuredKicker: 'PHIM TIÊU BIỂU · 01',
+      play: 'Phát phim',
+      watch: 'Xem phim',
+      ytCta: 'Kênh YouTube HTIT',
+      locationLabel: 'Khu vực',
+      locationValue: 'Bến số 3 & 4 · Lạch Huyện',
+      sourceLabel: 'Nguồn',
       more: 'Phim khác',
-      films: 'Phim',
+      wall: 'Khoảnh khắc Lạch Huyện',
+      wallNote: 'Toàn cảnh cầu bến, cẩu bờ STS, bãi container và hoạt động đón tàu tại HTIT.',
+      photo: 'Hình ảnh Cảng HTIT',
+      modeLabel: 'Chế độ xem hình ảnh',
+      modeReel: 'Triển lãm',
+      modeGrid: 'Lưới ảnh',
+      filterLabel: 'Lọc theo chủ đề',
+      filterAll: 'Tất cả',
+      tags: { overview: 'Toàn cảnh', quay: 'Cầu bến', maritime: 'Hàng hải', equipment: 'Thiết bị' } as Record<TagKey, string>,
+      deck: 'Tài liệu giới thiệu',
+      deckNote: 'Tài liệu trình chiếu chính thức về quy mô bến bãi và dịch vụ khai thác cảng.',
+      deckKicker: 'HỒ SƠ NĂNG LỰC · 2025',
+      deckLead: 'Bộ slide giới thiệu chính thức về cảng: vị trí, hạ tầng, năng lực khai thác và dịch vụ.',
+      deckFmtLabel: 'Định dạng',
+      deckSizeLabel: 'Dung lượng',
+      deckLangLabel: 'Ngôn ngữ',
+      deckLangValue: 'English',
+      deckTopics: ['Vị trí chiến lược', 'Hạ tầng bến bãi', 'Năng lực khai thác', 'Hệ sinh thái dịch vụ'],
+      viewOnline: 'Xem trực tuyến',
+      downloadPptx: 'Tải về (.pptx)',
     }
   : {
+      titleLines: ['HTIT', 'Library'],
       lead: 'Films, photographs and the official presentation of Haiphong Port TIL International Terminal.',
-      showing: 'Now showing',
-      play: 'Play film',
-      photos: 'Photographs',
-      deck: 'Presentation',
+      heroWatch: 'Watch featured film',
+      heroExplore: 'Explore gallery',
+      ambientPause: 'Pause background video',
+      ambientPlay: 'Play background video',
+      railLabel: 'Library sections',
+      chapters: [
+        { num: '01', name: 'Terminal films', short: 'Films', id: 'video' },
+        { num: '02', name: 'Moments at Lach Huyen', short: 'Photos', id: imageId },
+        { num: '03', name: 'Capability deck', short: 'Deck', id: 'slide' },
+      ],
       channel: 'YouTube channel',
-      wall: 'Moments at Lach Huyen',
-      wallNote: 'Pick a photo to see it full size; use ← → to move between them.',
-      photo: 'HTIT photo',
-      deckKicker: 'PowerPoint · 18 MB',
-      deckLead: 'The official presentation of the terminal: location, infrastructure, capacity and services.',
+      channelShort: 'YouTube',
+      screenTitle: 'Terminal films',
+      screenNote: 'Footage capturing vessel calls and berth operations across Berths 3 & 4 at Lach Huyen.',
+      featuredKicker: 'FEATURED FILM · 01',
+      play: 'Play film',
+      watch: 'Watch film',
+      ytCta: 'HTIT YouTube',
+      locationLabel: 'Location',
+      locationValue: 'Berths 3 & 4 · Lach Huyen',
+      sourceLabel: 'Source',
       more: 'More films',
-      films: 'Films',
+      wall: 'Moments at Lach Huyen',
+      wallNote: 'Berths, STS cranes, container yard and vessel calls photographed at HTIT.',
+      photo: 'HTIT photo',
+      modeLabel: 'Gallery view mode',
+      modeReel: 'Exhibition',
+      modeGrid: 'Contact sheet',
+      filterLabel: 'Filter by subject',
+      filterAll: 'All',
+      tags: { overview: 'Overview', quay: 'Quay', maritime: 'Maritime', equipment: 'Equipment' } as Record<TagKey, string>,
+      deck: 'Corporate presentation',
+      deckNote: 'Official slide deck introducing terminal layout, equipment and port services.',
+      deckKicker: 'CAPABILITY DECK · 2025',
+      deckLead: 'The official presentation of the terminal: location, infrastructure, capacity and services.',
+      deckFmtLabel: 'Format',
+      deckSizeLabel: 'Size',
+      deckLangLabel: 'Language',
+      deckLangValue: 'English',
+      deckTopics: ['Strategic location', 'Berth & yard infrastructure', 'Handling capacity', 'Service portfolio'],
+      viewOnline: 'View online',
+      downloadPptx: 'Download (.pptx)',
     };
+
+const metaFor = (src: string, index: number): { label: string; tag: string; tagKey: TagKey } => {
+  const entry = PHOTO_META[stemOf(src)];
+  if (entry) {
+    const [label, tag, tagKey] = entry[lang];
+    return { label, tag, tagKey };
+  }
+  return { label: `${L.photo} ${index + 1}`, tag: 'HTIT', tagKey: 'overview' };
+};
+
+const photos = images.map((im, i) => ({
+  ...im,
+  i,
+  code: pad2(i + 1),
+  ...metaFor(im.full, i),
+}));
+
+const filterKeys = (['overview', 'quay', 'maritime', 'equipment'] as TagKey[]).filter((k) =>
+  photos.some((p) => p.tagKey === k),
+);
+
+const previewBackdrops = [
+  film?.thumb ?? HERO_POSTER,
+  '/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7.webp',
+  slides[0]?.thumb ?? HERO_POSTER,
+];
 ---
 
 <Base lang={lang} title={title} description={L.lead} altHref={routes.library[vi ? 'en' : 'vi']} transparentHeader={true}>
-  <PageBand
-    lang={lang}
-    title={title}
-    lead={L.lead}
-    titleId="lb-title"
-    image={HERO}
-    focus="50% 40%"
-    crumbs={{ home: { href: routes.home[lang], label: s.breadcrumbHome }, label: title }}
-  >
-    <ul class="lb-ways" slot="aside" aria-label={vi ? 'Nội dung thư viện' : 'Library contents'}>
-      <li>
-        <a href="#video">
-          <span>{L.films}</span>
-          <strong data-count>{pad2(videos.length)}</strong>
-          <Icon name="arrow" />
-        </a>
-      </li>
-      <li>
-        <a href={`#${imageId}`}>
-          <span>{L.photos}</span>
-          <strong data-count>{pad2(images.length)}</strong>
-          <Icon name="arrow" />
-        </a>
-      </li>
-      <li>
-        <a href="#slide">
-          <span>{L.deck}</span>
-          <strong data-count>{pad2(slides.length)}</strong>
-          <Icon name="arrow" />
-        </a>
-      </li>
-      <li>
-        <a href={contact.youtube} target="_blank" rel="noopener">
-          <span>{L.channel}</span>
-          <Icon name="arrow-up-right" />
-        </a>
-      </li>
-    </ul>
-  </PageBand>
+  <!-- chapter transition curtain -->
+  <div class="lb-shift" data-lb-shift aria-hidden="true">
+    <span class="lb-shift__num"></span>
+    <span class="lb-shift__rule"></span>
+    <span class="lb-shift__label"></span>
+  </div>
 
-  <!-- the screening room: the film now showing, and the rest of the reel -->
+  <!-- ─────────────────────────────────────── 00 · living cinema hero -->
+  <section class="lb-hero" data-hero data-motion aria-labelledby="lb-title">
+    <div class="lb-hero__media" aria-hidden="true">
+      <Img class="lb-hero__poster" src={HERO_POSTER} alt="" loading="eager" fetchpriority="high" sizes="100vw" />
+      <video class="lb-hero__video" muted loop playsinline preload="none" data-lb-video>
+        <source src={HERO_VIDEO} type="video/mp4" />
+      </video>
+      {
+        previewBackdrops.map((src, idx) => (
+          <div class="lb-hero__layer" data-hero-layer={idx}>
+            <Img src={src} alt="" loading="lazy" sizes="100vw" />
+          </div>
+        ))
+      }
+      <div class="lb-hero__scrim"></div>
+    </div>
+
+    <div class="lb-hero__reticle" aria-hidden="true">
+      <span class="lb-reticle lb-reticle--tl"></span>
+      <span class="lb-reticle lb-reticle--tr"></span>
+      <span class="lb-reticle lb-reticle--bl"></span>
+      <span class="lb-reticle lb-reticle--br"></span>
+    </div>
+
+    <div class="wrap lb-hero__inner">
+      <div class="lb-hero__bar">
+        <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
+          <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+          <li><span aria-current="page">{title}</span></li>
+        </ol>
+        <div class="lb-hero__status">
+          <p class="lb-hero__coords" aria-hidden="true">{PORT_COORDS}</p>
+          <button
+            type="button"
+            class="lb-ambient-btn"
+            data-ambient-toggle
+            aria-pressed="false"
+            aria-label={L.ambientPause}
+            data-label-pause={L.ambientPause}
+            data-label-play={L.ambientPlay}
+          >
+            <Icon name="pause" class="ico-pause" />
+            <Icon name="play" class="ico-play" />
+          </button>
+        </div>
+      </div>
+
+      <div class="lb-hero__foot">
+        <div class="lb-hero__copy">
+          <h1 id="lb-title" class="lb-title">
+            <span class="lb-line"><span>{L.titleLines[0]}</span></span>
+            <span class="lb-line lb-line--accent"><span>{L.titleLines[1]}</span></span>
+          </h1>
+          <p class="lb-lead">{L.lead}</p>
+          <div class="lb-hero__actions">
+            {
+              film && (
+                <button class="lb-action lb-action--sand" type="button" data-video={film.youtube} data-title={film.title}>
+                  <Icon name="play" />
+                  <span>{L.heroWatch}</span>
+                </button>
+              )
+            }
+            <a
+              class="lb-action lb-action--ghost-dark"
+              href={`#${imageId}`}
+              data-chapter-link
+              data-chapter-target={imageId}
+              data-chapter-num="02"
+              data-chapter-label={L.wall}
+            >
+              <span>{L.heroExplore}</span>
+              <Icon name="arrow" />
+            </a>
+          </div>
+        </div>
+
+        <ol class="lb-hero__chapters" aria-label={L.railLabel}>
+          {
+            L.chapters.map((ch, idx) => (
+              <li>
+                <a
+                  href={`#${ch.id}`}
+                  data-chapter-link
+                  data-chapter-target={ch.id}
+                  data-chapter-num={ch.num}
+                  data-chapter-label={ch.name}
+                  data-hero-preview={idx}
+                >
+                  <span class="lb-chap__num">{ch.num}</span>
+                  <span class="lb-chap__name">{ch.name}</span>
+                  <Icon name="arrow" />
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────── sticky chapter bar -->
+  <nav class="lb-rail" data-lb-rail aria-label={L.railLabel}>
+    <div class="wrap lb-rail__inner">
+      <ul class="lb-rail__links">
+        {
+          L.chapters.map((ch, idx) => (
+            <li>
+              <a
+                href={`#${ch.id}`}
+                data-chapter-link
+                data-chapter-target={ch.id}
+                data-chapter-num={ch.num}
+                data-chapter-label={ch.name}
+                aria-current={idx === 0 ? 'location' : undefined}
+              >
+                <span class="lb-rail__num">{ch.num}</span>
+                <span class="lb-rail__name">{ch.short}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="lb-rail__ink-item" aria-hidden="true">
+          <span class="lb-rail__ink" data-rail-ink></span>
+        </li>
+      </ul>
+
+      <a class="lb-rail__yt" href={contact.youtube} target="_blank" rel="noopener">
+        <Icon name="youtube" />
+        <span class="lb-rail__yt-full">{L.channel}</span>
+        <span class="lb-rail__yt-short" aria-hidden="true">{L.channelShort}</span>
+        <Icon name="arrow-up-right" />
+      </a>
+    </div>
+  </nav>
+
+  <!-- ─────────────────────────────────────── 01 · widescreen screening bay -->
   {
     film && (
-      <section class="lb-screen" id="video" data-motion data-nr-reveal aria-labelledby="lb-screen-title">
+      <section class="lb-screen" id="video" data-motion aria-labelledby="lb-screen-title">
         <div class="wrap">
-          <header class="lb-head" data-nr-item data-nr-draw>
-            <h2 id="lb-screen-title">{L.films}</h2>
+          <header class="lb-head lb-head--dark" data-lb-head>
+            <span class="lb-head__n" aria-hidden="true">01</span>
+            <div class="lb-head__copy">
+              <h2 id="lb-screen-title">{L.screenTitle}</h2>
+              <p>{L.screenNote}</p>
+            </div>
+            <span class="lb-head__rule" aria-hidden="true" />
           </header>
-          <div class="lb-showing" data-nr-item>
-            <button class="lb-film" type="button" data-video={film.youtube} data-title={film.title}>
-              <span class="lb-film__frame" data-nr-unveil>
-                {film.thumb && <Img src={film.thumb} alt="" sizes="(max-width: 900px) 100vw, 62vw" />}
-                <span class="lb-film__play" aria-hidden="true">
-                  <Icon name="play" />
+
+          <div class="lb-stage">
+            <div class="lb-stage__media-wrap">
+              <button
+                class="lb-film__trigger"
+                type="button"
+                data-video={film.youtube}
+                data-title={film.title}
+                aria-label={`${L.play}: ${film.title}`}
+              >
+                {film.thumb && <Img src={film.thumb} alt="" loading="eager" sizes="(max-width: 960px) 100vw, 90vw" />}
+                <span class="lb-film__badge" aria-hidden="true">HD · YouTube</span>
+                <span class="lb-film__playbar" aria-hidden="true">
+                  <span class="lb-play">
+                    <Icon name="play" />
+                  </span>
+                  <span class="lb-film__playlabel">{L.play}</span>
                 </span>
-              </span>
-              <span class="lb-film__label">
-                <span class="lb-film__live" aria-hidden="true" />
-                {L.showing}
-              </span>
-              <span class="lb-film__title">{film.title}</span>
-              <span class="lb-film__cue">
-                {L.play}
-                <Icon name="arrow" />
-              </span>
-            </button>
-            {reels.length > 0 && (
-              <ul class="lb-reels" aria-label={L.more}>
-                {reels.map((v) => (
-                  <li>
-                    <button type="button" data-video={v.youtube} data-title={v.title}>
-                      <Icon name="play" />
-                      <span>{v.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+              </button>
+            </div>
+
+            <div class="lb-screen__bar">
+              <div class="lb-screen__title">
+                <p class="lb-film__kicker">{L.featuredKicker}</p>
+                <h3>{film.title}</h3>
+              </div>
+
+              <div class="lb-screen__side">
+                <dl class="lb-specs lb-specs--dark">
+                  <div>
+                    <dt>{L.locationLabel}</dt>
+                    <dd>{L.locationValue}</dd>
+                  </div>
+                  <div>
+                    <dt>{L.sourceLabel}</dt>
+                    <dd>YouTube · @htit_port</dd>
+                  </div>
+                </dl>
+                <div class="lb-film__actions">
+                  <button class="lb-action lb-action--sand" type="button" data-video={film.youtube} data-title={film.title}>
+                    <Icon name="play" />
+                    <span>{L.watch}</span>
+                  </button>
+                  <a class="lb-action lb-action--ghost-dark" href={contact.youtube} target="_blank" rel="noopener">
+                    <Icon name="youtube" />
+                    <span>{L.ytCta}</span>
+                    <Icon name="arrow-up-right" />
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
+
+          {reels.length > 0 && (
+            <ul class="lb-reels" aria-label={L.more}>
+              {reels.map((v, i) => (
+                <li>
+                  <button type="button" data-video={v.youtube} data-title={v.title}>
+                    <span class="lb-reels__num">{pad2(i + 2)}</span>
+                    <span class="lb-reels__title">{v.title}</span>
+                    <span class="lb-reels__cue">
+                      <Icon name="play" />
+                      <span>{L.watch}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
     )
   }
 
-  <!-- the wall: the photographs hung as a mosaic -->
-  <section class="lb-wall" id={imageId} data-motion data-nr-reveal aria-labelledby="lb-wall-title">
-    <div class="wrap">
-      <header class="lb-head lb-head--dark" data-nr-item data-nr-draw>
-        <h2 id="lb-wall-title">{L.wall}</h2>
-        <p>{L.wallNote}</p>
-      </header>
-      <ul class="lb-wall__grid">
-        {
-          images.map((im, i) => (
-            <li data-nr-item>
-              <a href={im.full} data-lightbox="library" aria-label={`${L.photo} ${i + 1}`}>
-                <span class="lb-wall__img" data-nr-unveil>
-                  <Img src={im.src} alt={`${L.photo} ${i + 1}`} sizes={i === 0 ? '(max-width: 900px) 100vw, 66vw' : '(max-width: 900px) 50vw, 33vw'} />
-                </span>
-                <span class="lb-wall__tag" aria-hidden="true">
-                  <span>{pad2(i + 1)}</span>
-                  <Icon name="eye" />
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+  <!-- ─────────────────────────────────────── 02 · photo exhibition (reel + contact sheet) -->
+  <section class="lb-gallery" id={imageId} data-lb-gallery data-motion aria-labelledby="lb-wall-title">
+    <div class="lb-gallery__stage">
+      <div class="wrap">
+        <header class="lb-head lb-head--light lb-head--with-tools" data-lb-head>
+          <span class="lb-head__n" aria-hidden="true">02</span>
+          <div class="lb-head__copy">
+            <h2 id="lb-wall-title">{L.wall}</h2>
+            <p>{L.wallNote}</p>
+          </div>
+          <div class="lb-modes" role="group" aria-label={L.modeLabel}>
+            <button type="button" data-view-btn="reel" aria-pressed="true">
+              <Icon name="slides" />
+              <span>{L.modeReel}</span>
+            </button>
+            <button type="button" data-view-btn="grid" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
+                <rect x="13.5" y="3.5" width="7" height="7" rx="1" />
+                <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
+                <rect x="13.5" y="13.5" width="7" height="7" rx="1" />
+              </svg>
+              <span>{L.modeGrid}</span>
+            </button>
+          </div>
+          <span class="lb-head__rule" aria-hidden="true"></span>
+        </header>
+      </div>
+
+      <!-- Mode 1: Slow continuous horizontal exhibition reel (default) -->
+      <div class="lb-reel" data-view-panel="reel">
+        <div class="lb-reel__viewport" data-reel-viewport>
+          <ul class="lb-reel__track" data-reel-track>
+            {
+              photos.map((p) => (
+                <li class="lb-reel__slide" data-reel-slide={p.i}>
+                  <a
+                    class="lb-reel__card"
+                    href={p.full}
+                    data-lightbox="library"
+                    data-photo-index={p.i}
+                    data-code={p.code}
+                    data-tag={p.tag}
+                    data-caption={p.label}
+                    aria-label={`${p.code} — ${p.label}`}
+                  >
+                    <span class="lb-reel__media">
+                      <Img
+                        src={p.full}
+                        alt={p.label}
+                        loading="eager"
+                        sizes="(max-width: 720px) 92vw, 62vw"
+                      />
+                    </span>
+                    <span class="lb-reel__foot">
+                      <span class="lb-reel__num">{p.code}</span>
+                      <span class="lb-reel__tag">{p.tag}</span>
+                      <span class="lb-reel__caption">{p.label}</span>
+                      <Icon name="eye" />
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- Mode 2: Filterable Contact Sheet Grid -->
+      <div class="wrap lb-grid-wrap" data-view-panel="grid" hidden>
+        <div class="lb-filters" role="group" aria-label={L.filterLabel}>
+          <button type="button" data-filter-btn="all" aria-pressed="true">{L.filterAll}</button>
+          {
+            filterKeys.map((key) => (
+              <button type="button" data-filter-btn={key} aria-pressed="false">
+                {L.tags[key]}
+              </button>
+            ))
+          }
+        </div>
+
+        <ul class="lb-grid" data-lb-grid>
+          {
+            photos.map((p) => (
+              <li data-photo-tag={p.tagKey}>
+                <a
+                  class="lb-plate"
+                  href={p.full}
+                  data-lightbox-proxy={p.i}
+                  aria-label={`${p.code} — ${p.label}`}
+                >
+                  <span class="lb-plate__media">
+                    <Img
+                      src={p.full}
+                      alt={p.label}
+                      loading="lazy"
+                      sizes={
+                        p.i === 0
+                          ? '(max-width: 960px) 100vw, 66vw'
+                          : p.i === 3 || p.i === 4
+                            ? '(max-width: 960px) 100vw, 50vw'
+                            : '(max-width: 560px) 100vw, (max-width: 960px) 50vw, 33vw'
+                      }
+                    />
+                  </span>
+                  <span class="lb-plate__bar">
+                    <span class="lb-plate__code">{p.code}</span>
+                    <span class="lb-plate__label">{p.label}</span>
+                    <span class="lb-plate__tag">{p.tag}</span>
+                    <Icon name="eye" />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </section>
 
-  <!-- the presentation, laid out as a deck -->
-  <section class="lb-deck" id="slide" data-motion data-nr-reveal aria-labelledby="lb-deck-title">
+  <!-- ─────────────────────────────────────── 03 · presentation dossier -->
+  <section class="lb-deck" id="slide" data-motion aria-labelledby="lb-deck-title">
     <div class="wrap">
-      <header class="lb-head" data-nr-item data-nr-draw>
-        <h2 id="lb-deck-title">{L.deck}</h2>
+      <header class="lb-head lb-head--light" data-lb-head>
+        <span class="lb-head__n" aria-hidden="true">03</span>
+        <div class="lb-head__copy">
+          <h2 id="lb-deck-title">{L.deck}</h2>
+          <p>{L.deckNote}</p>
+        </div>
+        <span class="lb-head__rule" aria-hidden="true"></span>
       </header>
+
       {
         slides.map((sl) => (
-          <article class="lb-deck__item" data-nr-item>
-            <a class="lb-deck__stack" href={officeView(sl.file)} target="_blank" rel="noopener" aria-label={`${s.view}: ${sl.title}`}>
-              <span class="lb-deck__sheet" aria-hidden="true" />
-              <span class="lb-deck__sheet" aria-hidden="true" />
-              <span class="lb-deck__cover">
-                <Img src={sl.thumb} alt="" sizes="(max-width: 900px) 100vw, 50vw" />
-              </span>
-            </a>
+          <article class="lb-deck__card">
+            <div class="lb-deck__visual">
+              <a
+                class="lb-deck__stack"
+                href={officeView(sl.file)}
+                target="_blank"
+                rel="noopener"
+                aria-label={`${s.view}: ${sl.title}`}
+              >
+                <span class="lb-deck__stack-inner">
+                  <span class="lb-deck__sheet lb-deck__sheet--back" aria-hidden="true">
+                    <span>HTIT · 2025</span>
+                  </span>
+                  <span class="lb-deck__sheet lb-deck__sheet--mid" aria-hidden="true" />
+                  <span class="lb-deck__cover">
+                    <Img src={sl.thumb} alt="" sizes="(max-width: 960px) 100vw, 48vw" />
+                  </span>
+                </span>
+              </a>
+            </div>
+
             <div class="lb-deck__body">
               <p class="lb-deck__kicker">{L.deckKicker}</p>
               <h3>{sl.title}</h3>
               <p class="lb-deck__lead">{L.deckLead}</p>
+
+              <dl class="lb-specs lb-specs--light lb-specs--3col">
+                <div>
+                  <dt>{L.deckFmtLabel}</dt>
+                  <dd>PowerPoint</dd>
+                </div>
+                <div>
+                  <dt>{L.deckSizeLabel}</dt>
+                  <dd>18 MB</dd>
+                </div>
+                <div>
+                  <dt>{L.deckLangLabel}</dt>
+                  <dd>{L.deckLangValue}</dd>
+                </div>
+              </dl>
+
+              <ol class="lb-deck__topics">
+                {L.deckTopics.map((topic, idx) => (
+                  <li>
+                    <span aria-hidden="true">{pad2(idx + 1)}</span>
+                    <span>{topic}</span>
+                  </li>
+                ))}
+              </ol>
+
               <div class="lb-deck__actions">
-                <a class="lb-btn lb-btn--night" href={officeView(sl.file)} target="_blank" rel="noopener">
-                  <span>{s.view}</span>
-                  <span class="lb-btn__dot" aria-hidden="true">
-                    <Icon name="arrow-up-right" />
-                  </span>
+                <a class="lb-action lb-action--night" href={officeView(sl.file)} target="_blank" rel="noopener">
+                  <span>{L.viewOnline}</span>
+                  <Icon name="arrow-up-right" />
                 </a>
-                <a class="lb-btn" href={sl.file} download>
+                <a class="lb-action lb-action--outline" href={sl.file} download>
                   <Icon name="download" />
-                  <span>{s.download}</span>
+                  <span>{L.downloadPptx}</span>
                 </a>
               </div>
             </div>
@@ -217,6 +643,7 @@ const L = vi
 
   <ContactDock
     lang={lang}
+    above="var(--fog)"
     kicker={vi ? 'Thư viện HTIT' : 'HTIT library'}
     title={vi ? 'Cần thêm hình ảnh hay tư liệu về cảng?' : 'Need more photos or material on the terminal?'}
     accent={vi ? 'hình ảnh hay tư liệu' : 'photos or material'}
@@ -229,644 +656,1448 @@ const L = vi
 </Base>
 
 <style>
-  /* ---------------------------------------------------------------- the way in (in the band) */
-  .lb-ways {
+  /* ─────────────────────────────── chapter transition curtain */
+  .lb-shift {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 2rem;
+    background:
+      radial-gradient(60% 50% at 70% 20%, rgba(64, 106, 179, 0.24), transparent 70%),
+      var(--night);
+    color: #fff;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .lb-shift__num {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    color: var(--sand);
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-shift__rule {
+    width: 3.5rem;
+    height: 2px;
+    background: var(--sand);
+  }
+  .lb-shift__label {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-align: center;
+    color: #fff;
+  }
+
+  /* ─────────────────────────────── 00 · living cinema hero */
+  .lb-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: calc(var(--header-h) + clamp(1.4rem, 3.5vh, 2.5rem)) 0 clamp(2.2rem, 5vh, 3.6rem);
+    background: var(--night);
+    color: #fff;
+  }
+  .lb-hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    will-change: transform;
+  }
+  .lb-hero__media :global(.lb-hero__poster),
+  .lb-hero__video,
+  .lb-hero__layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .lb-hero__media :global(.lb-hero__poster),
+  .lb-hero__video,
+  .lb-hero__layer :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 55% 50%;
+  }
+  .lb-hero__video {
+    opacity: 0;
+    transition: opacity 0.9s var(--ease);
+    pointer-events: none;
+  }
+  .lb-hero__video.is-playing {
+    opacity: 1;
+  }
+  .lb-hero__layer {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lb-hero__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.94) 0%, rgba(4, 23, 58, 0.72) 52%, rgba(4, 23, 58, 0.34) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.68) 0%, rgba(4, 23, 58, 0.24) 44%, var(--night) 100%);
+    pointer-events: none;
+  }
+  .lb-hero__reticle {
+    position: absolute;
+    inset: calc(var(--header-h) + 1rem) var(--gutter) 1.5rem;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .lb-reticle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(231, 207, 127, 0.45);
+    border-style: solid;
+    border-width: 0;
+  }
+  .lb-reticle--tl {
+    top: 0;
+    left: 0;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .lb-reticle--tr {
+    top: 0;
+    right: 0;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .lb-reticle--bl {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .lb-reticle--br {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+  .lb-hero__inner {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    will-change: transform, opacity;
+  }
+  .lb-hero__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+  }
+  .lb-hero__bar .crumbs {
+    margin: 0;
+  }
+  .lb-hero__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .lb-hero__coords {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(231, 207, 127, 0.88);
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-ambient-btn {
     display: grid;
-    min-width: 280px;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    background: rgba(4, 23, 58, 0.55);
+    color: var(--sand);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-1) var(--ease),
+      background-color var(--dur-1) var(--ease);
+  }
+  .lb-ambient-btn:hover,
+  .lb-ambient-btn:focus-visible {
+    border-color: var(--sand);
+    background: rgba(4, 23, 58, 0.85);
+  }
+  .lb-ambient-btn :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+  .lb-ambient-btn :global(.ico-play) {
+    display: none;
+    margin-left: 2px;
+  }
+  .lb-ambient-btn.is-paused :global(.ico-pause) {
+    display: none;
+  }
+  .lb-ambient-btn.is-paused :global(.ico-play) {
+    display: block;
+  }
+
+  .lb-hero__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.8fr);
+    align-items: end;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+  }
+  .lb-hero__copy {
+    min-width: 0;
+  }
+  .lb-title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.22em;
+    margin: 0;
+    font-size: clamp(3.8rem, 2rem + 7.2vw, 8.6rem);
+    line-height: 0.88;
+    letter-spacing: -0.015em;
+    color: #fff;
+  }
+  .lb-line {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.08em 0 0.12em;
+    margin: -0.08em 0 -0.12em;
+  }
+  .lb-line > span {
+    display: block;
+  }
+  .lb-line--accent > span {
+    color: var(--sand);
+  }
+  .lb-lead {
+    max-width: 54ch;
+    margin: 1.15rem 0 0;
+    font-size: clamp(1rem, 0.92rem + 0.3vw, 1.15rem);
+    line-height: 1.62;
+    color: rgba(255, 255, 255, 0.84);
+  }
+  .lb-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.6rem;
+  }
+  .lb-hero__chapters {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid rgba(231, 207, 127, 0.5);
+    border-top: 1px solid rgba(231, 207, 127, 0.45);
   }
-  .lb-ways li {
+  .lb-hero__chapters li {
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
-  .lb-ways a {
+  .lb-hero__chapters a {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 1rem;
-    min-height: 48px;
-    color: #fff;
+    gap: 0.9rem;
+    min-height: 54px;
+    padding: 0.65rem 0.15rem;
+    color: rgba(255, 255, 255, 0.88);
     font-weight: 600;
     text-decoration: none;
-    transition: color 0.25s var(--ease);
+    transition:
+      color var(--dur-1) var(--ease),
+      padding-left var(--dur-2) var(--ease-out);
   }
-  .lb-ways a:is(:hover, :focus-visible) {
+  .lb-hero__chapters a:hover,
+  .lb-hero__chapters a:focus-visible {
     color: var(--sand);
+    padding-left: 0.4rem;
   }
-  .lb-ways strong {
+  .lb-chap__num {
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     font-weight: 800;
     color: var(--sand);
     font-variant-numeric: tabular-nums;
   }
-  .lb-ways a > :global(svg) {
+  .lb-chap__name {
+    font-size: 0.96rem;
+    line-height: 1.35;
+  }
+  .lb-hero__chapters a :global(svg) {
     width: 1rem;
     height: 1rem;
     color: var(--sand);
-    transition: translate 0.35s var(--ease-out);
+    transition: translate var(--dur-2) var(--ease-out);
   }
-  .lb-ways a[href^='#'] > :global(svg) {
-    rotate: 90deg;
-  }
-  .lb-ways a[href^='#']:hover > :global(svg) {
-    translate: 0 3px;
-  }
-  .lb-ways a:not([href^='#']):hover > :global(svg) {
-    translate: 3px -3px;
-  }
-  @keyframes lb-fade {
-    from {
-      opacity: 0;
-      translate: 0 20px;
-    }
+  .lb-hero__chapters a:hover :global(svg),
+  .lb-hero__chapters a:focus-visible :global(svg) {
+    translate: 4px 0;
   }
 
-  /* ---------------------------------------------------------------- the screening room */
-  .lb-screen {
-    padding: clamp(3.5rem, 7vw, 6rem) 0;
-    background: var(--paper);
-    scroll-margin-top: var(--header-h);
-  }
-  .lb-screen .lb-showing {
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(1.75rem, 4vw, 3.5rem);
-  }
-  .lb-screen .lb-showing {
-    animation: none;
-  }
-  .lb-screen .lb-film {
-    color: var(--night);
-  }
-  /* a single film: the still on the left, its title on the right */
-  .lb-screen .lb-showing:not(:has(.lb-reels)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto auto 1fr;
-    column-gap: clamp(2rem, 5vw, 4rem);
-  }
-  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__frame {
-    grid-row: 1 / -1;
-  }
-  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__label {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__title {
-    grid-column: 2;
-    grid-row: 3;
-    font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.8rem);
-  }
-  .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film__cue {
-    grid-column: 2;
-    grid-row: 4;
-  }
-  .lb-screen .lb-film__frame {
-    outline-color: var(--line);
-    box-shadow: 0 30px 60px -32px rgba(4, 23, 58, 0.55);
-  }
-  .lb-screen .lb-film__label {
-    color: var(--sand-deep);
-  }
-  .lb-screen .lb-film__live {
-    background: var(--sand-deep);
-  }
-  .lb-screen .lb-film__cue {
-    color: var(--steel);
-  }
-  .lb-screen .lb-reels {
-    padding-top: 0;
-    border-top: 1px solid var(--night);
-  }
-  .lb-screen .lb-reels li {
-    border-bottom: 1px solid var(--line);
-  }
-  .lb-screen .lb-reels button {
-    min-height: 56px;
-    color: var(--ink);
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  .lb-screen .lb-reels button:hover {
-    color: var(--blue-strong);
-  }
-  .lb-screen .lb-reels :global(svg) {
-    color: var(--sand-deep);
-  }
-
-  /* the film now showing: a framed still with a sand play button */
-  .lb-showing {
-    display: grid;
-    gap: 1rem;
-    animation: lb-fade 1.1s var(--ease-out) 0.8s both;
-  }
-  .lb-film {
-    display: grid;
-    gap: 0.7rem;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
+  /* ─────────────────────────────── sticky chapter rail */
+  .lb-rail {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 30;
+    background: var(--night);
+    border-top: 1px solid rgba(231, 207, 127, 0.24);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     color: #fff;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
   }
-  .lb-film__frame {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: 6px;
-    background: var(--night-2);
-    box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.8);
-    outline: 1px solid rgba(255, 255, 255, 0.16);
-    outline-offset: 6px;
-    transition: outline-color 0.3s var(--ease);
-  }
-  .lb-film__frame :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition:
-      scale 0.8s var(--ease-out),
-      opacity 0.3s var(--ease);
-  }
-  .lb-film:hover .lb-film__frame,
-  .lb-film:focus-visible .lb-film__frame {
-    outline-color: var(--sand);
-  }
-  .lb-film:hover .lb-film__frame :global(img) {
-    scale: 1.05;
-    opacity: 0.82;
-  }
-  .lb-film__play {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50%;
-    display: grid;
-    place-items: center;
-    width: 4.75rem;
-    height: 4.75rem;
-    border-radius: 50%;
-    background: var(--sand);
-    color: var(--night);
-    transition: scale 0.4s var(--ease-out);
-  }
-  /* a slow ring keeps the button breathing, like a projector waiting */
-  .lb-film__play::after {
-    content: '';
-    position: absolute;
-    inset: -10px;
-    border: 1px solid rgba(231, 207, 127, 0.7);
-    border-radius: 50%;
-    animation: lb-ring 2.4s var(--ease-out) infinite;
-  }
-  @keyframes lb-ring {
-    from {
-      opacity: 1;
-      scale: 0.85;
-    }
-    to {
-      opacity: 0;
-      scale: 1.35;
-    }
-  }
-  .lb-film:hover .lb-film__play {
-    scale: 1.08;
-  }
-  .lb-film__play :global(svg) {
-    width: 1.9rem;
-    height: 1.9rem;
-    margin-left: 4px;
-    fill: currentColor;
-  }
-  .lb-film__label {
-    display: inline-flex;
+  .lb-rail__inner {
+    display: flex;
     align-items: center;
-    gap: 0.55rem;
-    margin-top: 0.5rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--sand);
+    justify-content: space-between;
+    gap: 1rem;
   }
-  .lb-film__live {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--sand);
-    animation: lb-blink 1.6s ease-in-out infinite;
+  .lb-rail__links {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: clamp(0.4rem, 1.8vw, 1.6rem);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  @keyframes lb-blink {
-    50% {
-      opacity: 0.25;
-    }
+  .lb-rail__links li {
+    flex: none;
   }
-  .lb-film__title {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
-    font-weight: 800;
-    line-height: 1.08;
-  }
-  .lb-film__cue {
+  .lb-rail__links a {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.9rem;
+    min-height: 52px;
+    padding: 0.45rem 0.4rem;
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 0.92rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--dur-1) var(--ease);
   }
-  .lb-film__cue :global(svg) {
+  .lb-rail__links a:hover,
+  .lb-rail__links a:focus-visible,
+  .lb-rail__links a[aria-current='location'] {
+    color: #fff;
+  }
+  .lb-rail__num {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--sand);
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-rail__ink-item {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    pointer-events: none;
+  }
+  .lb-rail__ink {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background: var(--sand);
+    opacity: 0;
+  }
+  .lb-rail__yt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: none;
+    min-height: 44px;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid rgba(231, 207, 127, 0.36);
+    border-radius: 4px;
+    color: var(--sand);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-1) var(--ease),
+      border-color var(--dur-1) var(--ease),
+      color var(--dur-1) var(--ease);
+  }
+  .lb-rail__yt:hover,
+  .lb-rail__yt:focus-visible {
+    background: rgba(231, 207, 127, 0.12);
+    border-color: var(--sand);
+    color: #fff;
+  }
+  .lb-rail__yt :global(svg) {
     width: 1rem;
     height: 1rem;
-    transition: translate 0.3s var(--ease-out);
-  }
-  .lb-film:hover .lb-film__cue :global(svg) {
-    translate: 4px 0;
-  }
-  .lb-reels {
-    display: grid;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0.75rem 0 0;
-    list-style: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
-  }
-  .lb-reels button {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    width: 100%;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: rgba(255, 255, 255, 0.82);
-    font: inherit;
-    font-size: 0.92rem;
-    text-align: left;
-    cursor: pointer;
-  }
-  .lb-reels button:hover {
-    color: var(--sand);
-  }
-  .lb-reels :global(svg) {
-    width: 0.9rem;
-    height: 0.9rem;
     flex: none;
-    fill: currentColor;
+  }
+  .lb-rail__yt-short {
+    display: none;
   }
 
-  /* ---------------------------------------------------------------- section heads */
+  /* ─────────────────────────────── shared section heads */
   .lb-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1.25rem;
-    margin-bottom: clamp(2rem, 4vw, 3rem);
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .lb-head__no {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: var(--sand-deep);
-  }
-  .lb-head h2 {
-    margin: 0;
-    font-size: clamp(2.4rem, 1.4rem + 3vw, 4.2rem);
-    line-height: 1.05;
-    color: var(--night);
-  }
-  .lb-head p {
-    max-width: 34ch;
-    margin: 0 0 0 auto;
-    font-size: 0.92rem;
-    line-height: 1.6;
-    color: var(--steel);
-  }
-  .lb-head--dark {
-    border-color: rgba(255, 255, 255, 0.14);
-  }
-  .lb-head--dark .lb-head__no {
-    color: var(--sand);
-  }
-  .lb-head--dark h2 {
-    color: #fff;
-  }
-  .lb-head--dark p {
-    color: rgba(255, 255, 255, 0.62);
-  }
-
-  /* ---------------------------------------------------------------- the wall */
-  .lb-wall {
-    padding-block: clamp(4.5rem, 9vw, 8rem);
-    background:
-      radial-gradient(70% 50% at 80% 0%, rgba(64, 106, 179, 0.18), transparent 70%),
-      var(--night);
-    color: #fff;
-    scroll-margin-top: var(--header-h);
-  }
-  .lb-wall__grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: clamp(150px, 13.5vw, 250px);
-    grid-auto-flow: dense;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .lb-wall__grid > li {
-    grid-column: span 2;
-  }
-  .lb-wall__grid > li:nth-child(8n + 1) {
-    grid-column: span 4;
-    grid-row: span 2;
-  }
-  .lb-wall__grid > li:nth-child(8n + 4),
-  .lb-wall__grid > li:nth-child(8n + 5) {
-    grid-column: span 3;
-    grid-row: span 2;
-  }
-  .lb-wall__grid a {
     position: relative;
-    display: block;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 4px;
-    cursor: zoom-in;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem 1.25rem;
+    padding-bottom: 1rem;
+    margin-bottom: clamp(1.35rem, 2.8vw, 2rem);
   }
-  .lb-wall__img {
-    display: block;
-    height: 100%;
-    background: var(--night-2);
+  .lb-head__n {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.7rem + 2.2vw, 3.8rem);
+    font-weight: 800;
+    line-height: 0.82;
+    font-variant-numeric: tabular-nums;
   }
-  .lb-wall__img :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition:
-      scale 0.9s var(--ease-out),
-      opacity 0.45s var(--ease),
-      filter 0.45s var(--ease);
+  .lb-head__copy h2 {
+    margin: 0;
+    font-size: clamp(2rem, 1.2rem + 2vw, 3.1rem);
+    line-height: 1;
   }
-  /* a gallery lamp: the picture you point at stays lit, the rest of the wall dims */
-  @media (hover: hover) {
-    .lb-wall__grid:has(a:hover) a:not(:hover) .lb-wall__img :global(img) {
-      opacity: 0.45;
-      filter: saturate(0.6);
-    }
+  .lb-head__copy p {
+    margin: 0.32rem 0 0;
+    max-width: 60ch;
+    font-size: 0.94rem;
+    line-height: 1.5;
   }
-  .lb-wall__grid a:hover .lb-wall__img :global(img) {
-    scale: 1.05;
-  }
-  .lb-wall__tag {
+  .lb-head__rule {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    display: flex;
+    height: 1px;
+    transform-origin: 0 50%;
+  }
+  .lb-head__rule::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 3.5rem;
+    height: 2px;
+  }
+  .lb-head--dark .lb-head__n {
+    color: var(--sand);
+  }
+  .lb-head--dark .lb-head__copy h2 {
+    color: #fff;
+  }
+  .lb-head--dark .lb-head__copy p {
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .lb-head--dark .lb-head__rule {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .lb-head--dark .lb-head__rule::before {
+    background: var(--sand);
+  }
+  .lb-head--light .lb-head__n {
+    color: var(--blue-strong);
+  }
+  .lb-head--light .lb-head__copy h2 {
+    color: var(--night);
+  }
+  .lb-head--light .lb-head__copy p {
+    color: var(--steel);
+  }
+  .lb-head--light .lb-head__rule {
+    background: var(--line);
+  }
+  .lb-head--light .lb-head__rule::before {
+    background: var(--sand-deep);
+  }
+
+  /* ─────────────────────────────── shared specs & actions */
+  .lb-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .lb-specs--3col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lb-specs dt {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .lb-specs dd {
+    margin: 0.22rem 0 0;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .lb-specs--dark {
+    border-color: rgba(255, 255, 255, 0.14);
+    padding: 0;
+    border-top: 0;
+    border-bottom: 0;
+  }
+  .lb-specs--dark dt {
+    color: rgba(255, 255, 255, 0.68);
+  }
+  .lb-specs--dark dd {
+    color: #fff;
+  }
+  .lb-specs--light dt {
+    color: var(--steel);
+  }
+  .lb-specs--light dd {
+    color: var(--ink);
+  }
+
+  .lb-action {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 2.5rem 1rem 0.9rem;
-    background: linear-gradient(180deg, transparent, rgba(4, 23, 58, 0.85));
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 48px;
+    padding: 0.65rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.93rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--ease),
+      border-color var(--dur-1) var(--ease),
+      color var(--dur-1) var(--ease);
+  }
+  .lb-action--compact {
+    min-height: 44px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.88rem;
+  }
+  .lb-action :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+  .lb-action--sand {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--night);
+  }
+  .lb-action--sand:hover,
+  .lb-action--sand:focus-visible {
+    background: #f1dd9c;
+    border-color: #f1dd9c;
+  }
+  .lb-action--sand :global(svg) {
+    fill: currentColor;
+  }
+  .lb-action--ghost-dark {
+    background: rgba(4, 23, 58, 0.42);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .lb-action--ghost-dark:hover,
+  .lb-action--ghost-dark:focus-visible {
+    border-color: var(--sand);
+    color: var(--sand);
+    background: rgba(4, 23, 58, 0.72);
+  }
+  .lb-action--night {
+    background: var(--night);
+    border-color: var(--night);
+    color: #fff;
+  }
+  .lb-action--night:hover,
+  .lb-action--night:focus-visible {
+    background: var(--night-2);
+    border-color: var(--night-2);
+  }
+  .lb-action--outline {
+    background: var(--paper);
+    border-color: var(--night);
+    color: var(--night);
+  }
+  .lb-action--outline:hover,
+  .lb-action--outline:focus-visible {
+    background: var(--fog);
+  }
+
+  /* ─────────────────────────────── 01 · widescreen screening bay */
+  .lb-screen {
+    padding: clamp(2.4rem, 4.5vw, 3.6rem) 0 clamp(3.2rem, 5.5vw, 4.8rem);
+    background:
+      radial-gradient(65% 55% at 88% 8%, rgba(64, 106, 179, 0.2), transparent 70%),
+      var(--night);
+    color: #fff;
+    scroll-margin-top: calc(var(--header-h) + 56px);
+  }
+  .lb-stage {
+    max-width: 960px;
+    margin-inline: auto;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    background: rgba(7, 30, 73, 0.56);
+    overflow: hidden;
+    transition: border-color var(--dur-2) var(--ease);
+  }
+  .lb-stage:has(.lb-film__trigger:hover),
+  .lb-stage:has(.lb-film__trigger:focus-visible) {
+    border-color: rgba(231, 207, 127, 0.5);
+  }
+  .lb-stage__media-wrap {
+    overflow: hidden;
+  }
+  .lb-film__trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: clamp(270px, 43vh, 395px);
+    padding: 0;
+    border: 0;
+    background: var(--night-2);
+    overflow: hidden;
+    text-align: left;
+    cursor: pointer;
+  }
+  .lb-film__trigger :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 35%;
+    transition: scale var(--dur-4) var(--ease-out);
+  }
+  .lb-film__trigger::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 58%, rgba(4, 23, 58, 0.84) 100%);
+    pointer-events: none;
+  }
+  .lb-film__trigger:hover :global(img),
+  .lb-film__trigger:focus-visible :global(img) {
+    scale: 1.03;
+  }
+  .lb-film__badge {
+    position: absolute;
+    left: 1.25rem;
+    top: 1.15rem;
+    z-index: 2;
+    padding: 0.26rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 4px;
+    background: rgba(4, 23, 58, 0.78);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .lb-film__playbar {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.15rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    pointer-events: none;
+  }
+  .lb-play {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--sand);
+    color: var(--night);
+    will-change: transform;
+  }
+  .lb-play :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-left: 3px;
+    fill: currentColor;
+  }
+  .lb-film__playlabel {
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .lb-screen__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem 2.25rem;
+    padding: clamp(1.15rem, 2.2vw, 1.65rem) clamp(1.25rem, 2.8vw, 2rem);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .lb-film__kicker {
+    margin: 0 0 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+  .lb-screen__title h3 {
+    margin: 0;
+    font-size: clamp(1.65rem, 1.15rem + 1.35vw, 2.35rem);
+    line-height: 1.04;
+    color: #fff;
+  }
+  .lb-screen__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .lb-film__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .lb-reels {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .lb-reels li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .lb-reels button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-height: 54px;
+    padding: 0.6rem 0.25rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--dur-1) var(--ease);
+  }
+  .lb-reels button:hover,
+  .lb-reels button:focus-visible {
+    color: var(--sand);
+  }
+  .lb-reels__num {
     font-family: var(--font-display);
     font-size: 1.1rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
     color: var(--sand);
-    opacity: 0;
-    translate: 0 8px;
-    transition:
-      opacity 0.35s var(--ease),
-      translate 0.45s var(--ease-out);
+    font-variant-numeric: tabular-nums;
   }
-  .lb-wall__grid a:hover .lb-wall__tag,
-  .lb-wall__grid a:focus-visible .lb-wall__tag {
-    opacity: 1;
-    translate: 0 0;
+  .lb-reels__title {
+    font-weight: 600;
   }
-  .lb-wall__tag :global(svg) {
-    width: 1.15rem;
-    height: 1.15rem;
-    color: #fff;
+  .lb-reels__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
   }
-  .lb-wall__grid a:focus-visible {
-    outline: 2px solid var(--sand);
-    outline-offset: 3px;
+  .lb-reels__cue :global(svg) {
+    width: 0.9rem;
+    height: 0.9rem;
+    fill: currentColor;
   }
 
-  /* ---------------------------------------------------------------- the deck */
-  .lb-deck {
-    padding-block: clamp(4.5rem, 9vw, 8rem);
+  /* ─────────────────────────────── 02 · photo exhibition (reel + contact sheet) */
+  .lb-gallery {
     background: var(--paper);
-    scroll-margin-top: var(--header-h);
+    color: var(--ink);
+    scroll-margin-top: calc(var(--header-h) + 56px);
   }
-  .lb-deck__item {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  .lb-gallery__stage {
+    padding: clamp(1.35rem, 3vw, 2.3rem) 0 clamp(2.2rem, 4.5vw, 3.6rem);
+  }
+  .lb-modes {
+    display: inline-flex;
     align-items: center;
-    gap: clamp(2.5rem, 6vw, 6rem);
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--fog);
   }
-  .lb-deck__item + .lb-deck__item {
-    margin-top: 4rem;
+  .lb-modes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.35rem 0.85rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--steel);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--ease),
+      color var(--dur-1) var(--ease);
   }
-  /* the cover sits on two sheets of the deck, which fan out a little on hover */
+  .lb-modes button:hover {
+    color: var(--night);
+  }
+  .lb-modes button[aria-pressed='true'] {
+    background: var(--night);
+    color: #fff;
+  }
+  .lb-modes button :global(svg),
+  .lb-modes button svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  /* Mode 1: horizontal exhibition reel */
+  .lb-reel {
+    display: block;
+  }
+  .lb-reel__viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+    scrollbar-width: none;
+  }
+  .lb-reel__viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .lb-reel.is-auto-ready .lb-reel__viewport {
+    overflow: hidden;
+    scroll-snap-type: none;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .lb-reel.is-auto-ready .lb-reel__viewport.is-dragging {
+    cursor: grabbing;
+  }
+  .lb-reel.is-auto-ready .lb-reel__card,
+  .lb-reel.is-auto-ready img {
+    -webkit-user-drag: none;
+  }
+  .lb-reel__track {
+    display: flex;
+    gap: clamp(0.85rem, 1.8vw, 1.4rem);
+    width: max-content;
+    margin: 0;
+    padding: 0 max(var(--gutter), calc((100% - var(--wrap)) / 2));
+    list-style: none;
+    will-change: transform;
+  }
+  .lb-reel.is-auto-ready .lb-reel__track {
+    padding-inline: 0;
+  }
+  .lb-reel__slide {
+    flex: none;
+    width: clamp(320px, 50vw, 660px);
+    scroll-snap-align: start;
+  }
+  .lb-reel__card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition:
+      border-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease);
+  }
+  .lb-reel__card:hover,
+  .lb-reel__card:focus-visible {
+    border-color: var(--blue);
+    box-shadow: 0 20px 44px -28px rgba(4, 23, 58, 0.24);
+  }
+  .lb-reel__media {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: clamp(250px, 42vh, 410px);
+    overflow: hidden;
+    background: var(--fog);
+  }
+  .lb-reel__media :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur-4) var(--ease-out);
+  }
+  .lb-reel__card:hover .lb-reel__media :global(img),
+  .lb-reel__card:focus-visible .lb-reel__media :global(img) {
+    scale: 1.03;
+  }
+  .lb-reel__foot {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.95rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .lb-reel__num {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--blue-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-reel__tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue-strong);
+  }
+  .lb-reel__caption {
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lb-reel__foot :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--steel);
+  }
+
+  /* Mode 2: filterable contact sheet grid */
+  .lb-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+  .lb-filters button {
+    min-height: 40px;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--steel);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-1) var(--ease),
+      background-color var(--dur-1) var(--ease),
+      color var(--dur-1) var(--ease);
+  }
+  .lb-filters button:hover {
+    border-color: var(--night);
+    color: var(--night);
+  }
+  .lb-filters button[aria-pressed='true'] {
+    background: var(--night);
+    border-color: var(--night);
+    color: #fff;
+  }
+  .lb-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lb-grid > li {
+    grid-column: span 4;
+    min-width: 0;
+  }
+  .lb-grid > li:nth-child(8n + 1):not(:last-child) {
+    grid-column: span 8;
+    grid-row: span 2;
+  }
+  .lb-grid > li:nth-child(8n + 1):last-child {
+    grid-column: span 12;
+  }
+  .lb-grid > li:nth-child(8n + 4),
+  .lb-grid > li:nth-child(8n + 5) {
+    grid-column: span 6;
+  }
+  .lb-grid.is-filtered {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lb-grid.is-filtered > li {
+    grid-column: span 1;
+    grid-row: auto;
+  }
+  .lb-plate {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition:
+      border-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      transform var(--dur-2) var(--ease-out);
+  }
+  .lb-plate:hover,
+  .lb-plate:focus-visible {
+    border-color: var(--blue);
+    box-shadow: 0 20px 44px -28px rgba(4, 23, 58, 0.24);
+    transform: translateY(-2px);
+  }
+  .lb-plate__media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--fog);
+  }
+  .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child) .lb-plate__media {
+    flex: 1 1 0;
+    min-height: 360px;
+    aspect-ratio: auto;
+  }
+  .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):last-child .lb-plate__media,
+  .lb-grid:not(.is-filtered) > li:nth-child(8n + 4) .lb-plate__media,
+  .lb-grid:not(.is-filtered) > li:nth-child(8n + 5) .lb-plate__media,
+  .lb-grid.is-filtered .lb-plate__media {
+    aspect-ratio: 16 / 10;
+  }
+  .lb-plate__media :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur-4) var(--ease-out);
+  }
+  .lb-plate:hover .lb-plate__media :global(img),
+  .lb-plate:focus-visible .lb-plate__media :global(img) {
+    scale: 1.035;
+  }
+  .lb-plate__bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.68rem 0.9rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .lb-plate__code {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--blue-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-plate__label {
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lb-plate__tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue-strong);
+  }
+  .lb-plate__bar :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--steel);
+    transition: color var(--dur-1) var(--ease);
+  }
+  .lb-plate:hover .lb-plate__bar :global(svg),
+  .lb-plate:focus-visible .lb-plate__bar :global(svg) {
+    color: var(--blue-strong);
+  }
+
+  /* ─────────────────────────────── 03 · presentation dossier */
+  .lb-deck {
+    padding: clamp(2.8rem, 5vw, 4.5rem) 0 clamp(3.5rem, 6.5vw, 5.5rem);
+    background: var(--fog);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    scroll-margin-top: calc(var(--header-h) + 56px);
+  }
+  .lb-deck__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .lb-deck__card + .lb-deck__card {
+    margin-top: 2rem;
+  }
+  .lb-deck__visual {
+    min-width: 0;
+  }
   .lb-deck__stack {
     position: relative;
     display: block;
     aspect-ratio: 16 / 9;
-    margin: 0 2.25rem 2.25rem 0;
+    margin: 0 20px 20px 0;
+    perspective: 1100px;
+  }
+  .lb-deck__stack-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
   }
   .lb-deck__sheet,
   .lb-deck__cover {
     position: absolute;
     inset: 0;
-    border-radius: 6px;
-    transition:
-      translate 0.6s var(--ease-out),
-      rotate 0.6s var(--ease-out);
-  }
-  .lb-deck__sheet {
-    background: var(--fog);
     border: 1px solid var(--line);
-    translate: 2.25rem 2.25rem;
+    border-radius: 6px;
+    transition: box-shadow var(--dur-3) var(--ease-out);
   }
-  .lb-deck__sheet + .lb-deck__sheet {
-    background: #fff;
-    translate: 1.1rem 1.1rem;
+  .lb-deck__sheet--back {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0.45rem 0.65rem;
+    background: var(--fog);
+    translate: 20px 20px;
+  }
+  .lb-deck__sheet--back span {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--steel);
+  }
+  .lb-deck__sheet--mid {
+    background: var(--paper);
+    translate: 10px 10px;
   }
   .lb-deck__cover {
     overflow: hidden;
     background: var(--night);
-    box-shadow: 0 24px 48px -30px rgba(4, 23, 58, 0.6);
   }
   .lb-deck__cover :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .lb-deck__stack:hover .lb-deck__cover {
-    translate: -6px -6px;
-    rotate: -1.2deg;
+  .lb-deck__stack:hover .lb-deck__cover,
+  .lb-deck__stack:focus-visible .lb-deck__cover {
+    box-shadow: 0 24px 52px -30px rgba(4, 23, 58, 0.28);
   }
-  .lb-deck__stack:hover .lb-deck__sheet {
-    translate: 2.6rem 2.6rem;
-    rotate: 1.4deg;
-  }
-  .lb-deck__stack:hover .lb-deck__sheet + .lb-deck__sheet {
-    translate: 1.3rem 1.3rem;
-    rotate: 0.6deg;
-  }
-  .lb-deck__stack:focus-visible {
-    outline: 2px solid var(--blue-strong);
-    outline-offset: 6px;
+  .lb-deck__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
   }
   .lb-deck__kicker {
-    margin: 0 0 1rem;
-    font-size: 0.75rem;
+    margin: 0;
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--sand-deep);
+    color: var(--blue-strong);
   }
   .lb-deck__body h3 {
     margin: 0;
-    font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.6rem);
-    line-height: 1.02;
+    font-size: clamp(2rem, 1.3rem + 2vw, 3.2rem);
+    line-height: 0.98;
     color: var(--night);
   }
   .lb-deck__lead {
-    max-width: 42ch;
-    margin: 1.1rem 0 0;
-    font-size: 1.02rem;
-    line-height: 1.7;
+    margin: 0;
+    max-width: 44ch;
+    font-size: 1rem;
+    line-height: 1.65;
     color: var(--steel);
+  }
+  .lb-deck__topics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lb-deck__topics li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .lb-deck__topics li span:first-child {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--blue-strong);
+    font-variant-numeric: tabular-nums;
   }
   .lb-deck__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-  .lb-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 52px;
-    padding: 0.5rem 1.5rem;
-    border: 1px solid var(--night);
-    border-radius: 999px;
-    color: var(--night);
-    font-weight: 600;
-    text-decoration: none;
-    transition:
-      background 0.3s var(--ease),
-      color 0.3s var(--ease);
-  }
-  .lb-btn:hover {
-    background: var(--fog);
-  }
-  .lb-btn :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-  .lb-btn--night {
-    padding: 0.45rem 0.45rem 0.45rem 1.6rem;
-    background: var(--night);
-    color: #fff;
-  }
-  .lb-btn--night:hover {
-    background: var(--night-2);
-  }
-  .lb-btn__dot {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    background: var(--sand);
-    color: var(--night);
-    transition: rotate 0.45s var(--ease-out);
-  }
-  .lb-btn--night:hover .lb-btn__dot {
-    rotate: 45deg;
+    gap: 0.65rem;
+    margin-top: 0.25rem;
   }
 
-  /* ---------------------------------------------------------------- smaller screens */
+  /* ─────────────────────────────── responsive breakpoints */
   @media (max-width: 960px) {
-    .lb-screen .lb-showing,
-    .lb-screen .lb-showing:not(:has(.lb-reels)) .lb-film {
+    .lb-hero__foot {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: none;
     }
-    .lb-screen .lb-showing:not(:has(.lb-reels)) :is(.lb-film__frame, .lb-film__label, .lb-film__title, .lb-film__cue) {
-      grid-column: auto;
+    .lb-screen__bar {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.15rem;
+    }
+    .lb-grid,
+    .lb-grid.is-filtered {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .lb-grid > li,
+    .lb-grid > li:nth-child(8n + 4),
+    .lb-grid > li:nth-child(8n + 5) {
+      grid-column: span 1;
       grid-row: auto;
     }
-    .lb-wall__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: 42vw;
-      gap: 0.5rem;
-    }
-    .lb-wall__grid > li,
-    .lb-wall__grid > li:nth-child(8n + 4),
-    .lb-wall__grid > li:nth-child(8n + 5) {
-      grid-column: span 1;
-      grid-row: span 1;
-    }
-    .lb-wall__grid > li:nth-child(8n + 1),
-    .lb-wall__grid > li:nth-child(8n + 6) {
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1),
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child),
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 4) {
       grid-column: span 2;
-      grid-row: span 1;
+      grid-row: auto;
     }
-    /* touch screens have no hover, so the number stays on */
-    .lb-wall__tag {
-      opacity: 1;
-      translate: 0 0;
-      padding: 1.5rem 0.7rem 0.55rem;
-      font-size: 0.9rem;
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child) .lb-plate__media,
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 4) .lb-plate__media {
+      flex: none;
+      min-height: 0;
+      aspect-ratio: 16 / 10;
     }
-    .lb-deck__item {
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 5) .lb-plate__media {
+      aspect-ratio: 3 / 2;
+    }
+    .lb-deck__card {
       grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
     .lb-deck__stack {
-      margin: 0 1.25rem 1.25rem 0;
+      margin: 0 12px 12px 0;
     }
-    .lb-deck__sheet {
-      translate: 1.25rem 1.25rem;
+    .lb-deck__sheet--back {
+      translate: 12px 12px;
     }
-    .lb-deck__sheet + .lb-deck__sheet {
-      translate: 0.6rem 0.6rem;
+    .lb-deck__sheet--mid {
+      translate: 6px 6px;
     }
   }
-  @media (max-width: 760px) {
-    .lb-head p {
-      margin-left: 0;
+  @media (max-width: 820px) {
+    .lb-head {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+    .lb-head--with-tools .lb-modes {
+      grid-column: 1 / -1;
+      justify-self: start;
+      margin-top: 0.45rem;
+    }
+    .lb-reel__slide {
+      width: calc(100vw - 2.5 * var(--gutter));
+    }
+    .lb-reel__media {
+      height: clamp(220px, 38vh, 340px);
+    }
+  }
+  @media (max-width: 640px) {
+    .lb-hero__reticle,
+    .lb-hero__coords {
+      display: none;
+    }
+    .lb-rail__inner {
+      gap: 0.5rem;
+    }
+    .lb-rail__links {
+      gap: 0.45rem;
+    }
+    .lb-rail__links a {
+      min-height: 48px;
+      gap: 0.3rem;
+      padding-inline: 0.32rem;
+      font-size: 0.84rem;
+    }
+    .lb-rail__yt {
+      min-height: 40px;
+      padding: 0.25rem 0.55rem;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+    }
+    .lb-rail__yt-full {
+      display: none;
+    }
+    .lb-rail__yt-short {
+      display: inline;
+    }
+    .lb-play {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+    .lb-play :global(svg) {
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+    .lb-specs--3col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lb-deck__topics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .lb-grid,
+    .lb-grid.is-filtered {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lb-grid > li,
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1),
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child),
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 4),
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 5) {
+      grid-column: span 1;
+    }
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1) .lb-plate__media,
+    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child) .lb-plate__media {
+      aspect-ratio: 16 / 10;
+    }
+    .lb-plate__label {
+      white-space: normal;
+    }
+    .lb-hero__actions,
+    .lb-film__actions,
+    .lb-deck__actions {
+      flex-direction: column;
+      align-items: stretch;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lb-showing,
-    .lb-film__play::after,
-    .lb-film__live {
-      animation: none;
+    .lb-hero__video,
+    .lb-ambient-btn,
+    .lb-hero__chapters a,
+    .lb-hero__chapters a :global(svg),
+    .lb-rail__links a,
+    .lb-rail__yt,
+    .lb-action,
+    .lb-stage,
+    .lb-film__trigger :global(img),
+    .lb-reels button,
+    .lb-modes button,
+    .lb-filters button,
+    .lb-reel__card,
+    .lb-reel__media :global(img),
+    .lb-plate,
+    .lb-plate__media :global(img),
+    .lb-plate__bar :global(svg),
+    .lb-deck__sheet,
+    .lb-deck__cover {
+      transition: none;
+    }
+    .lb-plate:hover,
+    .lb-plate:focus-visible {
+      transform: none;
     }
   }
 </style>
 
 <script>
-  import { initNewsroomMotion } from '../scripts/newsroom-motion';
+  import { initLibraryMotion } from '../scripts/library-motion';
 
-  initNewsroomMotion();
+  initLibraryMotion();
 </script>
+
+<style is:global>
+  .lb-beam {
+    position: fixed;
+    inset: var(--header-h) 0 auto;
+    z-index: 40;
+    height: 2px;
+    pointer-events: none;
+  }
+  .lb-beam span {
+    display: block;
+    height: 100%;
+    background: var(--sand);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    opacity: 0.85;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lb-beam {
+      display: none;
+    }
+  }
+</style>

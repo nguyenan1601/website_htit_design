@@ -12,56 +12,281 @@ const { lang } = Astro.props;
 ---
 
 <dialog class="viewer" aria-label={lang === 'vi' ? 'Trình xem' : 'Viewer'} data-close-label={lang === 'vi' ? 'Đóng' : 'Close'}>
-  <button class="viewer__close" type="button" data-close><Icon name="close" />{lang === 'vi' ? 'Đóng' : 'Close'}</button>
-  <div class="viewer__body"></div>
-  <div class="viewer__nav" hidden>
-    <button type="button" data-prev aria-label={lang === 'vi' ? 'Ảnh trước' : 'Previous image'}>‹</button>
-    <span class="viewer__count" aria-live="polite"></span>
-    <button type="button" data-next aria-label={lang === 'vi' ? 'Ảnh sau' : 'Next image'}>›</button>
+  <div class="viewer__head">
+    <span class="viewer__topmeta" hidden>
+      <span class="viewer__tag"></span>
+    </span>
+    <div class="viewer__head-actions">
+      <a class="viewer__dl" href="#" download hidden>
+        <Icon name="download" />
+        <span>{lang === 'vi' ? 'Tải ảnh gốc' : 'Download'}</span>
+      </a>
+      <button class="viewer__close" type="button" data-close>
+        <Icon name="close" />
+        <span>{lang === 'vi' ? 'Đóng' : 'Close'}</span>
+      </button>
+    </div>
   </div>
+  <div class="viewer__body"></div>
+  <p class="viewer__caption" aria-live="polite" hidden>
+    <span class="viewer__code"></span>
+    <span class="viewer__text"></span>
+  </p>
+  <div class="viewer__nav" hidden>
+    <button type="button" data-prev aria-label={lang === 'vi' ? 'Ảnh trước' : 'Previous image'}><Icon name="arrow" /></button>
+    <span class="viewer__count" aria-live="polite"></span>
+    <button type="button" data-next aria-label={lang === 'vi' ? 'Ảnh sau' : 'Next image'}><Icon name="arrow" /></button>
+  </div>
+  <div class="viewer__strip" aria-label={lang === 'vi' ? 'Chọn nhanh ảnh' : 'Jump to image'} hidden></div>
 </dialog>
 
 <style>
+  dialog.viewer[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: min(1180px, 94vw);
+    max-height: 94vh;
+    animation: viewer-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  dialog.viewer::backdrop {
+    background: rgba(4, 23, 58, 0.94);
+    backdrop-filter: blur(8px);
+  }
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+  }
+  .viewer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 40px;
+  }
+  .viewer__topmeta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid rgba(231, 207, 127, 0.35);
+    border-radius: 4px;
+    background: rgba(231, 207, 127, 0.08);
+  }
+  .viewer__topmeta[hidden] {
+    display: none;
+  }
+  .viewer__tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+  .viewer__head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+  .viewer__dl,
+  dialog.viewer .viewer__close {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .viewer__dl[hidden] {
+    display: none;
+  }
+  .viewer__dl:hover,
+  .viewer__dl:focus-visible,
+  dialog.viewer .viewer__close:hover,
+  dialog.viewer .viewer__close:focus-visible {
+    border-color: var(--sand);
+    background: rgba(231, 207, 127, 0.14);
+    color: var(--sand);
+  }
+  .viewer__head-actions :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+  dialog.viewer .viewer__body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  dialog.viewer .viewer__body :global(img) {
+    max-height: 68vh;
+    max-width: 100%;
+    width: auto;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .viewer__caption {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 0.15rem auto 0;
+    max-width: 68ch;
+    font-size: 0.94rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.88);
+    text-align: center;
+  }
+  .viewer__caption[hidden] {
+    display: none;
+  }
+  .viewer__code {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--sand);
+    font-variant-numeric: tabular-nums;
+  }
   .viewer__nav {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 1rem;
-    margin-top: 1rem;
+    margin-top: 0.1rem;
   }
   .viewer__nav[hidden] {
     display: none;
   }
   .viewer__nav button {
+    display: grid;
+    place-items: center;
     width: 48px;
     height: 48px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.35);
     background: transparent;
     color: #fff;
-    font-size: 1.8rem;
-    line-height: 1;
     cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease,
+      background-color 0.2s ease;
   }
-  .viewer__nav button:hover {
+  .viewer__nav button :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .viewer__nav [data-prev] :global(svg) {
+    rotate: 180deg;
+  }
+  .viewer__nav button:hover,
+  .viewer__nav button:focus-visible {
     border-color: var(--sand);
+    background: rgba(231, 207, 127, 0.12);
     color: var(--sand);
   }
   .viewer__count {
     min-width: 4em;
     text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.86);
     font-variant-numeric: tabular-nums;
+  }
+  .viewer__strip {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    margin: 0.2rem auto 0;
+    padding: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .viewer__strip::-webkit-scrollbar {
+    display: none;
+  }
+  .viewer__strip[hidden] {
+    display: none;
+  }
+  .viewer__strip :global(button) {
+    flex: none;
+    width: 58px;
+    height: 42px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    opacity: 0.55;
+    cursor: pointer;
+    transition:
+      opacity 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .viewer__strip :global(button:hover),
+  .viewer__strip :global(button:focus-visible) {
+    opacity: 0.9;
+  }
+  .viewer__strip :global(button[aria-current='true']) {
+    border-color: var(--sand);
+    opacity: 1;
+  }
+  .viewer__strip :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 0;
+  }
+  @media (max-width: 640px) {
+    dialog.viewer .viewer__body :global(img) {
+      max-height: 62vh;
+    }
+    .viewer__dl span {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog.viewer[open] {
+      animation: none;
+    }
   }
 </style>
 
 <script>
   const dlg = document.querySelector<HTMLDialogElement>('dialog.viewer')!;
   const body = dlg.querySelector<HTMLElement>('.viewer__body')!;
+  const topmeta = dlg.querySelector<HTMLElement>('.viewer__topmeta')!;
+  const tagEl = dlg.querySelector<HTMLElement>('.viewer__tag')!;
+  const dlLink = dlg.querySelector<HTMLAnchorElement>('.viewer__dl')!;
+  const caption = dlg.querySelector<HTMLElement>('.viewer__caption')!;
+  const codeEl = dlg.querySelector<HTMLElement>('.viewer__code')!;
+  const textEl = dlg.querySelector<HTMLElement>('.viewer__text')!;
   const nav = dlg.querySelector<HTMLElement>('.viewer__nav')!;
   const count = dlg.querySelector<HTMLElement>('.viewer__count')!;
+  const strip = dlg.querySelector<HTMLElement>('.viewer__strip')!;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let gallery: HTMLAnchorElement[] = [];
   let index = 0;
   let opener: HTMLElement | null = null;
+  let stripButtons: HTMLButtonElement[] = [];
 
   const showImage = () => {
     const a = gallery[index];
@@ -70,16 +295,75 @@ const { lang } = Astro.props;
     img.src = a.href;
     img.alt = a.querySelector('img')?.alt || '';
     body.appendChild(img);
+    if (!reduceMotion && img.animate) {
+      img.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    }
+    const code = a.dataset.code || '';
+    const text = a.dataset.caption || '';
+    const tag = a.dataset.tag || '';
+    tagEl.textContent = tag;
+    topmeta.hidden = !tag;
+    dlLink.href = a.href;
+    dlLink.hidden = false;
+    codeEl.textContent = code;
+    codeEl.hidden = !code;
+    textEl.textContent = text;
+    textEl.hidden = !text;
+    caption.hidden = !code && !text;
     count.textContent = `${index + 1} / ${gallery.length}`;
+    stripButtons.forEach((btn, idx) => {
+      if (idx === index) {
+        btn.setAttribute('aria-current', 'true');
+        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
   };
+
+  const buildStrip = () => {
+    strip.innerHTML = '';
+    stripButtons = [];
+    if (gallery.length < 2) {
+      strip.hidden = true;
+      return;
+    }
+    gallery.forEach((a, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const label = a.dataset.caption || a.getAttribute('aria-label') || `${idx + 1}`;
+      btn.setAttribute('aria-label', label);
+      const im = document.createElement('img');
+      const thumbImg = a.querySelector('img');
+      im.src = thumbImg?.currentSrc || thumbImg?.getAttribute('src') || a.href;
+      im.alt = '';
+      im.loading = 'lazy';
+      btn.appendChild(im);
+      btn.addEventListener('click', () => {
+        index = idx;
+        showImage();
+      });
+      strip.appendChild(btn);
+      stripButtons.push(btn);
+    });
+    strip.hidden = false;
+  };
+
   const open = () => {
     dlg.showModal();
     document.documentElement.style.overflow = 'hidden';
   };
   dlg.addEventListener('close', () => {
     body.innerHTML = '';
+    caption.hidden = true;
+    topmeta.hidden = true;
+    dlLink.hidden = true;
+    strip.hidden = true;
+    strip.innerHTML = '';
+    stripButtons = [];
     document.documentElement.style.overflow = '';
-    opener?.focus();
+    if (opener && opener.isConnected && opener.offsetParent !== null) opener.focus({ preventScroll: true });
+    opener = null;
   });
   dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
@@ -97,13 +381,42 @@ const { lang } = Astro.props;
     if (e.key === 'ArrowRight') (dlg.querySelector('[data-next]') as HTMLButtonElement).click();
   });
 
+  let swipeX: number | null = null;
+  let swipeY: number | null = null;
+  body.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || nav.hidden) return;
+    swipeX = e.clientX;
+    swipeY = e.clientY;
+  });
+  body.addEventListener('pointerup', (e) => {
+    if (swipeX === null || swipeY === null || nav.hidden) return;
+    const dx = e.clientX - swipeX;
+    const dy = e.clientY - swipeY;
+    swipeX = null;
+    swipeY = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) (dlg.querySelector('[data-next]') as HTMLButtonElement).click();
+      else (dlg.querySelector('[data-prev]') as HTMLButtonElement).click();
+    }
+  });
+
   document.addEventListener('click', (e) => {
     const v = (e.target as HTMLElement).closest<HTMLElement>('[data-video]');
     if (v) {
       e.preventDefault();
       opener = v;
+      caption.hidden = true;
+      topmeta.hidden = true;
+      dlLink.hidden = true;
       nav.hidden = true;
-      body.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.video}?autoplay=1&rel=0" title="${v.dataset.title || 'Video'}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      strip.hidden = true;
+      body.innerHTML = '';
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${v.dataset.video}?autoplay=1&rel=0`;
+      frame.title = v.dataset.title || 'Video';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      body.appendChild(frame);
       open();
       return;
     }
@@ -114,6 +427,7 @@ const { lang } = Astro.props;
       gallery = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`)];
       index = gallery.indexOf(a);
       nav.hidden = gallery.length < 2;
+      buildStrip();
       showImage();
       open();
     }
