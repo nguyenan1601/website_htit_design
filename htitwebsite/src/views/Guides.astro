@@ -1,20 +1,16 @@
 ---
 /**
- * User guides, set as the terminal's operations handbook. A short photographic opening carries the
- * title; a search panel straddles the photo's lower edge with one-tap task shortcuts (lift-on,
- * stuffing, bill splitting…), because finding the right guide is the whole job of this page.
- * Below, each chapter shows its videos as a picture grid (real YouTube frames, the lead one large)
- * and its PDFs as a compact two-column list. A sticky contents column (desktop) or a sticky chapter
- * strip (smaller screens) keeps live counts while search and the PDF / video switch filter every
- * chapter at once; chapters with nothing left fold away. Videos open in the shared viewer.
+ * User guides on the same pinned screen as the library: the hero announces the three chapters, then,
+ * as the visitor scrolls, the screen swaps to each chapter (ePort orders, driver app, smart gate & HSSE)
+ * while the backdrop cross-fades. Each chapter pairs its video walkthroughs with the PDF guides behind a
+ * Video / PDF switch. Small or short windows and reduced motion get the same scenes stacked.
  */
-import ContactDock from '../components/ContactDock.astro';
+import Img from '../components/Img.astro';
 import Base from '../layouts/Base.astro';
-import PageBand from '../components/PageBand.astro';
 import Icon from '../components/Icon.astro';
 import Viewer from '../components/Viewer.astro';
-import { routes, t, type Lang } from '../i18n/ui';
-import { guides, youtubeId, type Guide } from '../lib/data';
+import { contact, EPORT, routes, t, type Lang } from '../i18n/ui';
+import { guides, library, youtubeId, type Guide } from '../lib/data';
 
 interface Props {
   lang: Lang;
@@ -24,1342 +20,958 @@ const s = t(lang);
 const vi = lang === 'vi';
 const title = vi ? 'Tài liệu hướng dẫn' : 'User guides';
 const HERO = '/images/dich-vu-cong.jpg';
+const photos = library.images[lang];
+const pad2 = (n: number) => String(n).padStart(2, '0');
 
 type ChapterId = 'eport' | 'driver' | 'gate';
-/** which chapter of the handbook a guide belongs to, read from its title */
 const chapterOf = (g: Guide): ChapterId => {
   const tl = g.title.toLowerCase();
   if (/tài xế|điều vận|điều xe/.test(tl)) return 'driver';
   if (/hsse|cổng tự động/.test(tl)) return 'gate';
   return 'eport';
 };
-const CHAPTERS: { id: ChapterId; name: string; note: string }[] = vi
-  ? [
-      { id: 'eport', name: 'Đăng ký lệnh trên ePort', note: 'Nâng, hạ container, đóng rút, dịch vụ đặc biệt và tách Bill.' },
-      { id: 'driver', name: 'App tài xế & điều vận', note: 'Cài đặt ứng dụng, nhận lệnh và phân xe cho đội vận tải.' },
-      { id: 'gate', name: 'Cổng tự động & an toàn', note: 'Quy trình qua cổng tự động và chương trình đào tạo HSSE.' },
-    ]
-  : [
-      { id: 'eport', name: 'Orders on ePort', note: 'Lift-on, lift-off, stuffing and stripping, special services and bill splitting.' },
-      { id: 'driver', name: 'Driver app & dispatch', note: 'Installing the app, receiving orders and assigning trucks.' },
-      { id: 'gate', name: 'Smart gate & safety', note: 'Passing the automated gate, and the HSSE training programme.' },
-    ];
-const chapters = CHAPTERS.map((c) => {
-  const items = guides.filter((g) => chapterOf(g) === c.id);
-  return { ...c, items, films: items.filter((g) => g.kind === 'video'), docs: items.filter((g) => g.kind === 'pdf') };
-}).filter((c) => c.items.length > 0);
-const counts = { pdf: guides.filter((g) => g.kind === 'pdf').length, video: guides.filter((g) => g.kind === 'video').length };
-const newest = guides[0];
 
-/** the shelf repeats "Hướng dẫn…" / "Video hướng dẫn…" on every title; the card already says what it is */
+/** Strip repetitive "Hướng dẫn…" / "Video hướng dẫn…" prefix while keeping the action clear. */
 const shortTitle = (g: Guide) => {
   const v = g.title.replace(/^video\s+(hướng dẫn\s+)?/i, '').replace(/^hướng dẫn\s+/i, '');
   return v.charAt(0).toUpperCase() + v.slice(1);
 };
-const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-/** task shortcuts: each one runs a search; the query stays Vietnamese because the shelf is */
-const TASKS: { label: string; q: string }[] = vi
-  ? [
-      { label: 'Nâng container', q: 'nâng container' },
-      { label: 'Hạ container', q: 'hạ container' },
-      { label: 'Đóng rút', q: 'đóng rút' },
-      { label: 'Dịch vụ đặc biệt', q: 'dịch vụ đặc biệt' },
-      { label: 'Tách Bill', q: 'tách bill' },
-      { label: 'App tài xế', q: 'app tài xế' },
-      { label: 'Cổng tự động', q: 'cổng tự động' },
-      { label: 'HSSE', q: 'hsse' },
-    ]
-  : [
-      { label: 'Lift-on', q: 'nâng container' },
-      { label: 'Lift-off', q: 'hạ container' },
-      { label: 'Stuffing & stripping', q: 'đóng rút' },
-      { label: 'Special services', q: 'dịch vụ đặc biệt' },
-      { label: 'Bill splitting', q: 'tách bill' },
-      { label: 'Driver app', q: 'app tài xế' },
-      { label: 'Smart gate', q: 'cổng tự động' },
-      { label: 'HSSE', q: 'hsse' },
-    ];
+/** mqdefault is the YouTube 16:9 thumbnail without letterbox bars. */
+const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+const contextTag = (g: Guide) => {
+  const tl = g.title.toLowerCase();
+  if (/hãng tàu/.test(tl)) return vi ? 'Hãng tàu' : 'Shipping lines';
+  if (/ios/.test(tl)) return 'iOS';
+  if (/android/.test(tl)) return 'Android';
+  if (/điều vận|phân xe/.test(tl)) return vi ? 'Điều vận' : 'Dispatch';
+  if (/app tài xế/.test(tl)) return vi ? 'App tài xế' : 'Driver app';
+  if (/đóng rút/.test(tl)) return vi ? 'Đóng rút' : 'Stuffing & stripping';
+  if (/tách bill/.test(tl)) return vi ? 'Chứng từ' : 'Documentation';
+  if (/dịch vụ đặc biệt/.test(tl)) return vi ? 'Dịch vụ đặc biệt' : 'Special services';
+  if (/nâng|hạ/.test(tl)) return vi ? 'Nâng / Hạ' : 'Lift-on / Lift-off';
+  return vi ? 'Quy trình' : 'Procedure';
+};
 
 const L = vi
   ? {
-      lead: 'Hướng dẫn đăng ký lệnh nâng/hạ, đóng rút, sử dụng App tài xế và chương trình đào tạo HSSE của Cảng HTIT.',
-      tasks: 'Tra nhanh',
-      contents: 'Mục lục',
-      all: 'Tất cả',
+      titleLines: ['Tài liệu', 'hướng dẫn'],
+      lead: 'Quy trình đăng ký lệnh nâng/hạ, đóng rút, sử dụng App tài xế và đào tạo an toàn HSSE dành cho khách hàng, hãng tàu và đội vận tải.',
+      railLabel: 'Mục lục hướng dẫn',
+      cue: 'Cuộn để khám phá',
+      next: 'Cuộn tiếp',
+      after: 'Tiếp tục xuống trang',
+      openEport: 'Mở cổng ePort',
+      deskHead: 'Hỗ trợ khai thác 24/7',
       format: 'Định dạng',
-      search: 'Tìm hướng dẫn, ví dụ: tách Bill',
-      searchLabel: 'Tìm tài liệu',
-      results: 'tài liệu',
-      films: 'Video',
-      docs: 'Tài liệu PDF',
+      videoHead: 'Video',
+      pdfHead: 'PDF',
       isNew: 'Mới',
-      empty: 'Không tìm thấy tài liệu',
-      emptyHint: 'Thử một từ khoá khác, chọn một mục tra nhanh hoặc chọn lại định dạng.',
-      reset: 'Xoá bộ lọc',
-      clear: 'Xoá tìm kiếm',
-      help: 'Cần hỗ trợ trực tiếp?',
-      helpNote: 'Gọi hotline khai thác 0822 569 158, 24/7.',
+      hasPdf: 'Kèm bản PDF',
+      hasVideo: 'Có video',
+      tariff: 'Tra cứu biểu cước',
     }
   : {
-      lead: 'How to register lift-on/lift-off and stuffing orders, use the driver app, and follow HSSE training at HTIT.',
-      tasks: 'Quick find',
-      contents: 'Contents',
-      all: 'All',
+      titleLines: ['User', 'guides'],
+      lead: 'Procedures for lift-on/lift-off and stuffing orders, the driver app, automated smart gates and HSSE safety training at HTIT.',
+      railLabel: 'Guide contents',
+      cue: 'Scroll to explore',
+      next: 'Scroll on',
+      after: 'Keep scrolling',
+      openEport: 'Open ePort',
+      deskHead: '24/7 Operations desk',
       format: 'Format',
-      search: 'Search a guide, e.g. lift-off',
-      searchLabel: 'Search guides',
-      results: 'guides',
-      films: 'Videos',
-      docs: 'PDF guides',
+      videoHead: 'Video',
+      pdfHead: 'PDF',
       isNew: 'New',
-      empty: 'No guide matches',
-      emptyHint: 'Try a different keyword, pick a quick-find task or reset the format.',
-      reset: 'Clear filters',
-      clear: 'Clear search',
-      help: 'Need a hand right now?',
-      helpNote: 'Call the operations hotline 0822 569 158, 24/7.',
+      hasPdf: 'PDF available',
+      hasVideo: 'Video available',
+      tariff: 'Tariff lookup',
     };
-const kindLabel = (g: Guide) => (g.kind === 'video' ? 'Video' : 'PDF');
-const tally = (c: (typeof chapters)[number]) =>
-  [c.films.length && `${c.films.length} video`, c.docs.length && `${c.docs.length} PDF`].filter(Boolean).join(' · ');
+
+const CHAPTERS: { id: ChapterId; num: string; name: string; short: string; note: string }[] = vi
+  ? [
+      { id: 'eport', num: '01', name: 'Đăng ký lệnh trên ePort', short: 'Lệnh ePort', note: 'Nâng, hạ container hàng/rỗng, đóng rút, dịch vụ đặc biệt và tách Bill.' },
+      { id: 'driver', num: '02', name: 'App tài xế & điều vận', short: 'App tài xế', note: 'Cài đặt ứng dụng trên iOS/Android, nhận lệnh và phân xe cho đội vận tải.' },
+      { id: 'gate', num: '03', name: 'Cổng tự động & an toàn HSSE', short: 'Cổng & HSSE', note: 'Quy trình qua cổng tự động và chương trình đào tạo an toàn HSSE tại cảng.' },
+    ]
+  : [
+      { id: 'eport', num: '01', name: 'Orders on ePort', short: 'ePort orders', note: 'Lift-on, lift-off, stuffing and stripping, special services and bill splitting.' },
+      { id: 'driver', num: '02', name: 'Driver app & dispatch', short: 'Driver app', note: 'Installing the app on iOS/Android, receiving orders and assigning trucks.' },
+      { id: 'gate', num: '03', name: 'Smart gate & HSSE safety', short: 'Gate & HSSE', note: 'Passing the automated gate and the terminal HSSE safety training programme.' },
+    ];
+
+const newest = guides[0];
+
+const chapters = CHAPTERS.map((c) => {
+  const items = guides.filter((g) => chapterOf(g) === c.id);
+  const films = items
+    .filter((g) => g.kind === 'video')
+    .map((g) => ({ g, yt: youtubeId(g.url), title: shortTitle(g) }));
+  const docs = items
+    .filter((g) => g.kind === 'pdf')
+    .map((g, i) => ({ g, code: `${c.num}.${pad2(i + 1)}`, title: shortTitle(g), tag: contextTag(g) }));
+  const tally = [films.length && `${pad2(films.length)} video`, docs.length && `${pad2(docs.length)} PDF`]
+    .filter(Boolean)
+    .join(' · ');
+  return { ...c, films, docs, tally };
+}).filter((c) => c.films.length + c.docs.length > 0);
+
+const nextLabels = [...chapters.map((c) => c.short), L.after];
+const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photos[5]?.full ?? HERO].slice(0, chapters.length + 1);
 ---
 
 <Base lang={lang} title={title} description={L.lead} altHref={routes.guides[vi ? 'en' : 'vi']} transparentHeader={true}>
-  <PageBand
-    lang={lang}
-    title={title}
-    lead={L.lead}
-    titleId="gd-title"
-    image={HERO}
-    focus="50% 60%"
-    crumbs={{ home: { href: routes.home[lang], label: s.breadcrumbHome }, label: title }}
-    overlap
-  />
+  <div class="lj" data-library>
+    <section class="lj-stage" data-stage aria-labelledby="page-title">
+      <!-- one backdrop per scene, cross-fading as the visitor scrolls -->
+      <div class="lj-bgs" aria-hidden="true">
+        {
+          backdrops.map((src, i) => (
+            <div class:list={['lj-bg', i === 0 && 'is-on']} data-bg>
+              <Img src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} sizes="100vw" />
+            </div>
+          ))
+        }
+      </div>
 
-  <!-- the handbook -->
-  <section class="gd-book" data-motion aria-label={title}>
-    <!-- finding is the job: the search panel rides the photo's lower edge -->
-    <div class="wrap gd-find-wrap">
-      <div class="gd-find">
-        <div class="gd-search">
-          <label class="sr-only" for="guide-search">{L.searchLabel}</label>
-          <Icon name="search" />
-          <input id="guide-search" type="search" autocomplete="off" enterkeyhint="search" placeholder={L.search} data-search />
-          <button type="button" class="gd-search__clear" data-clear aria-label={L.clear} hidden>
-            <Icon name="close" />
-          </button>
-          <kbd aria-hidden="true">/</kbd>
-        </div>
-        <div class="gd-tasks" role="group" aria-label={L.tasks}>
-          <span class="gd-tasks__label" aria-hidden="true">{L.tasks}</span>
-          <div class="gd-tasks__list">
-            {
-              TASKS.map((tk) => (
-                <button type="button" aria-pressed="false" data-task={tk.q} style={`--i:${TASKS.indexOf(tk)}`}>
-                  {tk.label}
-                </button>
-              ))
-            }
-          </div>
+      <header class="wrap lj-top">
+        <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
+          <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
+          <li><span aria-current="page">{title}</span></li>
+        </ol>
+        <h1 id="page-title" class="lj-title">{L.titleLines.join(' ')}</h1>
+      </header>
+
+      <div class="wrap lj-scenes">
+        <div class="lj-scenes__in">
+          <!-- 0 · the opening: the chapters on the shelf -->
+          <section class="lj-scene is-on" data-scene aria-label={title}>
+            <div class="lj-copy">
+              <p class="lj-lead">{L.lead}</p>
+              <div class="lj-actions">
+                <a class="btn btn--sand" href={EPORT} target="_blank" rel="noopener">
+                  {L.openEport}
+                  <Icon name="arrow-up-right" />
+                </a>
+                <a class="btn btn--ghost" href={`tel:${contact.hotlineOps.tel}`}>
+                  <Icon name="phone" />
+                  {contact.hotlineOps.display}
+                </a>
+              </div>
+              <p class="lj-cue" aria-hidden="true">
+                <span>{L.cue}</span>
+                <i></i>
+              </p>
+            </div>
+            <nav class="lj-doors" aria-label={L.railLabel}>
+              {
+                chapters.map((c, i) => {
+                  const yt = c.films[0]?.yt;
+                  return (
+                    <a class="lj-door" href={`#ch-${c.id}`} data-go={i + 1}>
+                      <span class="lj-door__media">
+                        {yt ? <img src={thumb(yt)} alt="" width="120" height="68" loading="lazy" decoding="async" /> : <Img src={backdrops[i + 1] ?? HERO} alt="" sizes="120px" />}
+                      </span>
+                      <span class="lj-door__text">
+                        <strong>{c.short}</strong>
+                        <span>{c.tally}</span>
+                      </span>
+                      <Icon name="arrow" />
+                    </a>
+                  );
+                })
+              }
+            </nav>
+          </section>
+
+          <!-- 1… · one scene per chapter -->
+          {
+            chapters.map((c) => (
+              <section class="lj-scene" id={`ch-${c.id}`} data-scene aria-labelledby={`lj-h-${c.id}`}>
+                <div class="lj-copy">
+                  <p class="lj-num">{c.num} · {c.tally}</p>
+                  <h2 id={`lj-h-${c.id}`}>{c.name}</h2>
+                  <p class="lj-lead">{c.note}</p>
+                  {c.id === 'eport' && (
+                    <a class="lj-link" href={routes.tariffs[lang]}>
+                      {L.tariff}
+                      <Icon name="arrow" />
+                    </a>
+                  )}
+                </div>
+
+                <div class="lj-shelf" data-shelf>
+                  {c.films.length > 0 && c.docs.length > 0 && (
+                    <div class="lj-switch" role="group" aria-label={L.format}>
+                      <button type="button" aria-pressed="true" data-tab="video">
+                        <Icon name="play" />
+                        {L.videoHead}
+                        <sup>{c.films.length}</sup>
+                      </button>
+                      <button type="button" aria-pressed="false" data-tab="pdf">
+                        <Icon name="pdf" />
+                        {L.pdfHead}
+                        <sup>{c.docs.length}</sup>
+                      </button>
+                    </div>
+                  )}
+
+                  {c.films.length > 0 && (
+                    <ul class="lj-films" data-panel="video" data-n={c.films.length}>
+                      {c.films.map((f) => (
+                        <li>
+                          <a
+                            class="lj-film"
+                            href={f.g.url}
+                            data-video={f.yt ?? undefined}
+                            data-title={f.yt ? f.g.title : undefined}
+                            target={f.yt ? undefined : '_blank'}
+                            rel={f.yt ? undefined : 'noopener'}
+                          >
+                            <span class="lj-film__media">
+                              {f.yt && <img src={thumb(f.yt)} alt="" width="320" height="180" loading="lazy" decoding="async" />}
+                              <span class="lj-film__play" aria-hidden="true">
+                                <Icon name="play" />
+                              </span>
+                            </span>
+                            <span class="lj-film__title">
+                              {f.title}
+                              {f.g === newest && <span class="lj-new">{L.isNew}</span>}
+                            </span>
+                            <span class="lj-film__meta">{f.g.date}</span>
+                            <span class="sr-only">{s.watchVideo}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {c.docs.length > 0 && (
+                    <ul class="lj-docs" data-panel="pdf" hidden={c.films.length > 0}>
+                      {c.docs.map((d) => (
+                        <li>
+                          <a class="lj-doc" href={d.g.url} target="_blank" rel="noopener">
+                            <span class="lj-doc__code" aria-hidden="true">{d.code}</span>
+                            <span class="lj-doc__copy">
+                              <span class="lj-doc__title">
+                                {d.title}
+                                {d.g === newest && <span class="lj-new">{L.isNew}</span>}
+                              </span>
+                              <span class="lj-doc__meta">PDF · {d.tag} · {d.g.date}</span>
+                            </span>
+                            <Icon name="arrow-up-right" />
+                            <span class="sr-only">{s.viewPdf}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </section>
+            ))
+          }
         </div>
       </div>
-    </div>
 
-    <!-- smaller screens: the contents become a sticky chapter strip -->
-    <nav class="gd-strip" aria-label={L.contents} data-strip>
-      <div class="gd-strip__inner">
+      <!-- progress rail: one stop per chapter after the opening -->
+      <nav class="wrap lj-rail" aria-label={L.railLabel} data-rail>
         {
-          chapters.map((c) => (
-            <a href={`#ch-${c.id}`} data-toc-link={c.id}>
-              {c.name}
-              <span data-toc-count={c.id}>{c.items.length}</span>
+          chapters.map((c, i) => (
+            <a href={`#ch-${c.id}`} data-go={i + 1}>
+              <span class="lj-rail__num">{c.num}</span>
+              <span class="lj-rail__name">{c.short}</span>
             </a>
           ))
         }
-      </div>
-    </nav>
-
-    <div class="wrap gd-book__grid" data-book>
-      <aside class="gd-toc">
-        <nav class="gd-toc__inner" aria-label={L.contents}>
-          <p class="gd-toc__label">{L.contents}</p>
-          <ol>
-            {
-              chapters.map((c) => (
-                <li>
-                  <a href={`#ch-${c.id}`} data-toc-link={c.id}>
-                    <span class="gd-toc__name">{c.name}</span>
-                    <span class="gd-toc__count" data-toc-count={c.id}>
-                      {c.items.length}
-                    </span>
-                  </a>
-                </li>
-              ))
-            }
-          </ol>
-          <div class="gd-toc__help">
-            <Icon name="headset" />
-            <p>
-              <strong>{L.help}</strong>
-              {L.helpNote}
-            </p>
-          </div>
-        </nav>
-      </aside>
-
-      <div class="gd-main">
-        <div class="gd-tools">
-          <div class="gd-switch" role="group" aria-label={L.format} data-filter>
-            <button type="button" aria-pressed="true" data-kind="">
-              {L.all}
-              <sup>{guides.length}</sup>
-            </button>
-            <button type="button" aria-pressed="false" data-kind="pdf">
-              <Icon name="pdf" />
-              PDF
-              <sup>{counts.pdf}</sup>
-            </button>
-            <button type="button" aria-pressed="false" data-kind="video">
-              <Icon name="play" />
-              Video
-              <sup>{counts.video}</sup>
-            </button>
-          </div>
-          <p class="gd-count" data-result role="status" aria-live="polite">
-            <strong>{guides.length}</strong> {L.results}
-          </p>
-        </div>
-
-        <div class="gd-empty" data-empty hidden>
-          <strong>{L.empty}</strong>
-          <span>{L.emptyHint}</span>
-          <button type="button" data-reset>{L.reset}</button>
-        </div>
-
-        {
-          chapters.map((c) => (
-            <section class="gd-ch" id={`ch-${c.id}`} data-chapter={c.id} data-nr-reveal aria-labelledby={`ch-${c.id}-title`}>
-              <header class="gd-ch__head" data-nr-item data-nr-draw>
-                <h2 id={`ch-${c.id}-title`}>{c.name}</h2>
-                <p>{c.note}</p>
-                <span class="gd-ch__tally">{tally(c)}</span>
-              </header>
-
-              {c.films.length > 0 && (
-                <div class="gd-group" data-group>
-                  <h3 class="sr-only">{L.films}</h3>
-                  <ul class="gd-films" data-n={c.films.length}>
-                    {c.films.map((g) => {
-                      const yt = youtubeId(g.url);
-                      return (
-                        <li class="gd-film" data-kind="video" data-search={`${g.title} ${kindLabel(g)}`} data-nr-item>
-                          <a
-                            href={g.url}
-                            data-video={yt ?? undefined}
-                            data-title={yt ? g.title : undefined}
-                            target={yt ? undefined : '_blank'}
-                            rel={yt ? undefined : 'noopener'}
-                          >
-                            <span class="gd-film__media" data-nr-unveil>
-                              {yt && <img src={thumb(yt)} alt="" width="480" height="360" loading="lazy" decoding="async" />}
-                              <span class="gd-film__play" aria-hidden="true">
-                                <Icon name="play" />
-                              </span>
-                              {g === newest && <span class="gd-new">{L.isNew}</span>}
-                            </span>
-                            <span class="gd-film__text">
-                              <span class="gd-film__title">{shortTitle(g)}</span>
-                              <span class="gd-film__meta">
-                                {s.watchVideo} · {g.date}
-                              </span>
-                            </span>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-
-              {c.docs.length > 0 && (
-                <div class="gd-group" data-group>
-                  <h3 class="sr-only">{L.docs}</h3>
-                  <ul class="gd-docs">
-                    {c.docs.map((g) => (
-                      <li data-kind="pdf" data-search={`${g.title} ${kindLabel(g)}`} data-nr-item>
-                        <a class="gd-doc" href={g.url} target="_blank" rel="noopener" title={g.title}>
-                          <span class="gd-doc__badge" aria-hidden="true">
-                            <Icon name="pdf" />
-                          </span>
-                          <span class="gd-doc__text">
-                            <span class="gd-doc__title">
-                              {shortTitle(g)}
-                              {g === newest && <span class="gd-new">{L.isNew}</span>}
-                            </span>
-                            <span class="gd-doc__meta">
-                              PDF · {g.date}
-                            </span>
-                          </span>
-                          <span class="gd-doc__go" aria-hidden="true">
-                            <Icon name="arrow-up-right" />
-                          </span>
-                          <span class="sr-only">{s.viewPdf}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </section>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <ContactDock
-    lang={lang}
-    kicker={vi ? 'Hướng dẫn' : 'Guides'}
-    title={vi ? 'Chưa tìm thấy hướng dẫn bạn cần?' : "Can't find the guide you need?"}
-    accent={vi ? 'hướng dẫn bạn cần' : 'the guide you need'}
-    lead={vi
-      ? 'Gọi hotline khai thác, đội ngũ HTIT sẽ hướng dẫn bạn từng bước thủ tục.'
-      : 'Call the operations hotline and the HTIT team will walk you through the procedure step by step.'}
-    image="/images/dich-vu-cong.jpg"
-  />
+        <span class="lj-rail__fill" aria-hidden="true" data-fill></span>
+        <p class="lj-next" data-next data-labels={JSON.stringify(nextLabels)} aria-hidden="true">
+          <span class="lj-next__mouse"><i></i></span>
+          <span class="lj-next__text">
+            <span class="lj-next__pre">{L.next}</span>
+            <strong class="lj-next__name" data-next-name>{nextLabels[0]}</strong>
+            <span class="lj-next__bar"><i data-next-bar></i></span>
+          </span>
+        </p>
+      </nav>
+    </section>
+  </div>
   <Viewer lang={lang} />
 </Base>
 
 <style>
-  @keyframes gd-fade {
-    from {
-      opacity: 0;
-      translate: 0 20px;
-    }
+  .lj {
+    background: var(--night);
+    color: #fff;
   }
 
-  /* ---------------------------------------------------------------- find panel */
-  .gd-book {
-    padding-bottom: clamp(4rem, 8vw, 7rem);
-    background: var(--paper);
-  }
-  .gd-find-wrap {
-    position: relative;
-    z-index: 3;
-    margin-top: clamp(-5rem, -9vh, -4rem);
-  }
-  .gd-find {
-    border-radius: 8px;
-    background: var(--paper);
-    box-shadow:
-      0 30px 60px -30px rgba(4, 23, 58, 0.55),
-      0 2px 6px rgba(4, 23, 58, 0.08);
-    animation: gd-panel 1.1s var(--ease-out) 0.5s both;
-  }
-  @keyframes gd-panel {
-    from {
-      opacity: 0;
-      translate: 0 32px;
-      filter: blur(6px);
-    }
-  }
-  /* the shortcuts arrive after the panel, one by one */
-  .gd-tasks button {
-    animation: gd-fade 0.7s var(--ease-out) both;
-    animation-delay: calc(0.85s + var(--i, 0) * 0.05s);
-  }
-  .gd-search {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-height: 76px;
-    padding: 0 clamp(1.1rem, 2.5vw, 2rem);
-    border-bottom: 1px solid var(--line);
-    color: var(--steel);
-  }
-  .gd-search > :global(svg) {
-    width: 1.35rem;
-    height: 1.35rem;
-    flex: none;
-    color: var(--night);
-  }
-  .gd-search input {
-    flex: 1;
-    min-width: 0;
-    height: 76px;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
-    font-weight: 500;
-    color: var(--ink);
-    caret-color: var(--sand-deep);
-  }
-  .gd-search input::placeholder {
-    color: #6b7a90;
-  }
-  .gd-search input:focus {
-    outline: none;
-  }
-  .gd-search input::-webkit-search-cancel-button {
-    display: none;
-  }
-  .gd-search:focus-within {
-    box-shadow: inset 0 -2px 0 var(--sand-deep);
-  }
-  .gd-find {
-    transition: box-shadow 0.4s var(--ease);
-  }
-  .gd-find:focus-within {
-    box-shadow:
-      0 40px 80px -30px rgba(4, 23, 58, 0.6),
-      0 2px 6px rgba(4, 23, 58, 0.08);
-  }
-  .gd-search__clear {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 0;
-    border-radius: 50%;
-    background: var(--fog);
-    color: var(--night);
-    cursor: pointer;
-  }
-  .gd-search__clear[hidden] {
-    display: none;
-  }
-  .gd-search__clear :global(svg) {
-    width: 0.9rem;
-    height: 0.9rem;
-  }
-  .gd-search kbd {
-    padding: 0.1rem 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    font: inherit;
-    font-size: 0.78rem;
-    color: var(--steel);
-  }
-  .gd-tasks {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.9rem clamp(1.1rem, 2.5vw, 2rem);
-  }
-  .gd-tasks__label {
-    flex: none;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--night);
-  }
-  .gd-tasks__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .gd-tasks button {
+  /* ---- stacked layout (small screens, short windows, reduced motion): the scenes simply follow one another */
+  .lj-stage {
     position: relative;
     isolation: isolate;
+    display: grid;
+    padding-top: calc(var(--header-h) + 1rem);
     overflow: hidden;
-    min-height: 38px;
-    padding: 0 0.95rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background 0.25s var(--ease),
-      border-color 0.25s var(--ease),
-      color 0.25s var(--ease);
   }
-  .gd-tasks button:hover {
-    border-color: var(--night);
-  }
-  /* pressing a shortcut fills it with night from where the finger landed (the left) */
-  .gd-tasks button::before {
-    content: '';
+  .lj-bgs {
     position: absolute;
     inset: 0;
     z-index: -1;
-    border-radius: inherit;
     background: var(--night);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.4s var(--ease-out);
   }
-  .gd-tasks button[aria-pressed='true'] {
-    border-color: var(--night);
+  .lj-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease);
+  }
+  .lj-bg.is-on {
+    opacity: 1;
+  }
+  .lj-bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lj-bgs::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 23, 58, 0.92) 0%, rgba(4, 23, 58, 0.78) 55%, rgba(4, 23, 58, 0.62) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.5) 0%, rgba(4, 23, 58, 0) 30%, rgba(4, 23, 58, 0.85) 100%);
+  }
+  .lj-top {
+    padding-top: 1rem;
+  }
+  .lj-title {
+    margin: 0.5rem 0 0;
+    font-size: clamp(2.6rem, 1.4rem + 4.5vw, 5.5rem);
+    line-height: 0.95;
+    color: #fff;
+  }
+  .lj-scenes {
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+  }
+  .lj-scenes__in {
+    display: grid;
+    gap: clamp(3.5rem, 8vw, 5rem);
+  }
+  .lj-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .lj-copy {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .lj-copy h2 {
+    margin: 0;
+    font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.75rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .lj-lead {
+    margin: 0;
+    max-width: 44ch;
+    font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.2rem);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .lj-num {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--sand);
   }
-  .gd-tasks button[aria-pressed='true']::before {
-    transform: scaleX(1);
+  .lj-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
-  .gd-tasks button:active {
-    scale: 0.96;
+  .lj-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sand);
+    font-weight: 600;
+    text-decoration: none;
   }
-
-  /* ---------------------------------------------------------------- chapter strip (small screens) */
-  .gd-strip {
+  .lj-link :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    transition: translate 0.35s var(--ease-out);
+  }
+  .lj-link:hover :global(svg) {
+    translate: 4px 0;
+  }
+  .lj-cue {
     display: none;
   }
 
-  /* ---------------------------------------------------------------- the handbook */
-  .gd-book__grid {
+  /* opening doors */
+  .lj-doors {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: clamp(2.5rem, 5vw, 4.5rem);
-    align-items: start;
-    padding-top: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--line-dark);
   }
-  .gd-toc {
-    position: sticky;
-    top: calc(var(--header-h) + 2rem);
-  }
-  .gd-toc__label {
-    margin: 0 0 1rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--night);
-  }
-  .gd-toc ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--night);
-  }
-  .gd-toc li {
-    border-bottom: 1px solid var(--line);
-  }
-  .gd-toc a {
-    position: relative;
+  .lj-door {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: 0.85rem;
-    padding: 1rem 0;
-    color: var(--steel);
-    text-decoration: none;
-    transition: color 0.25s var(--ease);
-  }
-  /* a sand rule marks the chapter being read */
-  .gd-toc a::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: var(--sand-deep);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.45s var(--ease-out);
-  }
-  .gd-toc a:hover,
-  .gd-toc a[aria-current='true'] {
-    color: var(--night);
-  }
-  .gd-toc a[aria-current='true']::before {
-    transform: scaleX(1);
-  }
-  .gd-toc__name {
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  .gd-toc__count {
-    min-width: 1.9rem;
-    padding: 0.1rem 0.45rem;
-    border-radius: 999px;
-    background: var(--fog);
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-align: center;
-    color: var(--night);
-    font-variant-numeric: tabular-nums;
-  }
-  .gd-toc__count[data-zero] {
-    opacity: 0.4;
-  }
-  .gd-toc__help {
-    display: flex;
-    gap: 0.85rem;
-    margin-top: 2rem;
-    padding: 1.25rem;
-    border-radius: 6px;
-    background: var(--night);
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.88rem;
-    line-height: 1.55;
-  }
-  .gd-toc__help :global(svg) {
-    width: 1.4rem;
-    height: 1.4rem;
-    flex: none;
-    color: var(--sand);
-  }
-  .gd-toc__help p {
-    margin: 0;
-  }
-  .gd-toc__help strong {
-    display: block;
-    margin-bottom: 0.2rem;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.9rem 0.5rem;
+    border-bottom: 1px solid var(--line-dark);
     color: #fff;
+    text-decoration: none;
+    transition: background 0.3s var(--ease);
+  }
+  .lj-door:hover,
+  .lj-door:focus-visible {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .lj-door__media {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    background: var(--night-3);
+  }
+  .lj-door__media :global(img),
+  .lj-door__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lj-door__text {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .lj-door__text strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .lj-door__text span {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .lj-door :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--sand);
+    transition: translate 0.35s var(--ease-out);
+  }
+  .lj-door:hover :global(svg) {
+    translate: 4px 0;
   }
 
-  /* tools: the format switch and the count */
-  .gd-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 2rem;
+  /* chapter shelf: a Video / PDF switch over the films or the document list */
+  .lj-shelf {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    align-content: center;
   }
-  .gd-switch {
+  .lj-switch {
     display: inline-flex;
-    padding: 4px;
+    justify-self: start;
+    padding: 0.25rem;
+    border: 1px solid var(--line-dark);
     border-radius: 999px;
-    background: var(--fog);
+    background: rgba(255, 255, 255, 0.05);
   }
-  .gd-switch button {
+  .lj-switch button {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    min-height: 40px;
-    padding: 0 1.1rem;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
     border: 0;
     border-radius: 999px;
     background: none;
-    color: var(--steel);
+    color: rgba(255, 255, 255, 0.75);
     font: inherit;
-    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
-    transition:
-      background 0.3s var(--ease),
-      color 0.3s var(--ease);
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
   }
-  .gd-switch button :global(svg) {
+  .lj-switch button :global(svg) {
     width: 0.95rem;
     height: 0.95rem;
   }
-  .gd-switch button[data-kind='video'] :global(svg) {
-    fill: currentColor;
+  .lj-switch button sup {
+    font-size: 0.7rem;
+    opacity: 0.75;
   }
-  .gd-switch button:hover {
+  .lj-switch button[aria-pressed='true'] {
+    background: var(--sand);
     color: var(--night);
   }
-  .gd-switch button[aria-pressed='true'] {
-    background: var(--night);
-    color: #fff;
-  }
-  .gd-switch sup {
-    font-size: 0.68rem;
-    color: var(--sand-deep);
-  }
-  .gd-switch button[aria-pressed='true'] sup {
-    color: var(--sand);
-  }
-  .gd-count {
-    margin: 0 0 0 auto;
-    font-size: 0.9rem;
-    color: var(--steel);
-  }
-  .gd-count strong {
-    display: inline-block;
-    min-width: 1.4ch;
-    text-align: right;
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    color: var(--night);
-    font-variant-numeric: tabular-nums;
-  }
-  .gd-empty {
-    display: grid;
-    justify-items: start;
-    gap: 0.35rem;
-    padding: 3rem 0;
-    color: var(--steel);
-  }
-  .gd-empty[hidden] {
+  .lj-shelf [hidden] {
     display: none;
   }
-  .gd-empty strong {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    color: var(--night);
-  }
-  .gd-empty button {
-    margin-top: 0.75rem;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid currentColor;
-    background: none;
-    color: var(--blue-strong);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
 
-  /* chapters */
-  .gd-ch {
-    padding-top: clamp(2.75rem, 5vw, 4.5rem);
-    scroll-margin-top: calc(var(--header-h) + 1rem);
-  }
-  .gd-ch[hidden],
-  .gd-group[hidden] {
-    display: none;
-  }
-  .gd-ch__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0.4rem 2rem;
-    padding-bottom: 1.25rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 1px solid var(--night);
-  }
-  .gd-ch__head h2 {
-    margin: 0;
-    font-size: clamp(2.1rem, 1.3rem + 2.4vw, 3.5rem);
-    line-height: 1;
-    text-wrap: balance;
-    color: var(--night);
-  }
-  .gd-ch__head p {
-    grid-column: 1;
-    margin: 0;
-    color: var(--steel);
-  }
-  .gd-ch__tally {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: end;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--sand-deep);
-    white-space: nowrap;
-  }
-  .gd-group + .gd-group {
-    margin-top: 1.5rem;
-  }
-
-  /* videos: a picture grid, the lead film large */
-  .gd-films {
+  /* films */
+  .lj-films {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: dense;
-    gap: 1.25rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .gd-films[data-n='1'],
-  .gd-films[data-n='2'],
-  .gd-films[data-n='4'] {
+  .lj-films[data-n='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lj-films[data-n='2'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .gd-films[data-n='5'] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .gd-films[data-n='5'] > li:first-child:not([hidden]) {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-  .gd-film[hidden] {
-    display: none;
-  }
-  .gd-film a {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    color: var(--ink);
+  .lj-film {
+    display: grid;
+    gap: 0.45rem;
+    color: #fff;
     text-decoration: none;
   }
-  .gd-film__media {
+  .lj-film__media {
     position: relative;
     display: block;
     overflow: hidden;
     aspect-ratio: 16 / 9;
     border-radius: 6px;
-    background: var(--night);
+    background: var(--night-3);
   }
-  .gd-films[data-n='5'] > li:first-child .gd-film__media {
-    flex: 1;
-    min-height: 0;
-  }
-  /* YouTube's hqdefault frame is 4:3 with the 16:9 picture letterboxed inside: size the frame so
-     its 16:9 core always covers the box, whatever shape the box takes (the lead film is taller) */
-  .gd-film__media {
-    container-type: size;
-  }
-  .gd-film__media img {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100cqw, 177.78cqh);
-    height: max(75cqw, 133.34cqh);
-    max-width: none;
-    translate: -50% -50%;
-    transition:
-      scale 0.8s var(--ease-out),
-      filter 0.5s var(--ease);
-    filter: saturate(0.9);
-  }
-  .gd-film__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 45%, rgba(4, 23, 58, 0.55) 100%);
-  }
-  .gd-film a:hover .gd-film__media img,
-  .gd-film a:focus-visible .gd-film__media img {
-    scale: 1.06;
-    filter: saturate(1.05);
-  }
-  .gd-film__play {
-    position: absolute;
-    left: 0.9rem;
-    bottom: 0.9rem;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    background: var(--sand);
-    color: var(--night);
-    box-shadow: 0 8px 20px -8px rgba(4, 23, 58, 0.6);
-    transition: scale 0.4s var(--ease-out);
-  }
-  .gd-films[data-n='5'] > li:first-child .gd-film__play {
-    left: 1.25rem;
-    bottom: 1.25rem;
-    width: 4rem;
-    height: 4rem;
-  }
-  .gd-film a:hover .gd-film__play {
-    scale: 1.12;
-  }
-  /* hovering a film, a ring pulses off the play button: it is ready to roll */
-  .gd-film__play::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
-    border: 1px solid rgba(231, 207, 127, 0.85);
-    border-radius: 50%;
-    opacity: 0;
-  }
-  .gd-film a:is(:hover, :focus-visible) .gd-film__play::after {
-    animation: gd-ring 1.6s var(--ease-out) infinite;
-  }
-  @keyframes gd-ring {
-    from {
-      opacity: 1;
-      scale: 0.9;
-    }
-    to {
-      opacity: 0;
-      scale: 1.5;
-    }
-  }
-  .gd-film__play :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    fill: currentColor;
-    translate: 1px 0;
-  }
-  .gd-films[data-n='5'] > li:first-child .gd-film__play :global(svg) {
-    width: 1.35rem;
-    height: 1.35rem;
-  }
-  .gd-film__text {
-    display: grid;
-    gap: 0.3rem;
-    padding-top: 0.85rem;
-  }
-  .gd-film__title {
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.4;
-    text-wrap: pretty;
-    transition: color 0.2s var(--ease);
-  }
-  .gd-films[data-n='5'] > li:first-child .gd-film__title {
-    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem);
-  }
-  .gd-film a:hover .gd-film__title {
-    color: var(--blue-strong);
-  }
-  .gd-film__meta {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--steel);
-  }
-  .gd-new {
-    display: inline-block;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    background: var(--sand);
-    color: var(--night);
-    font-size: 0.7rem;
-    font-weight: 700;
-    line-height: 1.5;
-    vertical-align: 0.15em;
-  }
-  .gd-film__media .gd-new {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    z-index: 1;
-  }
-  .gd-doc__title .gd-new {
-    margin-left: 0.5rem;
-  }
-
-  /* PDFs: a compact two-column list */
-  .gd-docs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
-    margin: 0 -0.75rem;
-    padding: 0;
-    list-style: none;
-  }
-  .gd-docs > li[hidden] {
-    display: none;
-  }
-  .gd-doc {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
+  .lj-film__media img {
+    width: 100%;
     height: 100%;
-    padding: 1rem 0.75rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--ink);
-    text-decoration: none;
+    object-fit: cover;
+    transition: scale 0.8s var(--ease-out);
   }
-  /* a fog wash sweeps in under the row being pointed at */
-  .gd-doc::before {
-    content: '';
+  .lj-film:hover .lj-film__media img {
+    scale: 1.05;
+  }
+  .lj-film__play {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--fog);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.45s var(--ease-out);
-  }
-  .gd-doc:is(:hover, :focus-visible)::before {
-    transform: scaleX(1);
-  }
-  .gd-doc:hover .gd-doc__badge {
-    rotate: -6deg;
-  }
-  .gd-doc__badge {
+    left: 0.75rem;
+    bottom: 0.75rem;
     display: grid;
     place-items: center;
     width: 2.6rem;
     height: 2.6rem;
-    border-radius: 6px;
-    background: var(--fog);
-    color: var(--blue-strong);
-    transition:
-      background 0.3s var(--ease),
-      color 0.3s var(--ease),
-      rotate 0.4s var(--ease-out);
-  }
-  .gd-doc__badge :global(svg) {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-  .gd-doc:hover .gd-doc__badge,
-  .gd-doc:focus-visible .gd-doc__badge {
-    background: var(--night);
-    color: var(--sand);
-  }
-  .gd-doc__text {
-    display: grid;
-    gap: 0.2rem;
-    min-width: 0;
-  }
-  .gd-doc__title {
-    font-size: 0.98rem;
-    font-weight: 600;
-    line-height: 1.4;
-    text-wrap: pretty;
-    transition: color 0.2s var(--ease);
-  }
-  .gd-doc:hover .gd-doc__title {
-    color: var(--blue-strong);
-  }
-  .gd-doc__meta {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--steel);
-  }
-  .gd-doc__go {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
     border-radius: 50%;
-    color: var(--steel);
-    transition:
-      color 0.25s var(--ease),
-      translate 0.4s var(--ease-out);
-  }
-  .gd-doc:hover .gd-doc__go {
+    background: var(--sand);
     color: var(--night);
-    translate: 2px -2px;
   }
-  .gd-doc__go :global(svg) {
+  .lj-film__play :global(svg) {
     width: 0.95rem;
     height: 0.95rem;
+    fill: currentColor;
+    translate: 1px 0;
+  }
+  .lj-film__title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .lj-film__meta {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .lj-new {
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--sand);
+    color: var(--night);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
   }
 
-  /* ---------------------------------------------------------------- smaller screens */
-  @media (max-width: 1100px) {
-    .gd-book__grid {
-      grid-template-columns: minmax(0, 1fr);
-      padding-top: 2rem;
+  /* documents */
+  .lj-docs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-dark);
+  }
+  .lj-docs:has(> li:only-child),
+  .lj-docs:has(> li:nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lj-docs li {
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .lj-doc {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 0.4rem;
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.3s var(--ease);
+  }
+  .lj-doc:hover,
+  .lj-doc:focus-visible {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .lj-doc__code {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--sand);
+  }
+  .lj-doc__copy {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .lj-doc__title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+  .lj-doc__meta {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .lj-doc :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--sand);
+    transition: translate 0.35s var(--ease-out);
+  }
+  .lj-doc:hover :global(svg) {
+    translate: 2px -2px;
+  }
+
+  .lj-rail {
+    display: none;
+  }
+
+  /* ---- live: one pinned screen, scenes swap as the page scrolls */
+  .lj.is-live .lj-stage {
+    height: 100svh;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .lj.is-live .lj-scenes {
+    min-height: 0;
+    padding-block: 1rem;
+  }
+  .lj.is-live .lj-scenes__in {
+    position: relative;
+    display: block;
+    height: 100%;
+  }
+  .lj.is-live .lj-scene {
+    position: absolute;
+    inset: 0;
+    align-content: center;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 28px;
+    transition:
+      opacity 0.6s var(--ease),
+      translate 0.8s var(--ease-out),
+      visibility 0s linear 0.6s;
+  }
+  .lj.is-live .lj-scene.is-on {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0.15s, 0.15s, 0s;
+  }
+  .lj.is-live .lj-shelf {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .lj.is-live .lj-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--sand);
+  }
+  .lj.is-live .lj-cue i {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 2.5rem;
+    background: rgba(231, 207, 127, 0.3);
+    overflow: hidden;
+  }
+  .lj.is-live .lj-cue i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--sand);
+    animation: lj-cue 1.8s var(--ease) infinite;
+  }
+  @keyframes lj-cue {
+    from {
+      translate: 0 -100%;
     }
-    .gd-toc {
-      display: none;
-    }
-    .gd-strip {
-      position: sticky;
-      top: var(--header-h);
-      z-index: 20;
-      display: block;
-      margin-top: 1.75rem;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-    .gd-strip__inner {
-      display: flex;
-      gap: 1.5rem;
-      max-width: var(--wrap);
-      margin-inline: auto;
-      padding-inline: var(--gutter);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .gd-strip__inner::-webkit-scrollbar {
-      display: none;
-    }
-    .gd-strip a {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex: none;
-      min-height: 52px;
-      color: var(--steel);
-      font-size: 0.92rem;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .gd-strip a::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 2px;
-      background: var(--sand-deep);
-      transform: scaleX(0);
-      transition: transform 0.35s var(--ease-out);
-    }
-    .gd-strip a[aria-current='true'] {
-      color: var(--night);
-    }
-    .gd-strip a[aria-current='true']::after {
-      transform: scaleX(1);
-    }
-    .gd-strip span {
-      min-width: 1.6rem;
-      padding: 0 0.4rem;
-      border-radius: 999px;
-      background: var(--fog);
-      color: var(--night);
-      font-size: 0.75rem;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-    .gd-strip span[data-zero] {
-      opacity: 0.4;
-    }
-    .gd-ch {
-      scroll-margin-top: calc(var(--header-h) + 64px);
+    to {
+      translate: 0 100%;
     }
   }
+  .lj.is-live .lj-rail {
+    position: relative;
+    display: flex;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding-block: 0;
+    border-top: 1px solid var(--line-dark);
+  }
+  /* the next-scene cue: a wheel that ticks, the name of what is coming, a bar that fills as the scroll nears it */
+  .lj-next {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0 0 0 auto;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.82rem;
+  }
+  .lj-next__mouse {
+    position: relative;
+    flex: none;
+    width: 1.4rem;
+    height: 2.2rem;
+    border: 1.5px solid var(--sand);
+    border-radius: 0.75rem;
+  }
+  .lj-next__mouse i {
+    position: absolute;
+    left: 50%;
+    top: 0.4rem;
+    width: 3px;
+    height: 0.45rem;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--sand);
+    animation: lj-wheel 1.6s var(--ease) infinite;
+  }
+  @keyframes lj-wheel {
+    0% {
+      opacity: 0;
+      translate: 0 -2px;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 0.7rem;
+    }
+  }
+  .lj-next__text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 9rem;
+  }
+  .lj-next__name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .lj-next__bar {
+    display: block;
+    height: 2px;
+    margin-top: 0.3rem;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+  }
+  .lj-next__bar i {
+    display: block;
+    height: 100%;
+    background: var(--sand);
+    transform: scaleX(var(--seg, 0));
+    transform-origin: 0 50%;
+  }
+  /* the scene on screen leans toward the next one as the scroll closes in on it */
+  .lj.is-live .lj-scene.is-on > * {
+    transform: translateY(calc(var(--lean, 0) * -44px));
+    opacity: calc(1 - var(--lean-abs, 0) * 0.9);
+  }
+  .lj-rail a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 56px;
+    color: rgba(255, 255, 255, 0.62);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.25s var(--ease);
+  }
+  .lj-rail a:hover,
+  .lj-rail a.is-on {
+    color: #fff;
+  }
+  .lj-rail__num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--sand);
+  }
+  .lj-rail__fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+    background: var(--sand);
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+  }
+
   @media (max-width: 900px) {
-    .gd-films[data-n='5'] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .gd-films[data-n='5'] > li:first-child:not([hidden]) {
-      grid-row: auto;
-    }
-    .gd-films[data-n='3'] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .gd-docs {
+    .lj-scene {
       grid-template-columns: minmax(0, 1fr);
     }
-  }
-  @media (max-width: 760px) {
-    .gd-find-wrap {
-      margin-top: -3.75rem;
+    .lj-films,
+    .lj-films[data-n='2'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .gd-search {
-      min-height: 60px;
-      gap: 0.7rem;
-    }
-    .gd-search input {
-      height: 60px;
-    }
-    .gd-search kbd {
-      display: none;
-    }
-    /* quick-find scrolls sideways instead of stacking four rows deep */
-    .gd-tasks {
-      display: block;
-      padding: 0.75rem 0;
-    }
-    .gd-tasks__label {
-      display: block;
-      padding: 0 1.1rem 0.5rem;
-    }
-    .gd-tasks__list {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding: 0 1.1rem 0.2rem;
-      scrollbar-width: none;
-    }
-    .gd-tasks__list::-webkit-scrollbar {
-      display: none;
-    }
-    .gd-tools {
-      gap: 0.85rem;
-    }
-    .gd-switch button {
-      padding: 0 0.85rem;
-    }
-    .gd-ch__head {
+    .lj-docs {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .gd-ch__tally {
-      grid-column: 1;
-      grid-row: auto;
-      order: -1;
-    }
-    .gd-films {
-      gap: 1rem 0.75rem;
-    }
-    .gd-film__title {
-      font-size: 0.92rem;
-    }
-    .gd-film__play {
-      left: 0.6rem;
-      bottom: 0.6rem;
-      width: 2.25rem;
-      height: 2.25rem;
     }
   }
   @media (max-width: 480px) {
-    .gd-switch sup {
-      display: none;
+    .lj-door {
+      grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+      gap: 0.9rem;
     }
-    .gd-films[data-n='2'],
-    .gd-films[data-n='1'] {
+    .lj-films,
+    .lj-films[data-n='2'] {
       grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gd-find,
-    .gd-tasks button {
-      animation: none;
-    }
-    .gd-film a:is(:hover, :focus-visible) .gd-film__play::after {
-      animation: none;
-    }
-    .gd-doc::before,
-    .gd-tasks button::before {
-      transition-duration: 0.01s;
-    }
-    .gd-film__media img {
+    .lj-bg,
+    .lj-film__media img {
       transition: none;
     }
   }
 </style>
 
 <script>
-  import { gsap, reducedMotion, getLenis } from '../scripts/smooth';
-  import { initNewsroomMotion } from '../scripts/newsroom-motion';
+  import { gsap, ScrollTrigger, getLenis } from '../scripts/smooth';
 
-  initNewsroomMotion();
+  const root = document.querySelector<HTMLElement>('[data-library]');
+  const stage = root?.querySelector<HTMLElement>('[data-stage]');
+  if (root && stage) {
+    const scenes = [...stage.querySelectorAll<HTMLElement>('[data-scene]')];
+    const bgs = [...stage.querySelectorAll<HTMLElement>('[data-bg]')];
+    const railLinks = [...stage.querySelectorAll<HTMLAnchorElement>('[data-rail] a')];
+    const rail = stage.querySelector<HTMLElement>('[data-rail]');
+    const last = scenes.length - 1;
+    const hashes: Record<string, number> = {};
+    stage.querySelectorAll<HTMLAnchorElement>('[data-rail] a').forEach((a) => (hashes[a.hash] = Number(a.dataset.go)));
 
-  const bar = document.querySelector<HTMLElement>('[data-filter]');
-  const search = document.querySelector<HTMLInputElement>('[data-search]');
-  const clear = document.querySelector<HTMLButtonElement>('[data-clear]');
-  const tasks = [...document.querySelectorAll<HTMLButtonElement>('[data-task]')];
-  const count = document.querySelector<HTMLElement>('[data-result] strong');
-  const empty = document.querySelector<HTMLElement>('[data-empty]');
-  const reset = document.querySelector<HTMLButtonElement>('[data-reset]');
-  const book = document.querySelector<HTMLElement>('[data-book]');
-  const strip = document.querySelector<HTMLElement>('[data-strip]');
-  const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
-  const rows = chapters.flatMap((c) => [...c.querySelectorAll<HTMLElement>('li[data-kind]')]);
-  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
-  let kind = '';
-
-  const fold = (v: string) =>
-    v
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/đ/g, 'd')
-      .toLowerCase();
-
-  /** the result count rolls to its new value instead of jumping */
-  const roll = { n: 0 };
-  const rollTo = (el: HTMLElement, to: number) => {
-    if (roll.n === 0) roll.n = Number(el.textContent) || 0;
-    if (Math.round(roll.n) === to && Number(el.textContent) === to) return;
-    if (reducedMotion) {
-      roll.n = to;
-      el.textContent = String(to);
-      return;
-    }
-    gsap.to(roll, {
-      n: to,
-      duration: 0.45,
-      ease: 'power3.out',
-      overwrite: true,
-      onUpdate: () => (el.textContent = String(Math.round(roll.n))),
-    });
-    gsap.fromTo(el, { y: -6, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.4, ease: 'expo.out', clearProps: 'transform,opacity' });
-  };
-
-  /** filter every chapter at once; empty groups and chapters fold away, the contents keep live counts */
-  const render = (animate = false) => {
-    const raw = search?.value.trim() ?? '';
-    const q = fold(raw);
-    const matched = rows.filter((r) => (!kind || r.dataset.kind === kind) && (!q || fold(r.dataset.search ?? '').includes(q)));
-    rows.forEach((r) => (r.hidden = !matched.includes(r)));
-    groups.forEach((g) => (g.hidden = !matched.some((r) => g.contains(r))));
-    chapters.forEach((c) => {
-      const n = matched.filter((r) => c.contains(r)).length;
-      c.hidden = n === 0;
-      document.querySelectorAll<HTMLElement>(`[data-toc-count="${c.dataset.chapter}"]`).forEach((badge) => {
-        badge.textContent = String(n);
-        badge.toggleAttribute('data-zero', n === 0);
-      });
-    });
-    if (count) rollTo(count, matched.length);
-    if (empty) empty.hidden = matched.length > 0;
-    if (clear) clear.hidden = raw === '';
-    tasks.forEach((tk) => tk.setAttribute('aria-pressed', String(fold(tk.dataset.task ?? '') === q && q !== '')));
-    if (animate && !reducedMotion && matched.length) {
-      gsap.fromTo(
-        matched,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.025, ease: 'expo.out', clearProps: 'opacity,transform', overwrite: true },
+    // Video / PDF switch inside a chapter
+    stage.querySelectorAll<HTMLElement>('[data-shelf]').forEach((shelf) => {
+      const tabs = [...shelf.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+      const panels = [...shelf.querySelectorAll<HTMLElement>('[data-panel]')];
+      tabs.forEach((tab) =>
+        tab.addEventListener('click', () => {
+          tabs.forEach((b) => b.setAttribute('aria-pressed', String(b === tab)));
+          panels.forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
+        }),
       );
-    }
-  };
+    });
 
-  /** bring the results under the panel into view, without jumping if they already are */
-  const toResults = () => {
-    if (!book) return;
-    const top = book.getBoundingClientRect().top;
-    if (top >= 0 && top < innerHeight * 0.3) return;
-    const offset = -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72) - 24;
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(book, { offset });
-    else window.scrollTo({ top: scrollY + top + offset, behavior: reducedMotion ? 'auto' : 'smooth' });
-  };
+    /** one screen, pinned: the page scrolls through the scenes instead of down a long page */
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)', () => {
+      root.classList.add('is-live');
+      let now = -1;
+      const show = (i: number) => {
+        if (i === now) return;
+        now = i;
+        scenes.forEach((sc, k) => {
+          sc.classList.toggle('is-on', k === i);
+          sc.toggleAttribute('inert', k !== i);
+        });
+        bgs.forEach((b, k) => b.classList.toggle('is-on', k === i));
+        railLinks.forEach((a, k) => a.classList.toggle('is-on', k + 1 === i));
+      };
+      show(0);
 
-  const setKind = (value: string) => {
-    kind = value;
-    bar?.querySelectorAll<HTMLButtonElement>('button').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.kind ?? '') === value)));
-  };
+      const nextBox = stage.querySelector<HTMLElement>('[data-next]');
+      const nextName = stage.querySelector<HTMLElement>('[data-next-name]');
+      const labels: string[] = JSON.parse(nextBox?.dataset.labels ?? '[]');
 
-  bar?.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
-    if (!b) return;
-    setKind(b.dataset.kind ?? '');
-    render(true);
-  });
-  search?.addEventListener('input', () => render(true));
-  search?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      toResults();
-    } else if (e.key === 'Escape' && search.value) {
-      search.value = '';
-      render(true);
-    }
-  });
-  clear?.addEventListener('click', () => {
-    if (search) search.value = '';
-    render(true);
-    search?.focus();
-  });
-  tasks.forEach((tk) =>
-    tk.addEventListener('click', () => {
-      if (!search) return;
-      const on = tk.getAttribute('aria-pressed') === 'true';
-      search.value = on ? '' : (tk.dataset.task ?? '');
-      render(true);
-      if (!on) toResults();
-    }),
-  );
-  reset?.addEventListener('click', () => {
-    setKind('');
-    if (search) search.value = '';
-    render(true);
-    search?.focus();
-  });
-
-  // "/" jumps to the search from anywhere on the page
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-    const target = e.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select, [contenteditable]')) return;
-    e.preventDefault();
-    search?.focus();
-  });
-
-  // the contents (and the strip on small screens) mark the chapter being read
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
-  const mark = (id: string) => {
-    links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.tocLink === id)));
-    const live = strip?.querySelector<HTMLElement>(`[data-toc-link="${id}"]`);
-    const row = live?.parentElement;
-    if (live && row && strip && getComputedStyle(strip).display !== 'none') {
-      row.scrollTo({ left: live.offsetLeft - 16, behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
-  };
-  if (chapters.length) mark(chapters[0].dataset.chapter ?? '');
-  const spy = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) mark((en.target as HTMLElement).dataset.chapter ?? '');
+      const st = ScrollTrigger.create({
+        trigger: stage,
+        start: 'top top',
+        end: () => `+=${innerHeight * last * 0.9}`,
+        pin: true,
+        anticipatePin: 1,
+        snap: { snapTo: 1 / last, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut' },
+        onUpdate: (self) => {
+          const at = self.progress * last;
+          const idx = Math.round(at);
+          show(idx);
+          // how far the scroll has leaned away from the scene on screen (−.5…+.5), forward fills the cue
+          const d = at - idx;
+          stage.style.setProperty('--lean', d.toFixed(3));
+          stage.style.setProperty('--lean-abs', Math.abs(d).toFixed(3));
+          stage.style.setProperty('--seg', String(Math.min(1, Math.max(0, d * 2))));
+          if (nextName && labels[idx] && nextName.textContent !== labels[idx]) nextName.textContent = labels[idx];
+          rail?.style.setProperty('--p', String(self.progress));
+        },
       });
-    },
-    { rootMargin: '-35% 0px -60% 0px' },
-  );
-  chapters.forEach((c) => spy.observe(c));
 
-  render();
+      /** bring a scene to the screen by scrolling to its stop on the pin */
+      const goTo = (i: number) => {
+        const y = st.start + ((st.end - st.start) * i) / last;
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(y);
+        else scrollTo({ top: y, behavior: 'smooth' });
+      };
+      const onClick = (e: Event) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-go]');
+        if (!a) return;
+        e.preventDefault();
+        e.stopPropagation();
+        goTo(Number(a.dataset.go));
+        history.replaceState(null, '', a.hash);
+      };
+      stage.addEventListener('click', onClick, true);
+
+      // chapter hashes land on their scene
+      const startAt = hashes[location.hash];
+      if (startAt) requestAnimationFrame(() => (scrollTo(0, st.start + ((st.end - st.start) * startAt) / last), ScrollTrigger.update()));
+
+      return () => {
+        stage.removeEventListener('click', onClick, true);
+        scenes.forEach((sc) => {
+          sc.classList.remove('is-on');
+          sc.removeAttribute('inert');
+        });
+        scenes[0]?.classList.add('is-on');
+        root.classList.remove('is-live');
+      };
+    });
+  }
 </script>

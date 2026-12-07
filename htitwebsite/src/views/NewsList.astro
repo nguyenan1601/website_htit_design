@@ -13,7 +13,7 @@ import Base from '../layouts/Base.astro';
 import Img from '../components/Img.astro';
 import Icon from '../components/Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { formatDate, postBackdrop, postCode, postDeadline, postKind, postTone, postUrl, postsFor } from '../lib/data';
+import { formatDate, postBackdrop, postDeadline, postKind, postTone, postUrl, postsFor } from '../lib/data';
 
 interface Props {
   lang: Lang;
@@ -132,14 +132,13 @@ const letters = Array.from(word.normalize('NFC'));
         <p class="sr-only">{L.newest}</p>
         {
           list.map((p, i) => {
-            const c = postCode(p);
             const due = postDeadline(p);
             return (
               <a class="nx-lead" href={postUrl(p)} data-lead={String(p.id)} data-deadline={due} hidden={i !== 0}>
                 <span class="nx-lead__img">
                   <Img src={postBackdrop(p)} alt="" sizes="(max-width: 960px) 100vw, 520px" loading={i === 0 ? 'eager' : 'lazy'} />
                   <span class="nx-lead__code cx-code" aria-hidden="true">
-                    HTIT {c.ymd} <span class="cx-code__check">{c.check}</span>
+                    HTIT · {formatDate(p.date, lang)}
                   </span>
                 </span>
                 <strong class="nx-lead__title">{p.title}</strong>
@@ -204,7 +203,6 @@ const letters = Array.from(word.normalize('NFC'));
         <ol class="nx-rows" data-list>
           {
             list.map((p, i) => {
-              const c = postCode(p);
               const y = new Date(p.date).getFullYear();
               const prevY = i > 0 ? new Date(list[i - 1].date).getFullYear() : null;
               const due = postDeadline(p);
@@ -225,7 +223,7 @@ const letters = Array.from(word.normalize('NFC'));
                   >
                     <a class="nx-row" href={postUrl(p)}>
                       <span class="nx-row__code cx-code" aria-hidden="true">
-                        {c.ymd} <span class="cx-code__check">{c.check}</span>
+                        {formatDate(p.date, lang)}
                       </span>
                       <span class="nx-row__text">
                         <span class="nx-row__title">{p.title}</span>
@@ -427,9 +425,7 @@ const letters = Array.from(word.normalize('NFC'));
     color: var(--night);
   }
   [data-closed] .nx-due {
-    text-decoration: line-through;
-    text-decoration-thickness: 2px;
-    color: var(--steel);
+    color: var(--cx-red);
   }
 
   /* the lead story */
@@ -788,11 +784,6 @@ const letters = Array.from(word.normalize('NFC'));
     font-size: 1.35rem;
     color: var(--cx-blue);
   }
-  .nx-row__code .cx-code__check {
-    transition:
-      background 0.25s var(--ease),
-      color 0.25s var(--ease);
-  }
   .nx-row__text {
     display: grid;
     gap: 0.4rem;
@@ -1010,9 +1001,9 @@ const letters = Array.from(word.normalize('NFC'));
       return new Set<string>();
     }
   })();
-  const stamp = (text: string) => {
+  const stamp = (text: string, variant?: string) => {
     const s = document.createElement('span');
-    s.className = 'cx-stamp';
+    s.className = variant ? `cx-stamp ${variant}` : 'cx-stamp';
     s.textContent = text;
     return s;
   };
@@ -1023,7 +1014,7 @@ const letters = Array.from(word.normalize('NFC'));
     const due = el.dataset.deadline;
     if (due && Date.parse(due) < now) {
       el.dataset.closed = '';
-      box?.append(stamp(CLOSED));
+      box?.append(stamp(CLOSED, 'cx-stamp--closed'));
     }
     if (readIds.has(id)) {
       el.dataset.read = '';

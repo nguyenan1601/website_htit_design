@@ -24,8 +24,9 @@ const { size = 'sm' } = Astro.props;
     display: block;
     height: var(--logo-h);
     width: auto;
-    /* the official gradient bottoms out dark on the night surfaces */
-    filter: brightness(1.1) saturate(1.03);
+    /* the official gradient bottoms out dark on the night surfaces: lift it so the
+       mark reads as lit rather than sinking into the blue bar */
+    filter: brightness(1.35) saturate(1.1);
   }
   .logo--lg {
     --logo-h: 60px;

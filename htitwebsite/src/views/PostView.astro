@@ -10,7 +10,7 @@ import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { routes, t, type Lang } from '../i18n/ui';
-import { formatDate, postCode, postDeadline, postKind, postTone, postUrl, postsFor, stripHtml } from '../lib/data';
+import { formatDate, postDeadline, postKind, postTone, postUrl, postsFor, stripHtml } from '../lib/data';
 
 interface Props {
   post: Post;
@@ -26,7 +26,6 @@ const related = all.filter((p) => p.id !== post.id && p.id !== next?.id).slice(0
 const url = new URL(Astro.url.pathname, Astro.site).toString();
 const desc = post.excerpt || stripHtml(post.content).slice(0, 180);
 const tone = postTone(post);
-const code = postCode(post);
 const due = postDeadline(post);
 // the story's own photograph opens the column, unless the body already shows it; invitations and
 // notices carry a scanned letter there, which the body prints anyway
@@ -83,7 +82,7 @@ const L = vi
           <li><a href={routes.news[lang]}>{s.nav.news}</a></li>
         </ol>
         <p class="ps-code cx-code" aria-hidden="true">
-          HTIT {code.ymd} <span class="cx-code__check">{code.check}</span>
+          HTIT · {formatDate(post.date, lang)}
         </p>
         <h1>{post.title}</h1>
       </div>
@@ -161,7 +160,7 @@ const L = vi
       <a class="cx-wall ps-next" href={postUrl(next)}>
         <span class="wrap ps-next__inner">
           <span class="ps-next__code cx-code" aria-hidden="true">
-            HTIT {postCode(next).ymd} <span class="cx-code__check">{postCode(next).check}</span>
+            HTIT · {formatDate(next.date, lang)}
           </span>
           <strong class="ps-next__title">{next.title}</strong>
           <span class="ps-next__meta">
@@ -192,7 +191,7 @@ const L = vi
               <li>
                 <a class="ps-row" href={postUrl(p)}>
                   <span class="ps-row__code cx-code" aria-hidden="true">
-                    {postCode(p).ymd} <span class="cx-code__check">{postCode(p).check}</span>
+                    {formatDate(p.date, lang)}
                   </span>
                   <span class="ps-row__text">
                     <strong>{p.title}</strong>
@@ -284,8 +283,7 @@ const L = vi
     letter-spacing: 0.06em;
   }
   .ps-plate [data-closed] dd {
-    text-decoration: line-through;
-    text-decoration-thickness: 2px;
+    color: var(--cx-red);
   }
 
   /* ---------------------------------------------------------------- reading */

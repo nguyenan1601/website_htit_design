@@ -48,18 +48,6 @@ export function postBackdrop(p: Post) {
   return PORT_PHOTOS[[...String(p.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % PORT_PHOTOS.length];
 }
 
-/**
- * A story's marking, set like a container number: the HTIT owner prefix, the publishing date as
- * YYMMDD and one check digit (the digit sum of the full publishing time, mod 10), so two stories of
- * the same day still carry different markings.
- */
-export function postCode(p: Post) {
-  const d = new Date(p.date);
-  const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-  const check = [...p.date.replace(/\D/g, '')].reduce((n, c) => n + Number(c), 0) % 10;
-  return { ymd, check: String(check) };
-}
-
 /** The submission deadline an invitation states in its body ("Thời hạn … Trước 17:00 ngày 22/11/2026"), as ISO, or undefined. */
 export function postDeadline(p: Post): string | undefined {
   if (postTone(p) !== 'invite') return undefined;

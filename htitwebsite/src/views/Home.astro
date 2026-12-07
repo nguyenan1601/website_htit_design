@@ -27,7 +27,7 @@ const keyFigs = [
   { v: figures.barge.value, u: figures.barge.unit, label: vi ? 'Chiều dài bến sà lan' : 'Barge berth length', icon: '/images/icons/metrics/barge.svg' },
 ];
 const labels = {
-  quay: { k: vi ? 'Cầu chính' : 'Main quay', v: '750 m' },
+  quay: { k: vi ? 'Cầu bến chính' : 'Main berth', v: '750 m' },
   dwt: { k: vi ? 'Tàu lớn nhất' : 'Max vessel', v: vi ? '165.000 DWT' : '165,000 DWT' },
   yard: { k: vi ? 'Diện tích cảng' : 'Terminal area', v: '47 ha' },
   barge: { k: vi ? 'Bến sà lan' : 'Barge berth', v: '150 m' },
@@ -763,6 +763,9 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
     font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 10px rgba(4, 23, 58, 0.9);
   }
+  .hero__eyebrow {
+    text-shadow: none;
+  }
   .hero__eyebrow::before,
   .station__kicker::before {
     content: '';
@@ -881,7 +884,7 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
 
   /* first-load reveal of the title (runs with the camera approach; honours preloader timing) */
   :global(html.has-preloader) {
-    --hero-lead: 5.65s;
+    --hero-lead: 6.65s;
   }
   .hero[data-mode='journey'] .station--intro h1 .line,
   .hero[data-mode='journey'] .station--intro > :not(h1) {
@@ -938,6 +941,7 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
     border-right: 2px solid rgba(255, 255, 255, 0.22);
   }
   .hero__rail button {
+    position: relative;
     width: 100%;
     display: flex;
     justify-content: flex-end;
@@ -965,7 +969,17 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
   }
   .hero__rail button[data-active] {
     color: var(--sand);
-    border-right-color: var(--sand);
+    border-right-color: transparent;
+  }
+  /* the active tick sits exactly on the rail's white line, not beside it */
+  .hero__rail button[data-active]::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -4px; /* 2px border + 2px rail border */
+    width: 2px;
+    background: var(--sand);
   }
 
   /* Slim inline Day / Night shift switch matching the open rail */
@@ -1157,6 +1171,9 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
       border-top-color: var(--sand);
       border-right-color: transparent;
       color: var(--sand);
+    }
+    .hero__rail button[data-active]::after {
+      display: none;
     }
     .hero__shift {
       justify-self: end;
@@ -1576,7 +1593,7 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
     }
   }
 
-  /* ---------------- shared rail control bar (4px square blueprint buttons + counter + pause) ---------------- */
+  /* ---------------- shared rail control bar (round blueprint buttons + counter + pause) ---------------- */
   .rail-btn {
     display: grid;
     place-items: center;
@@ -1584,7 +1601,7 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
     height: 46px;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 50%;
     background: var(--paper);
     color: var(--night);
     cursor: pointer;

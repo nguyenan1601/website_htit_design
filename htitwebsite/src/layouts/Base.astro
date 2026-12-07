@@ -164,7 +164,7 @@ const isHome = normPath(Astro.url.pathname) === normPath(routes.home[lang]);
         // The convergence and the exit fade are pure CSS (transform/opacity only), so they stay smooth
         // while the 3D port is being built behind them. Keep these in step with the preloader CSS.
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const exitAt = reduced ? 300 : 6400;
+        const exitAt = reduced ? 300 : 7400;
         const fade = reduced ? 200 : 700;
         // the hero starts its camera approach and title as the curtain lifts, not behind it;
         // the sound score joins the visuals at the right moment from the start time

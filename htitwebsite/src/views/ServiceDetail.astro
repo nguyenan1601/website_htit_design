@@ -57,6 +57,7 @@ const L = vi
       open: 'Xem dịch vụ',
       next: 'Dịch vụ tiếp theo',
       prev: 'Dịch vụ trước',
+      all: 'Toàn bộ hành trình dịch vụ',
     }
   : {
       stage: 'Stage',
@@ -69,6 +70,7 @@ const L = vi
       open: 'View service',
       next: 'Next service',
       prev: 'Previous service',
+      all: 'The full service route',
     };
 ---
 
@@ -198,11 +200,26 @@ const L = vi
           </span>
         </span>
       </a>
-      <div class="wrap sd-next__prev">
-        <a href={serviceUrl(prev.x, lang)} rel="prev">
-          <Icon name="arrow" />
-          {L.prev}: <strong>{shortTitle(prev.x, lang)}</strong>
-        </a>
+      <!-- a closing rail on night: the stop behind, where this one sits, and the way back to the full route -->
+      <div class="sd-next__prev">
+        <div class="wrap sd-next__rail">
+          <a class="sd-next__back" href={serviceUrl(prev.x, lang)} rel="prev">
+            <span class="sd-next__thumb" aria-hidden="true">
+              <Img src={prev.x.image} alt="" sizes="96px" />
+            </span>
+            <span class="sd-next__backtext">
+              <span class="sd-next__label">
+                <Icon name="arrow" />
+                {L.prev} · {prev.code}
+              </span>
+              <strong>{shortTitle(prev.x, lang)}</strong>
+            </span>
+          </a>
+          <a class="sd-next__all" href={listUrl}>
+            {L.all}
+            <span>{pad2(at + 1)} / {pad2(route.length)}</span>
+          </a>
+        </div>
       </div>
     </nav>
 
@@ -613,28 +630,99 @@ const L = vi
     outline-offset: -6px;
   }
   .sd-next__prev {
-    padding: 1.4rem 0 clamp(5rem, 10vw, 7rem);
+    background: var(--night);
+    border-top: 1px solid var(--line-dark);
   }
-  .sd-next__prev a {
-    display: inline-flex;
+  .sd-next__rail {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+  .sd-next__back,
+  .sd-next__all {
+    display: flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 0.92rem;
-    color: rgba(255, 255, 255, 0.7);
+    gap: 1.1rem;
+    padding-block: 1.5rem;
+    color: rgba(255, 255, 255, 0.78);
     text-decoration: none;
     transition: color 0.25s var(--ease);
   }
-  .sd-next__prev a:hover {
+  .sd-next__back:hover,
+  .sd-next__all:hover {
     color: #fff;
   }
-  .sd-next__prev :global(svg) {
-    width: 1rem;
-    height: 1rem;
+  .sd-next__thumb {
+    display: block;
+    flex: none;
+    overflow: hidden;
+    width: 5.5rem;
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    background: var(--night-3);
+  }
+  .sd-next__thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.7s var(--ease-out);
+  }
+  .sd-next__back:hover .sd-next__thumb :global(img) {
+    scale: 1.08;
+  }
+  .sd-next__backtext {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .sd-next__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--sand);
+  }
+  .sd-next__label :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
     rotate: 180deg;
     transition: translate 0.35s var(--ease-out);
   }
-  .sd-next__prev a:hover :global(svg) {
+  .sd-next__back:hover .sd-next__label :global(svg) {
     translate: -4px 0;
+  }
+  .sd-next__backtext strong {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .sd-next__all {
+    margin-left: auto;
+    text-align: right;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .sd-next__all span {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--sand);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .sd-next__rail {
+      flex-direction: column;
+      gap: 0;
+    }
+    .sd-next__all {
+      margin-left: 0;
+      justify-content: space-between;
+      border-top: 1px solid var(--line-dark);
+      padding-top: 1.1rem;
+    }
   }
 
   /* ---- smaller screens */

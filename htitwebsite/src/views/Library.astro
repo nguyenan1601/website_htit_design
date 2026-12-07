@@ -1,17 +1,12 @@
 ---
 /**
- * Library, built as a living Harbour Blueprint exhibition:
- *   00 · Full-viewport ambient harbour video hero with chapter hover previews
- *        Sticky section bar with sliding sand rule + full-screen chapter curtain
- *   01 · Widescreen screening bay on Night Harbour ground with magnetic play puck
- *   02 · Slow continuous horizontal photo exhibition reel + filterable contact sheet grid
- *   03 · Interactive 3D-tilt presentation dossier on Fog
+ * Library as a single pinned screen: the hero announces the shelf and its three doors, then, as the
+ * visitor scrolls, the same screen swaps to the film, the photo wall and the capability deck while
+ * the backdrop cross-fades. Small or short windows and reduced motion get the same scenes stacked.
  *
- * File-count badges and bottom exhibition HUD controls are intentionally omitted.
- * Legacy hashes (#video, #hinh-anh / #images, #slide) remain stable section targets.
+ * Legacy hashes (#video, #hinh-anh / #images, #slide) still land on their scene.
  */
 import Img from '../components/Img.astro';
-import ContactDock from '../components/ContactDock.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Viewer from '../components/Viewer.astro';
@@ -30,9 +25,7 @@ const images = library.images[lang];
 const slides = library.slides;
 const title = vi ? 'Thư viện' : 'Library';
 const imageId = vi ? 'hinh-anh' : 'images';
-const HERO_POSTER = '/wp-content/uploads/2025/10/39559ce8a6302d6e74214.webp';
-const HERO_VIDEO = '/images/home/videocangbien.mp4';
-const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
+const HERO = '/wp-content/uploads/2025/10/39559ce8a6302d6e74214.webp';
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const officeView = (file: string) =>
   `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(new URL(file, Astro.site).toString())}`;
@@ -92,40 +85,29 @@ const L = vi
   ? {
       titleLines: ['Thư viện', 'HTIT'],
       lead: 'Phim, hình ảnh và tài liệu giới thiệu chính thức về Cảng Quốc tế TIL Cảng Hải Phòng.',
-      heroWatch: 'Xem phim tiêu biểu',
-      heroExplore: 'Khám phá kho ảnh',
-      ambientPause: 'Tạm dừng video nền',
-      ambientPlay: 'Phát video nền',
       railLabel: 'Mục lục thư viện',
-      chapters: [
-        { num: '01', name: 'Phim tư liệu', short: 'Phim', id: 'video' },
-        { num: '02', name: 'Khoảnh khắc Lạch Huyện', short: 'Hình ảnh', id: imageId },
-        { num: '03', name: 'Hồ sơ năng lực', short: 'Tài liệu', id: 'slide' },
-      ],
-      channel: 'Kênh YouTube',
-      channelShort: 'YouTube',
-      screenTitle: 'Phim tư liệu',
-      screenNote: 'Những thước phim ghi lại hoạt động tiếp nhận tàu và khai thác cầu bến tại Lạch Huyện.',
-      featuredKicker: 'PHIM TIÊU BIỂU · 01',
+      cue: 'Cuộn để khám phá',
+      next: 'Cuộn tiếp',
+      after: 'Tiếp tục xuống trang',
+      film: 'Phim tư liệu',
+      filmMeta: '01 phim · YouTube',
+      photos: 'Khoảnh khắc Lạch Huyện',
+      photosMeta: '08 hình ảnh',
+      deck: 'Hồ sơ năng lực',
+      deckMeta: 'PowerPoint · 18 MB',
+      videoTitle: 'Phim tư liệu',
+      videoNote: 'Những thước phim ghi lại hoạt động tiếp nhận tàu và khai thác cầu bến tại Lạch Huyện.',
       play: 'Phát phim',
       watch: 'Xem phim',
       ytCta: 'Kênh YouTube HTIT',
-      locationLabel: 'Khu vực',
       locationValue: 'Bến số 3 & 4 · Lạch Huyện',
-      sourceLabel: 'Nguồn',
-      more: 'Phim khác',
-      wall: 'Khoảnh khắc Lạch Huyện',
+      wallTitle: 'Khoảnh khắc Lạch Huyện',
       wallNote: 'Toàn cảnh cầu bến, cẩu bờ STS, bãi container và hoạt động đón tàu tại HTIT.',
       photo: 'Hình ảnh Cảng HTIT',
-      modeLabel: 'Chế độ xem hình ảnh',
-      modeReel: 'Triển lãm',
-      modeGrid: 'Lưới ảnh',
-      filterLabel: 'Lọc theo chủ đề',
-      filterAll: 'Tất cả',
       tags: { overview: 'Toàn cảnh', quay: 'Cầu bến', maritime: 'Hàng hải', equipment: 'Thiết bị' } as Record<TagKey, string>,
-      deck: 'Tài liệu giới thiệu',
+      deckTitle: 'Hồ sơ năng lực',
       deckNote: 'Tài liệu trình chiếu chính thức về quy mô bến bãi và dịch vụ khai thác cảng.',
-      deckKicker: 'HỒ SƠ NĂNG LỰC · 2025',
+      deckKicker: 'Hồ sơ năng lực · 2025',
       deckLead: 'Bộ slide giới thiệu chính thức về cảng: vị trí, hạ tầng, năng lực khai thác và dịch vụ.',
       deckFmtLabel: 'Định dạng',
       deckSizeLabel: 'Dung lượng',
@@ -138,40 +120,29 @@ const L = vi
   : {
       titleLines: ['HTIT', 'Library'],
       lead: 'Films, photographs and the official presentation of Haiphong Port TIL International Terminal.',
-      heroWatch: 'Watch featured film',
-      heroExplore: 'Explore gallery',
-      ambientPause: 'Pause background video',
-      ambientPlay: 'Play background video',
-      railLabel: 'Library sections',
-      chapters: [
-        { num: '01', name: 'Terminal films', short: 'Films', id: 'video' },
-        { num: '02', name: 'Moments at Lach Huyen', short: 'Photos', id: imageId },
-        { num: '03', name: 'Capability deck', short: 'Deck', id: 'slide' },
-      ],
-      channel: 'YouTube channel',
-      channelShort: 'YouTube',
-      screenTitle: 'Terminal films',
-      screenNote: 'Footage capturing vessel calls and berth operations across Berths 3 & 4 at Lach Huyen.',
-      featuredKicker: 'FEATURED FILM · 01',
+      railLabel: 'Library contents',
+      cue: 'Scroll to explore',
+      next: 'Scroll on',
+      after: 'Keep scrolling',
+      film: 'Terminal films',
+      filmMeta: '01 film · YouTube',
+      photos: 'Moments at Lach Huyen',
+      photosMeta: '08 photographs',
+      deck: 'Capability deck',
+      deckMeta: 'PowerPoint · 18 MB',
+      videoTitle: 'Terminal films',
+      videoNote: 'Footage capturing vessel calls and berth operations across Berths 3 & 4 at Lach Huyen.',
       play: 'Play film',
       watch: 'Watch film',
       ytCta: 'HTIT YouTube',
-      locationLabel: 'Location',
       locationValue: 'Berths 3 & 4 · Lach Huyen',
-      sourceLabel: 'Source',
-      more: 'More films',
-      wall: 'Moments at Lach Huyen',
+      wallTitle: 'Moments at Lach Huyen',
       wallNote: 'Berths, STS cranes, container yard and vessel calls photographed at HTIT.',
       photo: 'HTIT photo',
-      modeLabel: 'Gallery view mode',
-      modeReel: 'Exhibition',
-      modeGrid: 'Contact sheet',
-      filterLabel: 'Filter by subject',
-      filterAll: 'All',
       tags: { overview: 'Overview', quay: 'Quay', maritime: 'Maritime', equipment: 'Equipment' } as Record<TagKey, string>,
-      deck: 'Corporate presentation',
+      deckTitle: 'Capability deck',
       deckNote: 'Official slide deck introducing terminal layout, equipment and port services.',
-      deckKicker: 'CAPABILITY DECK · 2025',
+      deckKicker: 'Capability deck · 2025',
       deckLead: 'The official presentation of the terminal: location, infrastructure, capacity and services.',
       deckFmtLabel: 'Format',
       deckSizeLabel: 'Size',
@@ -182,13 +153,13 @@ const L = vi
       downloadPptx: 'Download (.pptx)',
     };
 
-const metaFor = (src: string, index: number): { label: string; tag: string; tagKey: TagKey } => {
+const metaFor = (src: string, index: number): { label: string; tag: string } => {
   const entry = PHOTO_META[stemOf(src)];
   if (entry) {
-    const [label, tag, tagKey] = entry[lang];
-    return { label, tag, tagKey };
+    const [label, tag] = entry[lang];
+    return { label, tag };
   }
-  return { label: `${L.photo} ${index + 1}`, tag: 'HTIT', tagKey: 'overview' };
+  return { label: `${L.photo} ${index + 1}`, tag: 'HTIT' };
 };
 
 const photos = images.map((im, i) => ({
@@ -198,1906 +169,1124 @@ const photos = images.map((im, i) => ({
   ...metaFor(im.full, i),
 }));
 
-const filterKeys = (['overview', 'quay', 'maritime', 'equipment'] as TagKey[]).filter((k) =>
-  photos.some((p) => p.tagKey === k),
-);
-
-const previewBackdrops = [
-  film?.thumb ?? HERO_POSTER,
-  '/wp-content/uploads/2025/10/789a4c2776fffda1a4ee7.webp',
-  slides[0]?.thumb ?? HERO_POSTER,
+const chapters = [
+  { num: '01', id: 'video', short: L.film, meta: L.filmMeta },
+  { num: '02', id: imageId, short: L.photos, meta: L.photosMeta },
+  { num: '03', id: 'slide', short: L.deck, meta: L.deckMeta },
 ];
+const nextLabels = [...chapters.map((c) => c.short), L.after];
+const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photos[5]?.full ?? HERO];
 ---
 
 <Base lang={lang} title={title} description={L.lead} altHref={routes.library[vi ? 'en' : 'vi']} transparentHeader={true}>
-  <!-- chapter transition curtain -->
-  <div class="lb-shift" data-lb-shift aria-hidden="true">
-    <span class="lb-shift__num"></span>
-    <span class="lb-shift__rule"></span>
-    <span class="lb-shift__label"></span>
-  </div>
+  <div class="lj" data-library>
+    <section class="lj-stage" data-stage aria-labelledby="page-title">
+      <!-- one backdrop per scene, cross-fading as the visitor scrolls -->
+      <div class="lj-bgs" aria-hidden="true">
+        {
+          backdrops.map((src, i) => (
+            <div class:list={['lj-bg', i === 0 && 'is-on']} data-bg>
+              <Img src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} sizes="100vw" />
+            </div>
+          ))
+        }
+      </div>
 
-  <!-- ─────────────────────────────────────── 00 · living cinema hero -->
-  <section class="lb-hero" data-hero data-motion aria-labelledby="lb-title">
-    <div class="lb-hero__media" aria-hidden="true">
-      <Img class="lb-hero__poster" src={HERO_POSTER} alt="" loading="eager" fetchpriority="high" sizes="100vw" />
-      <video class="lb-hero__video" muted loop playsinline preload="none" data-lb-video>
-        <source src={HERO_VIDEO} type="video/mp4" />
-      </video>
-      {
-        previewBackdrops.map((src, idx) => (
-          <div class="lb-hero__layer" data-hero-layer={idx}>
-            <Img src={src} alt="" loading="lazy" sizes="100vw" />
-          </div>
-        ))
-      }
-      <div class="lb-hero__scrim"></div>
-    </div>
-
-    <div class="lb-hero__reticle" aria-hidden="true">
-      <span class="lb-reticle lb-reticle--tl"></span>
-      <span class="lb-reticle lb-reticle--tr"></span>
-      <span class="lb-reticle lb-reticle--bl"></span>
-      <span class="lb-reticle lb-reticle--br"></span>
-    </div>
-
-    <div class="wrap lb-hero__inner">
-      <div class="lb-hero__bar">
+      <header class="wrap lj-top">
         <ol class="crumbs" aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'}>
           <li><a href={routes.home[lang]}>{s.breadcrumbHome}</a></li>
           <li><span aria-current="page">{title}</span></li>
         </ol>
-        <div class="lb-hero__status">
-          <p class="lb-hero__coords" aria-hidden="true">{PORT_COORDS}</p>
-          <button
-            type="button"
-            class="lb-ambient-btn"
-            data-ambient-toggle
-            aria-pressed="false"
-            aria-label={L.ambientPause}
-            data-label-pause={L.ambientPause}
-            data-label-play={L.ambientPlay}
-          >
-            <Icon name="pause" class="ico-pause" />
-            <Icon name="play" class="ico-play" />
-          </button>
-        </div>
-      </div>
+        <h1 id="page-title" class="lj-title">{L.titleLines.join(' ')}</h1>
+      </header>
 
-      <div class="lb-hero__foot">
-        <div class="lb-hero__copy">
-          <h1 id="lb-title" class="lb-title">
-            <span class="lb-line"><span>{L.titleLines[0]}</span></span>
-            <span class="lb-line lb-line--accent"><span>{L.titleLines[1]}</span></span>
-          </h1>
-          <p class="lb-lead">{L.lead}</p>
-          <div class="lb-hero__actions">
-            {
-              film && (
-                <button class="lb-action lb-action--sand" type="button" data-video={film.youtube} data-title={film.title}>
-                  <Icon name="play" />
-                  <span>{L.heroWatch}</span>
-                </button>
-              )
-            }
-            <a
-              class="lb-action lb-action--ghost-dark"
-              href={`#${imageId}`}
-              data-chapter-link
-              data-chapter-target={imageId}
-              data-chapter-num="02"
-              data-chapter-label={L.wall}
-            >
-              <span>{L.heroExplore}</span>
-              <Icon name="arrow" />
-            </a>
+      <div class="wrap lj-scenes">
+      <div class="lj-scenes__in">
+        <!-- 0 · the opening: what is on the shelf -->
+        <section class="lj-scene is-on" data-scene aria-label={title}>
+          <div class="lj-copy">
+            <p class="lj-lead">{L.lead}</p>
+            <p class="lj-cue" aria-hidden="true">
+              <span>{L.cue}</span>
+              <i></i>
+            </p>
           </div>
-        </div>
-
-        <ol class="lb-hero__chapters" aria-label={L.railLabel}>
-          {
-            L.chapters.map((ch, idx) => (
-              <li>
-                <a
-                  href={`#${ch.id}`}
-                  data-chapter-link
-                  data-chapter-target={ch.id}
-                  data-chapter-num={ch.num}
-                  data-chapter-label={ch.name}
-                  data-hero-preview={idx}
-                >
-                  <span class="lb-chap__num">{ch.num}</span>
-                  <span class="lb-chap__name">{ch.name}</span>
+          <nav class="lj-doors" aria-label={L.railLabel}>
+            {
+              chapters.map((ch, i) => (
+                <a class="lj-door" href={`#${ch.id}`} data-go={i + 1}>
+                  <span class="lj-door__media">
+                    {i === 0 && film?.thumb && <Img src={film.thumb} alt="" sizes="120px" />}
+                    {i === 1 && <Img src={photos[0]?.src ?? HERO} alt="" sizes="120px" />}
+                    {i === 2 && slides[0] && <Img src={slides[0].thumb} alt="" sizes="120px" />}
+                  </span>
+                  <span class="lj-door__text">
+                    <strong>{ch.short}</strong>
+                    <span>{ch.meta}</span>
+                  </span>
                   <Icon name="arrow" />
                 </a>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-    </div>
-  </section>
+              ))
+            }
+          </nav>
+        </section>
 
-  <!-- ─────────────────────────────────────── sticky chapter bar -->
-  <nav class="lb-rail" data-lb-rail aria-label={L.railLabel}>
-    <div class="wrap lb-rail__inner">
-      <ul class="lb-rail__links">
-        {
-          L.chapters.map((ch, idx) => (
-            <li>
-              <a
-                href={`#${ch.id}`}
-                data-chapter-link
-                data-chapter-target={ch.id}
-                data-chapter-num={ch.num}
-                data-chapter-label={ch.name}
-                aria-current={idx === 0 ? 'location' : undefined}
-              >
-                <span class="lb-rail__num">{ch.num}</span>
-                <span class="lb-rail__name">{ch.short}</span>
-              </a>
-            </li>
-          ))
-        }
-        <li class="lb-rail__ink-item" aria-hidden="true">
-          <span class="lb-rail__ink" data-rail-ink></span>
-        </li>
-      </ul>
-
-      <a class="lb-rail__yt" href={contact.youtube} target="_blank" rel="noopener">
-        <Icon name="youtube" />
-        <span class="lb-rail__yt-full">{L.channel}</span>
-        <span class="lb-rail__yt-short" aria-hidden="true">{L.channelShort}</span>
-        <Icon name="arrow-up-right" />
-      </a>
-    </div>
-  </nav>
-
-  <!-- ─────────────────────────────────────── 01 · widescreen screening bay -->
-  {
-    film && (
-      <section class="lb-screen" id="video" data-motion aria-labelledby="lb-screen-title">
-        <div class="wrap">
-          <header class="lb-head lb-head--dark" data-lb-head>
-            <span class="lb-head__n" aria-hidden="true">01</span>
-            <div class="lb-head__copy">
-              <h2 id="lb-screen-title">{L.screenTitle}</h2>
-              <p>{L.screenNote}</p>
-            </div>
-            <span class="lb-head__rule" aria-hidden="true" />
-          </header>
-
-          <div class="lb-stage">
-            <div class="lb-stage__media-wrap">
-              <button
-                class="lb-film__trigger"
-                type="button"
-                data-video={film.youtube}
-                data-title={film.title}
-                aria-label={`${L.play}: ${film.title}`}
-              >
-                {film.thumb && <Img src={film.thumb} alt="" loading="eager" sizes="(max-width: 960px) 100vw, 90vw" />}
-                <span class="lb-film__badge" aria-hidden="true">HD · YouTube</span>
-                <span class="lb-film__playbar" aria-hidden="true">
-                  <span class="lb-play">
-                    <Icon name="play" />
-                  </span>
-                  <span class="lb-film__playlabel">{L.play}</span>
-                </span>
-              </button>
-            </div>
-
-            <div class="lb-screen__bar">
-              <div class="lb-screen__title">
-                <p class="lb-film__kicker">{L.featuredKicker}</p>
-                <h3>{film.title}</h3>
-              </div>
-
-              <div class="lb-screen__side">
-                <dl class="lb-specs lb-specs--dark">
-                  <div>
-                    <dt>{L.locationLabel}</dt>
-                    <dd>{L.locationValue}</dd>
-                  </div>
-                  <div>
-                    <dt>{L.sourceLabel}</dt>
-                    <dd>YouTube · @htit_port</dd>
-                  </div>
-                </dl>
-                <div class="lb-film__actions">
-                  <button class="lb-action lb-action--sand" type="button" data-video={film.youtube} data-title={film.title}>
-                    <Icon name="play" />
-                    <span>{L.watch}</span>
-                  </button>
-                  <a class="lb-action lb-action--ghost-dark" href={contact.youtube} target="_blank" rel="noopener">
-                    <Icon name="youtube" />
-                    <span>{L.ytCta}</span>
-                    <Icon name="arrow-up-right" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {reels.length > 0 && (
-            <ul class="lb-reels" aria-label={L.more}>
-              {reels.map((v, i) => (
-                <li>
-                  <button type="button" data-video={v.youtube} data-title={v.title}>
-                    <span class="lb-reels__num">{pad2(i + 2)}</span>
-                    <span class="lb-reels__title">{v.title}</span>
-                    <span class="lb-reels__cue">
-                      <Icon name="play" />
-                      <span>{L.watch}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-    )
-  }
-
-  <!-- ─────────────────────────────────────── 02 · photo exhibition (reel + contact sheet) -->
-  <section class="lb-gallery" id={imageId} data-lb-gallery data-motion aria-labelledby="lb-wall-title">
-    <div class="lb-gallery__stage">
-      <div class="wrap">
-        <header class="lb-head lb-head--light lb-head--with-tools" data-lb-head>
-          <span class="lb-head__n" aria-hidden="true">02</span>
-          <div class="lb-head__copy">
-            <h2 id="lb-wall-title">{L.wall}</h2>
-            <p>{L.wallNote}</p>
-          </div>
-          <div class="lb-modes" role="group" aria-label={L.modeLabel}>
-            <button type="button" data-view-btn="reel" aria-pressed="true">
-              <Icon name="slides" />
-              <span>{L.modeReel}</span>
-            </button>
-            <button type="button" data-view-btn="grid" aria-pressed="false">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
-                <rect x="13.5" y="3.5" width="7" height="7" rx="1" />
-                <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
-                <rect x="13.5" y="13.5" width="7" height="7" rx="1" />
+        <!-- 1 · films -->
+        <section class="lj-scene" id="video" data-scene aria-labelledby="lj-h-video">
+          <div class="lj-copy">
+            <h2 id="lj-h-video">{L.videoTitle}</h2>
+            <p class="lj-lead">{L.videoNote}</p>
+            <a class="lj-channel" href={contact.youtube} target="_blank" rel="noopener">
+              <svg class="lj-channel__logo" viewBox="0 0 28 20" aria-hidden="true" focusable="false">
+                <path fill="#FF0000" d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9Z" />
+                <path fill="#fff" d="m11.2 14.3 7.2-4.3-7.2-4.3v8.6Z" />
               </svg>
-              <span>{L.modeGrid}</span>
-            </button>
+              <strong>{L.ytCta}</strong>
+              <span>@htit_port</span>
+              <Icon name="arrow-up-right" />
+            </a>
           </div>
-          <span class="lb-head__rule" aria-hidden="true"></span>
-        </header>
-      </div>
-
-      <!-- Mode 1: Slow continuous horizontal exhibition reel (default) -->
-      <div class="lb-reel" data-view-panel="reel">
-        <div class="lb-reel__viewport" data-reel-viewport>
-          <ul class="lb-reel__track" data-reel-track>
+          <ul class="lj-films" data-n={videos.length}>
             {
-              photos.map((p) => (
-                <li class="lb-reel__slide" data-reel-slide={p.i}>
-                  <a
-                    class="lb-reel__card"
-                    href={p.full}
-                    data-lightbox="library"
-                    data-photo-index={p.i}
-                    data-code={p.code}
-                    data-tag={p.tag}
-                    data-caption={p.label}
-                    aria-label={`${p.code} — ${p.label}`}
-                  >
-                    <span class="lb-reel__media">
-                      <Img
-                        src={p.full}
-                        alt={p.label}
-                        loading="eager"
-                        sizes="(max-width: 720px) 92vw, 62vw"
-                      />
+              videos.map((v, idx) => (
+                <li>
+                  <button class="lj-film" type="button" data-video={v.youtube} data-title={v.title}>
+                    <span class="lj-film__media">
+                      {v.thumb && <Img src={v.thumb} alt="" sizes="(max-width: 900px) 90vw, 40vw" />}
+                      <span class="lj-film__play" aria-hidden="true">
+                        <Icon name="play" />
+                      </span>
                     </span>
-                    <span class="lb-reel__foot">
-                      <span class="lb-reel__num">{p.code}</span>
-                      <span class="lb-reel__tag">{p.tag}</span>
-                      <span class="lb-reel__caption">{p.label}</span>
-                      <Icon name="eye" />
-                    </span>
-                  </a>
+                    <span class="lj-film__title">{v.title}</span>
+                    <span class="lj-film__meta">{idx === 0 ? L.play : L.watch} · {L.locationValue}</span>
+                  </button>
                 </li>
               ))
             }
           </ul>
-        </div>
-      </div>
+        </section>
 
-      <!-- Mode 2: Filterable Contact Sheet Grid -->
-      <div class="wrap lb-grid-wrap" data-view-panel="grid" hidden>
-        <div class="lb-filters" role="group" aria-label={L.filterLabel}>
-          <button type="button" data-filter-btn="all" aria-pressed="true">{L.filterAll}</button>
+        <!-- 2 · photographs -->
+        <section class="lj-scene lj-scene--reel" id={imageId} data-scene aria-labelledby="lj-h-photos">
+          <div class="lj-copy">
+            <h2 id="lj-h-photos">{L.wallTitle}</h2>
+            <p class="lj-lead">{L.wallNote}</p>
+          </div>
+          <!-- a drum of 35 mm film: the frames stand around a cylinder that turns on its own -->
+          <div class="lj-reel" data-reel style={`--n:${photos.length * 4}`}>
+            <div class="lj-drum">
+              <ul class="lj-shots">
+                {
+                  photos.map((p, pi) =>
+                    Array.from({ length: 4 }, (_, s) => (
+                      <li class="lj-frame" style={`--i:${pi * 4 + s}`}>
+                        <a
+                          class:list={['lj-slice', s === 0 && 'is-first', s === 3 && 'is-last']}
+                          href={p.full}
+                          data-photo={pi}
+                          data-code={p.code}
+                          data-tag={p.tag}
+                          data-caption={p.label}
+                          data-lightbox={s === 0 ? 'library' : undefined}
+                          data-open={s === 0 ? undefined : pi}
+                          tabindex={s === 0 ? undefined : -1}
+                          aria-hidden={s === 0 ? undefined : 'true'}
+                          aria-label={s === 0 ? `${p.code} — ${p.label}` : undefined}
+                        >
+                          <span class="lj-slice__front">
+                            <span
+                              class="lj-slice__photo"
+                              style={`background-image:url(${p.src});--s:${s}`}
+                            />
+                          </span>
+                          <span class="lj-slice__back" aria-hidden="true">
+                            <span
+                              class="lj-slice__photo"
+                              style={`background-image:url(${p.src});--s:${s}`}
+                            />
+                          </span>
+                        </a>
+                      </li>
+                    )),
+                  )
+                }
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 · the capability deck -->
+        <section class="lj-scene" id="slide" data-scene aria-labelledby="lj-h-deck">
           {
-            filterKeys.map((key) => (
-              <button type="button" data-filter-btn={key} aria-pressed="false">
-                {L.tags[key]}
-              </button>
+            slides.map((sl) => (
+              <>
+                <div class="lj-copy">
+                  <h2 id="lj-h-deck">{L.deckTitle}</h2>
+                  <p class="lj-lead">{L.deckLead}</p>
+                  <ol class="lj-topics">
+                    {L.deckTopics.map((topic) => (
+                      <li>{topic}</li>
+                    ))}
+                  </ol>
+                  <p class="lj-specs">PowerPoint · 18 MB · {L.deckLangValue}</p>
+                  <div class="lj-actions">
+                    <a class="btn btn--sand" href={officeView(sl.file)} target="_blank" rel="noopener">
+                      {L.viewOnline}
+                      <Icon name="arrow-up-right" />
+                    </a>
+                    <a class="btn btn--ghost" href={sl.file} download>
+                      <Icon name="download" />
+                      {L.downloadPptx}
+                    </a>
+                  </div>
+                </div>
+                <a class="lj-cover" href={officeView(sl.file)} target="_blank" rel="noopener" aria-label={`${L.viewOnline}: ${sl.title}`}>
+                  <Img src={sl.thumb} alt="" sizes="(max-width: 900px) 90vw, 45vw" />
+                </a>
+              </>
             ))
           }
-        </div>
-
-        <ul class="lb-grid" data-lb-grid>
-          {
-            photos.map((p) => (
-              <li data-photo-tag={p.tagKey}>
-                <a
-                  class="lb-plate"
-                  href={p.full}
-                  data-lightbox-proxy={p.i}
-                  aria-label={`${p.code} — ${p.label}`}
-                >
-                  <span class="lb-plate__media">
-                    <Img
-                      src={p.full}
-                      alt={p.label}
-                      loading="lazy"
-                      sizes={
-                        p.i === 0
-                          ? '(max-width: 960px) 100vw, 66vw'
-                          : p.i === 3 || p.i === 4
-                            ? '(max-width: 960px) 100vw, 50vw'
-                            : '(max-width: 560px) 100vw, (max-width: 960px) 50vw, 33vw'
-                      }
-                    />
-                  </span>
-                  <span class="lb-plate__bar">
-                    <span class="lb-plate__code">{p.code}</span>
-                    <span class="lb-plate__label">{p.label}</span>
-                    <span class="lb-plate__tag">{p.tag}</span>
-                    <Icon name="eye" />
-                  </span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        </section>
       </div>
-    </div>
-  </section>
+      </div>
 
-  <!-- ─────────────────────────────────────── 03 · presentation dossier -->
-  <section class="lb-deck" id="slide" data-motion aria-labelledby="lb-deck-title">
-    <div class="wrap">
-      <header class="lb-head lb-head--light" data-lb-head>
-        <span class="lb-head__n" aria-hidden="true">03</span>
-        <div class="lb-head__copy">
-          <h2 id="lb-deck-title">{L.deck}</h2>
-          <p>{L.deckNote}</p>
-        </div>
-        <span class="lb-head__rule" aria-hidden="true"></span>
-      </header>
+      <!-- progress rail: three stops after the opening -->
+      <nav class="wrap lj-rail" aria-label={L.railLabel} data-rail>
+        {
+          chapters.map((ch, i) => (
+            <a href={`#${ch.id}`} data-go={i + 1}>
+              <span class="lj-rail__num">{ch.num}</span>
+              <span class="lj-rail__name">{ch.short}</span>
+            </a>
+          ))
+        }
+        <span class="lj-rail__fill" aria-hidden="true" data-fill></span>
+        <p class="lj-next" data-next data-labels={JSON.stringify(nextLabels)} aria-hidden="true">
+          <span class="lj-next__mouse"><i></i></span>
+          <span class="lj-next__text">
+            <span class="lj-next__pre">{L.next}</span>
+            <strong class="lj-next__name" data-next-name>{nextLabels[0]}</strong>
+            <span class="lj-next__bar"><i data-next-bar></i></span>
+          </span>
+        </p>
+      </nav>
+    </section>
 
-      {
-        slides.map((sl) => (
-          <article class="lb-deck__card">
-            <div class="lb-deck__visual">
-              <a
-                class="lb-deck__stack"
-                href={officeView(sl.file)}
-                target="_blank"
-                rel="noopener"
-                aria-label={`${s.view}: ${sl.title}`}
-              >
-                <span class="lb-deck__stack-inner">
-                  <span class="lb-deck__sheet lb-deck__sheet--back" aria-hidden="true">
-                    <span>HTIT · 2025</span>
-                  </span>
-                  <span class="lb-deck__sheet lb-deck__sheet--mid" aria-hidden="true" />
-                  <span class="lb-deck__cover">
-                    <Img src={sl.thumb} alt="" sizes="(max-width: 960px) 100vw, 48vw" />
-                  </span>
-                </span>
-              </a>
-            </div>
-
-            <div class="lb-deck__body">
-              <p class="lb-deck__kicker">{L.deckKicker}</p>
-              <h3>{sl.title}</h3>
-              <p class="lb-deck__lead">{L.deckLead}</p>
-
-              <dl class="lb-specs lb-specs--light lb-specs--3col">
-                <div>
-                  <dt>{L.deckFmtLabel}</dt>
-                  <dd>PowerPoint</dd>
-                </div>
-                <div>
-                  <dt>{L.deckSizeLabel}</dt>
-                  <dd>18 MB</dd>
-                </div>
-                <div>
-                  <dt>{L.deckLangLabel}</dt>
-                  <dd>{L.deckLangValue}</dd>
-                </div>
-              </dl>
-
-              <ol class="lb-deck__topics">
-                {L.deckTopics.map((topic, idx) => (
-                  <li>
-                    <span aria-hidden="true">{pad2(idx + 1)}</span>
-                    <span>{topic}</span>
-                  </li>
-                ))}
-              </ol>
-
-              <div class="lb-deck__actions">
-                <a class="lb-action lb-action--night" href={officeView(sl.file)} target="_blank" rel="noopener">
-                  <span>{L.viewOnline}</span>
-                  <Icon name="arrow-up-right" />
-                </a>
-                <a class="lb-action lb-action--outline" href={sl.file} download>
-                  <Icon name="download" />
-                  <span>{L.downloadPptx}</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <ContactDock
-    lang={lang}
-    above="var(--fog)"
-    kicker={vi ? 'Thư viện HTIT' : 'HTIT library'}
-    title={vi ? 'Cần thêm hình ảnh hay tư liệu về cảng?' : 'Need more photos or material on the terminal?'}
-    accent={vi ? 'hình ảnh hay tư liệu' : 'photos or material'}
-    lead={vi
-      ? 'Liên hệ HTIT để nhận thêm hình ảnh, video và tài liệu giới thiệu về cảng.'
-      : 'Get in touch for more photos, video and introductory material on the terminal.'}
-    image="/images/laidattau.jpg"
-  />
+    <!-- hover preview: the frame under the pointer floats up, large, with its caption -->
+    <figure class="lj-peek" data-peek aria-hidden="true">
+      <figcaption>
+        <span class="lj-peek__code"></span>
+        <span class="lj-peek__tag"></span>
+        <strong class="lj-peek__cap"></strong>
+      </figcaption>
+    </figure>
+  </div>
   <Viewer lang={lang} />
 </Base>
 
 <style>
-  /* ─────────────────────────────── chapter transition curtain */
-  .lb-shift {
-    position: fixed;
-    inset: 0;
-    z-index: 140;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: 2rem;
-    background:
-      radial-gradient(60% 50% at 70% 20%, rgba(64, 106, 179, 0.24), transparent 70%),
-      var(--night);
-    color: #fff;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .lb-shift__num {
-    font-family: var(--font-display);
-    font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
-    font-weight: 800;
-    line-height: 0.9;
-    color: var(--sand);
-    font-variant-numeric: tabular-nums;
-  }
-  .lb-shift__rule {
-    width: 3.5rem;
-    height: 2px;
-    background: var(--sand);
-  }
-  .lb-shift__label {
-    font-family: var(--font-display);
-    font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem);
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    text-align: center;
-    color: #fff;
-  }
-
-  /* ─────────────────────────────── 00 · living cinema hero */
-  .lb-hero {
-    position: relative;
-    isolation: isolate;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding: calc(var(--header-h) + clamp(1.4rem, 3.5vh, 2.5rem)) 0 clamp(2.2rem, 5vh, 3.6rem);
+  .lj {
     background: var(--night);
     color: #fff;
   }
-  .lb-hero__media {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
+
+  /* ---- stacked layout (small screens, short windows, reduced motion): the scenes simply follow one another */
+  .lj-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    padding-top: calc(var(--header-h) + 1rem);
     overflow: hidden;
-    will-change: transform;
   }
-  .lb-hero__media :global(.lb-hero__poster),
-  .lb-hero__video,
-  .lb-hero__layer {
+  .lj-bgs {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    z-index: -1;
+    background: var(--night);
   }
-  .lb-hero__media :global(.lb-hero__poster),
-  .lb-hero__video,
-  .lb-hero__layer :global(img) {
+  .lj-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease);
+  }
+  .lj-bg.is-on {
+    opacity: 1;
+  }
+  .lj-bg :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 55% 50%;
   }
-  .lb-hero__video {
-    opacity: 0;
-    transition: opacity 0.9s var(--ease);
-    pointer-events: none;
-  }
-  .lb-hero__video.is-playing {
-    opacity: 1;
-  }
-  .lb-hero__layer {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .lb-hero__scrim {
+  .lj-bgs::after {
+    content: '';
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, rgba(4, 23, 58, 0.94) 0%, rgba(4, 23, 58, 0.72) 52%, rgba(4, 23, 58, 0.34) 100%),
-      linear-gradient(180deg, rgba(4, 23, 58, 0.68) 0%, rgba(4, 23, 58, 0.24) 44%, var(--night) 100%);
-    pointer-events: none;
+      linear-gradient(90deg, rgba(4, 23, 58, 0.92) 0%, rgba(4, 23, 58, 0.7) 55%, rgba(4, 23, 58, 0.55) 100%),
+      linear-gradient(180deg, rgba(4, 23, 58, 0.5) 0%, rgba(4, 23, 58, 0) 30%, rgba(4, 23, 58, 0.85) 100%);
   }
-  .lb-hero__reticle {
-    position: absolute;
-    inset: calc(var(--header-h) + 1rem) var(--gutter) 1.5rem;
-    z-index: -1;
-    pointer-events: none;
+  .lj-top {
+    padding-top: 1rem;
   }
-  .lb-reticle {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-color: rgba(231, 207, 127, 0.45);
-    border-style: solid;
-    border-width: 0;
-  }
-  .lb-reticle--tl {
-    top: 0;
-    left: 0;
-    border-top-width: 1px;
-    border-left-width: 1px;
-  }
-  .lb-reticle--tr {
-    top: 0;
-    right: 0;
-    border-top-width: 1px;
-    border-right-width: 1px;
-  }
-  .lb-reticle--bl {
-    bottom: 0;
-    left: 0;
-    border-bottom-width: 1px;
-    border-left-width: 1px;
-  }
-  .lb-reticle--br {
-    bottom: 0;
-    right: 0;
-    border-bottom-width: 1px;
-    border-right-width: 1px;
-  }
-  .lb-hero__inner {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 2.5rem;
-    will-change: transform, opacity;
-  }
-  .lb-hero__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-  }
-  .lb-hero__bar .crumbs {
-    margin: 0;
-  }
-  .lb-hero__status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-  }
-  .lb-hero__coords {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 0.96rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: rgba(231, 207, 127, 0.88);
-    font-variant-numeric: tabular-nums;
-  }
-  .lb-ambient-btn {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 50%;
-    background: rgba(4, 23, 58, 0.55);
-    color: var(--sand);
-    cursor: pointer;
-    transition:
-      border-color var(--dur-1) var(--ease),
-      background-color var(--dur-1) var(--ease);
-  }
-  .lb-ambient-btn:hover,
-  .lb-ambient-btn:focus-visible {
-    border-color: var(--sand);
-    background: rgba(4, 23, 58, 0.85);
-  }
-  .lb-ambient-btn :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    fill: currentColor;
-  }
-  .lb-ambient-btn :global(.ico-play) {
-    display: none;
-    margin-left: 2px;
-  }
-  .lb-ambient-btn.is-paused :global(.ico-pause) {
-    display: none;
-  }
-  .lb-ambient-btn.is-paused :global(.ico-play) {
-    display: block;
-  }
-
-  .lb-hero__foot {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.8fr);
-    align-items: end;
-    gap: 2rem clamp(2rem, 5vw, 5rem);
-  }
-  .lb-hero__copy {
-    min-width: 0;
-  }
-  .lb-title {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.22em;
-    margin: 0;
-    font-size: clamp(3.8rem, 2rem + 7.2vw, 8.6rem);
-    line-height: 0.88;
-    letter-spacing: -0.015em;
+  .lj-title {
+    margin: 0.5rem 0 0;
+    font-size: clamp(2.6rem, 1.4rem + 4.5vw, 5.5rem);
+    line-height: 0.95;
     color: #fff;
   }
-  .lb-line {
-    display: inline-block;
-    overflow: hidden;
-    padding: 0.08em 0 0.12em;
-    margin: -0.08em 0 -0.12em;
+  .lj-scenes {
+    padding-block: clamp(2.5rem, 6vw, 4rem);
   }
-  .lb-line > span {
-    display: block;
-  }
-  .lb-line--accent > span {
-    color: var(--sand);
-  }
-  .lb-lead {
-    max-width: 54ch;
-    margin: 1.15rem 0 0;
-    font-size: clamp(1rem, 0.92rem + 0.3vw, 1.15rem);
-    line-height: 1.62;
-    color: rgba(255, 255, 255, 0.84);
-  }
-  .lb-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.6rem;
-  }
-  .lb-hero__chapters {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid rgba(231, 207, 127, 0.45);
-  }
-  .lb-hero__chapters li {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  }
-  .lb-hero__chapters a {
+  .lj-scenes__in {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(3.5rem, 8vw, 5rem);
+  }
+  .lj-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
     align-items: center;
-    gap: 0.9rem;
-    min-height: 54px;
-    padding: 0.65rem 0.15rem;
-    color: rgba(255, 255, 255, 0.88);
-    font-weight: 600;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .lj-copy {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .lj-copy h2 {
+    margin: 0;
+    font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.75rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .lj-lead {
+    margin: 0;
+    max-width: 44ch;
+    font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.2rem);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .lj-cue {
+    display: none;
+  }
+
+  /* opening doors */
+  .lj-doors {
+    display: grid;
+    border-top: 1px solid var(--line-dark);
+  }
+  .lj-door {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.9rem 0.5rem;
+    border-bottom: 1px solid var(--line-dark);
+    color: #fff;
     text-decoration: none;
-    transition:
-      color var(--dur-1) var(--ease),
-      padding-left var(--dur-2) var(--ease-out);
+    transition: background 0.3s var(--ease);
   }
-  .lb-hero__chapters a:hover,
-  .lb-hero__chapters a:focus-visible {
-    color: var(--sand);
-    padding-left: 0.4rem;
+  .lj-door:hover,
+  .lj-door:focus-visible {
+    background: rgba(255, 255, 255, 0.07);
   }
-  .lb-chap__num {
+  .lj-door__media {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    background: var(--night-3);
+  }
+  .lj-door__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lj-door__text {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .lj-door__text strong {
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
     font-weight: 800;
+    line-height: 1;
+  }
+  .lj-door__text span {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .lj-door :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
     color: var(--sand);
-    font-variant-numeric: tabular-nums;
+    transition: translate 0.35s var(--ease-out);
   }
-  .lb-chap__name {
-    font-size: 0.96rem;
-    line-height: 1.35;
-  }
-  .lb-hero__chapters a :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    color: var(--sand);
-    transition: translate var(--dur-2) var(--ease-out);
-  }
-  .lb-hero__chapters a:hover :global(svg),
-  .lb-hero__chapters a:focus-visible :global(svg) {
+  .lj-door:hover :global(svg) {
     translate: 4px 0;
   }
 
-  /* ─────────────────────────────── sticky chapter rail */
-  .lb-rail {
-    position: sticky;
-    top: var(--header-h);
-    z-index: 30;
-    background: var(--night);
-    border-top: 1px solid rgba(231, 207, 127, 0.24);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    color: #fff;
-  }
-  .lb-rail__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .lb-rail__links {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    gap: clamp(0.4rem, 1.8vw, 1.6rem);
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .lb-rail__links li {
-    flex: none;
-  }
-  .lb-rail__links a {
+  /* films */
+  .lj-channel {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 52px;
-    padding: 0.45rem 0.4rem;
-    color: rgba(255, 255, 255, 0.74);
+    gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--line-dark);
+    border-radius: 6px;
+    color: #fff;
     font-size: 0.92rem;
-    font-weight: 600;
     text-decoration: none;
-    white-space: nowrap;
-    transition: color var(--dur-1) var(--ease);
+    transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
   }
-  .lb-rail__links a:hover,
-  .lb-rail__links a:focus-visible,
-  .lb-rail__links a[aria-current='location'] {
-    color: #fff;
-  }
-  .lb-rail__num {
-    font-family: var(--font-display);
-    font-size: 1.08rem;
-    font-weight: 800;
-    color: var(--sand);
-    font-variant-numeric: tabular-nums;
-  }
-  .lb-rail__ink-item {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 0;
-    height: 2px;
-    pointer-events: none;
-  }
-  .lb-rail__ink {
-    display: block;
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 2px;
-    width: 0;
-    background: var(--sand);
-    opacity: 0;
-  }
-  .lb-rail__yt {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex: none;
-    min-height: 44px;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid rgba(231, 207, 127, 0.36);
-    border-radius: 4px;
-    color: var(--sand);
-    font-size: 0.84rem;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      background-color var(--dur-1) var(--ease),
-      border-color var(--dur-1) var(--ease),
-      color var(--dur-1) var(--ease);
-  }
-  .lb-rail__yt:hover,
-  .lb-rail__yt:focus-visible {
-    background: rgba(231, 207, 127, 0.12);
+  .lj-channel:hover {
     border-color: var(--sand);
-    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
   }
-  .lb-rail__yt :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-  }
-  .lb-rail__yt-short {
-    display: none;
-  }
-
-  /* ─────────────────────────────── shared section heads */
-  .lb-head {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0.5rem 1.25rem;
-    padding-bottom: 1rem;
-    margin-bottom: clamp(1.35rem, 2.8vw, 2rem);
-  }
-  .lb-head__n {
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 1.7rem + 2.2vw, 3.8rem);
-    font-weight: 800;
-    line-height: 0.82;
-    font-variant-numeric: tabular-nums;
-  }
-  .lb-head__copy h2 {
-    margin: 0;
-    font-size: clamp(2rem, 1.2rem + 2vw, 3.1rem);
-    line-height: 1;
-  }
-  .lb-head__copy p {
-    margin: 0.32rem 0 0;
-    max-width: 60ch;
-    font-size: 0.94rem;
-    line-height: 1.5;
-  }
-  .lb-head__rule {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    transform-origin: 0 50%;
-  }
-  .lb-head__rule::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 3.5rem;
-    height: 2px;
-  }
-  .lb-head--dark .lb-head__n {
+  .lj-channel :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
     color: var(--sand);
   }
-  .lb-head--dark .lb-head__copy h2 {
-    color: #fff;
+  .lj-channel .lj-channel__logo {
+    width: 1.75rem;
+    height: auto;
+    flex: none;
   }
-  .lb-head--dark .lb-head__copy p {
-    color: rgba(255, 255, 255, 0.72);
+  .lj-channel span {
+    color: rgba(255, 255, 255, 0.7);
   }
-  .lb-head--dark .lb-head__rule {
-    background: rgba(255, 255, 255, 0.16);
-  }
-  .lb-head--dark .lb-head__rule::before {
-    background: var(--sand);
-  }
-  .lb-head--light .lb-head__n {
-    color: var(--blue-strong);
-  }
-  .lb-head--light .lb-head__copy h2 {
-    color: var(--night);
-  }
-  .lb-head--light .lb-head__copy p {
-    color: var(--steel);
-  }
-  .lb-head--light .lb-head__rule {
-    background: var(--line);
-  }
-  .lb-head--light .lb-head__rule::before {
-    background: var(--sand-deep);
-  }
-
-  /* ─────────────────────────────── shared specs & actions */
-  .lb-specs {
+  .lj-films {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem 1.25rem;
+    gap: 1.25rem;
     margin: 0;
-    padding: 0.9rem 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .lb-specs--3col {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .lb-specs dt {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .lb-specs dd {
-    margin: 0.22rem 0 0;
-    font-size: 0.94rem;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-  .lb-specs--dark {
-    border-color: rgba(255, 255, 255, 0.14);
-    padding: 0;
-    border-top: 0;
-    border-bottom: 0;
-  }
-  .lb-specs--dark dt {
-    color: rgba(255, 255, 255, 0.68);
-  }
-  .lb-specs--dark dd {
-    color: #fff;
-  }
-  .lb-specs--light dt {
-    color: var(--steel);
-  }
-  .lb-specs--light dd {
-    color: var(--ink);
-  }
-
-  .lb-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    min-height: 48px;
-    padding: 0.65rem 1.25rem;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    font: inherit;
-    font-size: 0.93rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-      background-color var(--dur-1) var(--ease),
-      border-color var(--dur-1) var(--ease),
-      color var(--dur-1) var(--ease);
-  }
-  .lb-action--compact {
-    min-height: 44px;
-    padding: 0.45rem 0.95rem;
-    font-size: 0.88rem;
-  }
-  .lb-action :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-  }
-  .lb-action--sand {
-    background: var(--sand);
-    border-color: var(--sand);
-    color: var(--night);
-  }
-  .lb-action--sand:hover,
-  .lb-action--sand:focus-visible {
-    background: #f1dd9c;
-    border-color: #f1dd9c;
-  }
-  .lb-action--sand :global(svg) {
-    fill: currentColor;
-  }
-  .lb-action--ghost-dark {
-    background: rgba(4, 23, 58, 0.42);
-    border-color: rgba(255, 255, 255, 0.3);
-    color: #fff;
-  }
-  .lb-action--ghost-dark:hover,
-  .lb-action--ghost-dark:focus-visible {
-    border-color: var(--sand);
-    color: var(--sand);
-    background: rgba(4, 23, 58, 0.72);
-  }
-  .lb-action--night {
-    background: var(--night);
-    border-color: var(--night);
-    color: #fff;
-  }
-  .lb-action--night:hover,
-  .lb-action--night:focus-visible {
-    background: var(--night-2);
-    border-color: var(--night-2);
-  }
-  .lb-action--outline {
-    background: var(--paper);
-    border-color: var(--night);
-    color: var(--night);
-  }
-  .lb-action--outline:hover,
-  .lb-action--outline:focus-visible {
-    background: var(--fog);
-  }
-
-  /* ─────────────────────────────── 01 · widescreen screening bay */
-  .lb-screen {
-    padding: clamp(2.4rem, 4.5vw, 3.6rem) 0 clamp(3.2rem, 5.5vw, 4.8rem);
-    background:
-      radial-gradient(65% 55% at 88% 8%, rgba(64, 106, 179, 0.2), transparent 70%),
-      var(--night);
-    color: #fff;
-    scroll-margin-top: calc(var(--header-h) + 56px);
-  }
-  .lb-stage {
-    max-width: 960px;
-    margin-inline: auto;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 6px;
-    background: rgba(7, 30, 73, 0.56);
-    overflow: hidden;
-    transition: border-color var(--dur-2) var(--ease);
-  }
-  .lb-stage:has(.lb-film__trigger:hover),
-  .lb-stage:has(.lb-film__trigger:focus-visible) {
-    border-color: rgba(231, 207, 127, 0.5);
-  }
-  .lb-stage__media-wrap {
-    overflow: hidden;
-  }
-  .lb-film__trigger {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    max-height: clamp(270px, 43vh, 395px);
-    padding: 0;
-    border: 0;
-    background: var(--night-2);
-    overflow: hidden;
-    text-align: left;
-    cursor: pointer;
-  }
-  .lb-film__trigger :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 35%;
-    transition: scale var(--dur-4) var(--ease-out);
-  }
-  .lb-film__trigger::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 58%, rgba(4, 23, 58, 0.84) 100%);
-    pointer-events: none;
-  }
-  .lb-film__trigger:hover :global(img),
-  .lb-film__trigger:focus-visible :global(img) {
-    scale: 1.03;
-  }
-  .lb-film__badge {
-    position: absolute;
-    left: 1.25rem;
-    top: 1.15rem;
-    z-index: 2;
-    padding: 0.26rem 0.65rem;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 4px;
-    background: rgba(4, 23, 58, 0.78);
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .lb-film__playbar {
-    position: absolute;
-    left: 1.25rem;
-    bottom: 1.15rem;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.9rem;
-    pointer-events: none;
-  }
-  .lb-play {
-    display: grid;
-    place-items: center;
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 50%;
-    background: var(--sand);
-    color: var(--night);
-    will-change: transform;
-  }
-  .lb-play :global(svg) {
-    width: 1.6rem;
-    height: 1.6rem;
-    margin-left: 3px;
-    fill: currentColor;
-  }
-  .lb-film__playlabel {
-    font-size: 0.88rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #fff;
-  }
-  .lb-screen__bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 1.25rem 2.25rem;
-    padding: clamp(1.15rem, 2.2vw, 1.65rem) clamp(1.25rem, 2.8vw, 2rem);
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .lb-film__kicker {
-    margin: 0 0 0.45rem;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--sand);
-  }
-  .lb-screen__title h3 {
-    margin: 0;
-    font-size: clamp(1.65rem, 1.15rem + 1.35vw, 2.35rem);
-    line-height: 1.04;
-    color: #fff;
-  }
-  .lb-screen__side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-  .lb-film__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-  }
-  .lb-reels {
-    margin: 1.5rem 0 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
   }
-  .lb-reels li {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  .lj-films[data-n='1'] {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .lb-reels button {
+  .lj-film {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
+    gap: 0.6rem;
     width: 100%;
-    min-height: 54px;
-    padding: 0.6rem 0.25rem;
+    padding: 0;
     border: 0;
     background: none;
     color: #fff;
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: color var(--dur-1) var(--ease);
   }
-  .lb-reels button:hover,
-  .lb-reels button:focus-visible {
-    color: var(--sand);
-  }
-  .lb-reels__num {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: var(--sand);
-    font-variant-numeric: tabular-nums;
-  }
-  .lb-reels__title {
-    font-weight: 600;
-  }
-  .lb-reels__cue {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.78);
-  }
-  .lb-reels__cue :global(svg) {
-    width: 0.9rem;
-    height: 0.9rem;
-    fill: currentColor;
-  }
-
-  /* ─────────────────────────────── 02 · photo exhibition (reel + contact sheet) */
-  .lb-gallery {
-    background: var(--paper);
-    color: var(--ink);
-    scroll-margin-top: calc(var(--header-h) + 56px);
-  }
-  .lb-gallery__stage {
-    padding: clamp(1.35rem, 3vw, 2.3rem) 0 clamp(2.2rem, 4.5vw, 3.6rem);
-  }
-  .lb-modes {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 3px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--fog);
-  }
-  .lb-modes button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 40px;
-    padding: 0.35rem 0.85rem;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--steel);
-    font: inherit;
-    font-size: 0.86rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color var(--dur-1) var(--ease),
-      color var(--dur-1) var(--ease);
-  }
-  .lb-modes button:hover {
-    color: var(--night);
-  }
-  .lb-modes button[aria-pressed='true'] {
-    background: var(--night);
-    color: #fff;
-  }
-  .lb-modes button :global(svg),
-  .lb-modes button svg {
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-  }
-
-  /* Mode 1: horizontal exhibition reel */
-  .lb-reel {
-    display: block;
-  }
-  .lb-reel__viewport {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2));
-    scrollbar-width: none;
-  }
-  .lb-reel__viewport::-webkit-scrollbar {
-    display: none;
-  }
-  .lb-reel.is-auto-ready .lb-reel__viewport {
-    overflow: hidden;
-    scroll-snap-type: none;
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-  }
-  .lb-reel.is-auto-ready .lb-reel__viewport.is-dragging {
-    cursor: grabbing;
-  }
-  .lb-reel.is-auto-ready .lb-reel__card,
-  .lb-reel.is-auto-ready img {
-    -webkit-user-drag: none;
-  }
-  .lb-reel__track {
-    display: flex;
-    gap: clamp(0.85rem, 1.8vw, 1.4rem);
-    width: max-content;
-    margin: 0;
-    padding: 0 max(var(--gutter), calc((100% - var(--wrap)) / 2));
-    list-style: none;
-    will-change: transform;
-  }
-  .lb-reel.is-auto-ready .lb-reel__track {
-    padding-inline: 0;
-  }
-  .lb-reel__slide {
-    flex: none;
-    width: clamp(320px, 50vw, 660px);
-    scroll-snap-align: start;
-  }
-  .lb-reel__card {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--paper);
-    color: var(--ink);
-    text-decoration: none;
-    overflow: hidden;
-    cursor: zoom-in;
-    transition:
-      border-color var(--dur-2) var(--ease),
-      box-shadow var(--dur-2) var(--ease);
-  }
-  .lb-reel__card:hover,
-  .lb-reel__card:focus-visible {
-    border-color: var(--blue);
-    box-shadow: 0 20px 44px -28px rgba(4, 23, 58, 0.24);
-  }
-  .lb-reel__media {
+  .lj-film__media {
     position: relative;
     display: block;
-    width: 100%;
-    height: clamp(250px, 42vh, 410px);
     overflow: hidden;
-    background: var(--fog);
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    background: var(--night-3);
   }
-  .lb-reel__media :global(img) {
-    position: absolute;
-    inset: 0;
+  .lj-film__media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale var(--dur-4) var(--ease-out);
+    transition: scale 0.8s var(--ease-out);
   }
-  .lb-reel__card:hover .lb-reel__media :global(img),
-  .lb-reel__card:focus-visible .lb-reel__media :global(img) {
-    scale: 1.03;
+  .lj-film:hover .lj-film__media :global(img) {
+    scale: 1.05;
   }
-  .lb-reel__foot {
+  .lj-film__play {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.65rem 0.95rem;
-    border-top: 1px solid var(--line);
-    background: var(--paper);
-  }
-  .lb-reel__num {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--blue-strong);
-    font-variant-numeric: tabular-nums;
-  }
-  .lb-reel__tag {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--blue-strong);
-  }
-  .lb-reel__caption {
-    font-size: 0.88rem;
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .lb-reel__foot :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    color: var(--steel);
-  }
-
-  /* Mode 2: filterable contact sheet grid */
-  .lb-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 1.25rem;
-  }
-  .lb-filters button {
-    min-height: 40px;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--paper);
-    color: var(--steel);
-    font: inherit;
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      border-color var(--dur-1) var(--ease),
-      background-color var(--dur-1) var(--ease),
-      color var(--dur-1) var(--ease);
-  }
-  .lb-filters button:hover {
-    border-color: var(--night);
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--sand);
     color: var(--night);
   }
-  .lb-filters button[aria-pressed='true'] {
-    background: var(--night);
-    border-color: var(--night);
-    color: #fff;
+  .lj-film__play :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: currentColor;
+    translate: 1px 0;
   }
-  .lb-grid {
+  .lj-film__title {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .lj-film__meta {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  /* photographs: a smooth drum of film — the strip is cut into narrow facets so it turns as a cylinder */
+  .lj-reel {
+    -webkit-touch-callout: none;
+    user-select: none;
+    --fh: clamp(7.5rem, 22svh, 11rem);
+    --cw: calc(var(--fh) * 1.5);
+    --fw: calc(var(--cw) / 4);
+    --gap: clamp(3px, 0.42vw, 6px);
+    --R: calc(var(--fw) / (2 * tan(180deg / var(--n))));
+    --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='12'%3E%3Crect x='6' y='1' width='16' height='10' rx='2.5' fill='%23e7e9ee' fill-opacity='.24'/%3E%3C/svg%3E");
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0.9rem;
+    place-items: center;
+    height: calc(var(--fh) + 3.4rem + 4.5rem);
+    perspective: 1500px;
+    perspective-origin: 50% 36%;
+  }
+  .lj-drum {
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--R) * -1)) rotateX(-9deg);
+  }
+  .lj-shots {
+    position: relative;
+    width: var(--fw);
+    height: calc(var(--fh) + 3.4rem);
     margin: 0;
     padding: 0;
     list-style: none;
+    transform-style: preserve-3d;
+    animation: lj-turn 48s linear infinite;
   }
-  .lb-grid > li {
-    grid-column: span 4;
-    min-width: 0;
+  @keyframes lj-turn {
+    to {
+      transform: rotateY(-360deg);
+    }
   }
-  .lb-grid > li:nth-child(8n + 1):not(:last-child) {
-    grid-column: span 8;
-    grid-row: span 2;
+  .lj-reel:hover .lj-shots,
+  .lj-reel:focus-within .lj-shots,
+  .lj-reel.is-peeking .lj-shots {
+    animation-play-state: paused;
   }
-  .lb-grid > li:nth-child(8n + 1):last-child {
-    grid-column: span 12;
+  .lj-frame {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--R));
+    transform-style: preserve-3d;
   }
-  .lb-grid > li:nth-child(8n + 4),
-  .lb-grid > li:nth-child(8n + 5) {
-    grid-column: span 6;
+  /* each facet is the same strip cut vertically: front emulsion, back base, holes through both */
+  .lj-slice {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-style: preserve-3d;
   }
-  .lb-grid.is-filtered {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lb-grid.is-filtered > li {
-    grid-column: span 1;
-    grid-row: auto;
-  }
-  .lb-plate {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--paper);
-    color: var(--ink);
-    text-decoration: none;
+  .lj-slice__front,
+  .lj-slice__back {
+    position: absolute;
+    inset: 0;
     overflow: hidden;
-    cursor: zoom-in;
+    background: #060d1a;
+    backface-visibility: hidden;
+  }
+  .lj-slice__front {
+    padding: 1.7rem 0;
+    transform: translateZ(0.6px);
+    overflow: visible;
+  }
+  .lj-slice__photo {
+    position: absolute;
+    inset: 1.7rem -2px;
+    background-repeat: no-repeat;
+    /* the full frame sits exactly across four facets; each shows its window with 2px of bleed so the seams close */
+    background-size: calc(var(--fw) * 4) 100%;
+    background-position: calc(var(--s) * -1 * var(--fw) + 2px) 50%;
+    filter: saturate(0.82) contrast(1.04);
+    transition: filter 0.4s var(--ease);
+  }
+  .lj-slice:is(:hover, :focus-visible) .lj-slice__photo {
+    filter: none;
+  }
+  .lj-slice__back {
+    transform: rotateY(180deg) translateZ(0.6px);
+    overflow: visible;
+    /* film base, not a picture: dark acetate with a faint sheen */
+    background:
+      radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, 0.06), transparent 58%),
+      linear-gradient(180deg, #0a121f 0%, #04080f 100%);
+  }
+  /* the same frame shows through the base, dimmer and mirrored, as on real film */
+  .lj-slice__back .lj-slice__photo {
+    filter: brightness(0.68) saturate(0.8) contrast(1.02);
+  }
+  .lj-slice:is(:hover, :focus-visible) .lj-slice__front .lj-slice__photo {
+    filter: none;
+  }
+  /* a dark line between frames, like the gap on a real strip */
+  .lj-slice.is-first .lj-slice__photo {
+    box-shadow: inset var(--gap) 0 0 #04070d;
+  }
+  .lj-slice.is-last .lj-slice__photo {
+    box-shadow: inset calc(var(--gap) * -1) 0 0 #04070d;
+  }
+  /* sprocket holes run along both edges, on both sides; three per facet keeps the rhythm unbroken */
+  .lj-slice__front::before,
+  .lj-slice__front::after,
+  .lj-slice__back::before,
+  .lj-slice__back::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: var(--hole) repeat-x 0 center;
+    background-size: calc(var(--fw) / 3) 12px;
+  }
+  .lj-slice__front::before,
+  .lj-slice__back::before {
+    top: 0.55rem;
+  }
+  .lj-slice__front::after,
+  .lj-slice__back::after {
+    bottom: 0.55rem;
+  }
+  .lj-slice:focus-visible {
+    outline: 2px solid var(--sand);
+    outline-offset: -2px;
+    z-index: 1;
+  }
+
+  /* deck */
+  .lj-topics {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+  }
+  .lj-topics li::before {
+    content: '';
+    display: inline-block;
+    width: 0.9rem;
+    height: 1px;
+    margin-right: 0.7rem;
+    vertical-align: middle;
+    background: var(--sand);
+  }
+  .lj-specs {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .lj-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .lj-cover {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 6px;
+    background: var(--night-3);
+  }
+  .lj-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.8s var(--ease-out);
+  }
+  .lj-cover:hover :global(img) {
+    scale: 1.04;
+  }
+
+  .lj-peek {
+    --pw: min(30rem, 44vw);
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    width: var(--pw);
+    margin: 0;
+    padding: 0.6rem 0.6rem 0.75rem;
+    border-radius: 4px;
+    background: #060d1a;
+    box-shadow:
+      0 40px 70px -24px rgba(4, 23, 58, 0.85),
+      0 0 0 1px rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    scale: 0.86;
+    filter: blur(6px);
+    pointer-events: none;
+    transform-origin: 50% 55%;
     transition:
-      border-color var(--dur-2) var(--ease),
-      box-shadow var(--dur-2) var(--ease),
-      transform var(--dur-2) var(--ease-out);
+      opacity 0.3s var(--ease),
+      scale 0.45s var(--ease-out),
+      filter 0.3s var(--ease);
   }
-  .lb-plate:hover,
-  .lb-plate:focus-visible {
-    border-color: var(--blue);
-    box-shadow: 0 20px 44px -28px rgba(4, 23, 58, 0.24);
-    transform: translateY(-2px);
+  .lj-peek.is-on {
+    opacity: 1;
+    scale: 1;
+    filter: none;
   }
-  .lb-plate__media {
-    position: relative;
+  .lj-peek img {
     display: block;
     width: 100%;
     aspect-ratio: 3 / 2;
-    overflow: hidden;
-    background: var(--fog);
-  }
-  .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child) .lb-plate__media {
-    flex: 1 1 0;
-    min-height: 360px;
-    aspect-ratio: auto;
-  }
-  .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):last-child .lb-plate__media,
-  .lb-grid:not(.is-filtered) > li:nth-child(8n + 4) .lb-plate__media,
-  .lb-grid:not(.is-filtered) > li:nth-child(8n + 5) .lb-plate__media,
-  .lb-grid.is-filtered .lb-plate__media {
-    aspect-ratio: 16 / 10;
-  }
-  .lb-plate__media :global(img) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
     object-fit: cover;
-    transition: scale var(--dur-4) var(--ease-out);
+    border-radius: 2px;
+    background: var(--night-3);
   }
-  .lb-plate:hover .lb-plate__media :global(img),
-  .lb-plate:focus-visible .lb-plate__media :global(img) {
-    scale: 1.035;
-  }
-  .lb-plate__bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.68rem 0.9rem;
-    border-top: 1px solid var(--line);
-    background: var(--paper);
-  }
-  .lb-plate__code {
-    font-family: var(--font-display);
-    font-size: 1.08rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--blue-strong);
-    font-variant-numeric: tabular-nums;
-  }
-  .lb-plate__label {
-    font-size: 0.86rem;
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .lb-plate__tag {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--blue-strong);
-  }
-  .lb-plate__bar :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    color: var(--steel);
-    transition: color var(--dur-1) var(--ease);
-  }
-  .lb-plate:hover .lb-plate__bar :global(svg),
-  .lb-plate:focus-visible .lb-plate__bar :global(svg) {
-    color: var(--blue-strong);
-  }
-
-  /* ─────────────────────────────── 03 · presentation dossier */
-  .lb-deck {
-    padding: clamp(2.8rem, 5vw, 4.5rem) 0 clamp(3.5rem, 6.5vw, 5.5rem);
-    background: var(--fog);
-    border-top: 1px solid var(--line);
-    color: var(--ink);
-    scroll-margin-top: calc(var(--header-h) + 56px);
-  }
-  .lb-deck__card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 5vw, 4rem);
-    padding: clamp(1.5rem, 3.5vw, 3rem);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--paper);
-  }
-  .lb-deck__card + .lb-deck__card {
-    margin-top: 2rem;
-  }
-  .lb-deck__visual {
-    min-width: 0;
-  }
-  .lb-deck__stack {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 9;
-    margin: 0 20px 20px 0;
-    perspective: 1100px;
-  }
-  .lb-deck__stack-inner {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
-  .lb-deck__sheet,
-  .lb-deck__cover {
-    position: absolute;
-    inset: 0;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    transition: box-shadow var(--dur-3) var(--ease-out);
-  }
-  .lb-deck__sheet--back {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding: 0.45rem 0.65rem;
-    background: var(--fog);
-    translate: 20px 20px;
-  }
-  .lb-deck__sheet--back span {
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--steel);
-  }
-  .lb-deck__sheet--mid {
-    background: var(--paper);
-    translate: 10px 10px;
-  }
-  .lb-deck__cover {
-    overflow: hidden;
-    background: var(--night);
-  }
-  .lb-deck__cover :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .lb-deck__stack:hover .lb-deck__cover,
-  .lb-deck__stack:focus-visible .lb-deck__cover {
-    box-shadow: 0 24px 52px -30px rgba(4, 23, 58, 0.28);
-  }
-  .lb-deck__body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    min-width: 0;
-  }
-  .lb-deck__kicker {
-    margin: 0;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--blue-strong);
-  }
-  .lb-deck__body h3 {
-    margin: 0;
-    font-size: clamp(2rem, 1.3rem + 2vw, 3.2rem);
-    line-height: 0.98;
-    color: var(--night);
-  }
-  .lb-deck__lead {
-    margin: 0;
-    max-width: 44ch;
-    font-size: 1rem;
-    line-height: 1.65;
-    color: var(--steel);
-  }
-  .lb-deck__topics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .lb-deck__topics li {
+  .lj-peek figcaption {
     display: flex;
     align-items: baseline;
-    gap: 0.55rem;
+    gap: 0.7rem;
+    padding-top: 0.6rem;
     font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--ink);
   }
-  .lb-deck__topics li span:first-child {
+  .lj-peek__code {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 1.1rem;
     font-weight: 800;
-    color: var(--blue-strong);
-    font-variant-numeric: tabular-nums;
+    color: var(--sand);
   }
-  .lb-deck__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: 0.25rem;
+  .lj-peek__tag {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .lj-peek__cap {
+    min-width: 0;
+    font-weight: 600;
+    color: #fff;
+  }
+  @media (max-width: 900px) {
+    .lj-peek {
+      --pw: min(20rem, 78vw);
+    }
+    /* the code and tag share the first line, the long caption gets its own */
+    .lj-peek figcaption {
+      flex-wrap: wrap;
+      row-gap: 0.2rem;
+    }
+    .lj-peek__tag {
+      white-space: nowrap;
+    }
+    .lj-peek__cap {
+      flex-basis: 100%;
+    }
   }
 
-  /* ─────────────────────────────── responsive breakpoints */
-  @media (max-width: 960px) {
-    .lb-hero__foot {
-      grid-template-columns: minmax(0, 1fr);
+  .lj-rail {
+    display: none;
+  }
+
+  /* ---- live: one pinned screen, scenes swap as the page scrolls */
+  .lj.is-live .lj-stage {
+    height: 100svh;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .lj.is-live .lj-scenes {
+    min-height: 0;
+    padding-block: 1rem;
+  }
+  .lj.is-live .lj-scenes__in {
+    position: relative;
+    display: block;
+    height: 100%;
+  }
+  .lj.is-live .lj-scene {
+    position: absolute;
+    inset: 0;
+    align-content: center;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 28px;
+    transition:
+      opacity 0.6s var(--ease),
+      translate 0.8s var(--ease-out),
+      visibility 0s linear 0.6s;
+  }
+  .lj.is-live .lj-scene.is-on {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0.15s, 0.15s, 0s;
+  }
+  .lj.is-live .lj-films,
+  .lj.is-live .lj-cover {
+    align-self: center;
+  }
+  .lj.is-live .lj-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--sand);
+  }
+  .lj.is-live .lj-cue i {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 2.5rem;
+    background: rgba(231, 207, 127, 0.3);
+    overflow: hidden;
+  }
+  .lj.is-live .lj-cue i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--sand);
+    animation: lj-cue 1.8s var(--ease) infinite;
+  }
+  @keyframes lj-cue {
+    from {
+      translate: 0 -100%;
     }
-    .lb-screen__bar {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.15rem;
-    }
-    .lb-grid,
-    .lb-grid.is-filtered {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-    .lb-grid > li,
-    .lb-grid > li:nth-child(8n + 4),
-    .lb-grid > li:nth-child(8n + 5) {
-      grid-column: span 1;
-      grid-row: auto;
-    }
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1),
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child),
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 4) {
-      grid-column: span 2;
-      grid-row: auto;
-    }
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child) .lb-plate__media,
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 4) .lb-plate__media {
-      flex: none;
-      min-height: 0;
-      aspect-ratio: 16 / 10;
-    }
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 5) .lb-plate__media {
-      aspect-ratio: 3 / 2;
-    }
-    .lb-deck__card {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
-    }
-    .lb-deck__stack {
-      margin: 0 12px 12px 0;
-    }
-    .lb-deck__sheet--back {
-      translate: 12px 12px;
-    }
-    .lb-deck__sheet--mid {
-      translate: 6px 6px;
+    to {
+      translate: 0 100%;
     }
   }
-  @media (max-width: 820px) {
-    .lb-head {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: start;
+  .lj.is-live .lj-rail {
+    position: relative;
+    display: flex;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding-block: 0;
+    border-top: 1px solid var(--line-dark);
+  }
+  /* the next-scene cue: a wheel that ticks, the name of what is coming, a bar that fills as the scroll nears it */
+  .lj-next {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0 0 0 auto;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.82rem;
+  }
+  .lj-next__mouse {
+    position: relative;
+    flex: none;
+    width: 1.4rem;
+    height: 2.2rem;
+    border: 1.5px solid var(--sand);
+    border-radius: 0.75rem;
+  }
+  .lj-next__mouse i {
+    position: absolute;
+    left: 50%;
+    top: 0.4rem;
+    width: 3px;
+    height: 0.45rem;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--sand);
+    animation: lj-wheel 1.6s var(--ease) infinite;
+  }
+  @keyframes lj-wheel {
+    0% {
+      opacity: 0;
+      translate: 0 -2px;
     }
-    .lb-head--with-tools .lb-modes {
-      grid-column: 1 / -1;
-      justify-self: start;
-      margin-top: 0.45rem;
+    30% {
+      opacity: 1;
     }
-    .lb-reel__slide {
-      width: calc(100vw - 2.5 * var(--gutter));
-    }
-    .lb-reel__media {
-      height: clamp(220px, 38vh, 340px);
+    100% {
+      opacity: 0;
+      translate: 0 0.7rem;
     }
   }
-  @media (max-width: 640px) {
-    .lb-hero__reticle,
-    .lb-hero__coords {
-      display: none;
-    }
-    .lb-rail__inner {
-      gap: 0.5rem;
-    }
-    .lb-rail__links {
-      gap: 0.45rem;
-    }
-    .lb-rail__links a {
-      min-height: 48px;
-      gap: 0.3rem;
-      padding-inline: 0.32rem;
-      font-size: 0.84rem;
-    }
-    .lb-rail__yt {
-      min-height: 40px;
-      padding: 0.25rem 0.55rem;
-      gap: 0.3rem;
-      font-size: 0.78rem;
-    }
-    .lb-rail__yt-full {
-      display: none;
-    }
-    .lb-rail__yt-short {
-      display: inline;
-    }
-    .lb-play {
-      width: 3.5rem;
-      height: 3.5rem;
-    }
-    .lb-play :global(svg) {
-      width: 1.35rem;
-      height: 1.35rem;
-    }
-    .lb-specs--3col {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .lb-deck__topics {
+  .lj-next__text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 9rem;
+  }
+  .lj-next__name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .lj-next__bar {
+    display: block;
+    height: 2px;
+    margin-top: 0.3rem;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+  }
+  .lj-next__bar i {
+    display: block;
+    height: 100%;
+    background: var(--sand);
+    transform: scaleX(var(--seg, 0));
+    transform-origin: 0 50%;
+  }
+  /* the scene on screen leans toward the next one as the scroll closes in on it */
+  .lj.is-live .lj-scene.is-on > * {
+    transform: translateY(calc(var(--lean, 0) * -44px));
+    opacity: calc(1 - var(--lean-abs, 0) * 0.9);
+  }
+  .lj-next[hidden] {
+    display: none;
+  }
+  .lj-rail a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-height: 56px;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.62);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.25s var(--ease);
+  }
+  .lj-rail a:hover,
+  .lj-rail a.is-on {
+    color: #fff;
+  }
+  .lj-rail__num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--sand);
+  }
+  .lj-rail__fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+    background: var(--sand);
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+  }
+
+  @media (max-width: 900px) {
+    .lj-scene {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .lj-films {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* the drum keeps its round silhouette, sized to the phone and cropped by the screen edge */
+    .lj-reel {
+      --fh: clamp(5.5rem, 30vw, 8rem);
+      height: calc(var(--fh) + 3.4rem + 4rem);
+      perspective: 1200px;
+      perspective-origin: 50% 38%;
     }
   }
-  @media (max-width: 560px) {
-    .lb-grid,
-    .lb-grid.is-filtered {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .lb-grid > li,
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1),
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child),
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 4),
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 5) {
-      grid-column: span 1;
-    }
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1) .lb-plate__media,
-    .lb-grid:not(.is-filtered) > li:nth-child(8n + 1):not(:last-child) .lb-plate__media {
-      aspect-ratio: 16 / 10;
-    }
-    .lb-plate__label {
-      white-space: normal;
-    }
-    .lb-hero__actions,
-    .lb-film__actions,
-    .lb-deck__actions {
-      flex-direction: column;
-      align-items: stretch;
+  @media (max-width: 480px) {
+    .lj-door {
+      grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+      gap: 0.9rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lb-hero__video,
-    .lb-ambient-btn,
-    .lb-hero__chapters a,
-    .lb-hero__chapters a :global(svg),
-    .lb-rail__links a,
-    .lb-rail__yt,
-    .lb-action,
-    .lb-stage,
-    .lb-film__trigger :global(img),
-    .lb-reels button,
-    .lb-modes button,
-    .lb-filters button,
-    .lb-reel__card,
-    .lb-reel__media :global(img),
-    .lb-plate,
-    .lb-plate__media :global(img),
-    .lb-plate__bar :global(svg),
-    .lb-deck__sheet,
-    .lb-deck__cover {
-      transition: none;
+    .lj-shots {
+      animation: none;
     }
-    .lb-plate:hover,
-    .lb-plate:focus-visible {
-      transform: none;
+    .lj-bg,
+    .lj-film__media :global(img),
+    .lj-slice__photo,
+    .lj-cover :global(img) {
+      transition: none;
     }
   }
 </style>
 
 <script>
-  import { initLibraryMotion } from '../scripts/library-motion';
+  import { gsap, ScrollTrigger, reducedMotion, getLenis } from '../scripts/smooth';
 
-  initLibraryMotion();
-</script>
+  const root = document.querySelector<HTMLElement>('[data-library]');
+  const stage = root?.querySelector<HTMLElement>('[data-stage]');
+  if (root && stage) {
+    const scenes = [...stage.querySelectorAll<HTMLElement>('[data-scene]')];
+    const bgs = [...stage.querySelectorAll<HTMLElement>('[data-bg]')];
+    const railLinks = [...stage.querySelectorAll<HTMLAnchorElement>('[data-rail] a')];
+    const rail = stage.querySelector<HTMLElement>('[data-rail]');
+    const last = scenes.length - 1;
+    const hashes: Record<string, number> = { '#video': 1, '#hinh-anh': 2, '#images': 2, '#slide': 3 };
 
-<style is:global>
-  .lb-beam {
-    position: fixed;
-    inset: var(--header-h) 0 auto;
-    z-index: 40;
-    height: 2px;
-    pointer-events: none;
-  }
-  .lb-beam span {
-    display: block;
-    height: 100%;
-    background: var(--sand);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    opacity: 0.85;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lb-beam {
-      display: none;
+    // a facet that is not the gallery anchor still opens its photo (works on touch too)
+    stage.addEventListener('click', (e) => {
+      const slice = (e.target as HTMLElement).closest<HTMLElement>('.lj-slice[data-open]');
+      if (!slice) return;
+      e.preventDefault();
+      stage.querySelector<HTMLAnchorElement>(`.lj-slice[data-photo="${slice.dataset.open}"][data-lightbox]`)?.click();
+    });
+
+    // the preview: hover on a mouse, hold on a finger
+    const peek = root.querySelector<HTMLElement>('[data-peek]');
+    if (peek) {
+      const pImg = document.createElement('img');
+      pImg.alt = '';
+      pImg.decoding = 'async';
+      peek.prepend(pImg);
+      const pCode = peek.querySelector<HTMLElement>('.lj-peek__code')!;
+      const pTag = peek.querySelector<HTMLElement>('.lj-peek__tag')!;
+      const pCap = peek.querySelector<HTMLElement>('.lj-peek__cap')!;
+      const reel = root.querySelector<HTMLElement>('[data-reel]');
+      const show = (a: HTMLElement, x?: number, y?: number) => {
+        pImg.src = (a as HTMLAnchorElement).href;
+        pCode.textContent = a.dataset.code ?? '';
+        pTag.textContent = a.dataset.tag ?? '';
+        pCap.textContent = a.dataset.caption ?? '';
+        const w = peek.offsetWidth;
+        const h = w * (2 / 3) + 76;
+        const r = a.getBoundingClientRect();
+        const cx = x ?? r.left + r.width / 2;
+        const cy = y ?? r.top + r.height / 2;
+        const left = Math.min(innerWidth - w - 12, Math.max(12, cx - w / 2));
+        const top = Math.min(innerHeight - h - 12, Math.max(76, cy - h - 20));
+        peek.style.left = `${left}px`;
+        peek.style.top = `${top}px`;
+        peek.classList.add('is-on');
+        reel?.classList.add('is-peeking');
+      };
+      const close = () => {
+        peek.classList.remove('is-on');
+        reel?.classList.remove('is-peeking');
+      };
+
+      if (matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)').matches) {
+        stage.querySelectorAll<HTMLAnchorElement>('.lj-slice').forEach((a) => {
+          a.addEventListener('pointerenter', () => show(a));
+          a.addEventListener('pointerleave', close);
+          a.addEventListener('focus', () => show(a));
+          a.addEventListener('blur', close);
+          a.addEventListener('click', close);
+        });
+      }
+
+      // a finger held on a frame previews it above the touch; releasing does not open the lightbox
+      let timer = 0;
+      let start = { x: 0, y: 0 };
+      let holding = false;
+      let swallow = false;
+      stage.querySelectorAll('.lj-slice').forEach((a) => {
+        a.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' || e.button > 0) return;
+          start = { x: e.clientX, y: e.clientY };
+          holding = false;
+          clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            holding = true;
+            show(a, e.clientX, e.clientY);
+            navigator.vibrate?.(8);
+          }, 420);
+        });
+        a.addEventListener('pointermove', (e) => {
+          if (!timer && !holding) return;
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
+            clearTimeout(timer);
+            timer = 0;
+            if (holding) close();
+            holding = false;
+          }
+        });
+        const end = () => {
+          clearTimeout(timer);
+          timer = 0;
+          if (holding) {
+            holding = false;
+            close();
+            swallow = true;
+            setTimeout(() => (swallow = false), 400);
+          }
+        };
+        a.addEventListener('pointerup', end);
+        a.addEventListener('pointercancel', end);
+        a.addEventListener('pointerleave', () => {
+          clearTimeout(timer);
+          timer = 0;
+        });
+      });
+      // the tap that ends a hold must not open the viewer
+      stage.addEventListener(
+        'click',
+        (e) => {
+          if (!swallow) return;
+          swallow = false;
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        true,
+      );
+      reel?.addEventListener('contextmenu', (e) => e.preventDefault());
+      addEventListener('scroll', close, { passive: true });
     }
+
+    /** one screen, pinned: the page scrolls through the scenes instead of down a long page */
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)', () => {
+      root.classList.add('is-live');
+      let now = -1;
+      const show = (i: number) => {
+        if (i === now) return;
+        now = i;
+        scenes.forEach((sc, k) => {
+          sc.classList.toggle('is-on', k === i);
+          sc.toggleAttribute('inert', k !== i);
+        });
+        bgs.forEach((b, k) => b.classList.toggle('is-on', k === i));
+        railLinks.forEach((a, k) => a.classList.toggle('is-on', k + 1 === i));
+      };
+      show(0);
+
+      const nextBox = stage.querySelector<HTMLElement>('[data-next]');
+      const nextName = stage.querySelector<HTMLElement>('[data-next-name]');
+      const labels: string[] = JSON.parse(nextBox?.dataset.labels ?? '[]');
+
+      const st = ScrollTrigger.create({
+        trigger: stage,
+        start: 'top top',
+        end: () => `+=${innerHeight * last * 0.9}`,
+        pin: true,
+        anticipatePin: 1,
+        snap: { snapTo: 1 / last, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut' },
+        onUpdate: (self) => {
+          const at = self.progress * last;
+          const idx = Math.round(at);
+          show(idx);
+          // how far the scroll has leaned away from the scene on screen (−.5…+.5), forward fills the cue
+          const d = at - idx;
+          stage.style.setProperty('--lean', d.toFixed(3));
+          stage.style.setProperty('--lean-abs', Math.abs(d).toFixed(3));
+          stage.style.setProperty('--seg', String(Math.min(1, Math.max(0, d * 2))));
+          if (nextName && labels[idx] && nextName.textContent !== labels[idx]) nextName.textContent = labels[idx];
+          rail?.style.setProperty('--p', String(Math.max(0, (self.progress * last) / last)));
+        },
+      });
+
+      /** bring a scene to the screen by scrolling to its stop on the pin */
+      const goTo = (i: number) => {
+        const y = st.start + ((st.end - st.start) * i) / last;
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(y);
+        else scrollTo({ top: y, behavior: 'smooth' });
+      };
+      const onClick = (e: Event) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-go]');
+        if (!a) return;
+        e.preventDefault();
+        e.stopPropagation();
+        goTo(Number(a.dataset.go));
+        history.replaceState(null, '', a.hash);
+      };
+      stage.addEventListener('click', onClick, true);
+
+      // legacy hashes land on their scene
+      const startAt = hashes[location.hash];
+      if (startAt) requestAnimationFrame(() => (scrollTo(0, st.start + ((st.end - st.start) * startAt) / last), ScrollTrigger.update()));
+
+      return () => {
+        stage.removeEventListener('click', onClick, true);
+        scenes.forEach((sc) => {
+          sc.classList.remove('is-on');
+          sc.removeAttribute('inert');
+        });
+        scenes[0]?.classList.add('is-on');
+        root.classList.remove('is-live');
+      };
+    });
   }
-</style>
+</script>

@@ -35,8 +35,7 @@ const C = {
 };
 const VESSEL = {
   name: 'MSC KALINA',
-  type: 'CONTAINER CARRIER',
-  hull: '#202b3a',
+  hull: '#171b24',
   hullHighlight: '#354253',
   waterline: '#a82e28',
   boot: '#d8dde2',
@@ -54,7 +53,12 @@ const GATE2_LANES = 6;
 /** Centre of Smart Gate 2 (behind berth 3); the main Smart Gate sits at x = 0. */
 const GATE2_X = -30; // its plaza runs right up to the terminal's west edge (x = -42)
 const FEEDER = { name: 'ZIM SAN DIEGO', scale: 0.55, x: -27 };
+/** X positions of the 6 active HTIT STS cranes (STS-01..02 at berth 3, STS-03..06 at berth 4). */
+const STS_XS = [-30, -24, 8, 15, 22, 29] as const;
 const CONTAINER_COLORS = ['#b8432c', '#c96b2c', '#2f6e9e', '#d9a43a', '#e5e2da', '#3e7f6a', '#7a2f2a', '#5b6f8c', '#9c9a92', '#1f4f7a'];
+/** The MSC vessel carries warm and neutral boxes only — no green or blue containers. */
+const VESSEL_CONTAINER_COLORS = ['#c09a43', '#d0aa4e', '#87372f', '#b88335', '#ddd8ca', '#69322e', '#c09a43'];
+const ZIM_CONTAINER_COLORS = ['#71352f', '#8d4437', '#71352f', '#334d63', '#49647a', '#d8d7ce', '#d8d7ce', '#2b638b'];
 const SUN_DIR = new THREE.Vector3(-80, 45, -60).normalize();
 /** The painted sky; the water samples the same gradient along its reflected rays. */
 // Crisp late-morning sky (default day shift) & deep HTIT Night Harbour (24/7 night shift)
@@ -131,6 +135,8 @@ type Block = {
 type VesselOptions = {
   name?: string;
   scale?: number;
+  palette?: readonly string[];
+  zim?: boolean;
 };
 
 export function supportsWebGL() {
@@ -220,6 +226,24 @@ export class PortScene {
     mat: THREE.PointsMaterial;
     peak: number;
   }[] = [];
+  private localLights: { light: THREE.PointLight; night: number }[] = [];
+  private stsFloodPoints: THREE.Points | null = null;
+  private stsFloodMat: THREE.PointsMaterial | null = null;
+  private craneDynPoints: THREE.Points | null = null;
+  private craneDynMat: THREE.PointsMaterial | null = null;
+  private craneDynPos: Float32Array | null = null;
+  private craneCorePoints: THREE.Points | null = null;
+  private craneCoreMat: THREE.PointsMaterial | null = null;
+  private craneCorePos: Float32Array | null = null;
+  private craneCoreDynOffset = 0;
+  private stsPools: THREE.Mesh | null = null;
+  private stsPoolMat: THREE.MeshBasicMaterial | null = null;
+  private rtgPools: THREE.InstancedMesh | null = null;
+  private rtgPoolMat: THREE.MeshBasicMaterial | null = null;
+  private stsBeams: THREE.Mesh | null = null;
+  private stsBeamMat: THREE.ShaderMaterial | null = null;
+  private rtgBeams: THREE.InstancedMesh | null = null;
+  private rtgBeamMat: THREE.ShaderMaterial | null = null;
   private cloudMats: { mat: THREE.SpriteMaterial; dayOp: number }[] = [];
   private cloudGroup: THREE.Group | null = null;
   private radars: THREE.Object3D[] = [];
@@ -428,12 +452,12 @@ export class PortScene {
       },
       () => {
         // the one large vessel in the scene: MSC KALINA alongside berth 4, bow toward the barge berth
-        const ship = this.vessel({ name: VESSEL.name });
+        const ship = this.vessel({ name: VESSEL.name, palette: VESSEL_CONTAINER_COLORS });
         ship.position.set(19, 0, -2.65);
         s.add(ship);
       },
       () => {
-        const feeder = this.vessel({ name: FEEDER.name, scale: FEEDER.scale });
+        const feeder = this.vessel({ name: FEEDER.name, scale: FEEDER.scale, palette: ZIM_CONTAINER_COLORS, zim: true });
         feeder.position.set(FEEDER.x, 0, -0.1 - 2.55 * FEEDER.scale);
         s.add(feeder);
         s.add(this.mooringLines());
@@ -761,7 +785,7 @@ export class PortScene {
             float ripple = smoothstep(0.15, 0.95, 0.48 + n.z * 8.5 + sin(vWorld.z * 1.6 + uTime * 1.1) * 0.14);
             float bargeGlow = exp(-max(0.0, vWorld.x - 42.0) * 0.14) * step(41.8, vWorld.x) * smoothstep(1.0, 6.0, vWorld.z) * smoothstep(28.0, 20.0, vWorld.z);
             float sheen = (quayX * quayDist * mastPulse + bargeGlow * 0.8) * (0.25 + 0.75 * ripple);
-            col += vec3(0.91, 0.78, 0.46) * sheen * uNight * 0.28;
+            col += vec3(0.91, 0.78, 0.46) * sheen * uNight * 0.38;
           }
 
           // foam: broken white water along the quay wall, the barge berth and the hulls
@@ -1463,7 +1487,7 @@ export class PortScene {
   }
 
   /** Instanced 40' boxes (or pairs of 20' boxes) for a list of stacks. */
-  private stackMesh(stacks: Stack[], shadows = true) {
+  private stackMesh(stacks: Stack[], shadows = true, palette: readonly string[] = CONTAINER_COLORS) {
     const L = 1.22,
       H = 0.259,
       Wd = 0.244;
@@ -1476,7 +1500,7 @@ export class PortScene {
     const put = (x: number, y: number, z: number, sx: number, c?: string) => {
       this.tmpM.compose(this.tmpV.set(x, y, z), this.tmpQ.identity(), scale.set(sx, 1, 1));
       mesh.setMatrixAt(k, this.tmpM);
-      col.set(c ?? CONTAINER_COLORS[Math.floor(rand() * CONTAINER_COLORS.length)]);
+      col.set(c ?? palette[Math.floor(rand() * palette.length)]);
       col.offsetHSL(0, (rand() - 0.5) * 0.08, (rand() - 0.5) * 0.08);
       mesh.setColorAt(k, col);
       k++;
@@ -1590,6 +1614,8 @@ export class PortScene {
   private vessel(options: VesselOptions = {}) {
     const name = options.name ?? VESSEL.name;
     const scale = options.scale ?? 1;
+    const zim = options.zim ?? false;
+    const hullColor = zim ? '#111d31' : VESSEL.hull;
     const g = new THREE.Group();
     g.scale.setScalar(scale);
     const len = 36.6,
@@ -1618,7 +1644,7 @@ export class PortScene {
       bevelEnabled: false,
     });
     hullGeo.rotateX(-Math.PI / 2);
-    const hull = new THREE.Mesh(hullGeo, std(VESSEL.hull, { roughness: 0.52, metalness: 0.3 }));
+    const hull = new THREE.Mesh(hullGeo, std(hullColor, { roughness: 0.52, metalness: 0.3 }));
     hull.position.y = -1.2;
     hull.castShadow = hull.receiveShadow = true;
     g.add(hull);
@@ -1657,25 +1683,33 @@ export class PortScene {
       HP.beam(0, v3(bowShoulder - 0.4, deckY + 0.03, s * (railZ - 0.35)), v3(x1 - 0.9, deckY + 0.03, s * 0.55), 0.06);
     }
     g.add(HP.mesh([std(VESSEL.hullHighlight, { roughness: 0.5, metalness: 0.3 })]));
-    // hull name plate + type line along both sides, name only on the small plates
-    const hullMarkTex = multiLineTextTexture(name, VESSEL.type, 1536, 144, VESSEL.hull, '#f0f2f4');
+    // Large painted shipping-line marks; vessel names stay on the small identification plates.
+    const hullMarkTex = hullLiveryTexture(zim, hullColor);
     const plateMat = new THREE.MeshStandardMaterial({
       map: hullMarkTex,
       roughness: 0.55,
       metalness: 0.2,
     });
     for (const s of [-1, 1]) {
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 0.98), plateMat);
-      plate.position.set(4.5, 1.35, s * (hb + 0.015));
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 1.34), plateMat);
+      plate.position.set(zim ? 3.3 : 4.5, 1.35, s * (hb + 0.015));
       if (s < 0) plate.rotation.y = Math.PI;
       g.add(plate);
     }
-    const idTex = textTexture(name, 512, 64, VESSEL.hull, '#e6e9ee');
+    const idTex = textTexture(name, 512, 64, hullColor, '#e6e9ee');
     const idMat = new THREE.MeshStandardMaterial({
       map: idTex,
       roughness: 0.55,
       metalness: 0.2,
     });
+    if (!zim) {
+      for (const s of [-1, 1]) {
+        const bowPlate = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 0.5), idMat);
+        bowPlate.position.set(11.5, 1.75, s * (hb + 0.02));
+        if (s < 0) bowPlate.rotation.y = Math.PI;
+        g.add(bowPlate);
+      }
+    }
     const sternPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.3), idMat); // on the aft bulwark face
     sternPlate.rotation.y = -Math.PI / 2;
     sternPlate.position.set(-18.005, deckY + 0.17, 0);
@@ -1817,6 +1851,7 @@ export class PortScene {
           y0: deckY + 0.08,
           tiers,
           twenty: bay % 5 === 1,
+          color: zim && bx > 12 ? '#e0ad28' : undefined,
         });
       }
     }
@@ -1851,7 +1886,7 @@ export class PortScene {
         new THREE.MeshBasicMaterial({ color: '#fff6d8' }),
       ]),
     );
-    g.add(this.stackMesh(stacks));
+    g.add(this.stackMesh(stacks, true, options.palette));
     return g;
   }
 
@@ -2146,20 +2181,28 @@ export class PortScene {
         P.box(Y, 1.12, 0.22, 0.34, sx * hx, 0.78, z); // equaliser beam
         P.box(D, 1.24, 0.08, 0.36, sx * hx, 0.65, z); // bogie bumper skirt
         for (const wx of [-0.36, -0.12, 0.12, 0.36]) P.cyl(D, 0.085, 0.14, sx * hx + wx, 0.585, z, 'z', 10);
+        // bogie / sill wheel-warning & travel lamps
+        P.box(L, 0.14, 0.07, 0.14, sx * (hx + 0.36), 0.92, z);
       }
     // power cable reel drum on land-side bogie sill
     P.cyl(D, 0.26, 0.22, -hx - 0.25, 1.25, land + 0.18, 'z', 12);
     for (const z of [sea, land]) {
       P.box(Y, 2 * hx + 0.34, 0.42, 0.38, 0, top, z);
       P.box(Y, 2 * hx + 0.2, 0.26, 0.26, 0, 2.3, z);
-      // downward LED apron floodlights under portal crossbeams
-      for (const lx of [-0.55, 0.55]) P.box(L, 0.22, 0.05, 0.14, lx, 2.15, z);
+      // downward LED apron & portal floodlights under upper and lower crossbeams
+      for (const lx of [-0.6, 0, 0.6]) P.box(L, 0.28, 0.09, 0.18, lx, 2.13, z);
+      for (const lx of [-0.62, 0, 0.62]) P.box(L, 0.28, 0.09, 0.18, lx, 7.22, z);
     }
+    // twin sign-wash overhang lamps above the seaward HTIT · STS-0X nameplate
+    for (const lx of [-0.55, 0.55]) P.box(L, 0.28, 0.06, 0.14, lx, 7.75, 0.86);
     for (const sx of [-1, 1]) {
       P.beam(Y, v3(sx * hx, top, sea), v3(sx * hx, top, land), 0.34);
       P.beam(Y, v3(sx * hx, 2.3, sea), v3(sx * hx, 2.3, land), 0.22);
       P.beam(Y, v3(sx * hx, 2.3, sea), v3(sx * hx, top - 0.2, land), 0.11);
       P.beam(Y, v3(sx * hx, 2.3, land), v3(sx * hx, top - 0.2, sea), 0.11);
+      // side tie-beam & mid-leg inward bay floodlights
+      P.box(L, 0.18, 0.09, 0.34, sx * hx, 2.14, (sea + land) / 2);
+      for (const z of [sea, land]) P.box(L, 0.12, 0.12, 0.22, sx * (hx - 0.16), 4.9, z);
     }
     // open-frame zig-zag stair tower with intermediate landings on the land-side leg
     const stX = hx + 0.38;
@@ -2170,6 +2213,7 @@ export class PortScene {
       const dz = fl % 2 === 0 ? 0.18 : -0.18;
       P.box(D, 0.44, 0.035, 0.44, stX, y0, land);
       P.beam(D, v3(stX, y0, land - dz), v3(stX, y1, land + dz), 0.18, 0.04);
+      if (fl >= 1) P.box(L, 0.06, 0.12, 0.2, stX + 0.21, y0 + 0.45, land);
     }
     // A-frame and apex
     const apex = (sx: number) => v3(sx * 0.42, 11.9, 2.5);
@@ -2178,7 +2222,8 @@ export class PortScene {
       P.beam(Y, v3(sx * hx, top + 0.2, land), apex(sx), 0.22);
     }
     P.box(Y, 1.1, 0.3, 0.34, 0, 11.95, 2.5);
-    P.box(R, 0.12, 0.12, 0.12, 0, 12.17, 2.5);
+    P.box(R, 0.15, 0.15, 0.15, 0, 12.18, 2.5);
+    for (const sx of [-1, 1]) P.box(L, 0.2, 0.08, 0.18, sx * 0.34, 11.77, 2.5);
     // backreach (fixed) and seaward boom girders + handrails + under-boom floodlights
     for (const sx of [-1, 1]) {
       P.beam(Y, v3(sx * 0.34, boomY, sea), v3(sx * 0.34, boomY, 9.2), 0.2, 0.6);
@@ -2190,31 +2235,45 @@ export class PortScene {
       P.beam(D, bp(sx * 0.58, -0.2, sea), bp(sx * 0.58, -0.2, -7.6), 0.18, 0.03);
       P.beam(D, bp(sx * 0.66, 0.04, sea), bp(sx * 0.66, 0.04, -7.6), 0.025, 0.025);
     }
-    // cross ties & downward floodlights under the boom
+    // cross ties & downward floodlights along seaward boom and backreach
     for (let z = sea - 1; z > -7.9; z -= 1.35) P.beam(Y, bp(-0.34, -0.25, z), bp(0.34, -0.25, z), 0.08);
-    for (const lz of [-2.2, -5.6]) {
-      const lp = bp(0, -0.34, lz);
-      P.box(L, 0.24, 0.05, 0.12, lp.x, lp.y, lp.z);
+    for (const lz of [-0.6, -2.5, -4.4, -6.2, -7.5]) {
+      for (const sx of [-1, 1]) {
+        const lp = bp(sx * 0.44, -0.34, lz);
+        P.box(L, 0.18, 0.1, 0.28, lp.x, lp.y, lp.z);
+      }
     }
+    const headLp = bp(0, -0.34, -7.85);
+    P.box(L, 0.56, 0.11, 0.2, headLp.x, headLp.y, headLp.z);
     for (let z = sea + 1.5; z < 9.2; z += 1.5) P.beam(Y, v3(-0.34, boomY - 0.25, z), v3(0.34, boomY - 0.25, z), 0.08);
+    for (const lz of [2.6, 5.2, 6.8, 8.8]) {
+      for (const sx of [-1, 1]) P.box(L, 0.18, 0.1, 0.28, sx * 0.44, boomY - 0.34, lz);
+    }
+    P.box(L, 0.56, 0.1, 0.18, 0, boomY - 0.34, 9.1);
     P.beam(Y, bp(-0.42, 0, -7.95), bp(0.42, 0, -7.95), 0.4, 0.62); // boom head
-    const tipLight = bp(0, 0.38, -7.9);
-    P.box(R, 0.1, 0.1, 0.1, tipLight.x, tipLight.y, tipLight.z);
-    // machinery house + maintenance monorail beam + ventilation louvers + electrical room
+    const tipLight = bp(0, 0.4, -7.9);
+    P.box(R, 0.13, 0.13, 0.13, tipLight.x, tipLight.y, tipLight.z);
+    // machinery house + maintenance monorail beam + ventilation louvers + electrical room + service lights
     P.box(Wt, 1.4, 1.05, 2.1, 0, boomY + 0.8, 7.6);
     P.box(Y, 1.42, 0.12, 2.12, 0, boomY + 1.36, 7.6);
     P.box(D, 1.44, 0.22, 1.3, 0, boomY + 0.9, 7.55); // side louver band
     P.box(Y, 0.14, 0.16, 1.2, 0, boomY + 1.25, 9.0); // rear maintenance monorail hoist
     P.box(Wt, 1.0, 0.7, 1.1, 0, top + 0.56, land - 0.7);
+    for (const sx of [-1, 1]) P.box(L, 0.06, 0.08, 1.55, sx * 0.73, boomY + 1.24, 7.6);
+    for (const sx of [-1, 1]) for (const bz of [6.52, 8.68]) P.box(L, 0.26, 0.09, 0.06, sx * 0.42, boomY + 1.18, bz);
+    P.box(R, 0.11, 0.11, 0.11, 0, boomY + 1.48, 8.55);
+    for (const sx of [-1, 1]) P.box(L, 0.05, 0.07, 0.65, sx * 0.53, top + 0.8, land - 0.7);
     return P.geometry();
   }
 
   private buildCranes() {
-    const lampMat = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0' }), 1.0, 3.4);
+    const lampMat = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff8e6', emissive: '#ffe6a8' }), 1.6, 5.2);
+    const craneOrange = this.registerGlow(std(C.crane, { roughness: 0.44, metalness: 0.32, emissive: '#ff9a26' }), 0.06, 0.28);
+    const houseOrange = this.registerGlow(std(C.crane, { roughness: 0.48, metalness: 0.28, emissive: '#ff9a26' }), 0.06, 0.28);
     const mats = [
-      std(C.crane, { roughness: 0.46, metalness: 0.35 }),
+      craneOrange,
       std('#2a2f36', { roughness: 0.68, metalness: 0.35 }),
-      std(C.crane, { roughness: 0.5, metalness: 0.3 }),
+      houseOrange,
       this.beaconMat,
       lampMat,
     ];
@@ -2232,16 +2291,19 @@ export class PortScene {
       });
     };
 
-    const cabin = std(C.crane, { roughness: 0.45, metalness: 0.3 });
-    const glass = this.registerGlow(std(C.glass, { roughness: 0.12, metalness: 0.4, emissive: '#ffd58a' }), 0.15, 1.5);
+    const cabin = craneOrange;
+    const glass = this.registerGlow(std(C.glass, { roughness: 0.12, metalness: 0.4, emissive: '#ffd58a' }), 0.25, 2.6);
     const dark = std('#2a2f36', { roughness: 0.65, metalness: 0.35 });
-    const spreaderMat = std('#e8b22c', { roughness: 0.5, metalness: 0.25 });
+    const spreaderMat = this.registerGlow(std('#e8b22c', { roughness: 0.48, metalness: 0.25, emissive: '#e8a820' }), 0.04, 0.26);
 
     // Shared merged geometries across all 6 trolleys (saves ~48 draw calls vs unmerged boxes)
     const bodyP = new Parts();
     bodyP.box(0, 0.84, 0.34, 0.96, 0, 0, 0);
     bodyP.box(1, 0.44, 0.38, 0.44, 0.18, -0.37, -0.28);
-    bodyP.box(2, 0.18, 0.04, 0.12, 0.18, -0.57, -0.28);
+    bodyP.box(2, 0.28, 0.07, 0.22, 0.18, -0.58, -0.28);
+    bodyP.box(2, 0.22, 0.08, 0.28, -0.34, -0.2, -0.25);
+    bodyP.box(2, 0.22, 0.08, 0.28, -0.34, -0.2, 0.25);
+    bodyP.box(2, 0.22, 0.08, 0.28, 0.34, -0.2, 0.25);
     const trolleyBodyGeo = bodyP.geometry();
     const trolleyBodyMats = [cabin, glass, lampMat];
 
@@ -2253,15 +2315,15 @@ export class PortScene {
     spP.box(0, 1.26, 0.08, 0.26, 0, 0, 0);
     spP.box(1, 0.54, 0.13, 0.22, 0, 0.1, 0);
     for (const sx of [-0.61, 0.61]) spP.box(1, 0.08, 0.11, 0.29, sx, -0.01, 0);
+    for (const sx of [-0.46, 0.46]) spP.box(2, 0.16, 0.04, 0.28, sx, -0.04, 0);
     const spreaderGeo = spP.geometry();
-    const spreaderMats = [spreaderMat, dark];
+    const spreaderMats = [spreaderMat, dark, lampMat];
 
     const boxGeo = new THREE.BoxGeometry(1.22, 0.259, 0.244);
 
     // STS-01..06 run west → east with the yard, from block A (berth 3) to block B (berth 4)
-    const xs = [-30, -24, 8, 15, 22, 29];
     const brandGeo = new THREE.PlaneGeometry(1.75, 0.34);
-    xs.forEach((x, i) => {
+    STS_XS.forEach((x, i) => {
       addCraneAt(x);
       const labelTex = textTexture(`HTIT · STS-0${i + 1}`, 256, 48, C.night, C.sand);
       const signMat = this.registerGlow(
@@ -2271,8 +2333,8 @@ export class PortScene {
           emissive: '#ffffff',
           roughness: 0.5,
         }),
-        0.18,
-        1.1,
+        0.28,
+        2.0,
       );
       const sign = new THREE.Mesh(brandGeo, signMat);
       sign.position.set(x, 7.5, 0.9);
@@ -2342,31 +2404,46 @@ export class PortScene {
     // access ladder climbing one leg
     for (const lz of [-0.05, 0.05]) P.box(D, 0.02, h - 0.1, 0.02, lx + 0.1, GROUND + 0.25 + h / 2, span / 2 + lz);
     for (let ry = 0.45; ry < h + 0.1; ry += 0.24) P.box(D, 0.02, 0.02, 0.12, lx + 0.1, GROUND + ry, span / 2);
-    // main girders with livery stripe, top safety rail & downward work lights
+    // main girders with livery stripe, top safety rail & outboard/corner LED floodlights
     for (const x of [-lx, lx]) {
+      const sx = x > 0 ? 1 : -1;
       P.box(S, 0.2, 0.24, span + 0.28, x, GROUND + h + 0.25, 0);
       P.box(N, 0.21, 0.07, span + 0.24, x, GROUND + h + 0.25, 0);
       P.box(D, 0.02, 0.02, span + 0.24, x + (x > 0 ? 0.11 : -0.11), GROUND + h + 0.48, 0);
-      P.box(L, 0.1, 0.03, 0.16, x, GROUND + h + 0.11, 0);
+      for (const lz of [-0.45, 0.45]) P.box(L, 0.12, 0.09, 0.26, sx * 0.69, GROUND + h + 0.14, lz);
+      for (const sz of [-1, 1]) {
+        P.box(L, 0.13, 0.1, 0.22, sx * 0.72, GROUND + h + 0.24, sz * (span / 2 - 0.05));
+        P.box(L, 0.09, 0.08, 0.09, sx * 0.62, GROUND + h + 0.4, sz * (span / 2 + 0.04));
+      }
     }
-    for (const z of [-span / 2, span / 2]) P.box(W, 1.36, 0.2, 0.16, 0, GROUND + h + 0.18, z);
-    // trolley + 4-rope hoist
+    for (const z of [-span / 2, span / 2]) {
+      const sz = z > 0 ? 1 : -1;
+      P.box(W, 1.36, 0.2, 0.16, 0, GROUND + h + 0.18, z);
+      P.box(L, 0.84, 0.08, 0.06, 0, GROUND + h + 0.2, sz * (span / 2 + 0.09));
+    }
+    // trolley + 4-rope hoist + trolley worklight bars
     P.box(W, 0.95, 0.3, 0.5, 0, GROUND + h + 0.53, 0.35);
     P.box(S, 0.97, 0.06, 0.52, 0, GROUND + h + 0.7, 0.35);
+    for (const dz of [-0.26, 0.26]) P.box(L, 0.48, 0.07, 0.07, 0, GROUND + h + 0.36, 0.35 + dz);
     for (const cx of [-0.28, 0.28]) for (const cz of [-0.07, 0.07]) P.box(D, 0.02, 0.85, 0.02, cx, GROUND + h - 0.05, 0.35 + cz);
     P.box(S, 1.24, 0.07, 0.24, 0, GROUND + h - 0.5, 0.35); // spreader
-    // cab hanging under the girder, e-house and cable reel on the sill
+    // cab hanging under the girder + under-cab worklight, e-house, cable reel & bogie runway lamps
     P.box(G, 0.26, 0.26, 0.26, lx - 0.05, GROUND + h - 0.05, -0.45);
+    P.box(L, 0.2, 0.06, 0.2, lx - 0.05, GROUND + h - 0.2, -0.45);
     P.box(W, 0.55, 0.42, 0.34, 0, GROUND + 0.6, span / 2);
     P.cyl(D, 0.2, 0.16, -0.32, GROUND + 0.58, span / 2 + 0.14, 'z', 14);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) P.box(L, 0.12, 0.07, 0.18, sx * 0.72, GROUND + 0.36, sz * (span / 2));
+    }
     return P.geometry();
   }
 
   private buildRTGs() {
     // yellow all over like the STS cranes; only tyres, glass and lamps keep their own colour
-    const yellow = std(C.crane, { roughness: 0.46, metalness: 0.3 });
-    const rtgLamp = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0' }), 0.9, 2.9);
-    const mats = [yellow, std('#1d2026', { roughness: 0.85 }), std(C.glass, { roughness: 0.14, metalness: 0.35 }), yellow, yellow, rtgLamp];
+    const yellow = this.registerGlow(std(C.crane, { roughness: 0.44, metalness: 0.28, emissive: '#ff9a26' }), 0.06, 0.28);
+    const rtgLamp = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff8e6', emissive: '#ffe6a8' }), 1.6, 5.4);
+    const rtgGlass = this.registerGlow(std(C.glass, { roughness: 0.12, metalness: 0.35, emissive: '#ffd58a' }), 0.25, 2.6);
+    const mats = [yellow, std('#1d2026', { roughness: 0.85 }), rtgGlass, yellow, yellow, rtgLamp];
     const blocks = yardBlocks();
     for (let i = 0; i < 24; i++) {
       const b = blocks[(i * 5) % blocks.length];
@@ -2399,14 +2476,76 @@ export class PortScene {
 
   private updateRTGs(t: number, includeParked = false) {
     const limit = includeParked ? this.rtgData.length : this.activeRtgCount;
+    const dyn = this.craneDynPos;
+    const core = this.craneCorePos;
+    const dynBase = this.trolleys.length;
+    const coreBase = this.craneCoreDynOffset + this.trolleys.length;
     for (let i = 0; i < limit; i++) {
       const r = this.rtgData[i];
       const x = r.x0 + Math.sin(t * 0.05 + r.phase) * r.range;
       this.tmpV.set(x, 0, r.z);
       this.tmpM.compose(this.tmpV, this.tmpQ.identity(), this.tmpS);
       this.rtgs.setMatrixAt(i, this.tmpM);
+      if (i < this.activeRtgCount) {
+        this.rtgPools?.setMatrixAt(i, this.tmpM);
+        this.rtgBeams?.setMatrixAt(i, this.tmpM);
+        if (dyn) {
+          const v = (dynBase + i * 2) * 3;
+          dyn[v] = x;
+          dyn[v + 1] = 3.02;
+          dyn[v + 2] = r.z - 0.85;
+          dyn[v + 3] = x;
+          dyn[v + 4] = 3.02;
+          dyn[v + 5] = r.z + 0.85;
+        }
+        if (core) {
+          const c = (coreBase + i * 5) * 3;
+          core[c] = x - 0.72;
+          core[c + 1] = 2.94;
+          core[c + 2] = r.z - 1.12;
+          core[c + 3] = x + 0.72;
+          core[c + 4] = 2.94;
+          core[c + 5] = r.z - 1.12;
+          core[c + 6] = x - 0.72;
+          core[c + 7] = 2.94;
+          core[c + 8] = r.z + 1.12;
+          core[c + 9] = x + 0.72;
+          core[c + 10] = 2.94;
+          core[c + 11] = r.z + 1.12;
+          core[c + 12] = x;
+          core[c + 13] = 3.16;
+          core[c + 14] = r.z + 0.35;
+        }
+      }
     }
     this.rtgs.instanceMatrix.needsUpdate = true;
+    if (this.rtgPools) this.rtgPools.instanceMatrix.needsUpdate = true;
+    if (this.rtgBeams) this.rtgBeams.instanceMatrix.needsUpdate = true;
+    if (this.craneDynPoints) this.craneDynPoints.geometry.attributes.position.needsUpdate = true;
+    if (this.craneCorePoints) this.craneCorePoints.geometry.attributes.position.needsUpdate = true;
+  }
+
+  private syncTrolleyLights() {
+    const dyn = this.craneDynPos;
+    const core = this.craneCorePos;
+    const coreBase = this.craneCoreDynOffset;
+    for (let i = 0; i < this.trolleys.length; i++) {
+      const p = this.trolleys[i].group.position;
+      if (dyn) {
+        const v = i * 3;
+        dyn[v] = p.x;
+        dyn[v + 1] = 7.35;
+        dyn[v + 2] = p.z;
+      }
+      if (core) {
+        const c = (coreBase + i) * 3;
+        core[c] = p.x;
+        core[c + 1] = 7.28;
+        core[c + 2] = p.z - 0.25;
+      }
+    }
+    if (this.craneDynPoints) this.craneDynPoints.geometry.attributes.position.needsUpdate = true;
+    if (this.craneCorePoints) this.craneCorePoints.geometry.attributes.position.needsUpdate = true;
   }
 
   private buildTrucks() {
@@ -2957,8 +3096,9 @@ export class PortScene {
     return im;
   }
 
-  /** High-mast floodlights over both terminals. */
+  /** High-mast floodlights over both terminals + dedicated STS & eRTG lighting layers. */
   private lights() {
+    const glowTex = glowDotTexture();
     const pole = new THREE.CylinderGeometry(0.05, 0.08, 4.6, 8).translate(0, GROUND + 2.3, 0);
     const head = mergeGeometries([
       new THREE.CylinderGeometry(0.17, 0.17, 0.04, 12).translate(0, GROUND + 4.62, 0),
@@ -2971,7 +3111,7 @@ export class PortScene {
     const poles = new THREE.InstancedMesh(pole, std('#8a9099', { metalness: 0.3, roughness: 0.4 }), spots.length);
     const headMat = this.registerGlow(new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0' }), 0.9, 3.8);
     const heads = new THREE.InstancedMesh(head, headMat, spots.length);
-    const haloPos = new Float32Array((spots.length + 6) * 3);
+    const haloPos = new Float32Array(spots.length * 3);
     spots.forEach(([x, z], k) => {
       this.tmpM.compose(this.tmpV.set(x, 0, z), this.tmpQ.identity(), this.tmpS);
       poles.setMatrixAt(k, this.tmpM);
@@ -2980,17 +3120,10 @@ export class PortScene {
       haloPos[k * 3 + 1] = GROUND + 4.72;
       haloPos[k * 3 + 2] = z;
     });
-    // Also place soft warm halos beneath the 6 STS crane boom floodlights (1 shared Points draw call)
-    [-30, -24, 8, 15, 22, 29].forEach((cx, i) => {
-      const k = spots.length + i;
-      haloPos[k * 3] = cx;
-      haloPos[k * 3 + 1] = 8.0;
-      haloPos[k * 3 + 2] = -2.2;
-    });
     const haloGeo = new THREE.BufferGeometry();
     haloGeo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3));
     this.floodMat = new THREE.PointsMaterial({
-      map: glowDotTexture(),
+      map: glowTex,
       color: '#f5dc93',
       size: this.lite ? 8.5 : 10.5,
       sizeAttenuation: true,
@@ -3002,18 +3135,182 @@ export class PortScene {
     this.floodPoints = new THREE.Points(haloGeo, this.floodMat);
     this.floodPoints.visible = false;
     this.floodPoints.frustumCulled = false;
+
+    const makePointLayer = (pos: Float32Array, color: string, size: number, opacity: number, visible = false) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({
+        map: glowTex,
+        color,
+        size,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.visible = visible;
+      pts.frustumCulled = false;
+      return { pts, mat };
+    };
+
+    // 1. Dedicated static STS floodlight halos (12 per STS = 72 points)
+    const stsHaloPts: number[] = [];
+    for (const cx of STS_XS) {
+      for (const z of [-1.2, -3.5, -5.8, -7.5]) stsHaloPts.push(cx, 7.95, z);
+      for (const z of [5.4, 8.2]) stsHaloPts.push(cx, 7.95, z);
+      for (const z of [1.1, 4.1]) stsHaloPts.push(cx, 7.25, z);
+      for (const z of [1.1, 4.1]) stsHaloPts.push(cx, 2.15, z);
+      stsHaloPts.push(cx, 9.25, 7.6);
+      stsHaloPts.push(cx, 11.75, 2.5);
+    }
+    ({ pts: this.stsFloodPoints, mat: this.stsFloodMat } = makePointLayer(
+      new Float32Array(stsHaloPts),
+      '#ffe5a3',
+      this.lite ? 5.6 : 6.8,
+      0,
+    ));
+
+    // 2. Dynamic moving halos (6 STS trolleys + 24 active eRTG twin bridge halos)
+    const dynCount = this.trolleys.length + this.activeRtgCount * 2;
+    this.craneDynPos = new Float32Array(dynCount * 3);
+    ({ pts: this.craneDynPoints, mat: this.craneDynMat } = makePointLayer(
+      this.craneDynPos,
+      '#ffebb5',
+      this.lite ? 3.9 : 4.8,
+      0,
+    ));
+
+    // 3. Crisp LED fixture-core pinpoint layer (static STS pins + dynamic STS trolley & eRTG pins)
+    const staticCorePts: number[] = [];
+    for (const cx of STS_XS) {
+      for (const lz of [-0.6, -2.5, -4.4, -6.2, -7.5]) for (const sx of [-0.44, 0.44]) staticCorePts.push(cx + sx, 7.96, lz);
+      for (const lz of [2.6, 5.2, 6.8, 8.8]) for (const sx of [-0.44, 0.44]) staticCorePts.push(cx + sx, 7.96, lz);
+      for (const z of [1.1, 4.1]) for (const lx of [-0.6, 0.6]) for (const y of [7.22, 2.13]) staticCorePts.push(cx + lx, y, z);
+      for (const sx of [-0.75, 0.75]) staticCorePts.push(cx + sx, 9.54, 7.6);
+      for (const sx of [-0.34, 0.34]) staticCorePts.push(cx + sx, 11.77, 2.5);
+      for (let fl = 1; fl <= 4; fl++) staticCorePts.push(cx + 1.4, 1.45 + fl * 1.28, 4.1);
+    }
+    this.craneCoreDynOffset = staticCorePts.length / 3;
+    const coreTotal = this.craneCoreDynOffset + this.trolleys.length + this.activeRtgCount * 5;
+    this.craneCorePos = new Float32Array(coreTotal * 3);
+    this.craneCorePos.set(staticCorePts);
+    ({ pts: this.craneCorePoints, mat: this.craneCoreMat } = makePointLayer(
+      this.craneCorePos,
+      '#fff8e2',
+      this.lite ? 1.4 : 1.75,
+      0.18,
+      true,
+    ));
+
+    // 4. Soft ground / lane light pools under STS cranes and active eRTGs
+    const stsPoolParts: THREE.BufferGeometry[] = [];
+    for (const cx of STS_XS) {
+      stsPoolParts.push(new THREE.PlaneGeometry(4.8, 6.2).rotateX(-Math.PI / 2).translate(cx, GROUND + 0.035, 2.6));
+      stsPoolParts.push(new THREE.PlaneGeometry(4.2, 4.6).rotateX(-Math.PI / 2).translate(cx, GROUND + 0.035, 7.2));
+    }
+    const stsPoolGeo = mergeGeometries(stsPoolParts)!;
+    for (const p of stsPoolParts) p.dispose();
+    this.stsPoolMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      color: '#ffe094',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    this.stsPools = new THREE.Mesh(stsPoolGeo, this.stsPoolMat);
+    this.stsPools.visible = false;
+    this.stsPools.frustumCulled = false;
+
+    const rtgPoolGeo = new THREE.PlaneGeometry(3.5, 4.5).rotateX(-Math.PI / 2).translate(0, GROUND + 0.035, 0);
+    this.rtgPoolMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      color: '#ffdf91',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    this.rtgPools = new THREE.InstancedMesh(rtgPoolGeo, this.rtgPoolMat, this.activeRtgCount);
+    this.rtgPools.visible = false;
+    this.rtgPools.frustumCulled = false;
+
+    // 5. Soft Fresnel-faded volumetric downward light cones for STS and eRTG floodlights
+    const stsBeamParts: THREE.BufferGeometry[] = [];
+    for (const cx of STS_XS) {
+      if (cx > 0) {
+        stsBeamParts.push(new THREE.CylinderGeometry(0.26, 2.05, 5.76, 14, 1, true).translate(cx, 5.08, -4.8));
+        stsBeamParts.push(new THREE.CylinderGeometry(0.26, 2.05, 5.76, 14, 1, true).translate(cx, 5.08, -1.6));
+      } else {
+        stsBeamParts.push(new THREE.CylinderGeometry(0.26, 1.95, 6.56, 14, 1, true).translate(cx, 4.68, -3.2));
+        stsBeamParts.push(new THREE.CylinderGeometry(0.26, 1.95, 6.56, 14, 1, true).translate(cx, 4.68, -1.0));
+      }
+      stsBeamParts.push(new THREE.CylinderGeometry(0.42, 2.35, 6.68, 14, 1, true).translate(cx, 3.88, 2.6));
+      stsBeamParts.push(new THREE.CylinderGeometry(0.34, 2.25, 7.42, 14, 1, true).translate(cx, 4.25, 7.0));
+    }
+    const stsBeamGeo = mergeGeometries(stsBeamParts)!;
+    for (const b of stsBeamParts) b.dispose();
+    this.stsBeamMat = createBeamMaterial('#ffe4a0');
+    this.stsBeams = new THREE.Mesh(stsBeamGeo, this.stsBeamMat);
+    this.stsBeams.visible = false;
+    this.stsBeams.frustumCulled = false;
+
+    const rtgBeamGeo = new THREE.CylinderGeometry(0.65, 1.55, 2.25, 10, 1, true).translate(0, GROUND + 1.18, 0);
+    this.rtgBeamMat = createBeamMaterial('#ffe4a0');
+    this.rtgBeams = new THREE.InstancedMesh(rtgBeamGeo, this.rtgBeamMat, this.activeRtgCount);
+    this.rtgBeams.visible = false;
+    this.rtgBeams.frustumCulled = false;
+
     poles.castShadow = true;
     const g = new THREE.Group();
-    g.add(poles, heads, this.floodPoints, ...this.nightSparkles());
+    g.add(
+      poles,
+      heads,
+      this.floodPoints,
+      this.stsFloodPoints,
+      this.craneDynPoints,
+      this.craneCorePoints,
+      this.stsPools,
+      this.rtgPools,
+      this.stsBeams,
+      this.rtgBeams,
+      ...this.nightSparkles(glowTex),
+    );
+    // 6. Real warm local PointLights on desktop (kept visible=true permanently to avoid runtime shader recompilation)
+    if (!this.lite) {
+      const specs: [number, number, number, number, number][] = [
+        [-27, 9.6, 0.5, 28, 11],
+        [11.5, 9.6, 0.5, 28, 12],
+        [25.5, 9.6, 0.5, 28, 12],
+        [-19, 8.5, 21, 36, 13],
+        [19, 8.5, 21, 36, 13],
+        [-19, 8.5, 41, 36, 12],
+        [19, 8.5, 41, 36, 12],
+      ];
+      for (const [x, y, z, dist, night] of specs) {
+        const light = new THREE.PointLight('#ffe2a0', 0, dist, 1.1);
+        light.position.set(x, y, z);
+        this.localLights.push({ light, night });
+        g.add(light);
+      }
+    }
+    this.syncTrolleyLights();
+    this.updateRTGs(0, false);
     return g;
   }
 
   /**
    * Night-shift pinpoint lights, two Points draw calls: the near layer strings warm lamps along both
    * quay edges, the barge berth, the landside fence and the sea bridge, with red beacons on the STS
-   * portals; the far layer scatters town and shore lights along the Cát Hải coast on the horizon.
+   * apexes, boom tips and machinery houses; the far layer scatters town and shore lights along Cát Hải.
    */
-  private nightSparkles() {
+  private nightSparkles(glowTex: THREE.Texture) {
     const rnd = mulberry32(4117);
     const near: number[] = [];
     const nearCol: number[] = [];
@@ -3036,8 +3333,12 @@ export class PortScene {
       this.tmpV.copy(a).lerp(b, t);
       put(near, nearCol, this.tmpV.x, 4.55, this.tmpV.z, warm);
     }
-    // red aviation beacons on top of each STS portal (sea and land legs)
-    for (const cx of [-30, -24, 8, 15, 22, 29]) for (const z of [1.1, 4.1]) put(near, nearCol, cx, 7.75, z, red);
+    // red aviation beacons atop STS apexes, seaward boom tips and machinery-house rears
+    for (const cx of STS_XS) {
+      put(near, nearCol, cx, 12.22, 2.5, red);
+      put(near, nearCol, cx, 8.72, -7.9, red);
+      put(near, nearCol, cx, 9.8, 8.55, red);
+    }
 
     const far: number[] = [];
     const farCol: number[] = [];
@@ -3070,7 +3371,7 @@ export class PortScene {
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       const mat = new THREE.PointsMaterial({
-        map: glowDotTexture(),
+        map: glowTex,
         vertexColors: true,
         size,
         sizeAttenuation: true,
@@ -3259,13 +3560,51 @@ export class PortScene {
     for (const item of this.nightGlows) {
       item.mat.emissiveIntensity = THREE.MathUtils.lerp(item.day, item.night, k);
     }
+    for (const { light, night } of this.localLights) light.intensity = night * k;
+    const k2 = k * k;
+    const kHalo = Math.pow(k, 1.5);
     if (this.floodMat && this.floodPoints) {
-      const op = k * k * 0.72;
+      const op = k2 * 0.72;
       this.floodMat.opacity = op;
       this.floodPoints.visible = op > 0.01;
     }
+    if (this.stsFloodMat && this.stsFloodPoints) {
+      const op = kHalo * 0.78;
+      this.stsFloodMat.opacity = op;
+      this.stsFloodPoints.visible = op > 0.01;
+    }
+    if (this.craneDynMat && this.craneDynPoints) {
+      const op = kHalo * 0.76;
+      this.craneDynMat.opacity = op;
+      this.craneDynPoints.visible = op > 0.01;
+    }
+    if (this.craneCoreMat && this.craneCorePoints) {
+      const op = THREE.MathUtils.lerp(0.18, 0.98, k);
+      this.craneCoreMat.opacity = op;
+      this.craneCorePoints.visible = op > 0.01;
+    }
+    if (this.stsPoolMat && this.stsPools) {
+      const op = k2 * 0.48;
+      this.stsPoolMat.opacity = op;
+      this.stsPools.visible = op > 0.01;
+    }
+    if (this.rtgPoolMat && this.rtgPools) {
+      const op = k2 * 0.44;
+      this.rtgPoolMat.opacity = op;
+      this.rtgPools.visible = op > 0.01;
+    }
+    if (this.stsBeamMat && this.stsBeams) {
+      const op = k2 * 0.14;
+      this.stsBeamMat.uniforms.uOpacity.value = op;
+      this.stsBeams.visible = op > 0.004;
+    }
+    if (this.rtgBeamMat && this.rtgBeams) {
+      const op = k2 * 0.11;
+      this.rtgBeamMat.uniforms.uOpacity.value = op;
+      this.rtgBeams.visible = op > 0.004;
+    }
     for (const l of this.nightPoints) {
-      const op = k * k * l.peak;
+      const op = k2 * l.peak;
       l.mat.opacity = op;
       l.pts.visible = op > 0.01;
     }
@@ -3362,6 +3701,7 @@ export class PortScene {
       tr.box.position.y = -cableLen - 0.2;
       tr.box.visible = Math.cos(a) > 0;
     });
+    this.syncTrolleyLights();
     this.updateTrucks(t);
     this.updateRTGs(t);
     this.tugs.forEach((tg) => {
@@ -3628,8 +3968,10 @@ function textTexture(text: string, w: number, h: number, bg: string, fg: string)
   return tex;
 }
 
-/** Two-line livery plate: vessel name over a smaller type line, both centred. */
-function multiLineTextTexture(name: string, type: string, w: number, h: number, bg: string, fg: string) {
+/** Painted MSC / ZIM LNG hull livery, kept on canvas so the ships need no external image assets. */
+function hullLiveryTexture(zim: boolean, bg: string) {
+  const w = 1536,
+    h = 192;
   const cv = document.createElement('canvas');
   cv.width = w;
   cv.height = h;
@@ -3640,13 +3982,31 @@ function multiLineTextTexture(name: string, type: string, w: number, h: number, 
   const draw = () => {
     x.fillStyle = bg;
     x.fillRect(0, 0, w, h);
-    x.fillStyle = fg;
-    x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.font = `800 ${Math.round(h * 0.7)}px "Big Shoulders Display", Impact, sans-serif`;
-    x.fillText(name, w / 2, h * 0.36);
-    x.font = `700 ${Math.round(h * 0.28)}px "Big Shoulders Display", Impact, sans-serif`;
-    x.fillText(type, w / 2, h * 0.8);
+    if (zim) {
+      const green = '#76b82a';
+      x.textAlign = 'left';
+      x.font = `900 ${Math.round(h * 0.74)}px "Arial Black", Arial, sans-serif`;
+      x.fillStyle = '#f4f4f0';
+      x.fillText('ZIM', 62, h * 0.52);
+      const end = 62 + x.measureText('ZIM').width;
+      x.fillStyle = green;
+      x.fillText('LNG', end, h * 0.52);
+      x.font = '600 22px Arial, sans-serif';
+      x.fillStyle = '#e4e6e2';
+      x.fillText('Powered by The', 1080, 145);
+      x.font = 'italic 900 88px Arial, sans-serif';
+      x.fillStyle = green;
+      const zw = x.measureText('Z').width;
+      x.fillText('Z', 1310, 108);
+      x.font = 'italic 700 25px Arial, sans-serif';
+      x.fillText('Factor', 1310 + zw + 8, 142);
+    } else {
+      x.fillStyle = '#f5f4ee';
+      x.textAlign = 'center';
+      x.font = `900 ${Math.round(h * 0.88)}px "Arial Black", Arial, sans-serif`;
+      x.fillText('M S C', w / 2, h * 0.53);
+    }
     tex.needsUpdate = true;
   };
   draw();
@@ -3713,6 +4073,55 @@ function glowDotTexture() {
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/** Soft Fresnel-faded volumetric downward light cone material for night-shift crane floodlights. */
+function createBeamMaterial(colorHex: string) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+    uniforms: {
+      uColor: { value: new THREE.Color(colorHex) },
+      uOpacity: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 localPos = vec4(position, 1.0);
+        vec3 localNormal = normal;
+        #ifdef USE_INSTANCING
+          localPos = instanceMatrix * localPos;
+          localNormal = mat3(instanceMatrix) * localNormal;
+        #endif
+        vec4 world = modelMatrix * localPos;
+        vWorldPos = world.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * localNormal);
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vec3 toCam = cameraPosition - vWorldPos;
+        float dist = length(toCam);
+        vec3 viewDir = toCam / max(dist, 1e-4);
+        float edge = pow(abs(dot(normalize(vWorldNormal), viewDir)), 1.65);
+        float vFade = smoothstep(0.0, 0.58, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
+        float topBoost = 0.65 + 0.55 * vUv.y;
+        float distFade = exp(-dist * 0.0042);
+        float a = edge * vFade * topBoost * distFade * uOpacity;
+        gl_FragColor = vec4(uColor, a);
+      }`,
+  });
 }
 
 /** Bakes a flat vertex colour into a geometry (for instanced meshes that need several colours). */

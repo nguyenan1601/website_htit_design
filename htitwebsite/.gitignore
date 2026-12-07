@@ -1,5 +1,6 @@
 # build output
 dist/
+out/
 # generated types
 .astro/
 
@@ -27,3 +28,5 @@ pnpm-debug.log*
 !.impeccable/design.json
 !.impeccable/design-full.md
 __pycache__/
+.vercel
+.env*

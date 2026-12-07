@@ -1,14 +1,14 @@
 /**
  * The preloader's score, synthesised with Web Audio: nothing to download. Cue times mirror the CSS
  * timeline in global.css (0.7 s glide, 1.8 s link, 2.9–4.0 s merge, 4.0 s flash, 4.15 s mark,
- * 6.4 s exit + 0.7 s fade).
+ * 7.4 s exit + 0.7 s fade).
  *
  * Sound is on by default, with no control on the curtain. Browsers still decide when a page may make
  * sound: it plays straight away where autoplay is allowed (for instance arriving from another page of
  * the site), and otherwise from the visitor's first tap, click or key press, joining the visuals at
  * that moment.
  */
-const EXIT = 6.4;
+const EXIT = 7.4;
 const FADE = 0.7;
 
 type Win = Window & {

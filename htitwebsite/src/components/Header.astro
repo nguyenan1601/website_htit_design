@@ -129,6 +129,10 @@ const cur = (p: string) => (is(p) ? 'page' : undefined);
 </header>
 
 <style>
+  /* the bar stays put while the page slides through a route transition */
+  .site-header {
+    view-transition-name: site-header;
+  }
   .lang-switch :global(.ico) {
     width: 16px;
     height: 16px;

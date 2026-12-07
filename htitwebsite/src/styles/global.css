@@ -243,7 +243,7 @@ p {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--night);
+  background: var(--night-3);
   box-shadow: 0 1px 0 var(--line-dark);
   opacity: 0;
   transition: opacity 0.35s var(--ease);
@@ -252,14 +252,9 @@ p {
 .site-header.is-open::before {
   opacity: 1;
 }
-/* Transparent bar over a photographic / 3D scene: a soft shadow carries the white
-   labels where the scene turns bright, without putting a band over the hero. */
-.site-header[data-solid='false'] .nav a,
-.site-header[data-solid='false'] .nav button.nav-trigger {
-  text-shadow:
-    0 1px 3px rgba(4, 23, 58, 0.85),
-    0 2px 16px rgba(4, 23, 58, 0.55);
-}
+/* Transparent bar over a photographic / 3D scene. No text-shadow on the nav:
+   even a 1px downward offset reads as an underline beneath the active link at
+   smaller render scales. The hero scrims keep the labels legible. */
 .site-header[data-solid='false'] .brand {
   filter: drop-shadow(0 1px 6px rgba(4, 23, 58, 0.5));
 }
@@ -642,7 +637,7 @@ p {
   .nav {
     position: fixed;
     inset: var(--header-h) 0 0;
-    background: var(--night);
+    background: var(--night-3);
     overflow-y: auto;
     padding: 1rem var(--gutter) 3rem;
     opacity: 0;
@@ -685,8 +680,10 @@ p {
     opacity: 1;
     visibility: visible;
     background: transparent;
+    border: 0;
+    border-radius: 0;
     box-shadow: none;
-    padding: 0 0 1rem;
+    padding: 0 0 1.15rem;
     color: #fff;
   }
   .has-menu[data-open='true'] .menu {
@@ -694,8 +691,9 @@ p {
   }
   .menu a {
     color: rgba(255, 255, 255, 0.85);
-    padding: 0.5rem 0 0.5rem 0.75rem;
-    font-size: 1rem;
+    padding: 0.6rem 0 0.6rem 0.9rem;
+    border-radius: 0;
+    font-size: 0.98rem;
   }
   .menu a:hover {
     background: none;
@@ -703,18 +701,39 @@ p {
   }
   .menu a[aria-current='page'] {
     color: var(--sand);
-    background: rgba(231, 207, 127, 0.08);
+    background: transparent;
+    font-weight: 600;
+  }
+  /* the service groups sit on a sand hairline, like a nested index */
+  .menu--services > div:not(.menu-all) {
+    padding-left: 0.9rem;
+    border-left: 1px solid rgba(231, 207, 127, 0.2);
   }
   .menu--services h3,
   .menu--services .menu-group-title {
-    color: var(--sand);
-    padding: 0.75rem 0 0.25rem;
+    color: rgba(231, 207, 127, 0.82);
+    padding: 1rem 0 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .menu--services > div:first-child .menu-group-title {
+    padding-top: 0.55rem;
   }
   .menu--services .menu-all {
-    border-color: rgba(255, 255, 255, 0.1);
+    margin-top: 0.6rem;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
   .menu--services .menu-all a {
+    display: flex;
+    justify-content: center;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(231, 207, 127, 0.36);
+    border-radius: 999px;
     color: var(--sand);
+    font-weight: 600;
   }
 }
 @media (max-width: 560px) {
@@ -1773,7 +1792,7 @@ main {
   position: relative;
   background:
     radial-gradient(840px 360px at 15% 0%, rgba(64, 106, 179, 0.16), transparent 65%),
-    linear-gradient(180deg, #04173a 0%, #03112c 100%);
+    linear-gradient(180deg, var(--night-3) 0%, var(--night-2) 100%);
   color: rgba(255, 255, 255, 0.78);
   font-size: 0.95rem;
 }
@@ -2043,6 +2062,12 @@ main {
   transition:
     transform 0.35s var(--ease),
     opacity 0.35s var(--ease);
+}
+/* the open mobile drawer owns the screen: the floating contact steps away */
+body:has(.site-header.is-open) .fab {
+  transform: translateY(calc(100% + 1.5rem));
+  opacity: 0;
+  pointer-events: none;
 }
 /* on a desktop it steps aside while the reader scrolls down; on phones and tablets it always stays
    in reach under the thumb */
@@ -2541,10 +2566,10 @@ dialog.viewer .viewer__close:hover {
      2.9–4.0s  they spiral into the core, flash
      4.15–5.1s the HTIT mark assembles from its blue (Hai Phong) and gold
                (TIL) halves, then "Joint venture Port of Hai Phong × TIL"
-     6.4–7.1s  the overlay lifts
+     7.4–8.1s  the overlay lifts
    Every moving property is transform or opacity, so the whole sequence runs
    on the compositor and stays smooth while the 3D port is built behind it.
-   The inline script in Base.astro mirrors the 6.4s / 0.7s exit. */
+   The inline script in Base.astro mirrors the 7.4s / 0.7s exit. */
 /* ---------------------------------------------------------------- page transition veil
    Fallback for browsers without cross-document view transitions: a night
    curtain slides down over the old page and keeps sliding down off the new
@@ -2666,7 +2691,7 @@ html.veil-instant .page-veil {
   box-shadow: 0 0 0 100vmax var(--night);
   touch-action: none;
   /* the exit is part of the CSS timeline, so a busy main thread can never hold the curtain */
-  animation: pre-exit 0.7s cubic-bezier(0.4, 0, 0.2, 1) 6.4s forwards;
+  animation: pre-exit 0.7s cubic-bezier(0.4, 0, 0.2, 1) 7.4s forwards;
 }
 html.is-preloading {
   overflow: hidden;
@@ -4316,6 +4341,7 @@ figure[data-reveal] {
   --cx-white: #f4f1e8;
   --cx-ground: #f6f3ec;
   --cx-rule: #cfc8b6;
+  --cx-red: #b3261e;
   --font-stencil: 'Big Shoulders Stencil Display', var(--font-display);
 }
 .cx-wall {
@@ -4351,7 +4377,7 @@ figure[data-reveal] {
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
-/* a marking: prefix, date code and the boxed check digit, like ISO 6346 */
+/* a stencilled date marking alongside the owner prefix */
 .cx-code {
   display: inline-flex;
   align-items: center;
@@ -4361,14 +4387,6 @@ figure[data-reveal] {
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.cx-code__check {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.25em;
-  padding: 0 0.15em;
-  border: 2px solid currentColor;
-  line-height: 1.1;
 }
 /* the door plate: a bordered panel of figure rows */
 .cx-plate {
@@ -4405,7 +4423,7 @@ figure[data-reveal] {
   font-family: var(--font-display);
   font-size: 1.05rem;
 }
-/* a stencilled stamp (ĐÃ ĐỌC, HẾT HẠN): a mark, never a colour */
+/* a stencilled stamp (ĐÃ ĐỌC): a mark, never a colour */
 .cx-stamp {
   display: inline-block;
   padding: 0.12em 0.5em;
@@ -4418,19 +4436,12 @@ figure[data-reveal] {
   text-transform: uppercase;
   rotate: -5deg;
 }
-/* an expired marking is struck through with a thick stencil rule */
-[data-closed] .cx-code {
-  position: relative;
-}
-[data-closed] .cx-code::after {
-  content: '';
-  position: absolute;
-  left: -0.15em;
-  right: -0.15em;
-  top: 50%;
-  height: 0.16em;
-  background: currentColor;
-  rotate: -4deg;
+/* an expired item is a red warning, not a crossed-out record */
+.cx-stamp--closed {
+  padding: 0;
+  border: 0;
+  color: var(--cx-red);
+  rotate: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .cx-wall::before {

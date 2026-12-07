@@ -29,59 +29,30 @@ export function initLibraryMotion() {
 
   /* ------------------------------------------------------------------ hero ambient video */
   const video = hero?.querySelector<HTMLVideoElement>('[data-lb-video]') ?? null;
-  const ambientBtn = hero?.querySelector<HTMLButtonElement>('[data-ambient-toggle]') ?? null;
   const saveData = Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
 
-  if (video && ambientBtn) {
-    if (reducedMotion || saveData) {
-      ambientBtn.hidden = true;
-    } else {
-      let userPaused = false;
-      let heroVisible = true;
+  // Always plays on its own; poster is the only fallback for reduced motion or data saver.
+  if (video && !reducedMotion && !saveData) {
+    let heroVisible = true;
 
-      const syncAmbient = (playing: boolean) => {
-        ambientBtn.setAttribute('aria-pressed', String(!playing));
-        ambientBtn.classList.toggle('is-paused', !playing);
-        const label = playing ? ambientBtn.dataset.labelPause : ambientBtn.dataset.labelPlay;
-        if (label) ambientBtn.setAttribute('aria-label', label);
-      };
+    const startVideo = () => {
+      if (!heroVisible) return;
+      // play() resolves once playing — covers autoplay starting before this script runs.
+      video.play().then(() => video.classList.add('is-playing')).catch(() => {});
+    };
 
-      const startVideo = () => {
-        if (userPaused || !heroVisible) return;
-        const p = video.play();
-        if (p) p.catch(() => syncAmbient(false));
-      };
-
-      video.addEventListener('playing', () => {
-        video.classList.add('is-playing');
-        syncAmbient(true);
-      });
-      video.addEventListener('pause', () => {
-        if (userPaused) syncAmbient(false);
-      });
-
-      const io = new IntersectionObserver(
-        (entries) => {
-          heroVisible = Boolean(entries[0]?.isIntersecting);
-          if (heroVisible) startVideo();
-          else video.pause();
-        },
-        { threshold: 0.12 },
-      );
-      if (hero) io.observe(hero);
-      startVideo();
-
-      ambientBtn.addEventListener('click', () => {
-        userPaused = !userPaused;
-        if (userPaused) {
-          video.pause();
-          syncAmbient(false);
-        } else {
-          startVideo();
-          syncAmbient(true);
-        }
-      });
-    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        heroVisible = Boolean(entries[0]?.isIntersecting);
+        if (heroVisible) startVideo();
+        else video.pause();
+      },
+      { threshold: 0.12 },
+    );
+    if (hero) io.observe(hero);
+    startVideo();
+    // Autoplay can be blocked (e.g. iOS Low Power Mode): retry on first interaction.
+    addEventListener('pointerdown', startVideo, { once: true, passive: true });
   }
 
   /* ------------------------------------------------------------------ hero chapter hover previews */
@@ -732,7 +703,7 @@ export function initLibraryMotion() {
     });
   });
 
-  /* ------------------------------------------------------------------ rules, micro-physics & progress beam */
+  /* ------------------------------------------------------------------ rules & micro-physics */
   if (!reducedMotion) {
     document.querySelectorAll<HTMLElement>('[data-lb-head]').forEach((head) => {
       if (head.getBoundingClientRect().top <= innerHeight * 0.96) return;
@@ -759,21 +730,6 @@ export function initLibraryMotion() {
     });
 
     pressable(document, '.lb-action, .lb-modes button, .lb-filters button, .lb-play');
-
-    const beam = document.createElement('div');
-    beam.className = 'lb-beam';
-    beam.setAttribute('aria-hidden', 'true');
-    beam.innerHTML = '<span></span>';
-    document.body.append(beam);
-    const fill = beam.firstElementChild as HTMLElement;
-    const setBeam = gsap.quickSetter(fill, 'scaleX');
-    const updateBeam = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      setBeam(max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0);
-    };
-    updateBeam();
-    addEventListener('scroll', updateBeam, { passive: true });
-    addEventListener('resize', updateBeam);
   }
 
   ScrollTrigger.refresh();
