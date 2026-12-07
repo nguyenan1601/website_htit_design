@@ -780,6 +780,30 @@ p {
     gap: 0.5rem;
   }
 }
+/* phones and tablets: the bar and its buttons are fixed chrome. No lift on tap, no slide or fade
+   while a page loads or a route changes. */
+@media (max-width: 1060px) {
+  .site-header::before,
+  .brand,
+  .header-actions,
+  .header-actions *,
+  .header-actions *::before,
+  .header-actions *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .lang-switch:hover,
+  .lang-switch:focus-visible,
+  .lang-switch:active,
+  .eport:hover,
+  .eport:focus-visible,
+  .eport:active {
+    transform: none;
+  }
+  .lang-switch:hover .lang-switch__flag {
+    transform: none;
+  }
+}
 @media (max-width: 340px) {
   .eport {
     padding-inline: 0.7rem;
@@ -2616,6 +2640,11 @@ html.is-leaving .page-veil {
 html.veil-instant .page-veil {
   transition: none;
 }
+/* the curtain covers the page, never the bar */
+html.is-loading .site-header,
+html.is-leaving .site-header {
+  z-index: 9100;
+}
 @media (prefers-reduced-motion: reduce) {
   .page-veil {
     transition: none;
@@ -2634,6 +2663,16 @@ html.veil-instant .page-veil {
    while the next document loads. */
 @view-transition {
   navigation: auto;
+}
+/* the bar is fixed chrome, not page content: it cuts between routes instead of fading or drifting */
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  mix-blend-mode: normal;
 }
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(root),

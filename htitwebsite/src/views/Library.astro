@@ -302,7 +302,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
                           <span class="lj-slice__back" aria-hidden="true">
                             <span
                               class="lj-slice__photo"
-                              style={`background-image:url(${p.src});--s:${s}`}
+                              style={`background-image:url(${p.src});--s:${3 - s}`}
                             />
                           </span>
                         </a>
@@ -710,9 +710,12 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
       radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, 0.06), transparent 58%),
       linear-gradient(180deg, #0a121f 0%, #04080f 100%);
   }
-  /* the same frame shows through the base, dimmer and mirrored, as on real film */
+  /* the inner wall shows the same frames, mirrored as seen through the film base: soft and dimmed */
   .lj-slice__back .lj-slice__photo {
-    filter: brightness(0.68) saturate(0.8) contrast(1.02);
+    /* stays opaque and is dimmed with brightness instead of opacity: translucent facets overlap by
+       their 2px bleed, which doubles up into bright vertical lines, and gaps would show the dark base */
+    filter: brightness(0.38) saturate(0.7);
+    opacity: 1;
   }
   .lj-slice:is(:hover, :focus-visible) .lj-slice__front .lj-slice__photo {
     filter: none;
@@ -723,6 +726,14 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
   }
   .lj-slice.is-last .lj-slice__photo {
     box-shadow: inset calc(var(--gap) * -1) 0 0 #04070d;
+  }
+  /* the far wall is read from inside, so facet order runs backwards: facet s shows quarter 3-s, and the
+     frame's left edge (quarter 0) sits on the last facet, its right edge on the first */
+  .lj-slice.is-first .lj-slice__back .lj-slice__photo {
+    box-shadow: inset calc(var(--gap) * -1) 0 0 #04070d;
+  }
+  .lj-slice.is-last .lj-slice__back .lj-slice__photo {
+    box-shadow: inset var(--gap) 0 0 #04070d;
   }
   /* sprocket holes run along both edges, on both sides; three per facet keeps the rhythm unbroken */
   .lj-slice__front::before,
