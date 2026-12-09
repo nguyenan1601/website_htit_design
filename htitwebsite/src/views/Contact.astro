@@ -315,6 +315,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     --lx-red: #b5412c;
     --lx-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, monospace;
     position: relative;
+    /* Keep horizontal entrance/scroll transforms inside .lx so they do not widen the mobile viewport */
+    overflow-x: clip;
     color: var(--lx-ink);
     background: var(--lx-paper);
   }

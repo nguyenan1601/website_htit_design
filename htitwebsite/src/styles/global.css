@@ -1221,8 +1221,12 @@ html.motion-primed .page-hero__scan {
   counter-increment: dossier;
   padding-block: clamp(4rem, 3rem + 5vw, 7.5rem);
 }
+/* body's overflow-x: clip propagates to the viewport when html has no overflow;
+   clipping main keeps horizontal transforms from widening the mobile layout viewport
+   and shifting fixed chrome (.site-header, .fab) without breaking position: sticky. */
 main {
   counter-reset: dossier;
+  overflow-x: clip;
 }
 .section > .wrap {
   position: relative;
