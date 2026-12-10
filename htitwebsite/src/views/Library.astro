@@ -626,7 +626,10 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
   /* photographs: a smooth drum of film — the strip is cut into narrow facets so it turns as a cylinder */
   .lj-reel {
     -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
     user-select: none;
+    /* a sideways swipe turns the drum; a vertical one still scrolls the page */
+    touch-action: pan-y;
     --fh: clamp(7.5rem, 22svh, 11rem);
     --cw: calc(var(--fh) * 1.5);
     --fw: calc(var(--cw) / 4);
@@ -641,7 +644,8 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
   }
   .lj-drum {
     transform-style: preserve-3d;
-    transform: translateZ(calc(var(--R) * -1)) rotateX(-9deg);
+    /* --reel-turn is fed by the scroll on desktop: the drum is wound along with the page, on top of its own slow turn */
+    transform: translateZ(calc(var(--R) * -1)) rotateX(-9deg) rotateY(var(--reel-turn, 0deg));
   }
   .lj-shots {
     position: relative;
@@ -658,8 +662,14 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
       transform: rotateY(-360deg);
     }
   }
+  .lj-reel :is(a, span) {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
   .lj-reel:hover .lj-shots,
   .lj-reel:focus-within .lj-shots,
+  .lj-reel.is-dragging .lj-shots,
   .lj-reel.is-peeking .lj-shots {
     animation-play-state: paused;
   }
@@ -1117,6 +1127,77 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     const last = scenes.length - 1;
     const hashes: Record<string, number> = { '#video': 1, '#hinh-anh': 2, '#images': 2, '#slide': 3 };
 
+    // the drum's own angle: wound by the page's scroll (wind) and by the hand (spin: wheel or finger)
+    const wind = { a: 0 };
+    const spin = { a: 0 };
+    let spinTarget = 0;
+    const paint = () => stage.style.setProperty('--reel-turn', `${(wind.a + spin.a).toFixed(2)}deg`);
+    const reelEl = stage.querySelector<HTMLElement>('[data-reel]');
+    const drag = { active: false, swallow: false };
+
+    // touch: a sideways swipe turns the drum and lets go with a little momentum; a vertical swipe still scrolls the page
+    if (reelEl) {
+      let id = -1;
+      let sx = 0;
+      let sy = 0;
+      let lastX = 0;
+      let lastT = 0;
+      let vx = 0;
+      const DEG_PER_PX = 0.42;
+      reelEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') return;
+        id = e.pointerId;
+        sx = lastX = e.clientX;
+        sy = e.clientY;
+        lastT = e.timeStamp;
+        vx = 0;
+        drag.active = false;
+      });
+      reelEl.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return;
+        if (!drag.active) {
+          const dx = e.clientX - sx;
+          if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - sy)) return;
+          drag.active = true;
+          reelEl.setPointerCapture(id);
+          reelEl.classList.add('is-dragging');
+          gsap.killTweensOf(spin);
+          spinTarget = spin.a;
+        }
+        const dt = Math.max(1, e.timeStamp - lastT);
+        vx = 0.8 * vx + 0.2 * ((e.clientX - lastX) / dt);
+        spinTarget += (e.clientX - lastX) * DEG_PER_PX;
+        spin.a = spinTarget;
+        lastX = e.clientX;
+        lastT = e.timeStamp;
+        paint();
+      });
+      const release = (e: PointerEvent) => {
+        if (e.pointerId !== id) return;
+        id = -1;
+        if (!drag.active) return;
+        drag.active = false;
+        drag.swallow = true;
+        setTimeout(() => (drag.swallow = false), 350);
+        reelEl.classList.remove('is-dragging');
+        // fling: carry on in the direction of the swipe and ease out
+        spinTarget += vx * 220 * DEG_PER_PX;
+        gsap.to(spin, { a: spinTarget, duration: 1.2, ease: 'power3.out', overwrite: true, onUpdate: paint });
+      };
+      reelEl.addEventListener('pointerup', release);
+      reelEl.addEventListener('pointercancel', release);
+      // the lift that ends a swipe must not open a photo
+      stage.addEventListener(
+        'click',
+        (e) => {
+          if (!drag.swallow) return;
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        true,
+      );
+    }
+
     // a facet that is not the gallery anchor still opens its photo (works on touch too)
     stage.addEventListener('click', (e) => {
       const slice = (e.target as HTMLElement).closest<HTMLElement>('.lj-slice[data-open]');
@@ -1159,12 +1240,31 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
       };
 
       if (matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)').matches) {
+        // a mouse has to rest on a frame for about half a second before its preview opens
+        let dwell = 0;
+        const cancelDwell = () => {
+          clearTimeout(dwell);
+          dwell = 0;
+        };
+        reel?.addEventListener('wheel', () => {
+          cancelDwell();
+          close();
+        });
         stage.querySelectorAll<HTMLAnchorElement>('.lj-slice').forEach((a) => {
-          a.addEventListener('pointerenter', () => show(a));
-          a.addEventListener('pointerleave', close);
+          a.addEventListener('pointerenter', () => {
+            cancelDwell();
+            dwell = window.setTimeout(() => show(a), 500);
+          });
+          a.addEventListener('pointerleave', () => {
+            cancelDwell();
+            close();
+          });
           a.addEventListener('focus', () => show(a));
           a.addEventListener('blur', close);
-          a.addEventListener('click', close);
+          a.addEventListener('click', () => {
+            cancelDwell();
+            close();
+          });
         });
       }
 
@@ -1180,6 +1280,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
           holding = false;
           clearTimeout(timer);
           timer = window.setTimeout(() => {
+            if (drag.active) return;
             holding = true;
             show(a, e.clientX, e.clientY);
             navigator.vibrate?.(8);
@@ -1247,6 +1348,21 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
       const nextName = stage.querySelector<HTMLElement>('[data-next-name]');
       const labels: string[] = JSON.parse(nextBox?.dataset.labels ?? '[]');
 
+      // the film drum is wound by the scroll: it follows the pin's progress, eased so it keeps turning for a beat after the wheel stops
+      const windTo = (deg: number) =>
+        gsap.to(wind, { a: deg, duration: 1.1, ease: 'power3.out', overwrite: true, onUpdate: paint });
+
+      // over the drum the wheel only turns the film: the page stays where it is
+      const onWheel = (e: WheelEvent) => {
+        if (e.ctrlKey) return; // pinch-zoom is not a scroll
+        e.preventDefault();
+        e.stopPropagation();
+        const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+        spinTarget += (e.deltaY + e.deltaX) * unit * 0.32;
+        gsap.to(spin, { a: spinTarget, duration: 0.9, ease: 'power3.out', overwrite: true, onUpdate: paint });
+      };
+      reelEl?.addEventListener('wheel', onWheel, { passive: false });
+
       const st = ScrollTrigger.create({
         trigger: stage,
         start: 'top top',
@@ -1256,6 +1372,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
         snap: { snapTo: 1 / last, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut' },
         onUpdate: (self) => {
           const at = self.progress * last;
+          windTo(at * 300);
           const idx = Math.round(at);
           show(idx);
           // how far the scroll has leaned away from the scene on screen (−.5…+.5), forward fills the cue
@@ -1290,6 +1407,10 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
       if (startAt) requestAnimationFrame(() => (scrollTo(0, st.start + ((st.end - st.start) * startAt) / last), ScrollTrigger.update()));
 
       return () => {
+        gsap.killTweensOf(wind);
+        gsap.killTweensOf(spin);
+        reelEl?.removeEventListener('wheel', onWheel);
+        stage.style.removeProperty('--reel-turn');
         stage.removeEventListener('click', onClick, true);
         scenes.forEach((sc) => {
           sc.classList.remove('is-on');
