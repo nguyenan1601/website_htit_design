@@ -83,3 +83,7 @@ Script in thời gian khung hình (median, p95, max), số khung hình > 33 ms v
 - Cuộn mượt (Lenis), ScrollTrigger và cảnh 3D chạy chung một nhịp khung hình của GSAP, tránh giật do lệch nhịp.
 - Máy không có WebGL thấy ảnh tĩnh thay thế.
 - `prefers-reduced-motion` tắt cuộn mượt, ghim trang và hoạt cảnh.
+
+## Triển khai
+
+Push lên `main` — Vercel tự build và phát hành tại https://htit-redesign.vercel.app. Kiểm tra deployment ở trạng thái READY và URL trả 200 trước khi báo hoàn tất.
