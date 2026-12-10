@@ -641,6 +641,9 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     /* a sideways swipe turns the drum; a vertical one still scrolls the page */
     touch-action: pan-y;
     --fh: clamp(7.5rem, 22svh, 11rem);
+    --rim: 1.7rem;
+    --hole-h: 12px;
+    --hole-in: 0.55rem;
     --cw: calc(var(--fh) * 1.5);
     --fw: calc(var(--cw) / 4);
     --gap: clamp(3px, 0.42vw, 6px);
@@ -648,7 +651,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='12'%3E%3Crect x='6' y='1' width='16' height='10' rx='2.5' fill='%23e7e9ee' fill-opacity='.24'/%3E%3C/svg%3E");
     display: grid;
     place-items: center;
-    height: calc(var(--fh) + 3.4rem + 4.5rem);
+    height: calc(var(--fh) + var(--rim) * 2 + 4.5rem);
     contain: layout style;
     perspective: 1500px;
     perspective-origin: 50% 36%;
@@ -665,7 +668,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
   .lj-shots {
     position: relative;
     width: var(--fw);
-    height: calc(var(--fh) + 3.4rem);
+    height: calc(var(--fh) + var(--rim) * 2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -718,13 +721,13 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     backface-visibility: hidden;
   }
   .lj-slice__front {
-    padding: 1.7rem 0;
+    padding: var(--rim) 0;
     transform: translateZ(0.6px);
     overflow: visible;
   }
   .lj-slice__photo {
     position: absolute;
-    inset: 1.7rem -2px;
+    inset: var(--rim) -2px;
     background-repeat: no-repeat;
     /* the full frame sits exactly across four facets; each shows its window with 2px of bleed so the seams close */
     background-size: calc(var(--fw) * 4) 100%;
@@ -789,17 +792,17 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     position: absolute;
     left: 0;
     right: 0;
-    height: 12px;
+    height: var(--hole-h);
     background: var(--hole) repeat-x 0 center;
-    background-size: calc(var(--fw) / 3) 12px;
+    background-size: calc(var(--fw) / 3) var(--hole-h);
   }
   .lj-slice__front::before,
   .lj-slice__back::before {
-    top: 0.55rem;
+    top: var(--hole-in);
   }
   .lj-slice__front::after,
   .lj-slice__back::after {
-    bottom: 0.55rem;
+    bottom: var(--hole-in);
   }
   .lj-slice:focus-visible {
     outline: 2px solid var(--sand);
@@ -1125,7 +1128,11 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     /* the drum keeps its round silhouette, sized to the phone and cropped by the screen edge */
     .lj-reel {
       --fh: clamp(5.5rem, 30vw, 8rem);
-      height: calc(var(--fh) + 3.4rem + 4rem);
+      --rim: 1.05rem;
+      --hole-h: 8px;
+      --hole-in: 0.28rem;
+      --gap: 3px;
+      height: calc(var(--fh) + var(--rim) * 2 + 3.5rem);
       perspective: 1200px;
       perspective-origin: 50% 38%;
     }
