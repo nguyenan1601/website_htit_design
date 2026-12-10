@@ -2449,13 +2449,16 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     height: 74%;
     border: 1.5px solid var(--sand);
     border-radius: 12px;
+    transform-origin: 0 0;
+    transform: translate(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -6px)) scale(var(--frame, 1));
+    opacity: var(--frame, 1);
   }
   .logi__imgs :global(img) {
     position: absolute;
     object-fit: cover;
     border-radius: 12px;
     /* scroll depth from the motion layer */
-    translate: 0 var(--py, 0px);
+    translate: calc(var(--mx, 0) * var(--k, 1) * 10px) calc(var(--py, 0px) + var(--my, 0) * var(--k, 1) * 8px);
     transition:
       scale 0.6s var(--ease),
       box-shadow 0.6s var(--ease);
@@ -2465,8 +2468,10 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     left: 0;
     width: 74%;
     height: 74%;
+    --k: -1;
   }
   .logi__imgs :global(img:nth-of-type(2)) {
+    --k: 1.8;
     right: 0;
     bottom: 0;
     z-index: 1;

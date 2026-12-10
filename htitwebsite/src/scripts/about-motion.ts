@@ -603,20 +603,27 @@ function initGatewayAndLogistics(archive: HTMLElement) {
   const logistics = archive.querySelector<HTMLElement>('[data-logistics]');
   const grid = logistics?.querySelectorAll<HTMLElement>('[data-image-grid] img');
   if (grid?.length) {
-    gsap.fromTo(
-      grid,
-      { y: 26, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
-      {
-        y: 0,
-        opacity: 1,
-        clipPath: 'inset(0 0 0% 0)',
-        duration: 0.8,
-        stagger: 0.12,
-        ease: 'expo.out',
-        clearProps: 'transform,opacity,clipPath',
-        scrollTrigger: { trigger: grid[0], start: 'top 88%', once: true },
-      },
+    const wrap = grid[0].closest<HTMLElement>('[data-image-grid]');
+    // the sand outline draws itself first, then the two prints are laid onto the desk
+    const tl = gsap.timeline({
+      defaults: { ease: 'expo.out' },
+      scrollTrigger: { trigger: grid[0], start: 'top 88%', once: true },
+    });
+    if (wrap) tl.fromTo(wrap, { '--frame': 0 }, { '--frame': 1, duration: 1.4 }, 0);
+    tl.fromTo(
+      grid[0],
+      { clipPath: 'inset(0 100% 0 0)', scale: 1.16, opacity: 0 },
+      { clipPath: 'inset(0 0% 0 0)', scale: 1, opacity: 1, duration: 1.3, clearProps: 'transform,opacity,clipPath' },
+      0.1,
     );
+    if (grid[1]) {
+      tl.fromTo(
+        grid[1],
+        { clipPath: 'inset(100% 0 0 0)', y: 70, scale: 1.12, opacity: 0 },
+        { clipPath: 'inset(0% 0 0 0)', y: 0, scale: 1, opacity: 1, duration: 1.3, clearProps: 'transform,opacity,clipPath' },
+        0.4,
+      );
+    }
   }
 }
 
@@ -704,10 +711,26 @@ function initLogisticsDepth(archive: HTMLElement) {
       {
         '--py': `${-d}px`,
         ease: 'none',
-        scrollTrigger: { trigger: img.closest('[data-image-grid]') ?? img, start: 'top bottom', end: 'bottom top', scrub: true },
+        scrollTrigger: { trigger: img.closest('[data-image-grid]') ?? img, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
       },
     );
   });
+
+  // fine pointers: the prints drift against each other as the cursor moves over them
+  const wrap = imgs[0]?.closest<HTMLElement>('[data-image-grid]');
+  if (wrap && finePointer()) {
+    const set = gsap.quickTo(wrap, '--mx', { duration: 0.9, ease: 'power3.out' });
+    const setY = gsap.quickTo(wrap, '--my', { duration: 0.9, ease: 'power3.out' });
+    wrap.addEventListener('pointermove', (e) => {
+      const r = wrap.getBoundingClientRect();
+      set(((e.clientX - r.left) / r.width - 0.5) * 2);
+      setY(((e.clientY - r.top) / r.height - 0.5) * 2);
+    });
+    wrap.addEventListener('pointerleave', () => {
+      set(0);
+      setY(0);
+    });
+  }
 }
 
 /* the commitment actions lean toward the cursor */
