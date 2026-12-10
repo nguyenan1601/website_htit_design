@@ -99,11 +99,14 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
       <div class="wrap subnav__row">
         {
           ['gioi-thieu', 'tam-nhin', 'bo-may'].map((id, i) => (
-            <a class="chip" href={`#${id}`} data-subnav={id}>
-              <span class="subnav__num">{pad2(i + 1)}</span>
-              <span class="subnav__full">{a.tabs[i]}</span>
-              <span class="subnav__short" aria-hidden="true">{tabShort[i]}</span>
-            </a>
+            <>
+              {i > 0 && <span class="subnav__rail" aria-hidden="true" />}
+              <a class="chip" href={`#${id}`} data-subnav={id}>
+                <span class="subnav__num">{pad2(i + 1)}</span>
+                <span class="subnav__full">{a.tabs[i]}</span>
+                <span class="subnav__short" aria-hidden="true">{tabShort[i]}</span>
+              </a>
+            </>
           ))
         }
       </div>
@@ -662,20 +665,6 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     background: var(--paper);
     box-shadow: 0 18px 30px -28px rgba(4, 23, 58, 0.5);
   }
-  /* reading progress: the motion layer feeds --progress (0..1) */
-  .subnav::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--sand-deep), var(--sand));
-    transform: scaleX(var(--progress, 0));
-    transform-origin: 0 50%;
-    pointer-events: none;
-    z-index: 1;
-  }
   /* a stepper: numbered stations joined by a hairline, the active one lit */
   .subnav__row {
     display: flex;
@@ -699,19 +688,19 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     white-space: normal;
     transition: color 0.3s var(--ease);
   }
-  .subnav a:not(:last-child)::after {
-    content: '';
-    flex: 1 1 2rem;
-    min-width: 1.5rem;
-    height: 1px;
-    margin-inline: 1.1rem;
-    background: var(--line);
-  }
-  /* the label and its connector sit in one flex run, so let the link itself stretch */
-  .subnav a:not(:last-child) {
+  /* the lines between the tabs are their own elements, all the same length whatever the labels say */
+  .subnav__rail {
     flex: 1 1 0;
+    min-width: 1.5rem;
+    height: 2px;
+    margin-inline: 1.1rem;
+    border-radius: 2px;
+    /* the track, and on top of it the reading progress: the motion layer feeds --fill (0..1) per line */
+    background:
+      linear-gradient(var(--blue-strong), var(--blue-strong)) 0 0 / calc(var(--fill, 0) * 100%) 100% no-repeat,
+      var(--line);
   }
-  .subnav a:last-child {
+  .subnav a {
     flex: 0 0 auto;
   }
   .subnav a:hover {
@@ -766,9 +755,7 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     }
   }
   @media (max-width: 760px) {
-    .subnav a,
-    .subnav a:not(:last-child),
-    .subnav a:last-child {
+    .subnav a {
       flex: 1 1 0;
       flex-direction: column;
       justify-content: flex-start;
@@ -778,7 +765,7 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
       line-height: 1.2;
       text-align: center;
     }
-    .subnav a:not(:last-child)::after {
+    .subnav__rail {
       display: none;
     }
     .subnav__num {
@@ -2690,9 +2677,6 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
   @media (prefers-reduced-motion: reduce) {
     .archive-opening__beam::after {
       animation: none;
-    }
-    .subnav::after {
-      display: none;
     }
     .fig::before,
     .values li::before,

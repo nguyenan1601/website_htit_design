@@ -60,6 +60,14 @@ function initArchiveIndex(archive: HTMLElement) {
       if (l.dataset.subnav === active) l.setAttribute('aria-current', 'location');
       else l.removeAttribute('aria-current');
     });
+    // reading progress runs along the lines between the numbered tabs: each fills as its section gives way to the next
+    for (let i = 0; i < links.length - 1; i++) {
+      const from = sections[i]?.getBoundingClientRect().top;
+      const to = sections[i + 1]?.getBoundingClientRect().top;
+      if (from === undefined || to === undefined || to === from) continue;
+      const f = Math.min(1, Math.max(0, (line - from) / (to - from)));
+      (links[i].nextElementSibling as HTMLElement | null)?.style.setProperty('--fill', f.toFixed(3));
+    }
   };
 
   let frame = 0;
@@ -680,18 +688,6 @@ function initHeroDepth(archive: HTMLElement) {
   });
 }
 
-/* a gold reading line under the section tabs */
-function initReadingProgress(archive: HTMLElement) {
-  const index = archive.querySelector<HTMLElement>('[data-archive-index]');
-  if (!index) return;
-  ScrollTrigger.create({
-    trigger: archive,
-    start: 'top top',
-    end: 'bottom bottom',
-    onUpdate: (self) => index.style.setProperty('--progress', self.progress.toFixed(4)),
-  });
-}
-
 /* the core values draw their rules in, one after another */
 function initValues(archive: HTMLElement) {
   const values = archive.querySelector<HTMLElement>('.values');
@@ -775,7 +771,6 @@ export function initAboutMotion() {
   initGatewayAndLogistics(archive);
   initCommitment(archive);
   initHeroDepth(archive);
-  initReadingProgress(archive);
   initValues(archive);
   initLogisticsDepth(archive);
   initMagnetic(archive);
