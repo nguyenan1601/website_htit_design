@@ -50,6 +50,7 @@ function initArchiveIndex(archive: HTMLElement) {
     if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
     else scrollTo({ top });
     history.replaceState(null, '', hash);
+    setActive();
   };
 
   const setActive = () => {

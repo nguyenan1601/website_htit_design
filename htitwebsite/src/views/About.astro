@@ -703,9 +703,6 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
   .subnav a {
     flex: 0 0 auto;
   }
-  .subnav a:hover {
-    color: var(--night);
-  }
   .subnav__num {
     display: grid;
     place-items: center;
@@ -728,9 +725,14 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
       color 0.3s var(--ease),
       box-shadow 0.3s var(--ease);
   }
-  .subnav a:hover .subnav__num {
-    background: var(--sand);
-    color: var(--night);
+  @media (hover: hover) and (pointer: fine) {
+    .subnav a:hover {
+      color: var(--night);
+    }
+    .subnav a:hover .subnav__num {
+      background: var(--sand);
+      color: var(--night);
+    }
   }
   .subnav a[aria-current='location'] {
     color: var(--night);
