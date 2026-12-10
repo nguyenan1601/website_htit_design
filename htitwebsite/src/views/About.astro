@@ -657,15 +657,14 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
   }
 
   /* ---------------------------------------------------------------- section tabs */
-  /* three ruled cells across the full measure — a dossier index, not floating pills */
+  /* numbered stations on a hairline */
   .subnav {
     position: sticky;
     top: var(--header-h);
     z-index: 40;
+    padding-block: 0.55rem;
     background: var(--paper);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 18px 30px -30px rgba(4, 23, 58, 0.45);
+    box-shadow: 0 18px 30px -28px rgba(4, 23, 58, 0.5);
   }
   /* reading progress: the motion layer feeds --progress (0..1) */
   .subnav::after {
@@ -673,7 +672,7 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -1px;
+    bottom: 0;
     height: 2px;
     background: linear-gradient(90deg, var(--sand-deep), var(--sand));
     transform: scaleX(var(--progress, 0));
@@ -681,55 +680,82 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     pointer-events: none;
     z-index: 1;
   }
+  /* a stepper: numbered stations joined by a hairline, the active one lit */
   .subnav__row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    align-items: center;
     gap: 0;
     padding-block: 0;
   }
   .subnav a {
     display: flex;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 0.7rem;
-    min-height: 46px;
-    padding: 0.95rem clamp(0.9rem, 1.4vw, 1.5rem);
+    align-items: center;
+    flex: 0 1 auto;
+    gap: 0.8rem;
+    min-height: 52px;
+    padding: 0.35rem 0;
     border: 0;
-    border-left: 1px solid var(--line);
-    border-radius: 0;
     background: transparent;
     color: var(--steel);
     font-size: 0.95rem;
     font-weight: 500;
-    line-height: 1.32;
+    line-height: 1.25;
     white-space: normal;
-    transition:
-      background-color 0.3s var(--ease),
-      color 0.3s var(--ease);
+    transition: color 0.3s var(--ease);
   }
-  .subnav a:first-child {
-    border-left: 0;
+  .subnav a:not(:last-child)::after {
+    content: '';
+    flex: 1 1 2rem;
+    min-width: 1.5rem;
+    height: 1px;
+    margin-inline: 1.1rem;
+    background: var(--line);
+  }
+  /* the label and its connector sit in one flex run, so let the link itself stretch */
+  .subnav a:not(:last-child) {
+    flex: 1 1 0;
+  }
+  .subnav a:last-child {
+    flex: 0 0 auto;
   }
   .subnav a:hover {
-    background: var(--fog);
     color: var(--night);
   }
   .subnav__num {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: var(--fog);
     font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-size: 0.85rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     line-height: 1;
     color: var(--blue-strong);
     font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+  .subnav a:hover .subnav__num {
+    background: var(--sand);
+    color: var(--night);
   }
   .subnav a[aria-current='location'] {
-    background: var(--night);
-    border-color: var(--night);
-    color: #fff;
+    color: var(--night);
+    font-weight: 700;
   }
   .subnav a[aria-current='location'] .subnav__num {
-    color: var(--sand);
+    background: var(--sand);
+    border-color: transparent;
+    color: var(--night);
+    box-shadow: 0 0 0 4px rgba(4, 23, 58, 0.08);
   }
   .subnav__short {
     display: none;
@@ -744,17 +770,25 @@ const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
     }
   }
   @media (max-width: 760px) {
-    .subnav a {
+    .subnav a,
+    .subnav a:not(:last-child),
+    .subnav a:last-child {
+      flex: 1 1 0;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 0.25rem;
+      justify-content: flex-start;
+      gap: 0.35rem;
       min-height: 0;
-      padding: 0.7rem 0.85rem;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       line-height: 1.2;
+      text-align: center;
+    }
+    .subnav a:not(:last-child)::after {
+      display: none;
     }
     .subnav__num {
-      font-size: 1rem;
+      width: 1.9rem;
+      height: 1.9rem;
+      font-size: 0.78rem;
     }
     .subnav__full {
       display: none;
