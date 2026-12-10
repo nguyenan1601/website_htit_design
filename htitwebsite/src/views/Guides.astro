@@ -124,7 +124,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
 
 <Base lang={lang} title={title} description={L.lead} altHref={routes.guides[vi ? 'en' : 'vi']} transparentHeader={true}>
   <div class="lj" data-library>
-    <section class="lj-stage" data-stage aria-labelledby="page-title">
+    <section class="lj-stage" data-stage data-header-hold aria-labelledby="page-title">
       <!-- one backdrop per scene, cross-fading as the visitor scrolls -->
       <div class="lj-bgs" aria-hidden="true">
         {
