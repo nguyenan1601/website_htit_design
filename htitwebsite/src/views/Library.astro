@@ -644,7 +644,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
   }
   .lj-drum {
     transform-style: preserve-3d;
-    /* --reel-turn is fed by the scroll on desktop: the drum is wound along with the page, on top of its own slow turn */
+    /* --reel-turn is fed by the hand (wheel over the drum, or a sideways swipe), on top of its own slow turn */
     transform: translateZ(calc(var(--R) * -1)) rotateX(-9deg) rotateY(var(--reel-turn, 0deg));
   }
   .lj-shots {
@@ -685,6 +685,11 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     inset: 0;
     display: block;
     transform-style: preserve-3d;
+    /* only the outer face answers the pointer: the far wall seen through the drum is not a target */
+    pointer-events: none;
+  }
+  .lj-slice__front {
+    pointer-events: auto;
   }
   .lj-slice__front,
   .lj-slice__back {
@@ -709,9 +714,6 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     filter: saturate(0.82) contrast(1.04);
     transition: filter 0.4s var(--ease);
   }
-  .lj-slice:is(:hover, :focus-visible) .lj-slice__photo {
-    filter: none;
-  }
   .lj-slice__back {
     transform: rotateY(180deg) translateZ(0.6px);
     overflow: visible;
@@ -727,7 +729,9 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     filter: brightness(0.38) saturate(0.7);
     opacity: 1;
   }
-  .lj-slice:is(:hover, :focus-visible) .lj-slice__front .lj-slice__photo {
+  /* the whole frame under the pointer clears at once (all four facets, lit by the script), front side only:
+     the inner wall stays dimmed whatever happens */
+  .lj-slice:is(.is-lit, :focus-visible) .lj-slice__front .lj-slice__photo {
     filter: none;
   }
   /* a dark line between frames, like the gap on a real strip */
@@ -1127,11 +1131,10 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     const last = scenes.length - 1;
     const hashes: Record<string, number> = { '#video': 1, '#hinh-anh': 2, '#images': 2, '#slide': 3 };
 
-    // the drum's own angle: wound by the page's scroll (wind) and by the hand (spin: wheel or finger)
-    const wind = { a: 0 };
+    // the drum's angle from the hand (wheel over it, or a finger): the page's own scroll never turns it
     const spin = { a: 0 };
     let spinTarget = 0;
-    const paint = () => stage.style.setProperty('--reel-turn', `${(wind.a + spin.a).toFixed(2)}deg`);
+    const paint = () => stage.style.setProperty('--reel-turn', `${spin.a.toFixed(2)}deg`);
     const reelEl = stage.querySelector<HTMLElement>('[data-reel]');
     const drag = { active: false, swallow: false };
 
@@ -1196,6 +1199,23 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
         },
         true,
       );
+    }
+
+    // the frame under the pointer lights as a whole, all four of its facets together
+    if (reelEl) {
+      let litPhoto: string | undefined;
+      const light = (pi: string | undefined) => {
+        if (pi === litPhoto) return;
+        if (litPhoto !== undefined)
+          reelEl.querySelectorAll(`.lj-slice[data-photo="${litPhoto}"]`).forEach((el) => el.classList.remove('is-lit'));
+        litPhoto = pi;
+        if (pi !== undefined) reelEl.querySelectorAll(`.lj-slice[data-photo="${pi}"]`).forEach((el) => el.classList.add('is-lit'));
+      };
+      reelEl.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        light((e.target as HTMLElement).closest<HTMLElement>('.lj-slice')?.dataset.photo);
+      });
+      reelEl.addEventListener('pointerleave', () => light(undefined));
     }
 
     // a facet that is not the gallery anchor still opens its photo (works on touch too)
@@ -1348,10 +1368,6 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
       const nextName = stage.querySelector<HTMLElement>('[data-next-name]');
       const labels: string[] = JSON.parse(nextBox?.dataset.labels ?? '[]');
 
-      // the film drum is wound by the scroll: it follows the pin's progress, eased so it keeps turning for a beat after the wheel stops
-      const windTo = (deg: number) =>
-        gsap.to(wind, { a: deg, duration: 1.1, ease: 'power3.out', overwrite: true, onUpdate: paint });
-
       // over the drum the wheel only turns the film: the page stays where it is
       const onWheel = (e: WheelEvent) => {
         if (e.ctrlKey) return; // pinch-zoom is not a scroll
@@ -1372,7 +1388,6 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
         snap: { snapTo: 1 / last, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut' },
         onUpdate: (self) => {
           const at = self.progress * last;
-          windTo(at * 300);
           const idx = Math.round(at);
           show(idx);
           // how far the scroll has leaned away from the scene on screen (−.5…+.5), forward fills the cue
@@ -1407,7 +1422,6 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
       if (startAt) requestAnimationFrame(() => (scrollTo(0, st.start + ((st.end - st.start) * startAt) / last), ScrollTrigger.update()));
 
       return () => {
-        gsap.killTweensOf(wind);
         gsap.killTweensOf(spin);
         reelEl?.removeEventListener('wheel', onWheel);
         stage.style.removeProperty('--reel-turn');
