@@ -152,18 +152,20 @@ export function initHomeMotion() {
 
   if (reducedMotion) return;
 
-  // 1. Key Figures Bridge: rule draw + crisp rise + live counters
+  // 1. Key Figures Bridge: crisp horizontal rise + live counters
   const metrics = document.querySelector<HTMLElement>('[data-motion="metrics"]');
   if (metrics) {
+    const bar = metrics.querySelector<HTMLElement>('.metrics__bar');
     const items = metrics.querySelectorAll<HTMLElement>('.metric');
-    const rules = metrics.querySelectorAll<HTMLElement>('.quay-rule');
     const nums = metrics.querySelectorAll<HTMLElement>('[data-count]');
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: metrics, start: 'top 90%', once: true },
+      scrollTrigger: { trigger: metrics, start: 'top 92%', once: true },
     });
-    tl.from(rules, { scaleX: 0, transformOrigin: 'left center', duration: 0.7, stagger: 0.06, ease: 'expo.out', clearProps: 'transform' })
-      .from(items, { y: 20, opacity: 0, duration: 0.55, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' }, '<0.05')
-      .add(() => nums.forEach((el) => animateCounter(el, 0, 1.25)), '<0.08');
+    if (bar) {
+      tl.from(bar, { y: 8, opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
+    tl.from(items, { y: 14, opacity: 0, duration: 0.5, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' }, bar ? '<0.06' : 0)
+      .add(() => nums.forEach((el) => animateCounter(el, 0, 1.15)), '<0.06');
   }
 
   // 2. Intro Overview: editorial text stagger + masked figure + subtle watermark drift

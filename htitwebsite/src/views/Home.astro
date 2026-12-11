@@ -21,10 +21,10 @@ const [lead, ...rest] = news;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const PORT_COORDS = '20°47′49″ N · 106°52′60″ E';
 const keyFigs = [
-  { v: figures.area.value, u: figures.area.unit, label: vi ? 'Tổng diện tích cảng' : 'Total terminal area', icon: '/images/icons/metrics/area.svg' },
-  { v: figures.quay.value, u: figures.quay.unit, label: vi ? 'Chiều dài cầu chính' : 'Main quay length', icon: '/images/icons/metrics/quay.svg' },
-  { v: vi ? figures.dwt.value : figures.dwt.valueEn, u: figures.dwt.unit, label: vi ? 'Trọng tải tàu lớn nhất' : 'Max vessel capacity', icon: '/images/icons/metrics/vessel.svg' },
-  { v: figures.barge.value, u: figures.barge.unit, label: vi ? 'Chiều dài bến sà lan' : 'Barge berth length', icon: '/images/icons/metrics/barge.svg' },
+  { v: figures.area.value, u: figures.area.unit, label: vi ? 'Tổng diện tích cảng' : 'Total terminal area' },
+  { v: figures.quay.value, u: figures.quay.unit, label: vi ? 'Chiều dài cầu chính' : 'Main quay length' },
+  { v: vi ? figures.dwt.value : figures.dwt.valueEn, u: figures.dwt.unit, label: vi ? 'Trọng tải tàu lớn nhất' : 'Max vessel capacity' },
+  { v: figures.barge.value, u: figures.barge.unit, label: vi ? 'Chiều dài bến sà lan' : 'Barge berth length' },
 ];
 const labels = {
   quay: { k: vi ? 'Cầu bến chính' : 'Main berth', v: '750 m' },
@@ -182,7 +182,7 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
 
   <!-- ============ KEY FIGURES BRIDGE ============ -->
   <section class="metrics" id="thong-so" data-motion="metrics" aria-label={vi ? 'Thông số chính của cảng' : 'Terminal key figures'}>
-    <div class="wrap">
+    <div class="wrap metrics__wrap">
       <div class="metrics__bar" aria-hidden="true">
         <span>{vi ? 'HTIT · Bến số 03—04' : 'HTIT · Berths 03—04'}</span>
         <span>{PORT_COORDS}</span>
@@ -191,18 +191,15 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
         {
           keyFigs.map((f, i) => (
             <div class="metric" data-spotlight>
-              <span class="quay-rule" aria-hidden="true" />
-              <span class="metric__head">
-                <dt>{f.label}</dt>
-                <span class="metric__idx" aria-hidden="true">{pad2(i + 1)}</span>
-              </span>
+              <span class="metric__idx" aria-hidden="true">{pad2(i + 1)}</span>
+              <dt>{f.label}</dt>
               <dd class="metric__val">
-                <span data-count>{f.v}</span>
+                <span class="metric__num">
+                  <span class="metric__ghost" aria-hidden="true">{f.v}</span>
+                  <span data-count={f.v}>{f.v}</span>
+                </span>
                 <small>{f.u}</small>
               </dd>
-              <span class="metric__icon" aria-hidden="true">
-                <img src={f.icon} alt="" width="64" height="64" />
-              </span>
             </div>
           ))
         }
@@ -1242,188 +1239,207 @@ const newTabNote = vi ? ' (mở trong tab mới)' : ' (opens in a new tab)';
     }
   }
 
-  /* ---------------- key figures bridge (flat at rest, pointer-lit on hover) ---------------- */
+  /* ---------------- key figures bridge (compact horizontal ruled strip) ---------------- */
   .metrics {
     position: relative;
     overflow: hidden;
-    background: var(--night);
+    background:
+      radial-gradient(600px 180px at 90% 50%, rgba(64, 106, 179, 0.2), transparent 72%),
+      linear-gradient(90deg, var(--night) 0%, #071e49 100%);
     color: #fff;
     border-top: 1px solid var(--line-dark);
   }
-  .metrics > .wrap {
+  .metrics__wrap {
     position: relative;
     z-index: 1;
-  }
-  .metrics::after {
-    content: '';
-    position: absolute;
-    z-index: 0;
-    right: -10rem;
-    bottom: -14rem;
-    width: 34rem;
-    height: 34rem;
-    border: 1px solid rgba(231, 207, 127, 0.12);
-    border-radius: 50%;
-    pointer-events: none;
+    width: min(100% - 2 * var(--gutter), 1400px);
   }
   .metrics__bar {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    padding-top: 1.15rem;
-    font-size: 0.68rem;
+    padding: 0.48rem 0;
+    font-size: 0.62rem;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.17em;
     text-transform: uppercase;
-    color: rgba(231, 207, 127, 0.62);
+    color: rgba(231, 207, 127, 0.64);
     font-variant-numeric: tabular-nums;
+  }
+  .metrics__bar::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: rgba(231, 207, 127, 0.18);
   }
   .metrics__grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.9rem;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr) minmax(0, 1.32fr) minmax(0, 0.96fr);
     margin: 0;
-    padding-block: 1rem 2.3rem;
   }
   .metric {
     position: relative;
     min-width: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     grid-template-areas:
-      'rule rule'
-      'head head'
-      'value icon';
-    gap: 0.5rem 1rem;
-    min-height: 11.2rem;
-    padding: 1.15rem 1.25rem 1.2rem;
-    border: 1px solid var(--line-dark);
-    border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.025);
-    transition: transform 0.32s var(--ease), border-color 0.32s var(--ease), background-color 0.32s var(--ease), box-shadow 0.32s var(--ease);
+      'value idx'
+      'value label';
+    align-content: center;
+    align-items: center;
+    column-gap: 0.85rem;
+    row-gap: 0.14rem;
+    padding: 1.05rem 1.25rem;
+    border-right: 1px solid rgba(231, 207, 127, 0.18);
+    transition: background-color 0.28s var(--ease);
+  }
+  .metric:first-child {
+    padding-left: 0;
+  }
+  .metric:last-child {
+    border-right: 0;
+    padding-right: 0;
+  }
+  .metric::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    z-index: 2;
+    height: 2px;
+    background: var(--sand);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.34s var(--ease);
+    pointer-events: none;
   }
   .metric::after {
-    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(231, 207, 127, 0.14), transparent 62%);
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(231, 207, 127, 0.12), transparent 64%);
   }
   @media (hover: hover) and (pointer: fine) {
     .metric:hover {
-      transform: translateY(-4px);
-      border-color: rgba(231, 207, 127, 0.55);
-      background: rgba(11, 40, 86, 0.55);
-      box-shadow: 0 22px 40px -28px rgba(0, 0, 0, 0.95);
+      background: linear-gradient(180deg, rgba(231, 207, 127, 0.075) 0%, rgba(231, 207, 127, 0) 100%);
     }
-    .metric:hover .metric__icon {
-      transform: translateY(-2px);
+    .metric:hover::before {
+      transform: scaleX(1);
     }
-  }
-  .metric .quay-rule {
-    grid-area: rule;
-    height: 11px;
-    margin-bottom: 0.25rem;
-    opacity: 0.85;
-  }
-  .metric__head {
-    grid-area: head;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-  .metric dt {
-    font-size: 0.88rem;
-    line-height: 1.35;
-    color: rgba(255, 255, 255, 0.8);
+    .metric:hover .metric__idx {
+      color: var(--sand);
+    }
   }
   .metric__idx {
+    grid-area: idx;
+    align-self: end;
     font-family: var(--font-display);
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
-    color: rgba(231, 207, 127, 0.52);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: rgba(231, 207, 127, 0.56);
     font-variant-numeric: tabular-nums;
+    transition: color 0.25s var(--ease);
+  }
+  .metric dt {
+    grid-area: label;
+    align-self: start;
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.84);
   }
   .metric__val {
     grid-area: value;
-    align-self: end;
+    align-self: center;
     margin: 0;
+    display: inline-flex;
+    align-items: baseline;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(2.35rem, 1.6rem + 1.7vw, 3.2rem);
-    line-height: 0.9;
+    font-size: clamp(2.1rem, 1.55rem + 1.45vw, 3.05rem);
+    line-height: 0.88;
     letter-spacing: -0.01em;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  .metric__val [data-count] {
-    display: inline-block;
-    min-width: 2ch;
+  .metric__num {
+    display: inline-grid;
+    align-items: baseline;
+  }
+  .metric__num > * {
+    grid-area: 1 / 1;
+  }
+  .metric__ghost {
+    visibility: hidden;
+    user-select: none;
   }
   .metric__val small {
     font-size: 0.42em;
-    margin-left: 0.18em;
+    margin-left: 0.16em;
     color: var(--sand);
     font-weight: 700;
+    letter-spacing: 0.02em;
   }
-  .metric__icon {
-    grid-area: icon;
-    align-self: end;
-    display: grid;
-    place-items: center;
-    width: 3.6rem;
-    height: 3.6rem;
-    padding: 0.52rem;
-    border-radius: var(--radius);
-    border: 1px solid rgba(231, 207, 127, 0.35);
-    background: var(--fog);
-    transition: transform 0.32s var(--ease);
-  }
-  .metric__icon img {
-    width: 100%;
-    height: 100%;
-  }
-  @media (max-width: 1100px) {
-    .metrics__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 1020px) {
+    .metric {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'value idx'
+        'label label';
+      row-gap: 0.3rem;
+      column-gap: 0.4rem;
+      padding: 0.9rem 0.9rem;
+    }
+    .metric__idx {
+      align-self: start;
+      padding-top: 0.15rem;
+    }
+    .metric__val {
+      font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+    }
+    .metric dt {
+      font-size: 0.78rem;
     }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .metrics__bar {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       letter-spacing: 0.13em;
-      padding-top: 1rem;
+      padding: 0.45rem 0;
     }
     .metrics__bar span:last-child {
       display: none;
     }
     .metrics__grid {
-      gap: 0.65rem;
-      padding-block: 0.75rem 1.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .metric {
-      gap: 0.3rem 0.5rem;
-      min-height: 0;
-      padding: 0.8rem 0.8rem 0.85rem;
+      padding: 0.8rem 0.75rem;
+      border-bottom: 1px solid rgba(231, 207, 127, 0.16);
     }
-    .metric .quay-rule {
-      height: 8px;
-      margin-bottom: 0.25rem;
+    .metric:nth-child(odd) {
+      padding-left: 0;
     }
-    .metric dt {
-      font-size: 0.76rem;
-      line-height: 1.3;
+    .metric:nth-child(even) {
+      border-right: 0;
+      padding-right: 0;
     }
-    .metric__idx {
-      font-size: 0.8rem;
+    .metric:nth-last-child(-n + 2) {
+      border-bottom: 0;
     }
     .metric__val {
-      padding-top: 0.5rem;
-      font-size: clamp(1.55rem, 6.4vw, 1.95rem);
+      font-size: clamp(1.75rem, 6.8vw, 2.2rem);
     }
-    .metric__icon {
-      width: 2.15rem;
-      height: 2.15rem;
-      padding: 0.28rem;
+    .metric dt {
+      font-size: 0.74rem;
+      line-height: 1.25;
+    }
+    .metric__idx {
+      font-size: 0.76rem;
     }
   }
 
