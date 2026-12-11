@@ -151,8 +151,8 @@ const cur = (p: string) => (is(p) ? 'page' : undefined);
   // Pages that hold a full-screen viewport (e.g. the About dossier stage) can mark
   // that viewport with [data-header-hold]: the bar stays transparent until it is passed.
   if (transparent) {
-    const hold = document.querySelector<HTMLElement>('[data-header-hold]');
     const setSolid = () => {
+      const hold = document.querySelector<HTMLElement>('[data-header-hold]');
       const passed = hold
         ? hold.getBoundingClientRect().bottom <= header.offsetHeight + 8
         : window.scrollY > 24;

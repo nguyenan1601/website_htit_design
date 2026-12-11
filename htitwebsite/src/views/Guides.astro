@@ -127,13 +127,21 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     <section class="lj-stage" data-stage data-header-hold aria-labelledby="page-title">
       <!-- one backdrop per scene, cross-fading as the visitor scrolls -->
       <div class="lj-bgs" aria-hidden="true">
-        {
-          backdrops.map((src, i) => (
-            <div class:list={['lj-bg', i === 0 && 'is-on']} data-bg>
-              <Img src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} sizes="100vw" />
-            </div>
-          ))
-        }
+        <div class="lj-bgs__pin">
+          {
+            backdrops.map((src, i) => (
+              <div class:list={['lj-bg', i === 0 && 'is-on']} data-bg>
+                <Img
+                  src={src}
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                  sizes="(orientation: portrait) 160vh, 100vw"
+                />
+              </div>
+            ))
+          }
+        </div>
       </div>
 
       <header class="wrap lj-top">
@@ -312,13 +320,22 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     isolation: isolate;
     display: grid;
     padding-top: calc(var(--header-h) + 1rem);
-    overflow: hidden;
+    overflow: clip;
   }
   .lj-bgs {
     position: absolute;
     inset: 0;
     z-index: -1;
     background: var(--night);
+    overflow: clip;
+  }
+  .lj-bgs__pin {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
   }
   .lj-bg {
     position: absolute;
@@ -334,7 +351,7 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     height: 100%;
     object-fit: cover;
   }
-  .lj-bgs::after {
+  .lj-bgs__pin::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -670,6 +687,11 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
     height: 100svh;
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
+  .lj.is-live .lj-bgs__pin {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
   .lj.is-live .lj-scenes {
     min-height: 0;
     padding-block: 1rem;
@@ -845,6 +867,19 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
   }
 
   @media (max-width: 900px) {
+    .lj-bgs__pin::after {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(4, 23, 58, 0.84) 0%,
+          rgba(4, 23, 58, 0.72) 38%,
+          rgba(4, 23, 58, 0.78) 72%,
+          rgba(4, 23, 58, 0.94) 100%
+        );
+    }
+    .lj-bg :global(img) {
+      object-position: 55% 42%;
+    }
     .lj-scene {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -902,76 +937,124 @@ const backdrops = [HERO, photos[1]?.full ?? HERO, photos[7]?.full ?? HERO, photo
 
     /** one screen, pinned: the page scrolls through the scenes instead of down a long page */
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)', () => {
-      root.classList.add('is-live');
-      let now = -1;
-      const show = (i: number) => {
-        if (i === now) return;
-        now = i;
-        scenes.forEach((sc, k) => {
-          sc.classList.toggle('is-on', k === i);
-          sc.toggleAttribute('inert', k !== i);
+    mm.add(
+      {
+        live: '(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',
+        stacked: 'all',
+      },
+      (ctx) => {
+        if (!ctx.conditions?.live) {
+          stage.removeAttribute('data-header-hold');
+          window.dispatchEvent(new Event('resize'));
+
+          let now = 0;
+          const showBg = (i: number) => {
+            if (i === now) return;
+            now = i;
+            bgs.forEach((b, k) => b.classList.toggle('is-on', k === i));
+          };
+          bgs.forEach((b, k) => b.classList.toggle('is-on', k === 0));
+
+          const pick = () => {
+            const pivot = innerHeight * 0.42;
+            let idx = 0;
+            for (let k = 0; k < scenes.length; k++) {
+              if (scenes[k].getBoundingClientRect().top <= pivot) idx = k;
+            }
+            showBg(idx);
+          };
+          let raf = 0;
+          const onScroll = () => {
+            if (!raf) {
+              raf = requestAnimationFrame(() => {
+                raf = 0;
+                pick();
+              });
+            }
+          };
+          pick();
+          window.addEventListener('scroll', onScroll, { passive: true });
+          window.addEventListener('resize', onScroll);
+
+          return () => {
+            if (raf) cancelAnimationFrame(raf);
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            stage.setAttribute('data-header-hold', '');
+            window.dispatchEvent(new Event('resize'));
+          };
+        }
+
+        root.classList.add('is-live');
+        let now = -1;
+        const show = (i: number) => {
+          if (i === now) return;
+          now = i;
+          scenes.forEach((sc, k) => {
+            sc.classList.toggle('is-on', k === i);
+            sc.toggleAttribute('inert', k !== i);
+          });
+          bgs.forEach((b, k) => b.classList.toggle('is-on', k === i));
+          railLinks.forEach((a, k) => a.classList.toggle('is-on', k + 1 === i));
+        };
+        show(0);
+
+        const nextBox = stage.querySelector<HTMLElement>('[data-next]');
+        const nextName = stage.querySelector<HTMLElement>('[data-next-name]');
+        const labels: string[] = JSON.parse(nextBox?.dataset.labels ?? '[]');
+
+        const st = ScrollTrigger.create({
+          trigger: stage,
+          start: 'top top',
+          end: () => `+=${innerHeight * last * 0.9}`,
+          pin: true,
+          anticipatePin: 1,
+          snap: { snapTo: 1 / last, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut' },
+          onUpdate: (self) => {
+            const at = self.progress * last;
+            const idx = Math.round(at);
+            show(idx);
+            // how far the scroll has leaned away from the scene on screen (−.5…+.5), forward fills the cue
+            const d = at - idx;
+            stage.style.setProperty('--lean', d.toFixed(3));
+            stage.style.setProperty('--lean-abs', Math.abs(d).toFixed(3));
+            stage.style.setProperty('--seg', String(Math.min(1, Math.max(0, d * 2))));
+            if (nextName && labels[idx] && nextName.textContent !== labels[idx]) nextName.textContent = labels[idx];
+            rail?.style.setProperty('--p', String(self.progress));
+          },
         });
-        bgs.forEach((b, k) => b.classList.toggle('is-on', k === i));
-        railLinks.forEach((a, k) => a.classList.toggle('is-on', k + 1 === i));
-      };
-      show(0);
 
-      const nextBox = stage.querySelector<HTMLElement>('[data-next]');
-      const nextName = stage.querySelector<HTMLElement>('[data-next-name]');
-      const labels: string[] = JSON.parse(nextBox?.dataset.labels ?? '[]');
+        /** bring a scene to the screen by scrolling to its stop on the pin */
+        const goTo = (i: number) => {
+          const y = st.start + ((st.end - st.start) * i) / last;
+          const lenis = getLenis();
+          if (lenis) lenis.scrollTo(y);
+          else scrollTo({ top: y, behavior: 'smooth' });
+        };
+        const onClick = (e: Event) => {
+          const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-go]');
+          if (!a) return;
+          e.preventDefault();
+          e.stopPropagation();
+          goTo(Number(a.dataset.go));
+          history.replaceState(null, '', a.hash);
+        };
+        stage.addEventListener('click', onClick, true);
 
-      const st = ScrollTrigger.create({
-        trigger: stage,
-        start: 'top top',
-        end: () => `+=${innerHeight * last * 0.9}`,
-        pin: true,
-        anticipatePin: 1,
-        snap: { snapTo: 1 / last, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut' },
-        onUpdate: (self) => {
-          const at = self.progress * last;
-          const idx = Math.round(at);
-          show(idx);
-          // how far the scroll has leaned away from the scene on screen (−.5…+.5), forward fills the cue
-          const d = at - idx;
-          stage.style.setProperty('--lean', d.toFixed(3));
-          stage.style.setProperty('--lean-abs', Math.abs(d).toFixed(3));
-          stage.style.setProperty('--seg', String(Math.min(1, Math.max(0, d * 2))));
-          if (nextName && labels[idx] && nextName.textContent !== labels[idx]) nextName.textContent = labels[idx];
-          rail?.style.setProperty('--p', String(self.progress));
-        },
-      });
+        // chapter hashes land on their scene
+        const startAt = hashes[location.hash];
+        if (startAt) requestAnimationFrame(() => (scrollTo(0, st.start + ((st.end - st.start) * startAt) / last), ScrollTrigger.update()));
 
-      /** bring a scene to the screen by scrolling to its stop on the pin */
-      const goTo = (i: number) => {
-        const y = st.start + ((st.end - st.start) * i) / last;
-        const lenis = getLenis();
-        if (lenis) lenis.scrollTo(y);
-        else scrollTo({ top: y, behavior: 'smooth' });
-      };
-      const onClick = (e: Event) => {
-        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-go]');
-        if (!a) return;
-        e.preventDefault();
-        e.stopPropagation();
-        goTo(Number(a.dataset.go));
-        history.replaceState(null, '', a.hash);
-      };
-      stage.addEventListener('click', onClick, true);
-
-      // chapter hashes land on their scene
-      const startAt = hashes[location.hash];
-      if (startAt) requestAnimationFrame(() => (scrollTo(0, st.start + ((st.end - st.start) * startAt) / last), ScrollTrigger.update()));
-
-      return () => {
-        stage.removeEventListener('click', onClick, true);
-        scenes.forEach((sc) => {
-          sc.classList.remove('is-on');
-          sc.removeAttribute('inert');
-        });
-        scenes[0]?.classList.add('is-on');
-        root.classList.remove('is-live');
-      };
-    });
+        return () => {
+          stage.removeEventListener('click', onClick, true);
+          scenes.forEach((sc) => {
+            sc.classList.remove('is-on');
+            sc.removeAttribute('inert');
+          });
+          scenes[0]?.classList.add('is-on');
+          root.classList.remove('is-live');
+        };
+      },
+    );
   }
 </script>
